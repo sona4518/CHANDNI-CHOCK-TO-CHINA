@@ -15,6 +15,9 @@ for (const name of [
   "jade.png",
   "manifest.webmanifest",
   "seal.svg",
+  "cctc-120.png",
+  "cctc-192.png",
+  "cctc-512.png",
 ])
   copyFileSync(name, "docs/" + name);
 writeFileSync("docs/.nojekyll", "");
