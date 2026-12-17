@@ -1183,7 +1183,7 @@
           .then(() =>
             Promise.race([
               navigator.serviceWorker.ready,
-              new Promise((r) => setTimeout(() => r(null), 10000)),
+              new Promise((r) => setTimeout(() => r(null), 30000)),
             ]),
           )
           .catch(() => null)
@@ -1213,7 +1213,17 @@
   };
   async function delivery() {
     const id = screen("Alerts & install");
-    stage.append(el("h3", "Keep CCTC on your home screen"));
+    const state = el("p", "Preparing offline guides…");
+    state.role = "status";
+    stage.append(el("h3", "Keep CCTC on your home screen"), state);
+    service
+      .then(async (reg) => {
+        state.textContent =
+          reg && (await caches.match(new URL("./", location.href).href))
+            ? "✓ Offline guides ready"
+            : "Offline guides not ready yet. Reopen online to check.";
+      })
+      .catch(() => (state.textContent = "Offline storage unavailable."));
     if (installed)
       stage.append(
         action(
@@ -1300,16 +1310,14 @@
           const { endpoint, keys } = device.toJSON();
           try {
             await result(
-              db
-                .from("cctc_devices")
-                .upsert({
-                  owner: account.uid,
-                  endpoint,
-                  keys,
-                  news,
-                  tasks,
-                  country: area.value === "Japan" ? "JP" : "CN",
-                }),
+              db.from("cctc_devices").upsert({
+                owner: account.uid,
+                endpoint,
+                keys,
+                news,
+                tasks,
+                country: area.value === "Japan" ? "JP" : "CN",
+              }),
             );
           } catch (e) {
             if (!prev) await device.unsubscribe();

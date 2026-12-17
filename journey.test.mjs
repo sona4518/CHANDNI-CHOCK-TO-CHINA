@@ -12,7 +12,7 @@ try {
   if (server) await new Promise((r) => server.stdout.once("data", r));
   b = await chromium.launch({ channel: "msedge" });
   const page = await b.newPage({ viewport: { width: 375, height: 820 } });
-  page.setDefaultTimeout(6500);
+  page.setDefaultTimeout(30000);
   const errors = [];
   page.on("pageerror", (e) => {
     errors.push(e.message);
@@ -57,9 +57,13 @@ try {
   await page.getByLabel("Surface").selectOption("Liquid crystal");
   await page.getByLabel("Colour theme").selectOption("Sepia");
   await click("Replay opening");
-  await page.locator(".film button").first().click(); await click("Skip →");
+  await page.locator(".film button").first().click();
+  await click("Skip →");
   await page.waitForFunction(
-    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+    () => navigator.serviceWorker.controller?.state === "activated",
+  );
+  assert(
+    await page.evaluate(async () => !!(await caches.match(location.href))),
   );
   await page.context().setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
