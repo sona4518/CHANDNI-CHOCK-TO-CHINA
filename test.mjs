@@ -10,6 +10,10 @@ try {
   await new Promise((resolve) => server.stdout.once("data", resolve));
   browser = await chromium.launch({ channel: "msedge" });
   const page = await browser.newPage();
+  // Keep local SQLite tests isolated from the live project.
+  await page.route("**/config.js", route => route.fulfill({
+    contentType: "application/javascript", body: "window.radarConfig = null;"
+  }));
   page.setDefaultTimeout(4000);
   page.on("pageerror", (err) => console.log(err));
   await page.goto("http://127.0.0.1:4187");

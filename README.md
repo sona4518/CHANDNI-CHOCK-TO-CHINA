@@ -4,7 +4,7 @@ China Radar helps students browse programmes, follow dated university announceme
 
 ## Local use
 
-Use Node 24 or newer. Run npm ci then npm start or double-click Start Radar.cmd on Windows. Open http://127.0.0.1:4187/ and leave the terminal open. This server only accepts loopback connections. Local accounts use email as an unverified identifier, scrypt password hashes and 24-hour sessions in radar.sqlite. Keep that file private, including when syncing a folder. Local accounts are independent from Supabase. Never expose the local server to the internet.
+Use Node 24 or newer. Run npm ci then npm start or double-click Start Radar.cmd on Windows. Open http://127.0.0.1:4187/ and leave the terminal open. The app uses Chandni's Supabase email login by default. Existing SQLite accounts remain separate. To use them locally, set radarPublishableKey to an empty string in your working copy and restart. Keep radar.sqlite private. Never expose the local server to the internet.
 
 Run node test.mjs with Microsoft Edge installed and port 4187 free. Tests use a separate in-memory database.
 
