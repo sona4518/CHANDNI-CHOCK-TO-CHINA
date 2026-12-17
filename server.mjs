@@ -42,6 +42,8 @@ createServer(async (req, res) => {
       if (
         ![
           "index.html",
+          "explore.js",
+          "explore.css",
           "campus.js",
           "campus.css",
           "lab.js",

@@ -29,6 +29,13 @@
     motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
     volume: 25,
   });
+  const wantsDay = new URLSearchParams(location.search).get("view") === "day";
+  function useDay() {
+    settings.theme = "Snow white";
+    settings.reading = "Standard";
+    put("prefs", settings);
+  }
+  if (wantsDay) useDay();
   const dict = {
     हिन्दी: [
       "डैशबोर्ड",
@@ -115,7 +122,7 @@
       "Scholarships, admissions and academic exchanges",
     );
     if (tab === "Explore")
-      $("q").placeholder = tr(11, "Search by university, programme or keyword");
+      $("q").placeholder = tr(11, "University, programme or keyword");
     $("title").textContent = tr(
       tab === "Explore" ? 14 : tab === "Updates" ? 7 : 8,
       tab === "Explore" ? "Opportunities" : tab,
@@ -999,7 +1006,7 @@
       render();
     });
   }
-  window.studioUI = { settings, tick, open, apply, put };
+  window.studioUI = { wantsDay, useDay, settings, tick, open, apply, put };
   apply();
   tick();
   setInterval(tick, 1000);

@@ -1,8 +1,10 @@
-const version = "cctc-v4";
+const version = "cctc-v5";
 const files = [
   "./",
   "index.html",
   "journey.css",
+  "explore.js",
+  "explore.css",
   "campus.js",
   "campus.css",
   "lab.js",
@@ -66,7 +68,10 @@ files.push(
 self.addEventListener("fetch", (event) => {
   const r = event.request;
   const url = new URL(r.url);
-  if (url.searchParams.has("dest")) url.search = "";
+  if (url.searchParams.has("dest") || url.searchParams.get("view") === "day") {
+    url.searchParams.delete("dest");
+    url.searchParams.delete("view");
+  }
   if (r.method !== "GET" || !files.includes(url.href)) return;
   event.respondWith(
     (async () => {

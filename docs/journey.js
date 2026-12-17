@@ -315,6 +315,11 @@
       if (id === epoch) host.close();
     }, 1750);
   }
+  function dayPrefs() {
+    savePref("finish", "Paper");
+    for (const k of ["lite", "quiet", "hideJapan", "hidefx", "hidefeed"])
+      savePref(k, false);
+  }
   function paint() {
     const band = $("salute");
     band.hidden = !profile;
@@ -351,6 +356,17 @@
           "hideRoute",
         ),
       );
+    if (!jp() && pref("hideJapan"))
+      rail.append(
+        btn(
+          "Show Japan",
+          () => {
+            savePref("hideJapan", false);
+            paint();
+          },
+          "showRoute",
+        ),
+      );
     for (const [label, fn] of [
       ["Planner", () => planner()],
       ["Matches", matches],
@@ -380,6 +396,10 @@
     const id = who();
     if (id === active) return;
     active = id;
+    if (ui.wantsDay) {
+      dayPrefs();
+      if (id !== "guest") ui.wantsDay = false;
+    }
     profile = null;
     host.close();
     if (id !== "guest" && account.uid) window.pushActive = false;
@@ -1418,6 +1438,9 @@
       hour < 6 || hour >= 19 ? "dusk" : hour < 10 ? "dawn" : "day";
   }
   window.trip = {
+    profileBudget: () => profile?.budget,
+    paint,
+    dayPrefs,
     pref,
     savePref,
     row,

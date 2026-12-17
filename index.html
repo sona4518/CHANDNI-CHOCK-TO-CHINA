@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Chandni Chowk to China (CCTC) | Study opportunities</title>
     <link rel="stylesheet" href="style.css" />
@@ -17,18 +18,19 @@
     <link rel="stylesheet" href="journey.css" />
     <script defer src="atlas.js"></script>
     <script defer src="journey.js"></script>
-    <meta name="color-scheme" content="only light" />
     <link rel="stylesheet" href="campus.css" />
     <script defer src="campus.js"></script>
     <script defer src="lab.js"></script>
     <script defer src="garden.js"></script>
+    <link rel="stylesheet" href="explore.css" />
+    <script defer src="explore.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
-        <b class="brand"
-          ><img src="cctc-120.png" width="42" height="42" alt="" />CCTC</b
-        >
+        <button type="button" class="brand" aria-label="CCTC home">
+          <img src="cctc-120.png" width="42" height="42" alt="" />CCTC
+        </button>
         <nav>
           <button data-tab="Explore">Explore</button
           ><button data-tab="Updates">Updates</button
@@ -37,26 +39,56 @@
           ><button id="garden">Sanctuary</button>
         </nav>
         <div class="tools">
-          <button id="admin" hidden>Admin</button
+          <button
+            id="dayView"
+            title="Restore the white layout and artwork"
+            aria-label="Restore day view"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+              /></svg
+            ><span>Day view</span></button
+          ><button id="admin" hidden>Admin</button
           ><button id="alerts">Alerts</button
           ><button class="solid" id="login">Sign in</button>
         </div>
       </div>
     </header>
     <main class="wrap">
+      <div id="viewNotice" hidden role="status"></div>
       <div id="salute" hidden></div>
       <section id="vista">
         <section class="hero">
+          <img id="painting" alt="" fetchpriority="high" /><button
+            id="loadArt"
+            hidden
+          >
+            Low data · Show landscape
+          </button>
           <div id="petals" aria-hidden="true"></div>
           <small>CHANDNI CHOWK TO CHINA (CCTC)</small>
           <h1 id="welcome">Find your path to China.</h1>
           <p id="intro">Scholarships, admissions and academic exchanges</p>
-          <input
-            type="search"
-            id="q"
-            aria-label="Search"
-            placeholder="Search by university, programme or keyword"
-          />
+          <div id="finder">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" /></svg
+            ><input
+              type="search"
+              id="q"
+              aria-label="Search"
+              placeholder="Search by university, programme or keyword"
+            />
+            <button
+              id="goSearch"
+              aria-label="Go to results"
+              title="Go to results"
+            >
+              ↵
+            </button>
+          </div>
           <div id="times">
             <span id="beijing"></span><span id="here"></span>
           </div>
@@ -82,6 +114,7 @@
             <select id="category" aria-label="Category"></select>
           </div>
           <div id="tabs"></div>
+          <div id="compareStrip" hidden></div>
           <div id="cards" aria-live="polite"></div>
         </section>
         <aside>
@@ -89,6 +122,7 @@
             <h2>Latest updates</h2>
             <button id="refresh">Refresh ↻</button>
           </div>
+          <div id="newsLens"></div>
           <div id="news"></div>
           <button class="link" data-tab="Updates">View all updates →</button>
           <div id="checks"></div>

@@ -314,6 +314,7 @@ function render() {
           account.name ? save(x.id, "Shortlisted", e.target) : showAuth(),
         ),
       );
+    if (!tracking) window.enhanceGuide?.(card, x);
     if (tracking) window.prepare?.(card, x);
     cards.append(card);
   }

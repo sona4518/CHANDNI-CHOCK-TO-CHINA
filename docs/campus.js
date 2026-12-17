@@ -39,7 +39,7 @@
   function icons() {
     let i = 0;
     for (const b of document.querySelectorAll(
-      "#routes button:not(.country,.hideRoute)",
+      "#routes button:not(.country,.hideRoute,.showRoute)",
     )) {
       if (!b.querySelector("svg"))
         b.insertAdjacentHTML(
@@ -105,7 +105,7 @@
       source = "";
       savedOnly = false;
       if (home) {
-        hero.insertBefore(q, $("times"));
+        $("finder").insertBefore(q, $("goSearch"));
         chart();
         if (series.length && (offline || Date.now() - lastRateCheck > 1800000))
           rates();
@@ -506,7 +506,16 @@
       chart();
     });
     swap.ariaLabel = "Reverse conversion";
-    box.append(row(number, delta), area, stamp, row(sum, swap, out));
+    const axis = row(
+      el("span", fmt(data[0].date).slice(0, 6)),
+      el("span", fmt(data.at(-1).date).slice(0, 6)),
+    );
+    axis.classList.add("axis");
+    delta.className = "delta " + (change < 0 ? "negative" : "");
+    const convert = row(sum, swap, out);
+    convert.classList.add("convert");
+    convert.prepend(el("small", base));
+    box.append(row(number, delta), area, axis, stamp, convert);
   }
   setInterval(() => rates(), 1800000);
   addEventListener("online", () => rates());
@@ -515,7 +524,14 @@
   });
   $("learn").onclick = () => openLab();
   $("garden").onclick = () => openGarden();
-  window.campus = { low, speak, download, unit, nation };
+  window.campus = {
+    rate: () => series.filter((x) => x.quote === unit()).at(-1),
+    low,
+    speak,
+    download,
+    unit,
+    nation,
+  };
   route();
   mount();
   rates();
