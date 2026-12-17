@@ -1,0 +1,77 @@
+import { load } from "cheerio";
+import fs from "node:fs";
+const old = fs.existsSync("updates.json")
+  ? JSON.parse(fs.readFileSync("updates.json"))
+  : { items: [], checks: {} };
+let checks = { ...old.checks },
+  items = new Map(old.items.map((x) => [x.url, x]));
+const now = new Date(),
+  day = 86400000;
+async function scan(org, url, selector, heading, date) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(20000),
+    redirect: "error",
+  });
+  if (!response.ok) throw Error(org + " " + response.status);
+  const $ = load(await response.text());
+  let found = 0;
+  for (const a of $(selector)) {
+    const href = $(a).attr("href");
+    if (!href) continue;
+    const link = new URL(href, url);
+    const title = $(a).find(heading).first().text().replace(/\s+/g, " ").trim();
+    const time = Date.parse($(a).find(date).first().text().trim());
+    if (
+      link.origin !== new URL(url).origin ||
+      !title ||
+      !Number.isFinite(time) ||
+      time > +now + day
+    )
+      continue;
+    found++;
+    if (now - time > 365 * day) continue;
+    items.set(link.href, {
+      org,
+      title: title.slice(0, 260),
+      date: new Date(time).toISOString().slice(0, 10),
+      url: link.href,
+    });
+  }
+  if (!found) throw Error(org + " layout changed");
+  checks[org] = now.toISOString();
+}
+const results = await Promise.allSettled([
+  scan(
+    "Peking University",
+    "https://www.isd.pku.edu.cn/en/scholarship.php",
+    'a[href*="detail.php"]:has(.date)',
+    ".tit",
+    ".date",
+  ),
+  scan(
+    "Schwarzman Scholars",
+    "https://www.schwarzmanscholars.org/news/",
+    'a[href*="/events-and-news/"]',
+    "h5, h4, h3",
+    '[class*="published"]',
+  ),
+]);
+for (const r of results) if (r.status === "rejected") console.error(r.reason);
+if (results.every((r) => r.status === "rejected"))
+  throw Error("All sources failed");
+const seen = new Set();
+const data = {
+  checks,
+  items: [...items.values()]
+    .filter((i) => now - Date.parse(i.date) <= 365 * day)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((i) => {
+      const k = i.title.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 80),
+};
+fs.writeFileSync("updates.json", JSON.stringify(data, null, 2) + "\n");
+console.log(checks, data.items.length);

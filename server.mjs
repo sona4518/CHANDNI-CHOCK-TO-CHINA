@@ -1,0 +1,154 @@
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
+import { promisify } from "node:util";
+import { readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+const db = new DatabaseSync(process.env.RADAR_DB || "radar.sqlite");
+db.exec(
+  'CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,salt TEXT,key BLOB,records TEXT DEFAULT "{}"); CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,name TEXT,expires INTEGER);'.replace(
+    '"{}"',
+    "'{}'",
+  ),
+);
+const run = (sql, ...args) => db.prepare(sql).run(...args);
+const get = (sql, ...args) => db.prepare(sql).get(...args);
+const random = () => randomBytes(32).toString("hex");
+const hash = (s) => createHash("sha256").update(s).digest("hex");
+const port = Number(process.env.PORT || 4187),
+  host = "127.0.0.1:" + port;
+let attempts = 0;
+setInterval(() => (attempts = 0), 60000).unref();
+const refresh = () =>
+  execFile(process.execPath, ["refresh.mjs"], (err) => {
+    if (err) console.error(err.message);
+  });
+if (!process.env.RADAR_DB) {
+  refresh();
+  setInterval(refresh, 12 * 3600000);
+}
+createServer(async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Frame-Options", "DENY");
+  const send = (status, obj) => {
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(obj));
+  };
+  try {
+    if (req.headers.host !== host) return send(403, {});
+    const path = req.url.split("?")[0];
+    if (req.method === "GET") {
+      const file = path === "/" ? "index.html" : path.slice(1);
+      if (
+        ![
+          "index.html",
+          "style.css",
+          "app.js",
+          "config.js",
+          "cloud.bundle.js",
+          "updates.json",
+          "landscape.svg",
+        ].includes(file)
+      )
+        return send(404, {});
+      res.setHeader(
+        "Content-Type",
+        {
+          html: "text/html",
+          css: "text/css",
+          js: "text/javascript",
+          json: "application/json",
+          svg: "image/svg+xml",
+        }[file.split(".").pop()] + "; charset=utf-8",
+      );
+      return res.end(readFileSync(file));
+    }
+    if (
+      path != "/account" ||
+      req.method !== "POST" ||
+      req.headers.origin !== "http://" + host ||
+      req.headers["content-type"] !== "application/json"
+    )
+      return send(403, {});
+    let body = "";
+    for await (const b of req) {
+      body += b;
+      if (body.length > 4096) return send(413, {});
+    }
+    const { action, email, password, id, stage } = JSON.parse(body);
+    const sid = hash(
+      req.headers.cookie?.match(/(?:^|; )radar=([a-f0-9]{64})/)?.[1] || "",
+    );
+    run("DELETE FROM sessions WHERE expires<=?", Date.now());
+    let name = get("SELECT name FROM sessions WHERE id=?", sid)?.name;
+    if (action === "logout") {
+      run("DELETE FROM sessions WHERE id=?", sid);
+      return send(200, {});
+    }
+    if (action === "signup" || action === "login") {
+      if (++attempts > 20)
+        return send(429, { error: "Try again in one minute." });
+      if (
+        typeof email !== "string" ||
+        !/^\S+@\S+\.\S+$/.test(email) ||
+        typeof password !== "string" ||
+        password.length < 10 ||
+        password.length > 200
+      )
+        return send(400, { error: "Check email and password length." });
+      name = email.trim().toLowerCase();
+      const user = get("SELECT * FROM users WHERE name=?", name),
+        salt = user?.salt || random();
+      const key = await promisify(scrypt)(password, salt, 64, {
+        N: 32768,
+        maxmem: 67108864,
+      });
+      if (action === "signup" && !user)
+        run("INSERT INTO users(name,salt,key) VALUES(?,?,?)", name, salt, key);
+      else if (action !== "login" || !user || !timingSafeEqual(key, user.key))
+        return send(401, {
+          error: "Cannot sign in or create this account. Check your details.",
+        });
+      const token = random();
+      run(
+        "INSERT INTO sessions VALUES(?,?,?)",
+        hash(token),
+        name,
+        Date.now() + 86400000,
+      );
+      res.setHeader(
+        "Set-Cookie",
+        "radar=" + token + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400",
+      );
+    }
+    if (!name) return send(action === "me" ? 200 : 401, {});
+    const records = JSON.parse(
+      get("SELECT records FROM users WHERE name=?", name).records,
+    );
+    if (action === "save") {
+      if (
+        !/^[a-z0-9-]{1,80}$/.test(id) ||
+        ![
+          "",
+          "Shortlisted",
+          "Applying",
+          "Submitted",
+          "Accepted",
+          "Rejected",
+          "Closed",
+        ].includes(stage)
+      )
+        return send(400, {});
+      if (stage) records[id] = stage;
+      else delete records[id];
+      run(
+        "UPDATE users SET records=? WHERE name=?",
+        JSON.stringify(records),
+        name,
+      );
+    }
+    send(200, { name, records });
+  } catch {
+    send(400, { error: "Request failed." });
+  }
+}).listen(port, "127.0.0.1", () => console.log("http://" + host));

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>China Opportunities Radar | Chandni Chock to China</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="config.js"></script>
+    <script defer src="cloud.bundle.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <b class="brand"><i>中</i> China Radar</b>
+        <nav>
+          <button data-tab="Explore">Explore</button
+          ><button data-tab="Updates">Updates</button
+          ><button data-tab="My applications">My applications</button>
+        </nav>
+        <button class="solid" id="login">Sign in</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <small>CHANDNI CHOCK TO CHINA</small>
+        <h1>Find your path to China.</h1>
+        <p>Scholarships, admissions and academic exchanges</p>
+        <input
+          type="search"
+          id="q"
+          aria-label="Search"
+          placeholder="Search by university, programme or keyword"
+        />
+      </section>
+      <div id="message" role="status"></div>
+      <div class="layout">
+        <section>
+          <div class="row">
+            <h2 id="title">Opportunities</h2>
+            <select id="category" aria-label="Category"></select>
+          </div>
+          <div id="tabs"></div>
+          <div id="cards" aria-live="polite"></div>
+        </section>
+        <aside>
+          <div class="row">
+            <h2>Latest updates</h2>
+            <button id="refresh">Refresh ↻</button>
+          </div>
+          <div id="news"></div>
+          <button class="link" data-tab="Updates">View all updates →</button>
+          <div id="checks"></div>
+        </aside>
+      </div>
+      <footer>
+        China Opportunities Radar · Independent guide. Confirm eligibility and
+        dates with each institution.
+      </footer>
+    </main>
+    <dialog id="auth">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="heading">Sign in</h2>
+      <p id="info"></p>
+      <form id="form">
+        <label
+          >Email<input
+            name="email"
+            autocomplete="email"
+            required
+            type="email" /></label
+        ><label
+          >Password<input
+            name="password"
+            autocomplete="current-password"
+            type="password"
+            required
+            minlength="10"
+            maxlength="200"
+            placeholder="At least 10 characters" /></label
+        ><button class="solid">Sign in</button
+        ><button id="switch" type="button">Create account</button>
+      </form>
+      <button id="logout" class="solid">Sign out</button>
+      <p role="alert" id="error"></p>
+    </dialog>
+    <dialog id="detail">
+      <button class="close" aria-label="Close">×</button>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>
