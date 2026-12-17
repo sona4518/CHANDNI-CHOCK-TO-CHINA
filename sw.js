@@ -1,8 +1,13 @@
-const version = "cctc-v3";
+const version = "cctc-v4";
 const files = [
   "./",
   "index.html",
   "journey.css",
+  "campus.js",
+  "campus.css",
+  "lab.js",
+  "garden.js",
+  "rates.json",
   "journey.js",
   "style.css",
   "studio.css",
@@ -21,11 +26,12 @@ const files = [
   "cctc-512.png",
   "cctc-120.png",
 ].map((x) => new URL(x, self.registration.scope).href);
+const essential = files.slice();
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(files))
+      .then((c) => c.addAll(essential))
       .then(() => self.skipWaiting()),
   ),
 );
@@ -42,6 +48,20 @@ self.addEventListener("activate", (event) =>
       )
       .then(() => self.clients.claim()),
   ),
+);
+files.push(
+  ...[
+    "cn.json",
+    "jp.json",
+    "credits.txt",
+    "seasons.png",
+    "three.min.js",
+    "three-license.txt",
+    "writer.min.js",
+    "writer-license.txt",
+    "strokes.json",
+    "ARPHICPL.txt",
+  ].map((x) => new URL(x, self.registration.scope).href),
 );
 self.addEventListener("fetch", (event) => {
   const r = event.request;

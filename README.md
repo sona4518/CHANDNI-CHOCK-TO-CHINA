@@ -1,8 +1,16 @@
 # CHANDNI-CHOCK-TO-CHINA
 
-[Open China Radar](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Download the complete source](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/archive/refs/heads/main.zip) · [Owner setup](SETUP.md)
+[Open Chandni Chowk to China (CCTC)](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Download the complete source](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/archive/refs/heads/main.zip) · [Owner setup](SETUP.md)
 
-China Radar helps students browse programmes, follow dated university announcements and track applications. Dashboard collects active deadlines, a device checklist and category suggestions. Guest notes stay in this browser. Signed-in notes sync to Supabase. Use Help to submit feedback and check its status. Editors can mark feedback resolved. Settings changes the theme, reading layout, motion, notifications and core navigation language. Timers and browser alerts require an open page. Export a calendar file from Details for a separate reminder.
+Chandni Chowk to China (CCTC) helps students browse programmes, follow dated university announcements and track applications. Dashboard collects active deadlines, a device checklist and category suggestions. Guest notes stay in this browser. Signed-in notes sync to Supabase. Use Help to submit feedback and check its status. Editors can mark feedback resolved. Settings changes the theme, reading layout, motion, notifications and core navigation language. Timers and browser alerts require an open page. Export a calendar file from Details for a separate reminder.
+
+## The campus update
+
+Explore includes daily currency history and a two-way calculator. Frankfurter publishes reference rates. The app checks for updates every 30 minutes while visible and shows the date of the cached snapshot if offline. Updates and My applications have independent URLs. Use Settings → Tour for a five-step interactive introduction. Learn includes vocabulary practice, playback, recording, character tracing and timed vocabulary quizzes. Sanctuary provides a focus timer and interactive scenes. Open optional activities once online to cache their assets. See credits.txt for data provenance and licensing.
+
+Apply rooms.sql after journey.sql on a fresh backend. On the existing Chandni project both have been applied. The editor checks alumni status independently before marking an individual post. The community board shows up to 150 recent contributions per destination. Saved headlines, study progress, checklist items and custom source bookmarks are local to the browser. Additional sources need manual checking. Browser support for voice, microphone and WebGL varies.
+
+Run node build.mjs to mirror the public site. Run node test.mjs, node studio.test.mjs, node journey.test.mjs and node campus.test.mjs in sequence with Microsoft Edge available. The campus tests expect access to the daily rate service.
 
 ## Local use
 

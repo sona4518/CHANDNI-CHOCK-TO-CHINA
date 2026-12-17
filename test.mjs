@@ -9,11 +9,14 @@ let browser;
 try {
   await new Promise((resolve) => server.stdout.once("data", resolve));
   browser = await chromium.launch({ channel: "msedge" });
-  const page = await browser.newPage({serviceWorkers:'block'});
+  const page = await browser.newPage({ serviceWorkers: "block" });
   // Keep local SQLite tests isolated from the live project.
-  await page.route("**/config.js", route => route.fulfill({
-    contentType: "application/javascript", body: "window.radarConfig = null;"
-  }));
+  await page.route("**/config.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: "window.radarConfig = null;",
+    }),
+  );
   page.setDefaultTimeout(4000);
   page.on("pageerror", (err) => console.log(err));
   await page.goto("http://127.0.0.1:4187");
@@ -32,11 +35,11 @@ try {
     await click("#logout");
     await page.waitForSelector("#auth", { state: "hidden" });
   }
-  assert.equal(await page.isVisible("#admin"),false)
-  await click("#alerts")
-  await click("#notices button")
-  assert.equal(await page.innerText("#alerts"),"Alerts")
-  await page.keyboard.press("Escape")
+  assert.equal(await page.isVisible("#admin"), false);
+  await click("#alerts");
+  await click("#notices button");
+  assert.equal(await page.innerText("#alerts"), "Alerts");
+  await page.keyboard.press("Escape");
   await auth("one", true);
   await click(".actions button:last-child");
   await page.selectOption(".actions select", "Submitted");
@@ -51,6 +54,13 @@ try {
   await page.reload();
   await click('[data-tab="My applications"]');
   await page.waitForSelector(".actions select");
+  await page.locator("#cards details summary").first().click();
+  await page.locator("#cards details input").first().check();
+  await page.reload();
+  await page.waitForSelector("#cards details input:checked", {
+    state: "attached",
+  });
+  await page.screenshot({ path: "qa/tracked.png" });
   assert.equal(await page.inputValue(".actions select"), "Submitted");
   await click("[data-tab=Explore]");
   await page.fill("#q", "ANSO");
@@ -69,24 +79,37 @@ try {
   await page.setViewportSize({ width: 1340, height: 900 });
   await page.screenshot({ path: "qa/desktop.png" });
   // Mock the editor UI separately from live SQL policy checks.
-  await page.evaluate(()=>{
-    let rows=[]
-    window.radarStore={posts:async()=>rows,publish:async row=>{rows=[{...row,id:"qa",updated_at:new Date().toISOString()}]}}
-    account.editor=true
-    render()
-  })
-  await click("#admin")
-  await click("#review button")
-  await page.fill("#edit textarea","Test funding conditions")
-  await page.fill("#edit [name=title]","Test opportunity")
-  await click("#edit [value=draft]")
-  await page.waitForSelector("#managed button")
-  assert.equal(await page.locator("article").filter({hasText:"Test opportunity"}).count(),0)
-  await click("#managed button")
-  await click("#edit [value=publish]")
-  await page.waitForSelector('article:has-text("Test opportunity")')
-  await click('#managed button:has-text("Unpublish")')
-  await page.waitForSelector('article:has-text("Test opportunity")',{state:"detached"})
+  await page.evaluate(() => {
+    let rows = [];
+    window.radarStore = {
+      posts: async () => rows,
+      publish: async (row) => {
+        rows = [{ ...row, id: "qa", updated_at: new Date().toISOString() }];
+      },
+    };
+    account.editor = true;
+    render();
+  });
+  await click("#admin");
+  await click("#review button");
+  await page.fill("#edit textarea", "Test funding conditions");
+  await page.fill("#edit [name=title]", "Test opportunity");
+  await click("#edit [value=draft]");
+  await page.waitForSelector("#managed button");
+  assert.equal(
+    await page
+      .locator("article")
+      .filter({ hasText: "Test opportunity" })
+      .count(),
+    0,
+  );
+  await click("#managed button");
+  await click("#edit [value=publish]");
+  await page.waitForSelector('article:has-text("Test opportunity")');
+  await click('#managed button:has-text("Unpublish")');
+  await page.waitForSelector('article:has-text("Test opportunity")', {
+    state: "detached",
+  });
   console.log("Browser tests passed");
 } finally {
   await browser?.close();

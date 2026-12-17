@@ -86,6 +86,7 @@
     );
   }
   function screen(title, lock = false) {
+    host.dataset.page = title;
     forced = lock;
     exit.hidden = lock;
     warning.textContent = "";
@@ -300,56 +301,7 @@
     );
   }
   function tour(i) {
-    const steps = [
-      [
-        "Discover",
-        "Search by university, switch between China and Japan, or open Matches to see why a guide fits.",
-      ],
-      [
-        "Track",
-        "Shortlist an opportunity. In My applications, update its stage as you apply.",
-      ],
-      [
-        "Plan",
-        "Add an interview or document deadline in Planner. Enable alerts separately on every device.",
-      ],
-      [
-        "Learn",
-        "Practise your daily words, hear pronunciations and explore cities in Atlas.",
-      ],
-      [
-        "Make it yours",
-        "Your profile, notes and plan sync online. Choose a theme and reduce motion under Settings. Use Help to report missing sources.",
-      ],
-    ];
-    screen(steps[i][0]);
-    const sample = el("div", "", "tourSample");
-    sample.append(
-      el("strong", ["探", "申", "時", "学", "私"][i]),
-      el(
-        "span",
-        [
-          jp() ? "Japan  /  MEXT" : "China  /  UCAS",
-          "Shortlisted → Applying → Submitted",
-          "09:00   ·   Request references",
-          jp() ? "奨学金   ·   Scholarship" : "奖学金   ·   Scholarship",
-          "Jade   /   Sepia   /   Midnight",
-        ][i],
-      ),
-    );
-    stage.append(sample);
-    stage.append(
-      el("small", i + 1 + " / " + steps.length),
-      el("p", steps[i][1]),
-      row(
-        btn("Skip", finish),
-        btn(
-          i === 4 ? "Enter CCTC" : "Next →",
-          () => (i === 4 ? finish() : tour(i + 1)),
-          "solid",
-        ),
-      ),
-    );
+    window.guideTour(i, tour, finish);
   }
   function finish() {
     if (!profile) return host.close();
@@ -590,21 +542,7 @@
         return { x, reasons };
       })
       .sort((a, b) => b.reasons.length - a.reasons.length);
-    for (const { x, reasons } of hits.slice(0, 5))
-      stage.append(
-        el("h3", x.title),
-        el("small", reasons.join(" · ") || "Explore beyond your preferences"),
-        row(
-          link(x.org, x.url),
-          btn("View in Explore", () => {
-            host.close();
-            navigate("Explore");
-            $("q").value = x.title;
-            render();
-            $("cards").scrollIntoView();
-          }),
-        ),
-      );
+    window.matchTools(stage, hits);
   }
   function sources() {
     screen("Source check");
@@ -620,10 +558,13 @@
           " sources checked. Times shown on this device. A recent check does not guarantee full coverage.",
       ),
     );
+    window.sourceTools(stage);
     for (const org of new Set([...Object.keys(feed.checks), ...failed])) {
+      const card = el("article", "", "sourceCard");
+      stage.append(card);
       const list = feed.items.filter((x) => x.org === org),
         d = feed.checks[org];
-      stage.append(
+      card.append(
         el("h3", org),
         el(
           "p",
@@ -639,7 +580,7 @@
         ),
       );
       if (list.length)
-        stage.append(
+        card.append(
           btn("See notices", () => {
             host.close();
             navigate("Updates");
@@ -776,6 +717,7 @@
         week.filter((x) => x.done).length + " of " + week.length + " complete",
       ),
     );
+    window.weekPlan(stage, week, at);
     function task(x) {
       stage.append(
         row(
@@ -825,6 +767,19 @@
     }
   }
   function study() {
+    queueMicrotask(() =>
+      stage.insertBefore(
+        btn(
+          "Language lab  ·  Levels, games & exams →",
+          () => {
+            host.close();
+            openLab();
+          },
+          "solid",
+        ),
+        stage.children[2],
+      ),
+    );
     screen(jp() ? "Japanese · JLPT practice" : "Mandarin · HSK practice");
     const words = desks[place].words.split(";").map((w) => w.split("|")),
       key = "learn:" + place,
@@ -997,6 +952,7 @@
         return field(l, n);
       });
       info.append(row(...inputs), total);
+      window.cityTools(info, cities);
       sum();
       info.append(
         action("Explore campus map", () => {
@@ -1039,13 +995,15 @@
     }
     visit(cities[0]);
   }
-  async function board(review = false) {
+  async function board(review = false, room = "Questions") {
     const id = screen(review ? "Editorial review" : "Student common room");
     if (need()) return;
     const list = await result(
       db
         .from("cctc_board")
-        .select("id,parent,message,state,created")
+        .select(
+          "id,parent,message,state,created,topic,alias,campus,event_day,alumni_verified",
+        )
         .eq("country", place)
         .order("created", { ascending: false })
         .limit(150),
@@ -1054,10 +1012,14 @@
     const msg = el("textarea"),
       notice = el(
         "p",
-        "Post a question or experience for editorial review. Approved text is shared anonymously with members. No personal details.",
+        "Post a question or experience for editorial review. Approved text is shared with members alongside any public pen name you choose. No personal details.",
       ),
       thread = el("div");
     let parent = null;
+    const rooms = window.commonRoom(stage, list, room, review, () => {
+      parent = null;
+      thread.textContent = "";
+    });
     msg.maxLength = 900;
     msg.ariaLabel = "Message";
     if (!review)
@@ -1071,11 +1033,14 @@
             if (msg.value.trim().length < 4)
               throw Error("Please write at least four characters.");
             await result(
-              db
-                .from("cctc_board")
-                .insert({ country: place, message: msg.value.trim(), parent }),
+              db.from("cctc_board").insert({
+                country: place,
+                message: msg.value.trim(),
+                parent,
+                ...rooms.submission(),
+              }),
             );
-            await board();
+            await board(false, rooms.submission().topic);
           },
           "solid",
         ),
@@ -1111,6 +1076,7 @@
     for (const x of list) {
       const line = el("article"),
         root = list.find((y) => y.id === x.parent);
+      rooms.register(x, line, () => board(true));
       if (x.parent)
         line.append(
           el(
@@ -1138,6 +1104,7 @@
       } else if (x.state === "published")
         line.append(
           btn("Reply", () => {
+            rooms.reply(x);
             parent = x.id;
             thread.textContent = "Replying to " + x.message.slice(0, 70);
             msg.focus();
@@ -1224,6 +1191,7 @@
             : "Offline guides not ready yet. Reopen online to check.";
       })
       .catch(() => (state.textContent = "Offline storage unavailable."));
+    window.deliveryTools(stage);
     if (installed)
       stage.append(
         action(
@@ -1449,6 +1417,28 @@
     body.dataset.light =
       hour < 6 || hour >= 19 ? "dusk" : hour < 10 ? "dawn" : "day";
   }
+  window.trip = {
+    pref,
+    savePref,
+    row,
+    field,
+    input,
+    choose,
+    checked,
+    screen,
+    stage,
+    host,
+    tour,
+    planner,
+    board,
+    study,
+    sources,
+    delivery,
+    matches,
+    atlas,
+    switchTo,
+    who,
+  };
   light();
   setInterval(light, 60000);
   setInterval(() => weather().catch(() => {}), 1800000);

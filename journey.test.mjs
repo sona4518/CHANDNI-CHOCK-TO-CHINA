@@ -75,14 +75,17 @@ try {
   if (server) {
     const p = await b.newPage();
     p.setDefaultTimeout(5000);
-    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("pageerror", (e) => {
+      errors.push(e.message);
+      console.log(e.message);
+    });
     await p.route("**/cloud.bundle.js", (r) =>
       r.fulfill({
         contentType: "application/javascript",
         body: `
-let profile=null,rows=[]
+let profile=null,rows=[],mockBoard=[]
 window.cloudAccount=async()=>({uid:'demo',name:'demo@example.org',editor:true,records:{}})
-window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {data:profile}},upsert(x){profile=x;return this},single(){return {data:profile}},eq(){return this},order(){return {data:rows}},insert(x){rows.push(x);return {data:null}}}}}`,
+window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {data:profile}},upsert(x){profile=x;return this},single(){return {data:profile}},eq(){return this},order(){return {data:rows,limit(){return {data:name==='cctc_board'?mockBoard:[]}}}},insert(x){if(name==='cctc_board')mockBoard.push({...x,id:'qa-post',state:'pending',created:new Date().toISOString()});else rows.push(x);return {data:null}}}}}`,
       }),
     );
     await p.goto(url);
@@ -107,7 +110,28 @@ window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {da
       .fill("Request transcript");
     await p.getByText("Add to planner").click();
     await p.getByText(/Request transcript ·/).waitFor();
-    console.log("Mock account photo, greeting, note, tour and planner passed");
+    await p.click("#journey .close");
+    await p.getByRole("button", { name: "Matches", exact: true }).click();
+    await p.getByLabel("Filter suggestions").selectOption("Funding only");
+    await p.getByLabel("Compare", { exact: true }).first().check();
+    await p.getByText("Compare your choices").waitFor();
+    await p.click("#journey .close");
+    await p.getByRole("button", { name: "Community", exact: true }).click();
+    await p
+      .getByRole("combobox", { name: "Room", exact: true })
+      .selectOption("Events");
+    await p.getByLabel("Message", { exact: true }).fill("Campus open house");
+    await p.getByText("Send for review").click();
+    await p
+      .locator("#journey article")
+      .getByText("Campus open house")
+      .waitFor();
+    await p.click("#journey .close");
+    await p.getByRole("button", { name: "Review", exact: true }).click();
+    await p.getByText("Approve", { exact: true }).waitFor();
+    console.log(
+      "Mock account photo, greeting, note, tour, planner, comparison, event post and review passed",
+    );
   }
   assert.deepEqual(errors, []);
 } finally {

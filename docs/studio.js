@@ -23,7 +23,7 @@
     localStorage.setItem("radar:" + key, JSON.stringify(val));
   }
   const settings = read("prefs", {
-    theme: "Jade",
+    theme: "Snow white",
     reading: "Standard",
     lang: "English",
     motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -102,7 +102,7 @@
     document.documentElement.lang =
       { 中文: "zh", हिन्दी: "hi" }[settings.lang] || "en";
     document
-      .querySelectorAll("nav button")
+      .querySelectorAll("nav [data-tab]")
       .forEach((b, i) => (b.textContent = tr(6 + i, b.dataset.tab)));
     $("welcome").textContent =
       place === "JP"
@@ -114,7 +114,8 @@
       10,
       "Scholarships, admissions and academic exchanges",
     );
-    $("q").placeholder = tr(11, "Search by university, programme or keyword");
+    if (tab === "Explore")
+      $("q").placeholder = tr(11, "Search by university, programme or keyword");
     $("title").textContent = tr(
       tab === "Explore" ? 14 : tab === "Updates" ? 7 : 8,
       tab === "Explore" ? "Opportunities" : tab,
@@ -185,6 +186,7 @@
     Promise.resolve(views[key](param, token)).catch(
       (e) => (status.textContent = e.message),
     );
+    window.polish?.(key, panel);
     modal.scrollTop = 0;
   }
   modal.addEventListener("close", () => {
@@ -487,7 +489,7 @@
         btn("Export notes", () =>
           download(
             notes.map((n) => n.title + "\n" + n.body).join("\n\n"),
-            "China-Radar-notes.txt",
+            "CCTC-notes.txt",
           ),
         ),
       ),
@@ -529,6 +531,10 @@
     "Fuji · Floating lanterns": [0, 5, 7, 8, 12, 17, 12, 8, 7, 5, 3, 0],
     "Yue · Moon garden": [0, 7, 12, 14, 16, 14, 7, 4, 2, 7, 9, 4],
     "Raga · First light": [0, 7, 0, 12, 16, 17, 19, 23, 19, 17, 16, 12],
+    "Lotus · Monsoon": [0, 12, 7, 5, 14, 12, 5, 2, 5, 7, 0, 5, 7, 10, 12, 14],
+    "Silk · Three rivers": [
+      0, 7, 3, 5, 7, 12, 15, 17, 19, 14, 12, 10, 7, 3, 5, 2,
+    ],
     "Bridge · Dusk": [0, 4, 7, 9, 14, 12, 7, 4, 7, 16, 14, 9],
   };
   function play() {
@@ -592,7 +598,17 @@
     remaining = 1500,
     alarm = read("alarm", 0);
   function ring(label) {
-    [392, 494, 587, 784].forEach((f, i) => tone(f, 2, 0.5, "sine", i * 0.21));
+    [392, 494, 587, 784].forEach((f, i) =>
+      tone(
+        f,
+        2,
+        { Gentle: 0.12, Standard: 0.4, Strong: 0.72 }[
+          window.trip?.pref("strength", "Standard")
+        ] || 0.4,
+        "sine",
+        i * 0.21,
+      ),
+    );
     $("reminder").hidden = false;
     $("reminder").replaceChildren(
       el("b", label),
@@ -735,6 +751,13 @@
       select(
         "Colour theme",
         [
+          "Snow white",
+          "Ice",
+          "Wisteria",
+          "Matcha",
+          "Rose quartz",
+          "Ocean",
+          "Coal",
           "Jade",
           "Sakura",
           "Indigo",
@@ -976,7 +999,7 @@
       render();
     });
   }
-  window.studioUI = { settings, tick, open, apply };
+  window.studioUI = { settings, tick, open, apply, put };
   apply();
   tick();
   setInterval(tick, 1000);

@@ -175,6 +175,7 @@ function news(x) {
   return a;
 }
 function navigate(next) {
+  window.routeChange?.(next);
   tab = next;
   filter = "All";
   $("q").value = "";
@@ -222,6 +223,8 @@ function render() {
     }),
   );
   if (updates) {
+    if (window.newsroom)
+      return window.newsroom(cards, feed.items.filter(matches));
     cards.append(
       el(
         "p",
@@ -311,6 +314,7 @@ function render() {
           account.name ? save(x.id, "Shortlisted", e.target) : showAuth(),
         ),
       );
+    if (tracking) window.prepare?.(card, x);
     cards.append(card);
   }
   if (!cards.children.length)
@@ -535,6 +539,7 @@ function renderAlerts() {
         "solid",
       ),
     );
+  window.controlAlerts?.(list, items);
   if (!items.length) list.append(el("p", "No alerts yet."));
   for (const i of items) {
     const a = news(i);
@@ -562,6 +567,7 @@ function populate(x) {
   $("result").textContent = "";
 }
 function manage() {
+  window.controlDesk?.();
   const list = $("managed");
   list.replaceChildren();
   if (!posts.length) list.append(el("p", "No custom listings yet."));
