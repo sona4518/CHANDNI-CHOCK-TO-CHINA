@@ -1,93 +1,377 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-17T11:45:51.515Z",
-    "Peking University": "2026-12-17T11:45:51.515Z",
-    "Yenching Academy": "2026-12-17T11:45:51.515Z"
+    "Schwarzman Scholars": "2026-12-17T15:12:27.940Z",
+    "Peking University": "2026-12-17T15:12:27.940Z",
+    "Yenching Academy": "2026-12-17T15:12:27.940Z",
+    "Study in Japan": "2026-12-17T15:12:29.241Z",
+    "University of Tokyo": "2026-12-17T15:12:29.232Z",
+    "Waseda University": "2026-12-17T15:12:29.923Z",
+    "Zhejiang University": "2026-12-17T15:12:30.451Z",
+    "Kyoto University": "2026-12-17T15:12:29.772Z",
+    "Zhejiang Admissions": "2026-12-17T15:12:33.242Z",
+    "Fudan International": "2026-12-17T15:12:33.585Z"
   },
+  "failed": [],
   "items": [
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "GPU-Accelerated 3D Simulator Interprets Complex Underground Fluid Flow in Just Over 10 Minutes",
+      "url": "https://www.waseda.jp/top/en/news/90456",
+      "date": "2026-12-17",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Waseda Aims for Historic Crown at Hakone Ekiden Relay Race",
+      "url": "https://www.waseda.jp/inst/weekly/feature/2026/12/14/150295/",
+      "date": "2026-12-17",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "2026 Winter Vacation: Info on the Opening Hours of Campus Offices, Facilities, Libraries, and More",
+      "url": "https://www.waseda.jp/inst/student/news-en/12552",
+      "date": "2026-12-16",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Waseda Podcasts: Rigorous Research, Real Impact– “Clothing, Power, and Court Culture in Premodern Japan”",
+      "url": "https://www.waseda.jp/top/en/news/90409",
+      "date": "2026-12-16",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Kyoto University",
+      "country": "JP",
+      "title": "Published on 2026/12/16 タグ Education \"Meet the Senpai: Stories Beyond KyotoU\" international student event held as part of the 21st Homecoming Day",
+      "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-16",
+      "date": "2026-12-16",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Study in Japan",
+      "country": "JP",
+      "title": "Designating Higher Education Institutions (HEIs) with Improper International Student Enrollment Management as a “ISGI: Higher Education Institution Subject to Guidance for Improvement” for FY2026 (MEXT)",
+      "url": "https://www.studyinjapan.go.jp/en/news/2612151500.html",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Rethinking the Public Sphere Through Media and Dialogue",
+      "url": "https://www.waseda.jp/inst/weekly/news/2026/12/03/149706/",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Beyond Economic Gains: How College Education Contributes to Better Health",
+      "url": "https://www.waseda.jp/top/en/news/90402",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "One-Person Company, AI Reliance, and Firm Adaptation",
+      "url": "https://www.zju.edu.cn/english/2026/1215/c19936a3238625/page.psp",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "The Unintended Consequences of Pay Transparency Laws for Job Postings: Evidence from Venture Capital",
+      "url": "https://www.zju.edu.cn/english/2026/1215/c19936a3238610/page.psp",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "On the Optimal Quantity of Stablecoins",
+      "url": "https://www.zju.edu.cn/english/2026/1215/c19936a3238604/page.psp",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "When Assets Become Liabilities: Customer Assets at Supplier Sites and Environmental Covenants",
+      "url": "https://www.zju.edu.cn/english/2026/1215/c19936a3238616/page.psp",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Kyoto University",
+      "country": "JP",
+      "title": "Published on 2026/12/15 タグ Global Engagement Education Kyoto University and the University of Melbourne sign Joint Statement to deepen partnership",
+      "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-15",
+      "date": "2026-12-15",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "SILS Full-time Faculty (with tenure or tenure-track) Recruit Information – Historical Linguistics (due NLT March 18, 2027, 11:59 p.m. JST)",
+      "url": "https://www.waseda.jp/fire/sils/en/recruitment/",
+      "date": "2026-12-14",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Supporting Lifelong Learning Through Student Jobs at Waseda",
+      "url": "https://www.waseda.jp/inst/weekly/news/2026/11/27/149161/?lng=en",
+      "date": "2026-12-14",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "South Korean Ambassador to Japan visits Waseda",
+      "url": "https://www.waseda.jp/top/en/news/90417",
+      "date": "2026-12-14",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Notice Regarding the Temporary Suspension of the Certificate Issuance Service",
+      "url": "https://www.waseda.jp/top/en/news/90442",
+      "date": "2026-12-11",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "What We Talk About When We Talk About Craftsmanship",
+      "url": "https://www.waseda.jp/top/en/news/90392",
+      "date": "2026-12-11",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Statement on the Outcome of the Review for Universities for International Research Excellence",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00071.html",
+      "date": "2026-12-10",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
     {
       "org": "Yenching Academy",
       "title": "My China Story | May Huang",
       "date": "2026-12-09",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5863.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5863.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "ZJU researchers solve decades-old mystery of how calcium enters lysosomes",
+      "url": "https://www.zju.edu.cn/english/2026/1207/c75270a3235288/page.psp",
+      "date": "2026-12-07",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Tiny diamonds could help next-generation solar cells last longer",
+      "url": "https://www.zju.edu.cn/english/2026/1207/c75270a3235277/page.psp",
+      "date": "2026-12-07",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars Announces Three New Board Members",
       "date": "2026-12-04",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman_scholars_announces_three_new_board_members/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman_scholars_announces_three_new_board_members/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Yenching Academy",
       "title": "Piano Night | Yves Henry Plays Chopin at Yenching Academy Again",
       "date": "2026-12-01",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5853.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5853.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Li Xiaoming wins 2026 Wu Jieping Medical Innovation Award",
+      "url": "https://www.zju.edu.cn/english/2026/1127/c75270a3232193/page.psp",
+      "date": "2026-11-27",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Kyoto University",
+      "country": "JP",
+      "title": "画像 2026 second semester Partner Universities Square features 11 universities",
+      "url": "https://www.kyoto-u.ac.jp/en/news/2026-11-25",
+      "date": "2026-11-25",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "Application Timeline for Graduate Scholarship Programs",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1124/c95472a3230496/page.htm",
+      "date": "2026-11-24",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Yenching Academy",
       "title": "WEF Founder Klaus Schwab Visits Yenching Academy",
       "date": "2026-11-23",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5793.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5793.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Yenching Academy",
       "title": "Qin Ling | From Ancient City to Village: How Liangzhu Civilization Worked",
       "date": "2026-11-23",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5783.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5783.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Yenching Academy",
       "title": "Otorbaev and The Transformation of Central Asia",
       "date": "2026-11-23",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5773.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5773.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Yenching Academy",
       "title": "Dong Qiang | “A Stolen Glance at the Green Hills”: Zhu Xi Studies and Global Governance",
       "date": "2026-11-10",
-      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5763.htm"
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5763.htm",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Peking University",
       "title": "Notice on Application for 2026 Peking University International Students Academic Award",
       "date": "2026-11-09",
-      "url": "https://www.isd.pku.edu.cn/en/detail.php?id=873"
+      "url": "https://www.isd.pku.edu.cn/en/detail.php?id=873",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Fudan International",
+      "country": "CN",
+      "title": "Fudan University 2027 International Admissions Info Sessions Schedule",
+      "url": "https://iso.fudan.edu.cn/isoenglish/40/41/c16215a802881/page.htm",
+      "date": "2026-11-09",
+      "discovered": "2026-12-17T15:12:27.940Z"
     },
     {
       "org": "Peking University",
       "title": "Information on applying for the Chinese Government Scholarship Bilateral Program (Type A)",
       "date": "2026-11-07",
-      "url": "https://www.isd.pku.edu.cn/en/detail.php?id=872"
+      "url": "https://www.isd.pku.edu.cn/en/detail.php?id=872",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Study in Japan",
+      "country": "JP",
+      "title": "「Career Meet Up」 Event（JETRO）",
+      "url": "https://www.studyinjapan.go.jp/en/news/2610271400.html",
+      "date": "2026-10-27",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Study in Japan",
+      "country": "JP",
+      "title": "MITSUI & CO. SCHOLARSHIP PROGRAM FOR INDIA in 2027",
+      "url": "https://www.studyinjapan.go.jp/en/news/2610161600.html",
+      "date": "2026-10-16",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Professor Yuko Fujigaki named UTokyo president-elect",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00067.html",
+      "date": "2026-09-28",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Fudan International",
+      "country": "CN",
+      "title": "Registration and Visa Schedule for Fall Semester 2026",
+      "url": "https://iso.fudan.edu.cn/isoenglish/0a/09/c16215a789001/page.htm",
+      "date": "2026-08-29",
+      "discovered": "2026-12-17T15:12:27.940Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Application Tips from the Selection Committee",
       "date": "2026-08-26",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/application-tips-from-the-admissions-team/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/application-tips-from-the-admissions-team/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "Notice for New International Students Registration 2026 Autumn Semester （Non-degree Chinese Language and Culture Program）",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/0819/c95472a3225527/page.htm",
+      "date": "2026-08-19",
+      "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Fudan International",
+      "country": "CN",
+      "title": "Autumn 2026 Online Room Reservation for International Student Dormitory on Handan Campus",
+      "url": "https://iso.fudan.edu.cn/isoenglish/ff/ac/c16215a786348/page.htm",
+      "date": "2026-07-17",
+      "discovered": "2026-12-17T15:12:27.940Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars Honors the Class of 2025-26",
       "date": "2026-06-28",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-honors-the-class-of-2025-26/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-honors-the-class-of-2025-26/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars 10-Year Global Alumni Reunion",
       "date": "2026-06-15",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-10-year-global-alumni-reunion/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-10-year-global-alumni-reunion/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars Featured in Fortune: Building a Legacy in China and Beyond",
       "date": "2026-06-11",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-building-a-legacy-in-china-and-beyond/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-building-a-legacy-in-china-and-beyond/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars Announces its Eleventh Cohort, the Class of 2026-2027: 150 Incoming Scholars from 40 Countries to Join Prestigious Network of 1,500+ Global Leaders; Record-high Applications Indicate Sustained Interest in Studying in China",
       "date": "2026-01-15",
-      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-announces-its-eleventh-cohort-the-class-of-2026-2027/"
+      "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-announces-its-eleventh-cohort-the-class-of-2026-2027/",
+      "country": "CN",
+      "discovered": "2026-12-17T15:07:03.655Z"
     }
   ]
 }

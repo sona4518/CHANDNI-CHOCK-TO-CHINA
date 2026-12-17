@@ -13,7 +13,7 @@
     <script defer src="cloud.bundle.js"></script>
     <script defer src="app.js"></script>
     <script defer src="studio.js"></script>
-  </head>
+  <link rel="apple-touch-icon" href="cctc-192.png"><link rel="stylesheet" href="journey.css"><script defer src="atlas.js"></script><script defer src="journey.js"></script></head>
   <body>
     <header>
       <div class="wrap bar">
@@ -33,7 +33,7 @@
       </div>
     </header>
     <main class="wrap">
-      <section class="hero">
+      <div id="salute" hidden></div><section class="hero">
         <div id="petals" aria-hidden="true"></div>
         <small>CHANDNI CHOWK TO CHINA (CCTC)</small>
         <h1 id="welcome">Find your path to China.</h1>
@@ -46,7 +46,7 @@
         />
         <div id="times"><span id="beijing"></span><span id="here"></span></div>
       </section>
-      <div id="dock" role="group" aria-label="Study tools"></div>
+      <section id="routes" aria-label="Student centre"></section><div id="dock" role="group" aria-label="Study tools"></div>
       <div id="reminder" role="status" hidden></div>
       <div id="message" role="status"></div>
       <div class="layout">
@@ -108,7 +108,7 @@
         <label
           >Institution<input required minlength="2" maxlength="120" name="org"
         /></label>
-        <label>Category<select name="cat"></select></label>
+        <label>Destination<select name="country"><option value="CN">China</option><option value="JP">Japan</option></select></label><label>Category<select name="cat"></select></label>
         <label
           >Official source<input
             name="url"
@@ -117,7 +117,7 @@
             pattern="https://.+"
             placeholder="https://"
         /></label>
-        <label>Deadline in Beijing<input name="deadline" type="date" /></label>
+        <label>Deadline in destination time<input name="deadline" type="date" /></label>
         <label
           >Eligibility, funding and steps<textarea
             name="description"
@@ -161,7 +161,7 @@
         ><button id="switch" type="button">Create account</button>
       </form>
       <button id="forgot" hidden>Forgot password?</button>
-      <button id="logout" class="solid">Sign out</button>
+      <button id="profileEdit" hidden>My profile</button><button id="logout" class="solid">Sign out</button>
       <p role="alert" id="error"></p>
     </dialog>
     <dialog id="detail">

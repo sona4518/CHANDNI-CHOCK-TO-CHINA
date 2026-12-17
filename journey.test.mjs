@@ -1,0 +1,112 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+const url = process.argv[2] || "http://127.0.0.1:4187/";
+const server = process.argv[2]
+  ? null
+  : spawn(process.execPath, ["server.mjs"], {
+      env: { ...process.env, RADAR_DB: ":memory:" },
+    });
+let b;
+try {
+  if (server) await new Promise((r) => server.stdout.once("data", r));
+  b = await chromium.launch({ channel: "msedge" });
+  const page = await b.newPage({ viewport: { width: 375, height: 820 } });
+  page.setDefaultTimeout(6500);
+  const errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.log(e.message);
+  });
+  const click = (t) =>
+    page.getByRole("button", { name: t, exact: true }).first().click();
+  const close = () => page.locator("#journey .close").click();
+  await page.goto(url);
+  await page.waitForSelector(".news");
+  await page.locator(".country").click();
+  await page.getByText("MEXT Scholarships", { exact: true }).first().waitFor();
+  assert.equal(
+    await page
+      .locator("#cards")
+      .innerText()
+      .then((t) => t.includes("UCAS")),
+    false,
+  );
+  assert.match(await page.innerText("#news"), /Japan|Tokyo|Waseda|Kyoto/);
+  await page.screenshot({ path: "qa/japan.png" });
+  for (const size of [320, 375, 768, 1280]) {
+    await page.setViewportSize({ width: size, height: 820 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "overflow " + size,
+    );
+  }
+  await click("Japanese");
+  await click("Next card →");
+  await close();
+  await click("Atlas");
+  await click("● Kyoto");
+  await close();
+  await page.locator(".country").click();
+  await click("Hide");
+  assert.equal(await page.locator(".country").count(), 0);
+  await page.click("#tool4");
+  await page.getByLabel("Show Japan switch").check();
+  await page.getByLabel("Surface").selectOption("Liquid crystal");
+  await page.getByLabel("Colour theme").selectOption("Sepia");
+  await click("Replay opening");
+  await page.locator(".film button").first().click(); await click("Skip →");
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+  );
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#cards article");
+  await click("Mandarin");
+  await close();
+  await page.context().setOffline(false);
+  console.log("Offline, themes, tour entry, Japan, Atlas, phone passed");
+  if (server) {
+    const p = await b.newPage();
+    p.setDefaultTimeout(5000);
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.route("**/cloud.bundle.js", (r) =>
+      r.fulfill({
+        contentType: "application/javascript",
+        body: `
+let profile=null,rows=[]
+window.cloudAccount=async()=>({uid:'demo',name:'demo@example.org',editor:true,records:{}})
+window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {data:profile}},upsert(x){profile=x;return this},single(){return {data:profile}},eq(){return this},order(){return {data:rows}},insert(x){rows.push(x);return {data:null}}}}}`,
+      }),
+    );
+    await p.goto(url);
+    await p.getByText("Make this space yours").waitFor();
+    await p.keyboard.press("Escape");
+    assert(await p.isVisible("#journey"));
+    await p.getByText("Save profile").click();
+    await p.waitForSelector(".warn:not(:empty)");
+    await p.locator("input[type=file]").setInputFiles("cctc-120.png");
+    await p.waitForSelector("#journey img");
+    await p.getByText("Save profile").click();
+    await p.getByText("A note from the creator →").click();
+    await p.getByText("Show me around →").click();
+    for (let i = 0; i < 4; i++)
+      await p.getByText("Next →", { exact: true }).click();
+    await p.getByText("Enter CCTC").click();
+    await p.locator("#journey .solid").click();
+    assert.match(await p.innerText("#salute"), /Shubham Kumar/);
+    await p.getByText("Planner", { exact: true }).click();
+    await p
+      .getByPlaceholder("e.g. Request a reference")
+      .fill("Request transcript");
+    await p.getByText("Add to planner").click();
+    await p.getByText(/Request transcript ·/).waitFor();
+    console.log("Mock account photo, greeting, note, tour and planner passed");
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await b?.close();
+  server?.kill();
+}

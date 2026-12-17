@@ -104,7 +104,12 @@
     document
       .querySelectorAll("nav button")
       .forEach((b, i) => (b.textContent = tr(6 + i, b.dataset.tab)));
-    $("welcome").textContent = tr(9, "Find your path to China.");
+    $("welcome").textContent =
+      place === "JP"
+        ? { हिन्दी: "जापान में पढ़ाई की राह", 中文: "开启你的日本求学之旅" }[
+            settings.lang
+          ] || "Find your path to Japan."
+        : tr(9, "Find your path to China.");
     $("intro").textContent = tr(
       10,
       "Scholarships, admissions and academic exchanges",
@@ -220,14 +225,14 @@
       [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//China Radar//EN",
+        "PRODID:-//CCTC//EN",
         "BEGIN:VEVENT",
         "UID:" + x.id + "@china-radar",
         "DTSTAMP:" +
           new Date().toISOString().replace(/[-:]/g, "").split(".")[0] +
           "Z",
         "DTSTART;VALUE=DATE:" + x.date.replaceAll("-", ""),
-        "SUMMARY:" + escape(x.title + " · deadline (Beijing date)"),
+        "SUMMARY:" + escape(x.title + " · deadline (local deadline date)"),
         "URL:" + x.url,
         "BEGIN:VALARM",
         "TRIGGER:-P2D",
@@ -261,7 +266,7 @@
     if (x.date) links.append(btn("Add to calendar", () => calendar(x)));
     $("body").append(links);
   };
-  const all = () => [...posts.filter((x) => x.published), ...listings];
+  const all = guides;
   function dashboard() {
     const items = all().filter((x) => account.records?.[x.id]);
     const active = items.filter((x) =>
@@ -316,7 +321,7 @@
         el(
           "small",
           fmt(x.date) +
-            " · Beijing · " +
+            " · local deadline · " +
             (days ? days + " days left" : "Today"),
         ),
         el("strong", x.title + " · " + x.org),
@@ -354,7 +359,10 @@
         "Saved on this device. Check each university’s requirements.",
       ),
     );
-    const key = "tasks-" + (account.uid || account.name || "guest"),
+    const key =
+        (place === "JP" ? "JP:" : "") +
+        "tasks-" +
+        (account.uid || account.name || "guest"),
       tasks = read(key, []);
     for (const t of [
       "Confirm eligibility",
@@ -518,12 +526,13 @@
     o.stop(t + duration + 0.02);
   }
   const scores = {
+    "Fuji · Floating lanterns": [0, 5, 7, 8, 12, 17, 12, 8, 7, 5, 3, 0],
     "Yue · Moon garden": [0, 7, 12, 14, 16, 14, 7, 4, 2, 7, 9, 4],
     "Raga · First light": [0, 7, 0, 12, 16, 17, 19, 23, 19, 17, 16, 12],
     "Bridge · Dusk": [0, 4, 7, 9, 14, 12, 7, 4, 7, 16, 14, 9],
   };
   function play() {
-    const name = settings.score || Object.keys(scores)[0],
+    const name = settings.score || Object.keys(scores)[place === "JP" ? 0 : 1],
       sequence = scores[name];
     const f = 196 * 2 ** (sequence[step % sequence.length] / 12);
     if (step % 4 === 0) tone(98, 4, 0.19);
@@ -568,7 +577,7 @@
       select(
         "Soundscape",
         Object.keys(scores),
-        settings.score || Object.keys(scores)[0],
+        settings.score || Object.keys(scores)[place === "JP" ? 0 : 1],
         (v) => {
           step = 0;
           settings.score = v;
@@ -591,7 +600,7 @@
     );
     if (window.Notification?.permission === "granted" && settings.notify)
       try {
-        new Notification("China Radar", { body: label });
+        new Notification("CCTC", { body: label });
       } catch {}
   }
   function focus() {
@@ -680,7 +689,9 @@
           timeZone: zone,
         });
     $("beijing").textContent =
-      tr(12, "Beijing") + "  ·  " + format("Asia/Shanghai");
+      (place === "JP" ? "Tokyo" : tr(12, "Beijing")) +
+      "  ·  " +
+      format(place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai");
     $("here").textContent = tr(13, "Local") + "  ·  " + format();
     if (timerEnd && timerEnd <= Date.now()) {
       timerEnd = 0;
@@ -723,7 +734,22 @@
       ),
       select(
         "Colour theme",
-        ["Jade", "Sakura", "Indigo", "Night", "Contrast"],
+        [
+          "Jade",
+          "Sakura",
+          "Indigo",
+          "Night",
+          "Contrast",
+          "Light",
+          "Dark",
+          "Sepia",
+          "Daylight",
+          "Sunlight",
+          "Lite",
+          "Porcelain",
+          "Vermilion",
+          "Midnight",
+        ],
         settings.theme,
         change("theme"),
       ),
@@ -737,6 +763,7 @@
         change("motion")(!settings.motion),
       ),
     );
+    window.addJourneySettings?.(panel);
     if ("Notification" in window)
       panel.append(
         btn(
@@ -758,19 +785,25 @@
       ),
     );
   }
-  let lastFeed = null;
+  let lastFeed = null,
+    lastPlace = place;
   window.addEventListener("radar-render", () => {
+    if (lastPlace !== place) {
+      lastFeed = null;
+      lastPlace = place;
+    }
     if (!feed.items.length) return;
     const ids = new Set(feed.items.map((x) => x.url));
     if (
       lastFeed &&
+      !window.pushActive &&
       settings.notify &&
       window.Notification?.permission === "granted"
     ) {
       const added = feed.items.filter((x) => !lastFeed.has(x.url));
       if (added.length)
         try {
-          new Notification("China Radar · " + added.length + " new", {
+          new Notification("CCTC · " + added.length + " new", {
             body: added[0].title,
           });
         } catch {}
@@ -785,7 +818,7 @@
       ],
       [
         "Where are my reminders?",
-        "Shortlist a programme or mark it Applying. Alerts include deadlines within 14 days. Dates follow Beijing time.",
+        "Shortlist a programme or mark it Applying for a 14-day alert. Check the institution’s time zone. Use Planner to schedule device reminders.",
       ],
       [
         "What is a guide?",
@@ -943,6 +976,7 @@
       render();
     });
   }
+  window.studioUI = { settings, tick, open, apply };
   apply();
   tick();
   setInterval(tick, 1000);

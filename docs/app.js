@@ -131,10 +131,15 @@ let account = {},
   tab = "Explore",
   filter = "All",
   signup = false;
+let place = "CN",
+  rawFeed = { items: [], checks: {} };
+const inPlace = (x) => (x.country || "CN") === place;
+const guides = () =>
+  [...posts.filter((x) => x.published), ...listings].filter(inPlace);
 const today = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(
-    new Date(),
-  );
+  new Intl.DateTimeFormat("sv-SE", {
+    timeZone: place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai",
+  }).format(new Date());
 const fmt = (d) =>
   new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {
     timeZone: "UTC",
@@ -238,7 +243,7 @@ function render() {
     );
     return;
   }
-  const results = [...posts.filter((x) => x.published), ...listings];
+  const results = guides();
   if ($("order").selectedIndex === 1)
     results.sort((a, b) =>
       (a.date && a.date >= today() ? a.date : "9999").localeCompare(
@@ -265,7 +270,9 @@ function render() {
       top = el("div", "", "row"),
       bottom = el("div", "", "actions");
     const date = x.date
-      ? (status === "Closed" ? "Closed " : "Due ") + fmt(x.date) + " · Beijing"
+      ? (status === "Closed" ? "Closed " : "Due ") +
+        fmt(x.date) +
+        (place === "JP" ? " · Tokyo" : " · Beijing")
       : "Guide · Check dates";
     top.append(el("span", x.cat, "tag"), el("small", date));
     card.append(
@@ -286,6 +293,7 @@ function render() {
           link("Official source", x.url),
         );
         window.radarExtras?.(x);
+        window.planFrom?.(x);
         $("detail").showModal();
       }),
     );
@@ -389,6 +397,7 @@ $("form").onsubmit = async (e) => {
 };
 $("logout").onclick = async () => {
   try {
+    await window.stopDelivery?.();
     account = await request("logout");
     $("auth").close();
     navigate("Explore");
@@ -406,20 +415,18 @@ $("q").oninput = render;
 $("category").onchange = render;
 async function refresh() {
   try {
-    const r = await fetch(
+    let r = await fetch(
       location.hostname === "sona4518.github.io"
         ? "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json"
         : "updates.json",
       { cache: "no-store" },
     ).catch(() => fetch("updates.json"));
+    if (!r.ok) r = await fetch("updates.json");
     if (!r.ok) throw Error();
     const data = await r.json();
-    data.items = data.items.filter((i) =>
-      /^https:\/\/(?:www\.(?:isd\.pku\.edu\.cn|schwarzmanscholars\.org)|yenchingacademy\.pku\.edu\.cn)\//.test(
-        i.url,
-      ),
-    );
-    feed = data;
+    rawFeed = data;
+    window.filterCountry?.();
+    if (!window.filterCountry) feed = { items: [], checks: {} };
     render();
   } catch {
     $("checks").textContent =
@@ -462,7 +469,7 @@ async function loadPosts() {
   }
 }
 function alerts() {
-  const deadlines = [...listings, ...posts.filter((x) => x.published)].filter(
+  const deadlines = guides().filter(
     (x) =>
       ["Shortlisted", "Applying"].includes(account.records?.[x.id]) &&
       x.date &&
@@ -476,6 +483,7 @@ function alerts() {
       key: x.id + x.date,
     })),
     ...posts
+      .filter(inPlace)
       .filter((x) => x.published)
       .map((x) => ({
         ...x,
@@ -511,7 +519,9 @@ function renderAlerts() {
       btn(
         "Mark all as read",
         async () => {
-          const keys = items.map((x) => x.key);
+          const keys = [...new Set([...ids, ...items.map((x) => x.key)])].slice(
+            -400,
+          );
           try {
             if (account.name) {
               if (window.radarStore) await window.radarStore.read(keys);
@@ -546,6 +556,7 @@ function populate(x) {
   editing = x.id || null;
   for (const field of form.elements)
     if (field.name) field.value = x[field.name] || "";
+  form.elements.country.value = x.country || "CN";
   if (!x.cat) form.elements.cat.selectedIndex = 0;
   form.elements.title.focus();
   $("result").textContent = "";
@@ -567,6 +578,7 @@ function manage() {
           try {
             await window.radarStore.publish({
               id: x.id,
+              country: x.country,
               title: x.title,
               org: x.org,
               cat: x.cat,

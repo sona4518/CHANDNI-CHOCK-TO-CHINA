@@ -1,0 +1,598 @@
+body[data-theme="Sepia"] {
+  --paper: #ece0c6;
+  --surface: #fff6de;
+  --ink: #442b1b;
+  --primary: #77412b;
+  --muted: #755438;
+  --tint: #ebdbbc;
+  --edge: #d5bd95;
+}
+body[data-theme="Light"],
+body[data-theme="Lite"] {
+  --paper: white;
+  --surface: white;
+  --ink: #152835;
+  --primary: #184969;
+}
+body[data-theme="Daylight"] {
+  --paper: #def2f6;
+  --surface: #f6ffff;
+  --primary: #155870;
+  --tint: #d1eaf1;
+}
+body[data-theme="Sunlight"] {
+  --paper: #ffedbc;
+  --surface: #fffbee;
+  --primary: #874511;
+  --edge: #ead699;
+  --tint: #ffe8a9;
+}
+body[data-theme="Porcelain"] {
+  --paper: #e5ecf9;
+  --surface: #fafcff;
+  --ink: #122e6a;
+  --primary: #244290;
+  --tint: #dce4fb;
+}
+body[data-theme="Vermilion"] {
+  --paper: #f9e5dc;
+  --surface: #fffbf5;
+  --ink: #561d18;
+  --primary: #962718;
+  --tint: #f8dbcd;
+  --edge: #e6b9a2;
+}
+body:is([data-theme="Dark"], [data-theme="Midnight"]) {
+  color-scheme: dark;
+  --paper: #121516;
+  --surface: #202526;
+  --primary: #28645c;
+  --ink: #fff6e5;
+  --tint: #344842;
+  --muted: #bdd2c9;
+  --accent: #ffc290;
+  --edge: #425050;
+  --glow: #51281f;
+}
+body[data-theme="Midnight"] {
+  --paper: #0c1024;
+  --surface: #171f40;
+  --primary: #574595;
+  --tint: #302a59;
+  --edge: #404571;
+}
+body:not([data-theme="Contrast"], [data-theme="Lite"]):is(
+    [data-finish="Glass"],
+    [data-finish="Liquid crystal"]
+  ) {
+  background:
+    radial-gradient(
+      circle at 82% 30%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 45%
+    ),
+    linear-gradient(135deg, var(--paper), var(--tint));
+  background-attachment: fixed;
+}
+body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
+    [data-theme="Contrast"],
+    [data-theme="Lite"]
+  )
+  :is(header, article, aside, #dock, #routes) {
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    0 12px 24px #151e3410;
+}
+[data-finish="Liquid crystal"] :is(article, aside, #routes, #dock) {
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--edge));
+}
+[data-finish="Ink"] :is(h2, h3, .hero h1) {
+  font-family: Georgia, serif;
+}
+[data-finish="Ink"] .hero:before {
+  filter: grayscale(0.84);
+}
+[data-place="JP"] .hero:before {
+  background:
+    linear-gradient(90deg, #07152bea, transparent 82%),
+    url(fuji.png) center 55% / cover;
+}
+[data-place="JP"]:is([data-theme="Jade"], [data-theme="Light"]) {
+  --primary: #8a2b49;
+  --accent: #95213f;
+  --tint: #f9e4e5;
+  --paper: #f7f1f1;
+}
+.hero:before {
+  translate: var(--shift, 0) 0;
+  inset: -10px;
+  transition: translate 0.6s;
+}
+[data-light="dusk"] .hero:after,
+[data-light="dawn"] .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #10193e80, transparent);
+  pointer-events: none;
+}
+[data-light="dawn"] .hero:after {
+  background: linear-gradient(0deg, #9b402135, transparent);
+}
+[data-theme="Lite"] .hero:before {
+  background: #123f45;
+}
+[data-theme="Lite"] #petals {
+  display: none;
+}
+#routes,
+#salute,
+.tripRow,
+.tripCheck {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#routes {
+  padding: 9px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  justify-content: space-between;
+}
+#routes button {
+  font-size: 14px;
+  min-height: 42px;
+}
+#routes .country {
+  flex: 1 1 190px;
+  max-width: 310px;
+  background: linear-gradient(120deg, #76243a, #ad3c4d);
+  color: white;
+  letter-spacing: 0.2px;
+  font-size: 16px;
+  font-weight: 650;
+}
+[data-place="JP"] #routes .country {
+  background: linear-gradient(120deg, #0c5149, #15363e);
+}
+#routes .hideRoute {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px;
+}
+#salute:not([hidden]) {
+  margin: 14px 0 -8px;
+  gap: 14px;
+}
+#salute[hidden] {
+  display: none;
+}
+#salute strong {
+  flex: 1;
+  font:
+    clamp(19px, 2.3vw, 30px) Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.portrait {
+  width: 86px;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--edge);
+}
+#salute img {
+  width: 48px;
+  height: 48px;
+}
+.journey {
+  width: min(570px, 94vw);
+  max-height: 88dvh;
+  padding: clamp(16px, 4vw, 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.journey h2 {
+  font:
+    30px Georgia,
+    serif;
+  margin: 12px 0;
+}
+.journey .kicker {
+  color: var(--accent);
+  letter-spacing: 3px;
+}
+.journey button:not(.close),
+.journey a {
+  min-height: 42px;
+  margin: 4px 0;
+}
+.journey button:not(.solid, .close) {
+  background: var(--tint);
+  color: var(--ink);
+}
+.journey input:not([type="checkbox"]),
+.journey select,
+.journey textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+  min-width: 0;
+}
+.tripRow > * {
+  min-width: 0;
+}
+.tripRow label,
+.tripRow span {
+  flex: 1 1 110px;
+}
+.tripCheck {
+  margin: 10px 0;
+}
+.tripCheck input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+.warn {
+  color: var(--accent);
+}
+.day {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.deck {
+  text-align: center;
+  padding: 22px 8px;
+  background: var(--paper);
+  border-radius: 20px;
+  margin: 18px 0;
+}
+.deck .tripRow {
+  justify-content: center;
+}
+.glyph {
+  font-size: clamp(32px, 7vw, 58px);
+  display: block;
+  margin-top: 20px;
+}
+.atlas {
+  height: 300px;
+  border-radius: 18px;
+  background:
+    linear-gradient(#113742ae, #082a3aea),
+    url(jade.png) center/cover;
+  position: relative;
+  overflow: hidden;
+}
+[data-place="JP"] .atlas {
+  background:
+    linear-gradient(#12244782, #082a3ade),
+    url(fuji.png) center/cover;
+}
+.journey .atlas button:not(.solid) {
+  position: absolute;
+  translate: -50% 50%;
+  font-size: 12px;
+  padding: 6px;
+  white-space: nowrap;
+  background: #fff3d7;
+  color: #511c16;
+}
+.film {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(#00172390, #031827dc),
+    url(jade.png) center/cover;
+  color: #fff7df;
+  perspective: 800px;
+}
+.film .moon {
+  position: absolute;
+  width: min(66vw, 53vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 20%, #ffcd83, #b3391fba 74%);
+  box-shadow: 0 0 90px #ffc77565;
+  mix-blend-mode: screen;
+  animation: rise 5s both;
+}
+.film small {
+  position: absolute;
+  top: 14%;
+  color: white;
+  letter-spacing: 0.34em;
+}
+.filmTitle {
+  width: 95%;
+  display: grid;
+  text-align: center;
+  font:
+    clamp(38px, 7vw, 105px) / 1.08 Georgia,
+    serif;
+  text-shadow: 0 4px 18px #061a27;
+}
+.filmTitle span {
+  grid-area: 1/1;
+  animation: reveal 5s both;
+}
+.filmTitle span + span {
+  animation-name: brush;
+  align-self: center;
+}
+.film .tripRow {
+  position: absolute;
+  bottom: 9%;
+}
+.film button {
+  background: #092837dc;
+  color: white;
+  border: 1px solid #ffffff70;
+}
+@keyframes rise {
+  from {
+    translate: 0 55%;
+    opacity: 0;
+  }
+  to {
+    translate: 0 -10%;
+    opacity: 0.72;
+  }
+}
+@keyframes reveal {
+  0% {
+    opacity: 0;
+    transform: translateZ(-180px);
+  }
+  22%,
+  39% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    transform: translateZ(80px);
+  }
+}
+@keyframes brush {
+  0%,
+  43% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  68%,
+  94% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 700px) {
+  #routes {
+    justify-content: center;
+    gap: 3px;
+  }
+  #routes button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  #routes .country {
+    flex-basis: 75%;
+  }
+  .hero:before {
+    background-position: 64% center;
+  }
+  .hero {
+    padding: 27px 18px;
+  }
+  .hero h1 {
+    max-width: 82%;
+  }
+  .hero p {
+    max-width: 78%;
+  }
+  .hero:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #08253755;
+  }
+  .journey input {
+    font-size: 16px;
+  }
+}
+[data-theme="Lite"] *,
+[data-motion="false"] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .filmTitle span + span {
+    display: none;
+  }
+}
+
+@media (max-width: 730px) {
+  .hero {
+    padding: 140px 18px 18px;
+  }
+  .hero h1,
+  .hero p {
+    max-width: 100%;
+  }
+  [data-place="JP"] .hero:before {
+    background:
+      linear-gradient(0deg, #0d2f37 3%, transparent 70%),
+      url(fuji.png) 84% center/cover;
+  }
+  .hero input {
+    font-size: 16px;
+  }
+}
+.journey .atlas button {
+  padding: 4px !important;
+}
+.journey .atlas {
+  margin: 0 0 12px;
+}
+.journey .atlas button:first-child {
+  max-width: 24%;
+}
+.journey .atlas button:last-child {
+  max-width: 24%;
+}
+
+#skyCaption {
+  color: white;
+  text-decoration: underline;
+}
+[data-sky="rain"] .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    112deg,
+    transparent 0 32px,
+    #eeffff20 33px,
+    transparent 34px 68px
+  );
+  animation: rain 2.5s linear infinite;
+}
+@keyframes rain {
+  to {
+    background-position: 0 180px;
+  }
+}
+[data-sky="cloud"] .hero:before {
+  filter: saturate(0.6);
+}
+[data-motion="false"] .hero:after {
+  animation: none;
+}
+.journey .atlas button:not(.solid) {
+  padding: 4px;
+  max-width: none;
+  min-height: 35px;
+}
+#journey .tripRow {
+  row-gap: 8px;
+}
+.hero small {
+  line-height: 1.5;
+}
+.journey .warn:empty {
+  display: none;
+}
+.brand img {
+  border-radius: 9px;
+}
+
+.tourSample {
+  display: grid;
+  text-align: center;
+  padding: 22px;
+  color: white;
+  background:
+    linear-gradient(#001a29b0, #031822ce),
+    url(jade.png) center/cover;
+  border-radius: 18px;
+}
+.tourSample strong {
+  font:
+    56px Georgia,
+    serif;
+  color: #ffe0a9;
+}
+.tourSample span {
+  margin-top: 8px;
+}
+[data-place="JP"] .tourSample {
+  background:
+    linear-gradient(#1914349a, #181632cf),
+    url(fuji.png) center/cover;
+}
+#salute button {
+  font-size: 13px;
+}
+#routes button:not(.country):hover {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.journey article {
+  margin: 10px 0;
+}
+.journey .day {
+  text-align: left;
+}
+.journey .deck button {
+  border-radius: 20px;
+}
+.journey .glyph {
+  line-height: 1.25;
+}
+#routes button:focus-visible {
+  outline-offset: 0;
+}
+@media (max-width: 730px) {
+  #salute {
+    gap: 6px;
+  }
+  #salute strong {
+    min-width: 66%;
+    font-size: 19px;
+  }
+  #salute button {
+    padding: 5px 8px;
+  }
+  #routes .country {
+    max-width: 100%;
+  }
+}
+[data-motion="false"] .filmTitle span + span,
+[data-theme="Lite"] .filmTitle span + span {
+  display: none;
+}
+.journey summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 14px 0;
+}
+.hero input::placeholder {
+  color: #536665;
+}
+.journey .portrait {
+  object-fit: cover;
+}
+@media (max-width: 520px) {
+  .journey .tripRow label {
+    flex-basis: 100%;
+  }
+  #routes button:not(.country, .hideRoute) {
+    flex: auto;
+  }
+}

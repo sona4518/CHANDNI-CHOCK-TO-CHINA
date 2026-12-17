@@ -42,8 +42,22 @@ createServer(async (req, res) => {
       if (
         ![
           "index.html",
+          "journey.js",
+          "journey.css",
+          "fuji.png",
+          "sw.js",
+          "atlas.js",
+          "privacy.html",
+          "terms.html",
+          "cctc-120.png",
+          "cctc-192.png",
+          "cctc-512.png",
           "style.css",
-          "studio.js","studio.css","jade.png","manifest.webmanifest","seal.svg",
+          "studio.js",
+          "studio.css",
+          "jade.png",
+          "manifest.webmanifest",
+          "seal.svg",
           "app.js",
           "config.js",
           "cloud.bundle.js",
@@ -60,7 +74,8 @@ createServer(async (req, res) => {
           js: "text/javascript",
           json: "application/json",
           svg: "image/svg+xml",
-          png:"image/png",webmanifest:"application/manifest+json",
+          png: "image/png",
+          webmanifest: "application/manifest+json",
         }[file.split(".").pop()] + "; charset=utf-8",
       );
       return res.end(readFileSync(file));

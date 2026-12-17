@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 if (window.radarConfig) {
   const { url, key } = window.radarConfig,
-    client = createClient(url, key);
+    client = createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true },
+    });
+  window.cctcDB = client;
   function check(result) {
     if (result.error) throw result.error;
     return result.data;
@@ -131,6 +134,7 @@ if (window.radarConfig) {
       editor: check(role) === true,
       seen: check(receipt)?.seen || [],
       uid: user.id,
+      display: user.user_metadata?.full_name,
       name: user.email,
       records: Object.fromEntries(rows.map((x) => [x.opportunity, x.stage])),
     };

@@ -66,6 +66,7 @@ async function readSource(org, url, selector, heading, date) {
   if (!found) throw Error(org + " layout changed");
   checks[org] = now.toISOString();
 }
+import { sources, extra } from "./sources.mjs";
 const results = await Promise.allSettled([
   scan(
     "Yenching Academy",
@@ -88,26 +89,46 @@ const results = await Promise.allSettled([
     "h5, h4, h3",
     '[class*="published"]',
   ),
+  ...sources.map((x) => extra(x, items, checks)),
 ]);
-for (const [i,r] of results.entries()) if (r.status === "rejected") {
-  console.error("::warning::Unable to refresh "+["Yenching Academy","Peking University","Schwarzman Scholars"][i]);
-  console.error(r.reason);
-}
+const names = [
+  "Yenching Academy",
+  "Peking University",
+  "Schwarzman Scholars",
+  ...sources.map((x) => x[0]),
+];
+for (const [i, r] of results.entries())
+  if (r.status === "rejected") {
+    console.error("::warning::Unable to refresh " + names[i]);
+    console.error(r.reason);
+  }
 if (results.every((r) => r.status === "rejected"))
   throw Error("All sources failed");
 const seen = new Set();
 const data = {
   checks,
+  failed: names.filter((_, i) => results[i].status === "rejected"),
   items: [...items.values()]
     .filter((i) => now - Date.parse(i.date) <= 365 * day)
     .sort((a, b) => b.date.localeCompare(a.date))
     .filter((i) => {
-      const k = i.title.toLowerCase();
+      const k =
+        (i.country || "CN") +
+        i.title
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]/gu, "");
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
     })
-    .slice(0, 80),
+    .slice(0, 180)
+    .map((x) => ({
+      ...x,
+      country: x.country || "CN",
+      discovered:
+        old.items.find((o) => o.url === x.url)?.discovered || now.toISOString(),
+    })),
 };
 fs.writeFileSync("updates.json", JSON.stringify(data, null, 2) + "\n");
 console.log(checks, data.items.length);

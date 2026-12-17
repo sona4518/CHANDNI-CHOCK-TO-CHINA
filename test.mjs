@@ -9,7 +9,7 @@ let browser;
 try {
   await new Promise((resolve) => server.stdout.once("data", resolve));
   browser = await chromium.launch({ channel: "msedge" });
-  const page = await browser.newPage();
+  const page = await browser.newPage({serviceWorkers:'block'});
   // Keep local SQLite tests isolated from the live project.
   await page.route("**/config.js", route => route.fulfill({
     contentType: "application/javascript", body: "window.radarConfig = null;"
