@@ -5,39 +5,59 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>China Opportunities Radar | Chandni Chock to China</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="icon" href="seal.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#123b3c" />
     <script defer src="config.js"></script>
     <script defer src="cloud.bundle.js"></script>
     <script defer src="app.js"></script>
+    <script defer src="studio.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
-        <b class="brand"><i>中</i> China Radar</b>
+        <b class="brand"
+          ><img src="seal.svg" width="42" height="42" alt="" />China Radar</b
+        >
         <nav>
           <button data-tab="Explore">Explore</button
           ><button data-tab="Updates">Updates</button
           ><button data-tab="My applications">My applications</button>
         </nav>
-        <div class="tools"><button id="admin" hidden>Admin</button><button id="alerts">Alerts</button><button class="solid" id="login">Sign in</button></div>
+        <div class="tools">
+          <button id="admin" hidden>Admin</button
+          ><button id="alerts">Alerts</button
+          ><button class="solid" id="login">Sign in</button>
+        </div>
       </div>
     </header>
     <main class="wrap">
       <section class="hero">
+        <div id="petals" aria-hidden="true"></div>
         <small>CHANDNI CHOCK TO CHINA</small>
-        <h1>Find your path to China.</h1>
-        <p>Scholarships, admissions and academic exchanges</p>
+        <h1 id="welcome">Find your path to China.</h1>
+        <p id="intro">Scholarships, admissions and academic exchanges</p>
         <input
           type="search"
           id="q"
           aria-label="Search"
           placeholder="Search by university, programme or keyword"
         />
+        <div id="times"><span id="beijing"></span><span id="here"></span></div>
       </section>
+      <div id="dock" role="group" aria-label="Study tools"></div>
+      <div id="reminder" role="status" hidden></div>
       <div id="message" role="status"></div>
       <div class="layout">
         <section>
           <div class="row">
             <h2 id="title">Opportunities</h2>
+            <select id="order" aria-label="Sort opportunities">
+              <option>Featured</option>
+              <option>Deadline first</option>
+              <option>A–Z</option>
+            </select>
             <select id="category" aria-label="Category"></select>
           </div>
           <div id="tabs"></div>
@@ -58,22 +78,68 @@
         dates with each institution.
       </footer>
     </main>
-    <dialog id="inbox"><button class="close" aria-label="Close">×</button><h2>Notifications</h2><div id="notices"></div></dialog>
-    <dialog id="desk"><button class="close" aria-label="Close">×</button><h2>Editorial desk</h2>
-    <p>Check the official announcement before publishing. An empty deadline creates a programme guide.</p>
-    <form id="edit">
-    <label>Programme title<input required minlength="3" maxlength="160" name="title"></label>
-    <label>Institution<input required minlength="2" maxlength="120" name="org"></label>
-    <label>Category<select name="cat"></select></label>
-    <label>Official source<input name="url" type="url" required pattern="https://.+" placeholder="https://"></label>
-    <label>Deadline in Beijing<input name="deadline" type="date"></label>
-    <label>Eligibility, funding and steps<textarea name="description" required minlength="10" maxlength="1000"></textarea></label>
-    <button class="solid" value="publish">Publish</button><button value="draft">Save draft</button><button type="reset">Clear</button>
-    </form><p role="status" id="result"></p><h3>Manage listings</h3><div id="managed"></div><h3>Review official notices</h3><div id="review"></div></dialog>
+    <dialog id="studio">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="toolTitle"></h2>
+      <div id="panel"></div>
+      <p role="status" id="response"></p>
+    </dialog>
+    <dialog id="inbox">
+      <button class="close" aria-label="Close">×</button>
+      <h2>Notifications</h2>
+      <div id="notices"></div>
+    </dialog>
+    <dialog id="desk">
+      <button class="close" aria-label="Close">×</button>
+      <h2>Editorial desk</h2>
+      <p>
+        Check the official announcement before publishing. An empty deadline
+        creates a programme guide.
+      </p>
+      <form id="edit">
+        <label
+          >Programme title<input
+            required
+            minlength="3"
+            maxlength="160"
+            name="title"
+        /></label>
+        <label
+          >Institution<input required minlength="2" maxlength="120" name="org"
+        /></label>
+        <label>Category<select name="cat"></select></label>
+        <label
+          >Official source<input
+            name="url"
+            type="url"
+            required
+            pattern="https://.+"
+            placeholder="https://"
+        /></label>
+        <label>Deadline in Beijing<input name="deadline" type="date" /></label>
+        <label
+          >Eligibility, funding and steps<textarea
+            name="description"
+            required
+            minlength="10"
+            maxlength="1000"
+          ></textarea>
+        </label>
+        <button class="solid" value="publish">Publish</button
+        ><button value="draft">Save draft</button
+        ><button type="reset">Clear</button>
+      </form>
+      <p role="status" id="result"></p>
+      <h3>Manage listings</h3>
+      <div id="managed"></div>
+      <h3>Review official notices</h3>
+      <div id="review"></div>
+    </dialog>
     <dialog id="auth">
       <button class="close" aria-label="Close">×</button>
       <h2 id="heading">Sign in</h2>
       <p id="info"></p>
+      <button id="google" hidden>Continue with Google</button>
       <form id="form">
         <label
           >Email<input
@@ -93,6 +159,7 @@
         ><button class="solid">Sign in</button
         ><button id="switch" type="button">Create account</button>
       </form>
+      <button id="forgot" hidden>Forgot password?</button>
       <button id="logout" class="solid">Sign out</button>
       <p role="alert" id="error"></p>
     </dialog>

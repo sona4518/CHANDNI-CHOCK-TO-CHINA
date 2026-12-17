@@ -1,6 +1,8 @@
 # CHANDNI-CHOCK-TO-CHINA
 
-China Radar helps students browse programmes, follow dated university announcements and track applications.
+[Open China Radar](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Download the complete source](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/archive/refs/heads/main.zip) · [Owner setup](SETUP.md)
+
+China Radar helps students browse programmes, follow dated university announcements and track applications. Dashboard collects active deadlines, a device checklist and category suggestions. Guest notes stay in this browser. Signed-in notes sync to Supabase. Use Help to submit feedback and check its status. Editors can mark feedback resolved. Settings changes the theme, reading layout, motion, notifications and core navigation language. Timers and browser alerts require an open page. Export a calendar file from Details for a separate reminder.
 
 ## Local use
 
@@ -10,11 +12,11 @@ Run node test.mjs with Microsoft Edge installed and port 4187 free. Tests use a 
 
 ## Hosted version
 
-Use a separate Supabase project for this app. Run schema.sql, configure the site and email redirect URLs for the deployed address, and set window.radarConfig in config.js to an object with url and key (publishable key only). Rebuild cloud.bundle.js with npm run bundle after changing cloud.js. Deploy only index.html, style.css, app.js, landscape.svg, cloud.bundle.js, config.js and updates.json. Use HTTPS. Test two confirmed accounts and cross-user isolation before inviting students. Configure production email delivery before opening registration at scale.
+On a fresh, dedicated Supabase project run schema.sql, editor.sql and journal.sql once in that order. Set the project URL and browser publishable key in config.js. The existing Chandni project already has these tables. Use npm run bundle after changing cloud.js. Run node build.mjs and publish only docs over HTTPS. Test with node test.mjs and node studio.test.mjs sequentially. The second test checks access to the public feed and uses guest notes. Confirm email delivery and verified sign-in before inviting students.
 
 ## Editorial workflow
 
-The Explore catalogue is maintained in app.js. Dated entries use the Beijing calendar and should be checked against the linked announcements. Two categories currently have no listings. Updates are separate. npm run refresh reads public notices from Peking University and Schwarzman Scholars, deduplicates links and headlines, retains at most one year and preserves the prior snapshot on total failure. Partial failures leave the affected source's last check unchanged. The server runs this on startup and every 12 hours. GitHub Actions schedules the same refresh at 02:17 and 14:17 UTC and commits updates.json when permissions allow. Browsers reload the snapshot every 15 minutes. A scheduled run depends on Actions being enabled. Source format changes may require selector updates. No paid AI or API key is used for discovery.
+The Explore catalogue is maintained in app.js. Dated entries use the Beijing calendar and should be checked against the linked announcements. Two categories currently have no listings. Updates are separate. npm run refresh reads public notices from Peking University, Yenching Academy and Schwarzman Scholars, deduplicates links and headlines, retains at most one year and preserves the prior snapshot on total failure. Partial failures leave the affected source's last check unchanged. The server runs this on startup and every 12 hours. GitHub Actions schedules the same refresh at 02:17 and 14:17 UTC and commits updates.json when permissions allow. Browsers reload the snapshot every 15 minutes. A scheduled run depends on Actions being enabled. Source format changes may require selector updates. No paid AI or API key is used for discovery.
 
 ## Pages and editorial access
 

@@ -186,8 +186,9 @@ function navigate(next) {
   render();
 }
 function render() {
+  window.dispatchEvent(new Event("radar-render"));
   renderAlerts();
-  $("admin").hidden=!account.editor;
+  $("admin").hidden = !account.editor;
   const query = $("q").value.toLowerCase().trim(),
     matches = (x) => Object.values(x).join(" ").toLowerCase().includes(query);
   const tracking = tab === "My applications",
@@ -237,7 +238,16 @@ function render() {
     );
     return;
   }
-  for (const x of [...posts.filter(x=>x.published),...listings]) {
+  const results = [...posts.filter((x) => x.published), ...listings];
+  if ($("order").selectedIndex === 1)
+    results.sort((a, b) =>
+      (a.date && a.date >= today() ? a.date : "9999").localeCompare(
+        b.date && b.date >= today() ? b.date : "9999",
+      ),
+    );
+  if ($("order").selectedIndex === 2)
+    results.sort((a, b) => a.title.localeCompare(b.title));
+  for (const x of results) {
     const stage = account.records?.[x.id],
       status = !x.date
         ? "Programme guides"
@@ -275,6 +285,7 @@ function render() {
           el("p", x.more),
           link("Official source", x.url),
         );
+        window.radarExtras?.(x);
         $("detail").showModal();
       }),
     );
@@ -328,6 +339,8 @@ async function save(id, stage, control) {
   render();
 }
 function showAuth() {
+  $("google").hidden = !!account.name || !window.googleAvailable;
+  $("forgot").hidden = !!account.name || signup || !window.radarStore;
   const enabled = local || window.cloudAccount;
   $("info").textContent =
     account.name ||
@@ -393,11 +406,16 @@ $("q").oninput = render;
 $("category").onchange = render;
 async function refresh() {
   try {
-    const r = await fetch(location.hostname==="sona4518.github.io"?"https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json":"updates.json", { cache: "no-store" }).catch(()=>fetch("updates.json"));
+    const r = await fetch(
+      location.hostname === "sona4518.github.io"
+        ? "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json"
+        : "updates.json",
+      { cache: "no-store" },
+    ).catch(() => fetch("updates.json"));
     if (!r.ok) throw Error();
     const data = await r.json();
     data.items = data.items.filter((i) =>
-      /^https:\/\/www\.(isd\.pku\.edu\.cn|schwarzmanscholars\.org)\//.test(
+      /^https:\/\/(?:www\.(?:isd\.pku\.edu\.cn|schwarzmanscholars\.org)|yenchingacademy\.pku\.edu\.cn)\//.test(
         i.url,
       ),
     );
@@ -408,10 +426,14 @@ async function refresh() {
       "Updates unavailable. Open via Start Radar.cmd or try again later.";
   }
 }
-let posts=[], editing=null;
-$("refresh").onclick = ()=>{refresh();loadPosts()};
-loadPosts()
-setInterval(loadPosts,120000)
+let posts = [],
+  editing = null;
+$("refresh").onclick = () => {
+  refresh();
+  loadPosts();
+};
+loadPosts();
+setInterval(loadPosts, 120000);
 navigate(tab);
 request("me")
   .then((a) => {
@@ -422,91 +444,187 @@ request("me")
 refresh();
 setInterval(refresh, 900000);
 
-async function loadPosts(){
- if(!window.radarStore)return
- try{
- const rows=await window.radarStore.posts()
- posts=rows.filter(r=>/^https:\/\//.test(r.url)).map(r=>({...r,date:r.deadline||'',desc:r.description,more:'Confirm the current terms with the institution.'}))
- render()
- }catch(e){$('message').textContent='Unable to refresh listings. '+e.message}
+async function loadPosts() {
+  if (!window.radarStore) return;
+  try {
+    const rows = await window.radarStore.posts();
+    posts = rows
+      .filter((r) => /^https:\/\//.test(r.url))
+      .map((r) => ({
+        ...r,
+        date: r.deadline || "",
+        desc: r.description,
+        more: "Confirm the current terms with the institution.",
+      }));
+    render();
+  } catch (e) {
+    $("message").textContent = "Unable to refresh listings. " + e.message;
+  }
 }
-function alerts(){
- const deadlines=[...listings,...posts.filter(x=>x.published)].filter(x=>['Shortlisted','Applying'].includes(account.records?.[x.id])&&x.date&&x.date>=today()&&Date.parse(x.date)-Date.parse(today())<=14*86400000)
- return [
- ...deadlines.map(x=>({...x,title:'Due '+fmt(x.date)+' · '+x.title,key:x.id+x.date})),
- ...posts.filter(x=>x.published).map(x=>({...x,date:x.updated_at.slice(0,10),key:x.id+x.updated_at})),
- ...feed.items.map(x=>({...x,key:x.url+x.date}))]
+function alerts() {
+  const deadlines = [...listings, ...posts.filter((x) => x.published)].filter(
+    (x) =>
+      ["Shortlisted", "Applying"].includes(account.records?.[x.id]) &&
+      x.date &&
+      x.date >= today() &&
+      Date.parse(x.date) - Date.parse(today()) <= 14 * 86400000,
+  );
+  return [
+    ...deadlines.map((x) => ({
+      ...x,
+      title: "Due " + fmt(x.date) + " · " + x.title,
+      key: x.id + x.date,
+    })),
+    ...posts
+      .filter((x) => x.published)
+      .map((x) => ({
+        ...x,
+        date: x.updated_at.slice(0, 10),
+        key: x.id + x.updated_at,
+      })),
+    ...feed.items.map((x) => ({ ...x, key: x.url + x.date })),
+  ];
 }
-function seen(){
- if(account.name)return account.seen||[]
- try{return JSON.parse(localStorage.getItem('readNotices')||'[]')}catch{return []}
+function seen() {
+  if (account.name) return account.seen || [];
+  try {
+    return JSON.parse(localStorage.getItem("readNotices") || "[]");
+  } catch {
+    return [];
+  }
 }
-function renderAlerts(){
- const ids=seen(),items=alerts(),count=items.filter(x=>!ids.includes(x.key)).length
- $('alerts').textContent='Alerts'+(count?' · '+count:'')
- if(!$('inbox').open)return
- const list=$('notices')
- list.replaceChildren(el('p','Official updates and deadlines within 14 days for your active shortlist.'))
- if(count)list.append(btn('Mark all as read',async()=>{
- const keys=items.map(x=>x.key)
- try{
- if(account.name){if(window.radarStore)await window.radarStore.read(keys);account.seen=keys}
- else localStorage.setItem('readNotices',JSON.stringify(keys))
- renderAlerts()
- }catch{list.prepend(el('p','Unable to save. Try again.'))}
- },'solid'))
- if(!items.length)list.append(el('p','No alerts yet.'))
- for(const i of items){const a=news(i);if(!ids.includes(i.key))a.classList.add('unread');list.append(a)}
+function renderAlerts() {
+  const ids = seen(),
+    items = alerts(),
+    count = items.filter((x) => !ids.includes(x.key)).length;
+  $("alerts").textContent = "Alerts" + (count ? " · " + count : "");
+  if (!$("inbox").open) return;
+  const list = $("notices");
+  list.replaceChildren(
+    el(
+      "p",
+      "Official updates and deadlines within 14 days for your active shortlist.",
+    ),
+  );
+  if (count)
+    list.append(
+      btn(
+        "Mark all as read",
+        async () => {
+          const keys = items.map((x) => x.key);
+          try {
+            if (account.name) {
+              if (window.radarStore) await window.radarStore.read(keys);
+              account.seen = keys;
+            } else localStorage.setItem("readNotices", JSON.stringify(keys));
+            renderAlerts();
+          } catch {
+            list.prepend(el("p", "Unable to save. Try again."));
+          }
+        },
+        "solid",
+      ),
+    );
+  if (!items.length) list.append(el("p", "No alerts yet."));
+  for (const i of items) {
+    const a = news(i);
+    if (!ids.includes(i.key)) a.classList.add("unread");
+    list.append(a);
+  }
 }
-$('alerts').onclick=()=>{$('inbox').showModal();renderAlerts()}
-const form=$('edit')
-opts(form.elements.cat,categories)
-form.onreset=()=>{editing=null}
-function populate(x){
- form.reset()
- editing=x.id||null
- for(const field of form.elements)if(field.name)field.value=x[field.name]||''
- if(!x.cat)form.elements.cat.selectedIndex=0
- form.elements.title.focus()
- $('result').textContent=''
+$("alerts").onclick = () => {
+  $("inbox").showModal();
+  renderAlerts();
+};
+const form = $("edit");
+opts(form.elements.cat, categories);
+form.onreset = () => {
+  editing = null;
+};
+function populate(x) {
+  form.reset();
+  editing = x.id || null;
+  for (const field of form.elements)
+    if (field.name) field.value = x[field.name] || "";
+  if (!x.cat) form.elements.cat.selectedIndex = 0;
+  form.elements.title.focus();
+  $("result").textContent = "";
 }
-function manage(){
- const list=$('managed')
- list.replaceChildren()
- if(!posts.length)list.append(el('p','No custom listings yet.'))
- for(const x of posts){
- const line=el('div','','entry')
- line.append(el('small',x.published?'Published':'Draft'),el('strong',x.title),btn('Edit',()=>populate(x)))
- if(x.published)line.append(btn('Unpublish',async()=>{
- try{await window.radarStore.publish({id:x.id,title:x.title,org:x.org,cat:x.cat,description:x.description,url:x.url,deadline:x.deadline,published:false});await loadPosts();manage();$('result').textContent='Moved to drafts.'}catch(e){$('result').textContent=e.message}
- }))
- list.append(line)
- }
- $('review').replaceChildren()
- for(const x of feed.items){
- const line=el('div','','entry')
- line.append(news(x),btn('Prepare listing',()=>populate(x)))
- $('review').append(line)
- }
+function manage() {
+  const list = $("managed");
+  list.replaceChildren();
+  if (!posts.length) list.append(el("p", "No custom listings yet."));
+  for (const x of posts) {
+    const line = el("div", "", "entry");
+    line.append(
+      el("small", x.published ? "Published" : "Draft"),
+      el("strong", x.title),
+      btn("Edit", () => populate(x)),
+    );
+    if (x.published)
+      line.append(
+        btn("Unpublish", async () => {
+          try {
+            await window.radarStore.publish({
+              id: x.id,
+              title: x.title,
+              org: x.org,
+              cat: x.cat,
+              description: x.description,
+              url: x.url,
+              deadline: x.deadline,
+              published: false,
+            });
+            await loadPosts();
+            manage();
+            $("result").textContent = "Moved to drafts.";
+          } catch (e) {
+            $("result").textContent = e.message;
+          }
+        }),
+      );
+    list.append(line);
+  }
+  $("review").replaceChildren();
+  for (const x of feed.items) {
+    const line = el("div", "", "entry");
+    line.append(
+      news(x),
+      btn("Prepare listing", () => populate(x)),
+    );
+    $("review").append(line);
+  }
 }
-$('admin').onclick=async()=>{
- if(!account.editor)return
- await loadPosts();manage();$('desk').showModal()
-}
-form.onsubmit=async e=>{
- e.preventDefault()
- if(!account.editor)return
- const row=Object.fromEntries(new FormData(form))
- row.deadline=row.deadline||null
- row.published=e.submitter.value==='publish'
- if(editing)row.id=editing
- if(posts.some(p=>p.url===row.url&&p.id!==editing)){$('result').textContent='This link is already listed. Edit the existing entry.';return}
- e.submitter.disabled=true
- try{
- await window.radarStore.publish(row)
- form.reset()
- await loadPosts();manage()
- $('result').textContent=row.published?'Published to Explore.':'Draft saved.'
- }catch(err){$('result').textContent=err.message}
- finally{e.submitter.disabled=false}
-}
+$("admin").onclick = async () => {
+  if (!account.editor) return;
+  await loadPosts();
+  manage();
+  $("desk").showModal();
+};
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!account.editor) return;
+  const row = Object.fromEntries(new FormData(form));
+  row.deadline = row.deadline || null;
+  row.published = e.submitter.value === "publish";
+  if (editing) row.id = editing;
+  if (posts.some((p) => p.url === row.url && p.id !== editing)) {
+    $("result").textContent =
+      "This link is already listed. Edit the existing entry.";
+    return;
+  }
+  e.submitter.disabled = true;
+  try {
+    await window.radarStore.publish(row);
+    form.reset();
+    await loadPosts();
+    manage();
+    $("result").textContent = row.published
+      ? "Published to Explore."
+      : "Draft saved.";
+  } catch (err) {
+    $("result").textContent = err.message;
+  } finally {
+    e.submitter.disabled = false;
+  }
+};

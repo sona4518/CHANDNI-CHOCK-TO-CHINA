@@ -1,0 +1,949 @@
+(() => {
+  const store = window.radarStore,
+    panel = $("panel"),
+    modal = $("studio"),
+    status = $("response");
+  const keys = ["Dashboard", "Notebook", "Focus", "Music", "Settings", "Help"];
+  const paths = [
+    "M3 3h7v9H3z M14 3h7v5h-7z M3 16h7v5H3z M14 12h7v9h-7z",
+    "M5 3h15v18H5z M9 3v18 M3 8h4 M3 16h4",
+    "M9 2h6 M12 6a8 8 0 1 0 .01 0 M12 10v4l3 2 M18 7l2-2",
+    "M9 17V5l11-2v12 M9 17a3 3 0 1 1-3-3h3 M20 15a3 3 0 1 1-3-3h3",
+    "M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z",
+    "M12 2a10 10 0 1 0 .01 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17v.2",
+  ];
+  function read(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem("radar:" + key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function put(key, val) {
+    localStorage.setItem("radar:" + key, JSON.stringify(val));
+  }
+  const settings = read("prefs", {
+    theme: "Jade",
+    reading: "Standard",
+    lang: "English",
+    motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    volume: 25,
+  });
+  const dict = {
+    हिन्दी: [
+      "डैशबोर्ड",
+      "नोटबुक",
+      "एकाग्रता",
+      "संगीत",
+      "सेटिंग्स",
+      "मदद",
+      "खोजें",
+      "खबरें",
+      "मेरे आवेदन",
+      "चीन में पढ़ाई की राह",
+      "छात्रवृत्ति, प्रवेश और शैक्षणिक आदान-प्रदान",
+      "विश्वविद्यालय, विषय या कोर्स खोजें",
+      "बीजिंग",
+      "स्थानीय",
+      "अवसर",
+      "ताज़ा खबरें",
+      "सूचनाएँ",
+      "खाता",
+      "लॉग इन",
+      "विवरण →",
+      "＋ सहेजें",
+      "सभी",
+      "खुले",
+      "गाइड",
+      "बंद",
+      "अंतिम तारीख",
+      "नोट सहेजें",
+      "नया नोट",
+      "शुरू करें",
+      "रोकें",
+      "सभी श्रेणियाँ",
+    ],
+    中文: [
+      "我的主页",
+      "笔记本",
+      "专注",
+      "音乐",
+      "设置",
+      "帮助",
+      "探索",
+      "动态",
+      "我的申请",
+      "开启你的中国求学之旅",
+      "奖学金、招生与学术交流",
+      "搜索学校、项目或关键词",
+      "北京",
+      "本地",
+      "学习机会",
+      "最新动态",
+      "通知",
+      "账户",
+      "登录",
+      "详情 →",
+      "＋ 收藏",
+      "全部",
+      "开放申请",
+      "项目指南",
+      "已截止",
+      "截止日期",
+      "保存笔记",
+      "新笔记",
+      "开始",
+      "暂停",
+      "全部类别",
+    ],
+  };
+  const tr = (i, f) => dict[settings.lang]?.[i] || f;
+  function language() {
+    document.documentElement.lang =
+      { 中文: "zh", हिन्दी: "hi" }[settings.lang] || "en";
+    document
+      .querySelectorAll("nav button")
+      .forEach((b, i) => (b.textContent = tr(6 + i, b.dataset.tab)));
+    $("welcome").textContent = tr(9, "Find your path to China.");
+    $("intro").textContent = tr(
+      10,
+      "Scholarships, admissions and academic exchanges",
+    );
+    $("q").placeholder = tr(11, "Search by university, programme or keyword");
+    $("title").textContent = tr(
+      tab === "Explore" ? 14 : tab === "Updates" ? 7 : 8,
+      tab === "Explore" ? "Opportunities" : tab,
+    );
+    document.querySelector("aside h2").textContent = tr(15, "Latest updates");
+    $("login").textContent = account.name
+      ? tr(17, "Account")
+      : tr(18, "Sign in");
+    $("alerts").textContent = $("alerts").textContent.replace(
+      /^Alerts|^सूचनाएँ|^通知/,
+      tr(16, "Alerts"),
+    );
+    document
+      .querySelectorAll(".actions button:first-child")
+      .forEach((b) => (b.textContent = tr(19, "Details →")));
+    document
+      .querySelectorAll(".actions button:nth-child(2)")
+      .forEach((b) => (b.textContent = tr(20, "＋ Shortlist")));
+    document.querySelectorAll("#tabs button").forEach((b, i) => {
+      if (i === 0 || tab === "Explore")
+        b.textContent = tr(i + 21, b.textContent);
+    });
+    if ($("category").options[0])
+      $("category").options[0].textContent = tr(30, "All categories");
+  }
+  window.addEventListener("radar-render", () => queueMicrotask(language));
+  $("order").onchange = render;
+  function apply() {
+    const b = document.body.dataset;
+    b.theme = settings.theme;
+    b.reading = settings.reading;
+    b.motion = settings.motion;
+    $("dock").replaceChildren(
+      ...keys.map((key, i) => {
+        let button = btn("", () => open(key));
+        button.id = "tool" + i;
+        button.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+          paths[i] +
+          '"/></svg>';
+        button.append(tr(i, key));
+        return button;
+      }),
+    );
+    render();
+  }
+  for (let i = 0; i < 15; i++) {
+    const leaf = el("i");
+    leaf.style.cssText =
+      "left:" +
+      (38 + ((i * 43) % 68)) +
+      "%;animation-delay:-" +
+      i * 2.3 +
+      "s;animation-duration:" +
+      (11 + (i % 8)) +
+      "s";
+    $("petals").append(leaf);
+  }
+  let current = "",
+    generation = 0;
+  function open(key, param) {
+    const token = ++generation;
+    current = key;
+    panel.replaceChildren();
+    status.textContent = "";
+    $("toolTitle").textContent = tr(keys.indexOf(key), key);
+    if (!modal.open) modal.showModal();
+    Promise.resolve(views[key](param, token)).catch(
+      (e) => (status.textContent = e.message),
+    );
+    modal.scrollTop = 0;
+  }
+  modal.addEventListener("close", () => {
+    generation++;
+    panel.replaceChildren();
+  });
+  function group(...nodes) {
+    const div = el("div", "", "strip");
+    div.append(...nodes);
+    return div;
+  }
+  function field(text, input) {
+    const label = el("label", text);
+    label.append(input);
+    return label;
+  }
+  function select(title, values, value, fn) {
+    const x = el("select");
+    opts(x, values);
+    x.value = value;
+    x.onchange = () => fn(x.value);
+    return field(title, x);
+  }
+  function download(text, name, type = "text/plain") {
+    const a = el("a");
+    a.download = name;
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function calendar(x) {
+    const escape = (s) =>
+      s
+        .replaceAll("\\", "\\\\")
+        .replace(/[,;]/g, "\\$&")
+        .replace(/\r?\n/g, "\\n");
+    download(
+      [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//China Radar//EN",
+        "BEGIN:VEVENT",
+        "UID:" + x.id + "@china-radar",
+        "DTSTAMP:" +
+          new Date().toISOString().replace(/[-:]/g, "").split(".")[0] +
+          "Z",
+        "DTSTART;VALUE=DATE:" + x.date.replaceAll("-", ""),
+        "SUMMARY:" + escape(x.title + " · deadline (Beijing date)"),
+        "URL:" + x.url,
+        "BEGIN:VALARM",
+        "TRIGGER:-P2D",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Check application deadline",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+      ].join("\r\n"),
+      "deadline.ics",
+      "text/calendar",
+    );
+  }
+  window.radarExtras = (x) => {
+    const note = btn("Take notes", () => {
+      $("detail").close();
+      open("Notebook", { title: x.title, body: x.url + "\n" });
+    });
+    const links = group(
+      note,
+      btn("Copy source", async (e) => {
+        try {
+          await navigator.clipboard.writeText(x.url);
+          e.target.textContent = "Copied";
+        } catch {
+          e.target.textContent = "Use the official link above";
+        }
+      }),
+    );
+    if (x.date) links.append(btn("Add to calendar", () => calendar(x)));
+    $("body").append(links);
+  };
+  const all = () => [...posts.filter((x) => x.published), ...listings];
+  function dashboard() {
+    const items = all().filter((x) => account.records?.[x.id]);
+    const active = items.filter((x) =>
+      ["Applying", "Shortlisted"].includes(account.records[x.id]),
+    );
+    const due = active
+      .filter((x) => x.date >= today())
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const metrics = el("div", "", "metrics");
+    for (const [label, value] of [
+      ["Saved", items.length],
+      ["In progress", active.length],
+      [
+        "Submitted",
+        items.filter((x) => account.records[x.id] === "Submitted").length,
+      ],
+    ]) {
+      const box = el("div");
+      box.append(el("b", value), el("small", label));
+      metrics.append(box);
+    }
+    panel.append(metrics);
+    if (!account.name)
+      panel.append(
+        btn(
+          "Sign in to track applications",
+          () => {
+            modal.close();
+            showAuth();
+          },
+          "solid",
+        ),
+      );
+    panel.append(el("h3", "Upcoming deadlines"));
+    const deadlines = due.length
+      ? due
+      : all()
+          .filter((x) => x.date >= today())
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(0, 4);
+    if (!due.length)
+      panel.append(
+        el(
+          "p",
+          "No active personal deadlines. Here are the next dates in Explore.",
+        ),
+      );
+    for (const x of deadlines) {
+      const line = el("div", "", "entry");
+      const days = (Date.parse(x.date) - Date.parse(today())) / 86400000;
+      line.append(
+        el(
+          "small",
+          fmt(x.date) +
+            " · Beijing · " +
+            (days ? days + " days left" : "Today"),
+        ),
+        el("strong", x.title + " · " + x.org),
+        btn("Calendar", () => calendar(x)),
+        link("Check source", x.url),
+      );
+      panel.append(line);
+    }
+    panel.append(
+      el("h3", "My study interests"),
+      select("Show me", categories, settings.interest || categories[0], (v) => {
+        settings.interest = v;
+        put("prefs", settings);
+        dashboardMatches();
+      }),
+      el("div"),
+    );
+    function dashboardMatches() {
+      const results = all().filter(
+        (x) =>
+          x.cat === (settings.interest || categories[0]) &&
+          (!x.date || x.date >= today()),
+      );
+      panel.lastChild.replaceChildren(
+        ...results.map((x) => link(x.org + " · " + x.title, x.url)),
+      );
+      if (!results.length)
+        panel.lastChild.append(el("p", "No matching listing yet."));
+    }
+    dashboardMatches();
+    panel.append(
+      el("h3", "Application checklist"),
+      el(
+        "small",
+        "Saved on this device. Check each university’s requirements.",
+      ),
+    );
+    const key = "tasks-" + (account.uid || account.name || "guest"),
+      tasks = read(key, []);
+    for (const t of [
+      "Confirm eligibility",
+      "Prepare transcripts",
+      "Ask for references",
+      "Review study plan",
+      "Check the official deadline",
+    ]) {
+      const c = el("input");
+      c.type = "checkbox";
+      c.checked = tasks.includes(t);
+      c.onchange = () => {
+        if (c.checked) tasks.push(t);
+        else tasks.splice(tasks.indexOf(t), 1);
+        put(key, tasks);
+      };
+      const l = field(t, c);
+      l.className = "check";
+      panel.append(l);
+    }
+  }
+  async function notebook(initial, token) {
+    const cloud = store && account.uid,
+      key = "notes-" + (account.name || "guest");
+    panel.append(
+      el(
+        "p",
+        cloud
+          ? "Private notes synced to your account."
+          : "Notes stay in this browser. Anyone using this browser profile may read them.",
+      ),
+    );
+    const notes = cloud ? await store.notes() : read(key, []);
+    if (token !== generation) return;
+    const title = el("input"),
+      body = el("textarea"),
+      list = el("div"),
+      search = el("input");
+    title.maxLength = 120;
+    body.maxLength = 12000;
+    body.rows = 7;
+    search.type = "search";
+    search.placeholder = "Search notes";
+    search.ariaLabel = "Search notes";
+    let id;
+    function edit(note = {}) {
+      id = note.id;
+      title.value = note.title || "";
+      body.value = note.body || "";
+      remove.hidden = !id;
+      status.textContent = "";
+      modal.scrollTop = 0;
+    }
+    function refreshList() {
+      list.replaceChildren(
+        ...notes
+          .filter((n) =>
+            (n.title + " " + n.body)
+              .toLowerCase()
+              .includes(search.value.toLowerCase()),
+          )
+          .map((n) => btn(n.title, () => edit(n), "note")),
+      );
+    }
+    const remove = btn("Delete", async () => {
+      if (!id || !confirm("Delete this note?")) return;
+      try {
+        if (cloud) await store.eraseNote(id);
+        notes.splice(
+          notes.findIndex((n) => n.id === id),
+          1,
+        );
+        if (!cloud) put(key, notes);
+        edit();
+        refreshList();
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    });
+    const save = btn(
+      tr(26, "Save note"),
+      async () => {
+        if (!title.value.trim() || !body.value.trim()) {
+          status.textContent = "Enter a title and note.";
+          return;
+        }
+        save.disabled = true;
+        try {
+          const n = {
+            title: title.value.trim(),
+            body: body.value,
+            id: id || crypto.randomUUID(),
+          };
+          const saved = cloud ? await store.writeNote(n) : n;
+          if (id)
+            notes.splice(
+              notes.findIndex((r) => r.id === id),
+              1,
+            );
+          notes.unshift(saved);
+          if (!cloud) put(key, notes);
+          id = saved.id;
+          remove.hidden = false;
+          refreshList();
+          status.textContent = "Note saved.";
+        } catch (e) {
+          status.textContent = e.message;
+        } finally {
+          save.disabled = false;
+        }
+      },
+      "solid",
+    );
+    search.oninput = refreshList;
+    panel.append(
+      field("Title", title),
+      field("Note", body),
+      group(
+        save,
+        btn(tr(27, "New note"), () => edit()),
+        remove,
+        btn("Export notes", () =>
+          download(
+            notes.map((n) => n.title + "\n" + n.body).join("\n\n"),
+            "China-Radar-notes.txt",
+          ),
+        ),
+      ),
+      search,
+      list,
+    );
+    edit(initial);
+    refreshList();
+  }
+  let audio,
+    gain,
+    player,
+    step = 0;
+  function unlock() {
+    if (!audio) {
+      audio = new AudioContext();
+      gain = audio.createGain();
+      gain.gain.value = settings.volume / 100;
+      gain.connect(audio.destination);
+    }
+    audio.resume();
+  }
+  function tone(freq, duration, level, type = "sine", delay = 0) {
+    if (!audio) return;
+    const o = audio.createOscillator(),
+      amp = audio.createGain(),
+      t = audio.currentTime + delay;
+    o.type = type;
+    o.frequency.value = freq;
+    o.connect(amp);
+    amp.connect(gain);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(level, t + 0.045);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    o.start(t);
+    o.stop(t + duration + 0.02);
+  }
+  const scores = {
+    "Yue · Moon garden": [0, 7, 12, 14, 16, 14, 7, 4, 2, 7, 9, 4],
+    "Raga · First light": [0, 7, 0, 12, 16, 17, 19, 23, 19, 17, 16, 12],
+    "Bridge · Dusk": [0, 4, 7, 9, 14, 12, 7, 4, 7, 16, 14, 9],
+  };
+  function play() {
+    const name = settings.score || Object.keys(scores)[0],
+      sequence = scores[name];
+    const f = 196 * 2 ** (sequence[step % sequence.length] / 12);
+    if (step % 4 === 0) tone(98, 4, 0.19);
+    if (name !== "Yue · Moon garden") tone(147, 3, 0.1, "sine", 0.24);
+    tone(f, 2.7, 0.3, "triangle");
+    tone(f * 2, 1, 0.08, "sine", 0.05);
+    step++;
+  }
+  function music() {
+    const v = el("input");
+    v.type = "range";
+    v.min = 0;
+    v.max = 80;
+    v.value = settings.volume;
+    v.oninput = () => {
+      settings.volume = +v.value;
+      if (gain) gain.gain.value = v.value / 100;
+      put("prefs", settings);
+    };
+    const start = btn(
+      player ? "Stop music" : "Play music",
+      () => {
+        unlock();
+        if (player) {
+          clearInterval(player);
+          player = null;
+          start.textContent = "Play music";
+        } else {
+          step = 0;
+          play();
+          player = setInterval(play, 810);
+          start.textContent = "Stop music";
+        }
+      },
+      "solid",
+    );
+    panel.append(
+      el(
+        "p",
+        "Original instrumental loops inspired by Indian drones and Chinese plucked strings. Sound starts only when you press play.",
+      ),
+      select(
+        "Soundscape",
+        Object.keys(scores),
+        settings.score || Object.keys(scores)[0],
+        (v) => {
+          step = 0;
+          settings.score = v;
+          put("prefs", settings);
+        },
+      ),
+      field("Music and chime volume", v),
+      start,
+    );
+  }
+  let timerEnd = 0,
+    remaining = 1500,
+    alarm = read("alarm", 0);
+  function ring(label) {
+    [392, 494, 587, 784].forEach((f, i) => tone(f, 2, 0.5, "sine", i * 0.21));
+    $("reminder").hidden = false;
+    $("reminder").replaceChildren(
+      el("b", label),
+      btn("Dismiss", () => ($("reminder").hidden = true)),
+    );
+    if (window.Notification?.permission === "granted" && settings.notify)
+      try {
+        new Notification("China Radar", { body: label });
+      } catch {}
+  }
+  function focus() {
+    const display = el("div", "", "counter");
+    display.id = "counter";
+    const start = btn(
+      timerEnd ? tr(29, "Pause") : tr(28, "Start"),
+      () => {
+        unlock();
+        if (timerEnd) {
+          remaining = Math.ceil((timerEnd - Date.now()) / 1000);
+          timerEnd = 0;
+        } else timerEnd = Date.now() + remaining * 1000;
+        open("Focus");
+      },
+      "solid",
+    );
+    const at = el("input");
+    at.type = "datetime-local";
+    if (alarm)
+      at.value = new Date(alarm - new Date(alarm).getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+    panel.append(
+      display,
+      group(
+        ...[5, 15, 25, 50].map((m) =>
+          btn(m + " min", () => {
+            timerEnd = 0;
+            remaining = m * 60;
+            open("Focus");
+          }),
+        ),
+      ),
+      group(
+        start,
+        btn("Reset", () => {
+          timerEnd = 0;
+          remaining = 1500;
+          open("Focus");
+        }),
+      ),
+      el("h3", "Personal alarm"),
+      field("Your local date and time", at),
+      group(
+        btn("Set alarm", () => {
+          unlock();
+          const t = new Date(at.value).getTime();
+          if (!(t > Date.now())) {
+            status.textContent = "Choose a future time.";
+            return;
+          }
+          alarm = t;
+          put("alarm", alarm);
+          open("Focus");
+        }),
+        btn("Cancel alarm", () => {
+          alarm = 0;
+          put("alarm", 0);
+          open("Focus");
+        }),
+      ),
+      el(
+        "p",
+        alarm
+          ? "Alarm set for " + new Date(alarm).toLocaleString()
+          : "No alarm set.",
+      ),
+      el(
+        "small",
+        "Keep this tab open and device awake. Background tabs may delay alerts. For important dates use Add to calendar.",
+      ),
+    );
+    tick();
+  }
+  function tick() {
+    const now = new Date(),
+      format = (zone) =>
+        now.toLocaleString(document.documentElement.lang, {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: zone,
+        });
+    $("beijing").textContent =
+      tr(12, "Beijing") + "  ·  " + format("Asia/Shanghai");
+    $("here").textContent = tr(13, "Local") + "  ·  " + format();
+    if (timerEnd && timerEnd <= Date.now()) {
+      timerEnd = 0;
+      remaining = 1500;
+      ring("Session complete. Stretch your legs and rest your eyes.");
+      if (modal.open && current === "Focus") open("Focus");
+    }
+    if (alarm && alarm <= Date.now()) {
+      alarm = 0;
+      put("alarm", 0);
+      ring("Your study alarm is due.");
+    }
+    const sec = timerEnd
+      ? Math.ceil((timerEnd - Date.now()) / 1000)
+      : remaining;
+    if ($("counter"))
+      $("counter").textContent =
+        String(Math.floor(sec / 60)).padStart(2, "0") +
+        ":" +
+        String(sec % 60).padStart(2, "0");
+  }
+  function preferences() {
+    const change = (k) => (v) => {
+      settings[k] = v;
+      put("prefs", settings);
+      apply();
+      tick();
+      open("Settings");
+    };
+    panel.append(
+      select(
+        "Language · भाषा · 语言",
+        ["English", "हिन्दी", "中文"],
+        settings.lang,
+        change("lang"),
+      ),
+      el(
+        "small",
+        "Navigation and core actions change language. Detailed guidance and source text remain in their original language.",
+      ),
+      select(
+        "Colour theme",
+        ["Jade", "Sakura", "Indigo", "Night", "Contrast"],
+        settings.theme,
+        change("theme"),
+      ),
+      select(
+        "Reading layout",
+        ["Standard", "Large", "Quiet", "Spacious"],
+        settings.reading,
+        change("reading"),
+      ),
+      btn(settings.motion ? "Pause animation" : "Enable animation", () =>
+        change("motion")(!settings.motion),
+      ),
+    );
+    if ("Notification" in window)
+      panel.append(
+        btn(
+          settings.notify ? "Disable browser alerts" : "Enable browser alerts",
+          async () => {
+            if (settings.notify) return change("notify")(false);
+            if ((await Notification.requestPermission()) === "granted")
+              change("notify")(true);
+            else
+              status.textContent =
+                "Browser notifications are unavailable. In-app alerts are still active.";
+          },
+        ),
+      );
+    panel.append(
+      el(
+        "p",
+        "Browser alerts cover new notices, focus sessions and alarms while this page is open. Preferences are saved on this device.",
+      ),
+    );
+  }
+  let lastFeed = null;
+  window.addEventListener("radar-render", () => {
+    if (!feed.items.length) return;
+    const ids = new Set(feed.items.map((x) => x.url));
+    if (
+      lastFeed &&
+      settings.notify &&
+      window.Notification?.permission === "granted"
+    ) {
+      const added = feed.items.filter((x) => !lastFeed.has(x.url));
+      if (added.length)
+        try {
+          new Notification("China Radar · " + added.length + " new", {
+            body: added[0].title,
+          });
+        } catch {}
+    }
+    lastFeed = ids;
+  });
+  async function help(_, token) {
+    for (const [q, a] of [
+      [
+        "How do I apply?",
+        "Open Details, check the official source and submit there. Changing your stage only updates your own tracker.",
+      ],
+      [
+        "Where are my reminders?",
+        "Shortlist a programme or mark it Applying. Alerts include deadlines within 14 days. Dates follow Beijing time.",
+      ],
+      [
+        "What is a guide?",
+        "A starting point without a confirmed closing date. Check the institution for current availability.",
+      ],
+      [
+        "How do I focus?",
+        "Choose Quiet in Settings for a simpler reading layout. Start a timer in Focus. Music is optional.",
+      ],
+      [
+        "How do I sign in?",
+        "Choose Sign in and create an account. Confirm your email first. Public confirmation delivery may be limited during setup. Never send a password in feedback.",
+      ],
+    ]) {
+      const d = el("details");
+      d.append(el("summary", q), el("p", a));
+      panel.append(d);
+    }
+    panel.append(el("h3", "Feedback"));
+    if (!account.uid) {
+      panel.append(
+        btn("Sign in to send feedback", () => {
+          modal.close();
+          showAuth();
+        }),
+      );
+      return;
+    }
+    const input = el("textarea");
+    input.maxLength = 1500;
+    const send = btn(
+      "Send feedback",
+      async () => {
+        if (input.value.trim().length < 5) {
+          status.textContent = "Please add more detail.";
+          return;
+        }
+        send.disabled = true;
+        try {
+          await store.sendFeedback(input.value.trim());
+          open("Help");
+        } catch (e) {
+          status.textContent = e.message;
+          send.disabled = false;
+        }
+      },
+      "solid",
+    );
+    panel.append(
+      field("What could we improve?", input),
+      send,
+      el("h3", account.editor ? "Feedback inbox" : "My feedback"),
+    );
+    const rows = await store.feedback();
+    if (token !== generation) return;
+    for (const r of rows) {
+      const line = el("div", "", "entry");
+      line.append(
+        el(
+          "small",
+          (r.resolved ? "Resolved" : "Received") +
+            " · " +
+            fmt(r.created_at.slice(0, 10)),
+        ),
+        el("p", r.message),
+      );
+      if (account.editor)
+        line.append(
+          btn(r.resolved ? "Reopen" : "Resolve", async () => {
+            try {
+              await store.resolve(r.id, !r.resolved);
+              open("Help");
+            } catch (e) {
+              status.textContent = e.message;
+            }
+          }),
+        );
+      panel.append(line);
+    }
+  }
+  const views = {
+    Dashboard: dashboard,
+    Notebook: notebook,
+    Focus: focus,
+    Music: music,
+    Settings: preferences,
+    Help: help,
+  };
+  if (store) {
+    store
+      .providers()
+      .then((p) => {
+        window.googleAvailable = !!p.google;
+        $("google").hidden = !p.google || !!account.name;
+      })
+      .catch(() => {});
+    $("google").onclick = async () => {
+      try {
+        await store.google();
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    };
+    $("forgot").onclick = async () => {
+      const email = $("form").elements.email;
+      if (!email.reportValidity()) return;
+      try {
+        await store.forgot(email.value);
+        $("error").textContent =
+          "If registered, check your email for a reset link.";
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    };
+    const change = btn("Change password", async () => {
+      const pw = pass.value;
+      if (pw.length < 10) {
+        $("error").textContent = "Use at least 10 characters.";
+        return;
+      }
+      try {
+        await store.change(pw);
+        pass.value = "";
+        $("error").textContent = "Password updated.";
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    });
+    const pass = el("input");
+    pass.type = "password";
+    pass.autocomplete = "new-password";
+    pass.placeholder = "New password";
+    pass.ariaLabel = "New password";
+    const box = el("details");
+    box.append(el("summary", "Change password"), pass, change);
+    box.hidden = true;
+    $("logout").before(box);
+    window.addEventListener("radar-render", () => {
+      box.hidden = !account.uid;
+      if (window.radarRecovery && account.uid) {
+        window.radarRecovery = false;
+        showAuth();
+        box.open = true;
+      }
+    });
+    window.addEventListener("radar-out", () => {
+      account = {};
+      posts = posts.filter((x) => x.published);
+      $("desk").close();
+      $("edit").reset();
+      $("managed").replaceChildren();
+      modal.close();
+      $("inbox").close();
+      pass.value = "";
+      render();
+    });
+  }
+  apply();
+  tick();
+  setInterval(tick, 1000);
+})();

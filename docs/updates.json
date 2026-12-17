@@ -1,14 +1,51 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-17T10:53:48.515Z",
-    "Peking University": "2026-12-17T10:50:18.811Z"
+    "Schwarzman Scholars": "2026-12-17T11:41:33.161Z",
+    "Peking University": "2026-12-17T11:41:33.161Z",
+    "Yenching Academy": "2026-12-17T11:41:33.161Z"
   },
   "items": [
+    {
+      "org": "Yenching Academy",
+      "title": "My China Story | May Huang",
+      "date": "2026-12-09",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5863.htm"
+    },
     {
       "org": "Schwarzman Scholars",
       "title": "Schwarzman Scholars Announces Three New Board Members",
       "date": "2026-12-04",
       "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman_scholars_announces_three_new_board_members/"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "Piano Night | Yves Henry Plays Chopin at Yenching Academy Again",
+      "date": "2026-12-01",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5853.htm"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "WEF Founder Klaus Schwab Visits Yenching Academy",
+      "date": "2026-11-23",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5793.htm"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "Qin Ling | From Ancient City to Village: How Liangzhu Civilization Worked",
+      "date": "2026-11-23",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5783.htm"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "Otorbaev and The Transformation of Central Asia",
+      "date": "2026-11-23",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5773.htm"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "Dong Qiang | “A Stolen Glance at the Green Hills”: Zhu Xi Studies and Global Governance",
+      "date": "2026-11-10",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5763.htm"
     },
     {
       "org": "Peking University",

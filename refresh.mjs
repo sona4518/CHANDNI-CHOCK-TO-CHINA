@@ -19,8 +19,19 @@ async function scan(org, url, selector, heading, date) {
     const href = $(a).attr("href");
     if (!href) continue;
     const link = new URL(href, url);
-    const title = $(a).find(heading).first().text().replace(/\s+/g, " ").trim();
-    const time = Date.parse($(a).find(date).first().text().trim());
+    const title = (
+      heading ? $(a).find(heading).first().text() : $(a).attr("title") || ""
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    const printed = (heading ? $(a) : $(a).parent())
+      .find(date)
+      .first()
+      .text()
+      .trim();
+    const time = Date.parse(
+      /^\d{4}-\d\d-\d\d$/.test(printed) ? printed : printed + " UTC",
+    );
     if (
       link.origin !== new URL(url).origin ||
       !title ||
@@ -41,6 +52,13 @@ async function scan(org, url, selector, heading, date) {
   checks[org] = now.toISOString();
 }
 const results = await Promise.allSettled([
+  scan(
+    "Yenching Academy",
+    "https://yenchingacademy.pku.edu.cn/",
+    ".yd_list_t > a[title][href^='info/']",
+    null,
+    "span",
+  ),
   scan(
     "Peking University",
     "https://www.isd.pku.edu.cn/en/scholarship.php",

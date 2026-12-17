@@ -43,6 +43,7 @@ createServer(async (req, res) => {
         ![
           "index.html",
           "style.css",
+          "studio.js","studio.css","jade.png","manifest.webmanifest","seal.svg",
           "app.js",
           "config.js",
           "cloud.bundle.js",
@@ -59,6 +60,7 @@ createServer(async (req, res) => {
           js: "text/javascript",
           json: "application/json",
           svg: "image/svg+xml",
+          png:"image/png",webmanifest:"application/manifest+json",
         }[file.split(".").pop()] + "; charset=utf-8",
       );
       return res.end(readFileSync(file));
