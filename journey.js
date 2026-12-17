@@ -288,14 +288,31 @@
     }, 7100);
   }
   function letter() {
-    screen("A note from SHIVAM KUAMR", true);
-    stage.append(
+    screen("Welcome to CCTC", true);
+    const note = el("div", "", "welcomeNote");
+    const reminder = el(
+      "p",
+      "Sirf CCTC par bharosa mat karna. Official websites khud bhi regularly check karte rehna.",
+      "reminderText",
+    );
+    reminder.lang = "hi-Latn";
+    const wish = el("p", "祝你学业顺利，一路顺风！", "wish");
+    wish.lang = "zh-Hans";
+    note.append(
       el(
         "p",
-        "Welcome to CCTC. I built this space so you can spend more time preparing and less time chasing links. We check official sources, including smaller university offices. A notice may still slip through. Review the source list, check deadlines with your university and add a reminder for any page you follow yourself.",
+        "CCTC brings together scholarship and admissions notices from official sources, including smaller university offices. Some announcements may be missed or appear here late.",
       ),
-      el("p", "Kuch chhoot jaaye toh humein zaroor batana!"),
-      el("p", "祝你学业顺利，一路顺风！"),
+      el(
+        "p",
+        "Before you apply, check the latest requirements, deadline and time zone on the university’s website. Set a reminder to revisit the pages that matter to you.",
+      ),
+      reminder,
+      wish,
+      el("small", "SHIVAM KUAMR · CCTC", "signature"),
+    );
+    stage.append(
+      note,
       btn("Show me around →", () => tour(0), "solid"),
       btn("Skip tour", finish),
     );
@@ -334,9 +351,6 @@
     $("profileEdit").hidden = !profile;
     body.dataset.place = place;
     body.dataset.finish = pref("finish", "Paper");
-    document.querySelector(".hero small").textContent = jp()
-      ? "日本   /   STUDY IN JAPAN"
-      : "CHANDNI CHOWK TO CHINA   /   中国";
     const dest = btn(
       jp() ? "中国   Explore China →" : "日本   Explore Japan →",
       () => switchTo(jp() ? "CN" : "JP"),

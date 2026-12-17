@@ -1,4 +1,4 @@
-const version = "cctc-v5";
+const version = "cctc-v6";
 const files = [
   "./",
   "index.html",

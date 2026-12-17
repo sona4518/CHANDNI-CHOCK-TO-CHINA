@@ -47,11 +47,11 @@
       "खोजें",
       "खबरें",
       "मेरे आवेदन",
-      "चीन में पढ़ाई की राह",
-      "छात्रवृत्ति, प्रवेश और शैक्षणिक आदान-प्रदान",
+      "टोक्यो",
+      "जापान में पढ़ाई",
       "विश्वविद्यालय, विषय या कोर्स खोजें",
       "बीजिंग",
-      "स्थानीय",
+      "नई दिल्ली",
       "अवसर",
       "ताज़ा खबरें",
       "सूचनाएँ",
@@ -80,11 +80,11 @@
       "探索",
       "动态",
       "我的申请",
-      "开启你的中国求学之旅",
-      "奖学金、招生与学术交流",
+      "东京",
+      "留学日本",
       "搜索学校、项目或关键词",
       "北京",
-      "本地",
+      "新德里",
       "学习机会",
       "最新动态",
       "通知",
@@ -112,15 +112,7 @@
       .querySelectorAll("nav [data-tab]")
       .forEach((b, i) => (b.textContent = tr(6 + i, b.dataset.tab)));
     $("welcome").textContent =
-      place === "JP"
-        ? { हिन्दी: "जापान में पढ़ाई की राह", 中文: "开启你的日本求学之旅" }[
-            settings.lang
-          ] || "Find your path to Japan."
-        : tr(9, "Find your path to China.");
-    $("intro").textContent = tr(
-      10,
-      "Scholarships, admissions and academic exchanges",
-    );
+      place === "JP" ? tr(10, "STUDY IN JAPAN") : "CHANDNI CHOWK TO CHINA";
     if (tab === "Explore")
       $("q").placeholder = tr(11, "University, programme or keyword");
     $("title").textContent = tr(
@@ -699,23 +691,44 @@
     );
     tick();
   }
-  function tick() {
-    const now = new Date(),
-      format = (zone) =>
-        now.toLocaleString(document.documentElement.lang, {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-          timeZone: zone,
-        });
-    $("beijing").textContent =
-      (place === "JP" ? "Tokyo" : tr(12, "Beijing")) +
-      "  ·  " +
-      format(place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai");
-    $("here").textContent = tr(13, "Local") + "  ·  " + format();
+  let clockKey;
+  function drawClock(id, city, timeZone, now) {
+    const lang = document.documentElement.lang;
+    const date = now.toLocaleDateString(lang, {
+      timeZone,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+    const time = now.toLocaleTimeString(lang, {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    $(id).replaceChildren(
+      el("span", city),
+      el("strong", time),
+      el("span", date, "clockDate"),
+    );
+  }
+  function tick(now = new Date()) {
+    const key = [
+      place,
+      document.documentElement.lang,
+      Math.floor(now.getTime() / 60000),
+    ].join("-");
+    if (clockKey !== key) {
+      clockKey = key;
+      const japan = place === "JP";
+      drawClock(
+        "destinationClock",
+        japan ? tr(9, "Tokyo") : tr(12, "Beijing"),
+        japan ? "Asia/Tokyo" : "Asia/Shanghai",
+        now,
+      );
+      drawClock("indiaClock", tr(13, "New Delhi"), "Asia/Kolkata", now);
+    }
     if (timerEnd && timerEnd <= Date.now()) {
       timerEnd = 0;
       remaining = 1500;

@@ -205,6 +205,33 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
     serif;
   margin: 12px 0;
 }
+.welcomeNote {
+  line-height: 1.65;
+  color: var(--ink);
+}
+.welcomeNote p {
+  margin: 12px 0;
+}
+.welcomeNote .reminderText {
+  background: var(--tint);
+  padding: 13px 16px;
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 2px 12px 12px 2px;
+  font-weight: 550;
+}
+.welcomeNote .wish {
+  margin-bottom: 4px;
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+.welcomeNote .signature {
+  display: block;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-size: 11px;
+  margin-bottom: 18px;
+}
 .journey .kicker {
   color: var(--accent);
   letter-spacing: 3px;

@@ -178,10 +178,11 @@ main.wrap {
   align-items: stretch;
 }
 #vista .hero {
+  min-height: clamp(292px, 24vw, 365px);
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  justify-content: center;
+  justify-content: flex-start;
   background: #103340;
   color: #fff;
   padding: clamp(25px, 2.6vw, 40px) 5% 27px;
@@ -241,30 +242,22 @@ body[data-motion="true"]:not([data-lite], [data-reading="Quiet"])
   #painting {
   scale: 1.035;
 }
-#vista .hero :is(small, h1, p, #times, #times span) {
+#vista .hero :is(h1, #times, #times *) {
   background-color: transparent;
   color: #fff;
 }
-#vista .hero small {
+#vista .hero h1 {
+  font: inherit;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.5;
   letter-spacing: 2.1px;
-  color: #ffd2a5;
-}
-#vista .hero h1 {
-  line-height: 1.05;
-  letter-spacing: -1.5px;
-  font-size: clamp(38px, 3.55vw, 54px);
-  max-width: 14.7ch;
-  text-shadow: 0 2px 12px #041a2582;
-}
-#vista .hero p {
-  max-width: 35ch;
-  font-size: 15px;
-  line-height: 1.45;
-  margin: 6px 0 21px;
+  max-width: none;
+  margin: 0;
+  text-shadow: 0 1px 5px #051d28;
 }
 #finder {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -305,9 +298,55 @@ body[data-motion="true"]:not([data-lite], [data-reading="Quiet"])
   background: #0c5049;
 }
 #times {
-  flex-wrap: wrap;
-  margin-top: 20px;
-  gap: 8px 20px;
+  display: flex;
+  gap: 16px 22px;
+  margin: 16px 0 30px;
+  align-items: stretch;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-shadow:
+    0 1px 5px #001924,
+    0 1px 9px #00192480;
+}
+#times > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 3px 10px;
+}
+#times > div + div {
+  border-inline-start: 1px solid #ffffff80;
+  padding-inline-start: 22px;
+}
+#times strong {
+  font-size: 18px;
+  letter-spacing: 0.2px;
+  font-weight: 650;
+}
+#times .clockDate {
+  grid-column: 1/-1;
+  font-weight: 400;
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  #times {
+    gap: 14px;
+    margin-block: 14px 24px;
+  }
+  #times > div {
+    grid-template-columns: auto;
+    gap: 2px;
+  }
+  #times > div + div {
+    padding-inline-start: 14px;
+  }
+  #times .clockDate {
+    font-size: 13px;
+  }
+  #times strong {
+    font-size: 19px;
+  }
 }
 #money {
   padding: 19px 20px;
@@ -531,16 +570,6 @@ body:not(
   #vista .hero {
     padding: 24px 5%;
   }
-  #vista .hero h1 {
-    font-size: 40px;
-  }
-  #vista .hero p {
-    margin: 3px 0 14px;
-  }
-  #times {
-    margin-top: 14px;
-    font-size: 12px;
-  }
   #salute:not([hidden]) {
     margin-bottom: 9px;
   }
@@ -599,12 +628,6 @@ body:not(
   }
   #vista #painting {
     object-position: 80% 48%;
-  }
-  #vista .hero h1 {
-    font-size: 35px;
-  }
-  #vista .hero p {
-    font-size: 14px;
   }
   #rail #routes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -667,10 +690,6 @@ body:not(
   #vista .hero {
     padding: 82px 17px 18px;
   }
-  #times {
-    gap: 5px;
-    font-size: 12px;
-  }
   #money .convert input {
     width: 29%;
   }
@@ -702,7 +721,7 @@ body:not(
   button {
     border: 1px solid ButtonText;
   }
-  #vista .hero :is(small, h1, p, #times span) {
+  #vista .hero :is(h1, #times span, #times strong) {
     background: Canvas;
     color: CanvasText;
   }
@@ -789,13 +808,13 @@ body:not(
   body[data-theme="Snow white"][data-finish="Paper"]
     #vista
     .hero
-    :is(h1, p, #times, #times span) {
+    :is(h1, #times, #times *) {
     color: white !important;
   }
   body[data-theme="Snow white"][data-finish="Paper"]
     #vista
     .hero
-    :is(small, h1, p, #times, #times span) {
+    :is(h1, #times, #times *) {
     background-color: transparent !important;
   }
 }

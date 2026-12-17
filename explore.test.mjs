@@ -91,9 +91,26 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.reload();
   await ready();
   await shot("day-laptop");
+  assert.equal(await p.innerText("#welcome"), "CHANDNI CHOWK TO CHINA");
+  assert.equal(await p.locator(".hero p,.hero small").count(), 0);
+  await p.getByRole("button", { name: "Read creator note" }).click();
+  await p.waitForSelector(".welcomeNote");
+  assert.match(await p.innerText(".welcomeNote"), /khud bhi regularly/);
+  assert.doesNotMatch(await p.innerText(".welcomeNote"), /I built|humein/i);
+  await shot("creator-note");
+  await p.getByRole("button", { name: "Skip tour" }).click();
+  await p.waitForSelector("#journey", { state: "hidden" });
   for (const width of [320, 375, 768, 1024, 1051, 1235, 1370]) {
     await p.setViewportSize({ width, height: width < 800 ? 820 : 925 });
     await p.waitForTimeout(180);
+    assert(
+      await p.evaluate(() => {
+        const [heading, clocks, search] = ["welcome", "times", "finder"].map(
+          (k) => document.getElementById(k).getBoundingClientRect(),
+        );
+        return heading.bottom <= clocks.top && clocks.bottom <= search.top;
+      }),
+    );
     if (width === 375) await shot("day-phone");
     if (width === 1370) await shot("day-admin");
     assert(
@@ -138,6 +155,8 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
       document.querySelector("#painting").naturalWidth > 0,
   );
   assert.match(await p.innerText("#money"), /JPY/);
+  assert.match(await p.innerText("#destinationClock"), /Tokyo/);
+  assert.equal(await p.innerText("#welcome"), "STUDY IN JAPAN");
   assert(await p.isHidden("#compareStrip"));
   await p.click(".country");
   await p.waitForSelector("#compareStrip");
@@ -158,6 +177,14 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.getByText("Reload artwork", { exact: true }).click();
   await ready();
   assert(await p.isHidden("#viewNotice"));
+  const [beijing, delhi] = await p.evaluate(() => {
+    studioUI.tick(new Date("2026-12-17T16:25:00Z"));
+    return ["destinationClock", "indiaClock"].map(
+      (id) => document.getElementById(id).innerText,
+    );
+  });
+  assert.match(beijing, /Beijing\s*00:25\s*Fri, Dec 18/);
+  assert.match(delhi, /New Delhi\s*21:55\s*Thu, Dec 17/);
   assert.deepEqual(errors, []);
   console.log(
     "Signed-in fixture, restored artwork, responsive layout, headlines, persisted estimates, country switch and Day view link passed",

@@ -169,15 +169,6 @@ a:hover,
   text-shadow: 0 1px 3px black;
   font-variant-numeric: tabular-nums;
 }
-#beijing:before {
-  content: "";
-  display: inline-block;
-  background: #ffbb85;
-  border-radius: 50%;
-  height: 7px;
-  width: 7px;
-  margin-right: 7px;
-}
 #petals {
   position: absolute;
   inset: 0;
