@@ -1,5 +1,10 @@
 import { load } from "cheerio";
 import fs from "node:fs";
+import net from "node:net";
+import { setDefaultResultOrder } from "node:dns";
+// Allow cross-region connections time to complete before switching IP families.
+setDefaultResultOrder("ipv4first");
+net.setDefaultAutoSelectFamilyAttemptTimeout(4000);
 const old = fs.existsSync("updates.json")
   ? JSON.parse(fs.readFileSync("updates.json"))
   : { items: [], checks: {} };
@@ -7,7 +12,17 @@ let checks = { ...old.checks },
   items = new Map(old.items.map((x) => [x.url, x]));
 const now = new Date(),
   day = 86400000;
-async function scan(org, url, selector, heading, date) {
+async function scan(...args) {
+  try {
+    return await readSource(...args);
+  } catch (error) {
+    if (error.cause?.code === "ETIMEDOUT" || error.name === "TimeoutError") {
+      return readSource(...args);
+    }
+    throw error;
+  }
+}
+async function readSource(org, url, selector, heading, date) {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(20000),
     redirect: "error",
@@ -74,7 +89,10 @@ const results = await Promise.allSettled([
     '[class*="published"]',
   ),
 ]);
-for (const r of results) if (r.status === "rejected") console.error(r.reason);
+for (const [i,r] of results.entries()) if (r.status === "rejected") {
+  console.error("::warning::Unable to refresh "+["Yenching Academy","Peking University","Schwarzman Scholars"][i]);
+  console.error(r.reason);
+}
 if (results.every((r) => r.status === "rejected"))
   throw Error("All sources failed");
 const seen = new Set();
