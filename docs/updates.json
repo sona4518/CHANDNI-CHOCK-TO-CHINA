@@ -1,15 +1,15 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-17T15:12:27.940Z",
-    "Peking University": "2026-12-17T15:12:27.940Z",
-    "Yenching Academy": "2026-12-17T15:12:27.940Z",
-    "Study in Japan": "2026-12-17T15:12:29.241Z",
-    "University of Tokyo": "2026-12-17T15:12:29.232Z",
-    "Waseda University": "2026-12-17T15:12:29.923Z",
-    "Zhejiang University": "2026-12-17T15:12:30.451Z",
-    "Kyoto University": "2026-12-17T15:12:29.772Z",
-    "Zhejiang Admissions": "2026-12-17T15:12:33.242Z",
-    "Fudan International": "2026-12-17T15:12:33.585Z"
+    "Schwarzman Scholars": "2026-12-17T15:18:21.526Z",
+    "Peking University": "2026-12-17T15:18:21.526Z",
+    "Yenching Academy": "2026-12-17T15:18:21.526Z",
+    "Study in Japan": "2026-12-17T15:18:25.745Z",
+    "University of Tokyo": "2026-12-17T15:18:25.615Z",
+    "Waseda University": "2026-12-17T15:18:27.691Z",
+    "Zhejiang University": "2026-12-17T15:18:36.672Z",
+    "Kyoto University": "2026-12-17T15:18:26.396Z",
+    "Zhejiang Admissions": "2026-12-17T15:18:24.744Z",
+    "Fudan International": "2026-12-17T15:18:26.227Z"
   },
   "failed": [],
   "items": [
@@ -162,7 +162,7 @@
       "country": "JP",
       "title": "Statement on the Outcome of the Review for Universities for International Research Excellence",
       "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00071.html",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
@@ -306,7 +306,7 @@
       "country": "JP",
       "title": "Professor Yuko Fujigaki named UTokyo president-elect",
       "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00067.html",
-      "date": "2026-09-28",
+      "date": "2026-09-29",
       "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
