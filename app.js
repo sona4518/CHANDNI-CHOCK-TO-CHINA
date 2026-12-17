@@ -55,6 +55,16 @@ const listings = [
       "notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
   ],
   [
+    "pku-grad-2027",
+    1,
+    "Graduate admissions 2027",
+    "Peking University",
+    "2026-12-25",
+    "Master’s and doctoral programmes for international students.",
+    "The university lists December 25 as the general deadline (Beijing time), without an exact cutoff hour. For English-taught master’s programmes, check the individual programme guidelines.",
+    p + "detail.php?id=841",
+  ],
+  [
     "pku",
     2,
     "Student exchange",
