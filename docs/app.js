@@ -1,0 +1,512 @@
+const $ = (id) => document.getElementById(id);
+const categories = [
+  "Scholarship",
+  "University admission",
+  "Academic mobility",
+  "Conference / CFP",
+  "Language programme",
+  "Research funding",
+  "Summer / winter school",
+  "Youth / cultural exchange",
+];
+const stages = [
+  "Shortlisted",
+  "Applying",
+  "Submitted",
+  "Accepted",
+  "Rejected",
+  "Closed",
+];
+const u =
+    "https://english.ucas.ac.cn/index.php/admission/international-students/",
+  p = "https://www.isd.pku.edu.cn/en/";
+const listings = [
+  [
+    "anso",
+    0,
+    "CAS-ANSO Scholarship 2027",
+    "UCAS",
+    "2027-02-28",
+    "Full funding for international master’s and PhD students, including tuition, a living allowance and medical insurance.",
+    "Non-Chinese applicants must meet degree, age and language criteria. Submit the UCAS application and arrange referee submissions by the deadline.",
+    u +
+      "financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
+  ],
+  [
+    "ucas",
+    0,
+    "UCAS International Student Scholarship 2027",
+    "UCAS",
+    "2027-02-28",
+    "Funding for master’s and doctoral study at the University of Chinese Academy of Sciences.",
+    "Select the UCAS scholarship in the admissions system. Check language and degree requirements. Visiting programmes have separate timing.",
+    u +
+      "financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
+  ],
+  [
+    "grad",
+    1,
+    "Graduate admissions 2027",
+    "UCAS",
+    "2027-04-15",
+    "Master’s and doctoral degrees for international students. Scholarship deadlines can come earlier.",
+    "Review the requirements of your chosen institute and prepare academic documents, language evidence and references.",
+    u +
+      "notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
+  ],
+  [
+    "pku-grad-2027",
+    1,
+    "Graduate admissions 2027",
+    "Peking University",
+    "2026-12-25",
+    "Master’s and doctoral programmes for international students.",
+    "The university lists December 25 as the general deadline (Beijing time), without an exact cutoff hour. For English-taught master’s programmes, check the individual programme guidelines.",
+    p + "detail.php?id=841",
+  ],
+  [
+    "pku",
+    2,
+    "Student exchange",
+    "Peking University",
+    "",
+    "Explore an exchange semester in Beijing.",
+    "Check your home university’s nomination process and the current term dates.",
+    p + "exchange_program.php",
+  ],
+  [
+    "summer",
+    6,
+    "International Summer Institute",
+    "Peking University",
+    "",
+    "Explore short courses and summer study in Beijing.",
+    "Check the latest course catalogue, costs and registration dates.",
+    p + "international_summer_institute.php",
+  ],
+  [
+    "language",
+    4,
+    "Chinese language testing and study",
+    "Chinese Tests Service",
+    "",
+    "Find HSK exam schedules, preparation materials and test centres.",
+    "Check your programme for the required HSK level.",
+    "https://www.chinesetest.cn/",
+  ],
+  [
+    "schwarzman",
+    0,
+    "Schwarzman Scholars",
+    "Tsinghua University",
+    "",
+    "A funded master’s in global affairs at Schwarzman College.",
+    "Check the current application cycle and which applicant route applies to you.",
+    "https://www.schwarzmanscholars.org/",
+  ],
+  [
+    "visit",
+    5,
+    "Visiting scholar funding",
+    "UCAS",
+    "",
+    "Senior and regular visiting study options under the UCAS scholarship.",
+    "Confirm supervisor arrangements, eligibility and funding with the host institute.",
+    u +
+      "financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
+  ],
+].map(([id, c, title, org, date, desc, more, url]) => ({
+  id,
+  cat: categories[c],
+  title,
+  org,
+  date,
+  desc,
+  more,
+  url,
+}));
+const local = location.hostname === "127.0.0.1" && location.port === "4187";
+let account = {},
+  feed = { items: [], checks: {} },
+  tab = "Explore",
+  filter = "All",
+  signup = false;
+const today = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(
+    new Date(),
+  );
+const fmt = (d) =>
+  new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+function el(tag, t, cls) {
+  let n = document.createElement(tag);
+  n.textContent = t || "";
+  n.className = cls || "";
+  return n;
+}
+function btn(t, fn, cls) {
+  const b = el("button", t, cls);
+  b.onclick = fn;
+  return b;
+}
+function link(t, url) {
+  let a = el("a", t + " ↗", "link");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+function opts(n, items) {
+  n.replaceChildren(...items.map((t) => new Option(t, t)));
+}
+function news(x) {
+  let a = link(x.title, x.url);
+  a.className = "news";
+  a.prepend(el("small", x.org + " · " + fmt(x.date)));
+  return a;
+}
+function navigate(next) {
+  tab = next;
+  filter = "All";
+  $("q").value = "";
+  opts($("category"), ["All categories", ...categories]);
+  $("category").hidden = tab === "Updates";
+  document
+    .querySelector(".layout")
+    .classList.toggle("single", tab === "Updates");
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach((n) =>
+      n.setAttribute("aria-pressed", String(n.dataset.tab === tab)),
+    );
+  render();
+}
+function render() {
+  renderAlerts();
+  $("admin").hidden=!account.editor;
+  const query = $("q").value.toLowerCase().trim(),
+    matches = (x) => Object.values(x).join(" ").toLowerCase().includes(query);
+  const tracking = tab === "My applications",
+    updates = tab === "Updates";
+  $("login").textContent = account.name ? "Account" : "Sign in";
+  $("title").textContent = tab === "Explore" ? "Opportunities" : tab;
+  $("news").replaceChildren(...feed.items.slice(0, 4).map(news));
+  $("checks").textContent = Object.entries(feed.checks)
+    .map(([org, d]) => org + " checked " + new Date(d).toLocaleString())
+    .join("\n");
+  const cards = $("cards");
+  cards.replaceChildren();
+  const tabs = tracking
+    ? ["All", ...stages]
+    : updates
+      ? []
+      : ["All", "Open", "Programme guides", "Closed"];
+  $("tabs").replaceChildren(
+    ...tabs.map((t) => {
+      let b = btn(t, () => {
+        filter = t;
+        render();
+      });
+      b.setAttribute("aria-pressed", String(t === filter));
+      return b;
+    }),
+  );
+  if (updates) {
+    cards.append(
+      el(
+        "p",
+        "Official announcements by publication date. Check the source for application availability.",
+      ),
+      ...feed.items.filter(matches).map(news),
+    );
+    if (cards.children.length === 1)
+      cards.append(el("p", "No matching updates."));
+    return;
+  }
+  if (tracking && !account.name) {
+    cards.append(
+      el(
+        "p",
+        "Sign in to keep a private shortlist and track your applications.",
+      ),
+      btn("Sign in", showAuth, "solid"),
+    );
+    return;
+  }
+  for (const x of [...posts.filter(x=>x.published),...listings]) {
+    const stage = account.records?.[x.id],
+      status = !x.date
+        ? "Programme guides"
+        : x.date < today()
+          ? "Closed"
+          : "Open";
+    if (
+      !matches(x) ||
+      (tracking && !stage) ||
+      ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
+      (filter !== "All" && filter !== (tracking ? stage : status))
+    )
+      continue;
+    const card = el("article"),
+      top = el("div", "", "row"),
+      bottom = el("div", "", "actions");
+    const date = x.date
+      ? (status === "Closed" ? "Closed " : "Due ") + fmt(x.date) + " · Beijing"
+      : "Guide · Check dates";
+    top.append(el("span", x.cat, "tag"), el("small", date));
+    card.append(
+      top,
+      el("h3", x.title),
+      el("small", x.org),
+      el("p", x.desc),
+      bottom,
+    );
+    bottom.append(
+      btn("Details →", () => {
+        $("body").replaceChildren(
+          el("small", x.org + " · " + x.cat),
+          el("h2", x.title),
+          el("b", date),
+          el("p", x.desc),
+          el("p", x.more),
+          link("Official source", x.url),
+        );
+        $("detail").showModal();
+      }),
+    );
+    if (stage) {
+      let select = el("select");
+      opts(select, [...stages, "Remove"]);
+      select.value = stage;
+      select.ariaLabel = "Application stage for " + x.title;
+      select.onchange = () =>
+        save(x.id, select.value === "Remove" ? "" : select.value, select);
+      bottom.append(select);
+    } else
+      bottom.append(
+        btn("＋ Shortlist", (e) =>
+          account.name ? save(x.id, "Shortlisted", e.target) : showAuth(),
+        ),
+      );
+    cards.append(card);
+  }
+  if (!cards.children.length)
+    cards.append(
+      el(
+        "p",
+        tracking
+          ? "No applications in this view. Shortlist a programme from Explore."
+          : "No matching listings yet. Try another category or search.",
+      ),
+      btn("Show all opportunities", () => navigate("Explore"), "solid"),
+    );
+}
+async function request(action, data = {}) {
+  if (window.cloudAccount) return window.cloudAccount({ action, ...data });
+  if (!local) return {};
+  const res = await fetch("/account", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...data }),
+  });
+  const result = await res.json();
+  if (!res.ok) throw Error(result.error || "Please sign in again.");
+  return result;
+}
+async function save(id, stage, control) {
+  control.disabled = true;
+  try {
+    account = await request("save", { id, stage });
+    $("message").textContent = "";
+  } catch (e) {
+    $("message").textContent = e.message;
+  }
+  render();
+}
+function showAuth() {
+  const enabled = local || window.cloudAccount;
+  $("info").textContent =
+    account.name ||
+    (!enabled
+      ? "Cloud sign-in is pending setup. Use Start Radar.cmd on your computer for local accounts."
+      : window.cloudAccount
+        ? "Track your applications across devices."
+        : "Local account on this computer only. Use a unique password. Email is a username and is not verified.");
+  $("heading").textContent = account.name
+    ? "My account"
+    : signup
+      ? "Create account"
+      : "Sign in";
+  $("form").hidden = !!account.name || !enabled;
+  $("logout").hidden = !account.name;
+  $("form").querySelector("button").textContent = signup
+    ? "Create account"
+    : "Sign in";
+  $("switch").textContent = signup ? "Sign in" : "Create account";
+  $("error").textContent = "";
+  if (!$("auth").open) $("auth").showModal();
+}
+$("switch").onclick = () => {
+  signup = !signup;
+  showAuth();
+};
+$("login").onclick = showAuth;
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = e.submitter;
+  b.disabled = true;
+  try {
+    account = await request(
+      signup ? "signup" : "login",
+      Object.fromEntries(new FormData(e.target)),
+    );
+    e.target.reset();
+    signup = false;
+    $("auth").close();
+    render();
+  } catch (err) {
+    $("error").textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+};
+$("logout").onclick = async () => {
+  try {
+    account = await request("logout");
+    $("auth").close();
+    navigate("Explore");
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+document
+  .querySelectorAll(".close")
+  .forEach((n) => (n.onclick = () => n.parentNode.close()));
+document
+  .querySelectorAll("[data-tab]")
+  .forEach((n) => (n.onclick = () => navigate(n.dataset.tab)));
+$("q").oninput = render;
+$("category").onchange = render;
+async function refresh() {
+  try {
+    const r = await fetch(location.hostname==="sona4518.github.io"?"https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json":"updates.json", { cache: "no-store" }).catch(()=>fetch("updates.json"));
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    data.items = data.items.filter((i) =>
+      /^https:\/\/www\.(isd\.pku\.edu\.cn|schwarzmanscholars\.org)\//.test(
+        i.url,
+      ),
+    );
+    feed = data;
+    render();
+  } catch {
+    $("checks").textContent =
+      "Updates unavailable. Open via Start Radar.cmd or try again later.";
+  }
+}
+let posts=[], editing=null;
+$("refresh").onclick = ()=>{refresh();loadPosts()};
+loadPosts()
+setInterval(loadPosts,120000)
+navigate(tab);
+request("me")
+  .then((a) => {
+    account = a;
+    render();
+  })
+  .catch((e) => ($("message").textContent = e.message));
+refresh();
+setInterval(refresh, 900000);
+
+async function loadPosts(){
+ if(!window.radarStore)return
+ try{
+ const rows=await window.radarStore.posts()
+ posts=rows.filter(r=>/^https:\/\//.test(r.url)).map(r=>({...r,date:r.deadline||'',desc:r.description,more:'Confirm the current terms with the institution.'}))
+ render()
+ }catch(e){$('message').textContent='Unable to refresh listings. '+e.message}
+}
+function alerts(){
+ const deadlines=[...listings,...posts.filter(x=>x.published)].filter(x=>['Shortlisted','Applying'].includes(account.records?.[x.id])&&x.date&&x.date>=today()&&Date.parse(x.date)-Date.parse(today())<=14*86400000)
+ return [
+ ...deadlines.map(x=>({...x,title:'Due '+fmt(x.date)+' · '+x.title,key:x.id+x.date})),
+ ...posts.filter(x=>x.published).map(x=>({...x,date:x.updated_at.slice(0,10),key:x.id+x.updated_at})),
+ ...feed.items.map(x=>({...x,key:x.url+x.date}))]
+}
+function seen(){
+ if(account.name)return account.seen||[]
+ try{return JSON.parse(localStorage.getItem('readNotices')||'[]')}catch{return []}
+}
+function renderAlerts(){
+ const ids=seen(),items=alerts(),count=items.filter(x=>!ids.includes(x.key)).length
+ $('alerts').textContent='Alerts'+(count?' · '+count:'')
+ if(!$('inbox').open)return
+ const list=$('notices')
+ list.replaceChildren(el('p','Official updates and deadlines within 14 days for your active shortlist.'))
+ if(count)list.append(btn('Mark all as read',async()=>{
+ const keys=items.map(x=>x.key)
+ try{
+ if(account.name){if(window.radarStore)await window.radarStore.read(keys);account.seen=keys}
+ else localStorage.setItem('readNotices',JSON.stringify(keys))
+ renderAlerts()
+ }catch{list.prepend(el('p','Unable to save. Try again.'))}
+ },'solid'))
+ if(!items.length)list.append(el('p','No alerts yet.'))
+ for(const i of items){const a=news(i);if(!ids.includes(i.key))a.classList.add('unread');list.append(a)}
+}
+$('alerts').onclick=()=>{$('inbox').showModal();renderAlerts()}
+const form=$('edit')
+opts(form.elements.cat,categories)
+form.onreset=()=>{editing=null}
+function populate(x){
+ form.reset()
+ editing=x.id||null
+ for(const field of form.elements)if(field.name)field.value=x[field.name]||''
+ if(!x.cat)form.elements.cat.selectedIndex=0
+ form.elements.title.focus()
+ $('result').textContent=''
+}
+function manage(){
+ const list=$('managed')
+ list.replaceChildren()
+ if(!posts.length)list.append(el('p','No custom listings yet.'))
+ for(const x of posts){
+ const line=el('div','','entry')
+ line.append(el('small',x.published?'Published':'Draft'),el('strong',x.title),btn('Edit',()=>populate(x)))
+ if(x.published)line.append(btn('Unpublish',async()=>{
+ try{await window.radarStore.publish({id:x.id,title:x.title,org:x.org,cat:x.cat,description:x.description,url:x.url,deadline:x.deadline,published:false});await loadPosts();manage();$('result').textContent='Moved to drafts.'}catch(e){$('result').textContent=e.message}
+ }))
+ list.append(line)
+ }
+ $('review').replaceChildren()
+ for(const x of feed.items){
+ const line=el('div','','entry')
+ line.append(news(x),btn('Prepare listing',()=>populate(x)))
+ $('review').append(line)
+ }
+}
+$('admin').onclick=async()=>{
+ if(!account.editor)return
+ await loadPosts();manage();$('desk').showModal()
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!account.editor)return
+ const row=Object.fromEntries(new FormData(form))
+ row.deadline=row.deadline||null
+ row.published=e.submitter.value==='publish'
+ if(editing)row.id=editing
+ if(posts.some(p=>p.url===row.url&&p.id!==editing)){$('result').textContent='This link is already listed. Edit the existing entry.';return}
+ e.submitter.disabled=true
+ try{
+ await window.radarStore.publish(row)
+ form.reset()
+ await loadPosts();manage()
+ $('result').textContent=row.published?'Published to Explore.':'Draft saved.'
+ }catch(err){$('result').textContent=err.message}
+ finally{e.submitter.disabled=false}
+}

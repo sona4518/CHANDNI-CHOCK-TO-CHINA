@@ -24,7 +24,7 @@ try {
     if (create) await click("#switch");
     await page.fill("[name=email]", name + "@example.org");
     await page.fill("[name=password]", "test-password-42");
-    await click("form button");
+    await click("#form button");
     await page.waitForSelector("#auth", { state: "hidden" });
   }
   async function out() {
@@ -32,6 +32,11 @@ try {
     await click("#logout");
     await page.waitForSelector("#auth", { state: "hidden" });
   }
+  assert.equal(await page.isVisible("#admin"),false)
+  await click("#alerts")
+  await click("#notices button")
+  assert.equal(await page.innerText("#alerts"),"Alerts")
+  await page.keyboard.press("Escape")
   await auth("one", true);
   await click(".actions button:last-child");
   await page.selectOption(".actions select", "Submitted");
@@ -63,6 +68,25 @@ try {
   await page.screenshot({ path: "qa/mobile.png" });
   await page.setViewportSize({ width: 1340, height: 900 });
   await page.screenshot({ path: "qa/desktop.png" });
+  // Mock the editor UI separately from live SQL policy checks.
+  await page.evaluate(()=>{
+    let rows=[]
+    window.radarStore={posts:async()=>rows,publish:async row=>{rows=[{...row,id:"qa",updated_at:new Date().toISOString()}]}}
+    account.editor=true
+    render()
+  })
+  await click("#admin")
+  await click("#review button")
+  await page.fill("#edit textarea","Test funding conditions")
+  await page.fill("#edit [name=title]","Test opportunity")
+  await click("#edit [value=draft]")
+  await page.waitForSelector("#managed button")
+  assert.equal(await page.locator("article").filter({hasText:"Test opportunity"}).count(),0)
+  await click("#managed button")
+  await click("#edit [value=publish]")
+  await page.waitForSelector('article:has-text("Test opportunity")')
+  await click('#managed button:has-text("Unpublish")')
+  await page.waitForSelector('article:has-text("Test opportunity")',{state:"detached"})
   console.log("Browser tests passed");
 } finally {
   await browser?.close();
