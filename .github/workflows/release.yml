@@ -23,7 +23,7 @@ jobs:
           node-version: 24
       - if: matrix.target == 'android'
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - if: matrix.target == 'android'
         env:
           STORE: ${{ secrets.CCTC_KEYSTORE }}
