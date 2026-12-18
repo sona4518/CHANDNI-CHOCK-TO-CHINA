@@ -1,4 +1,8 @@
-# CCTC 1.1.0
+# CCTC 1.2.0
+
+[Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
+
+Search English and original Chinese records, build reading lists, export citation drafts and explore 18 overlapping domains. The journal directory reports coverage gaps. The updated welcome note introduces the creator.
 
 [Install the web app on iPhone, iPad, Android, Windows or Mac](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)
 

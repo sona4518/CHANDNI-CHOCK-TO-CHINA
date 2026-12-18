@@ -1,0 +1,219 @@
+import { refine } from "./model.mjs";
+import fs from "node:fs";
+import { load } from "cheerio";
+import { z } from "zod";
+import { classify, doi, duplicate, norm } from "./scholar.ts";
+import { createHash } from "node:crypto";
+const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const journals = read("journals.json"),
+  batches = read("research.tmp");
+const old = fs.existsSync("research.json")
+  ? read("research.json")
+  : { articles: [], logs: [] };
+const time = new Date().toISOString();
+const schema = z.object({
+  title: z.string().trim().min(4).max(1000),
+  authors: z.array(z.string().max(300)).max(150),
+  abstract: z.string().max(30000),
+  date: z.iso.date(),
+  url: z.url().regex(/^https:\/\//),
+  journal: z.string(),
+  doi: z.string(),
+  source: z.string(),
+  pdf: z.string(),
+  volume: z.string(),
+  pages: z.string(),
+  issue: z.string(),
+  lang: z.string(),
+  oa: z.boolean(),
+  external: z.string(),
+});
+const safe = (u) => {
+  try {
+    const url = new URL(u);
+    return /^https?:$/.test(url.protocol)
+      ? url.href.replace(/^http:/, "https:")
+      : "";
+  } catch {
+    return "";
+  }
+};
+const text = (s) => (typeof s === "string" ? load(s).text().trim() : "");
+const articles = [],
+  seen = new Map();
+function add(a) {
+  const keys = duplicate(a);
+  const other = keys.map((k) => seen.get(k)).find(Boolean);
+  if (other) {
+    if (!other.abstract) other.abstract = a.abstract;
+    return;
+  }
+  for (const key of keys) seen.set(key, a);
+  articles.push(a);
+}
+const previous = new Map(
+  old.articles.flatMap((a) => duplicate(a).map((k) => [k, a])),
+);
+for (const b of batches) {
+  const j = journals.find((x) => x.id === b.id);
+  if (!j) continue;
+  if (b.provider === "Crossref" || b.provider === "OpenAlex") {
+    j.issns = b.meta?.issns || [j.id];
+    j.status = b.error
+      ? "Retry · " + b.error
+      : b.data.length
+        ? b.provider + " · " + b.data.length + " records checked"
+        : "No records returned";
+    if (b.meta?.title && norm(j.name) !== norm(b.meta.title)) {
+      j.status = "Review ISSN · " + b.meta.title;
+      continue;
+    }
+  } else j.status += " · " + b.provider + (b.error ? " unavailable" : "");
+  for (const x of b.data) {
+    try {
+      let raw;
+      if (b.provider === "Crossref") {
+        if (
+          x.type !== "journal-article" ||
+          x.subtype === "book-review" ||
+          x["update-to"]?.length
+        )
+          continue;
+        const [y, m = 1, d = 1] = (x["published-online"] || x.published)[
+          "date-parts"
+        ][0];
+        const id = doi(x.DOI);
+        if (!/^10\.\d{4,9}\/\S+/.test(id)) continue;
+        raw = {
+          title: text(x.title[0]),
+          authors: (x.author || []).map(
+            (a) => a.name || [a.given, a.family].filter(Boolean).join(" "),
+          ),
+          date: [y, String(m).padStart(2, 0), String(d).padStart(2, 0)].join(
+            "-",
+          ),
+          abstract: text(x.abstract),
+          doi: id,
+          url: "https://doi.org/" + id,
+          lang: x.language || "",
+          oa:
+            x.license?.some((l) => /creativecommons.org/.test(l.URL)) || false,
+          volume: x.volume,
+          issue: x.issue,
+          pages: x.page,
+        };
+      } else if (b.provider === "OpenAlex") {
+        if (x.is_retracted || !x.primary_location?.source?.issn?.includes(j.id))
+          continue;
+        const words = [];
+        for (const [w, positions] of Object.entries(
+          x.abstract_inverted_index || {},
+        ))
+          for (const n of positions) if (n < 5000) words[n] = w;
+        raw = {
+          title: x.title,
+          authors: x.authorships.map(
+            (a) => a.raw_author_name || a.author.display_name,
+          ),
+          date: x.publication_date,
+          abstract: words.join(" "),
+          url: safe(x.doi || x.primary_location.landing_page_url || x.id),
+          external: x.id,
+          doi: doi(x.doi || ""),
+          lang: x.language,
+          oa: !!x.open_access?.is_oa,
+          pdf: safe(x.best_oa_location?.pdf_url),
+          volume: x.biblio?.volume,
+          issue: x.biblio?.issue,
+          pages: [x.biblio?.first_page, x.biblio?.last_page]
+            .filter(Boolean)
+            .join("-"),
+        };
+      } else raw = x;
+      const parsed = schema.parse({
+        ...raw,
+        external: raw.external || "",
+        journal: j.id,
+        source: b.provider,
+        pdf: safe(raw.pdf),
+        doi: doi(raw.doi || ""),
+        volume: raw.volume || "",
+        issue: raw.issue || "",
+        pages: raw.pages || "",
+        lang:
+          /[\u3400-\u9fff]/.test(raw.title) && j.scope === "Chinese language"
+            ? "zh"
+            : raw.lang || "und",
+      });
+      if (
+        parsed.date > time.slice(0, 10) ||
+        /^(book review|review of |corrigendum|editorial board|retraction|erratum|front matter|back matter|issue information|contents\b|obituary)/i.test(
+          parsed.title,
+        )
+      )
+        continue;
+      const cls = classify(parsed.title, parsed.abstract);
+      if (j.scope === "International" && !cls.relevance) continue;
+      if (
+        j.broad &&
+        !/media|social network|journalis|communication|news|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform/i.test(
+          parsed.title + " " + parsed.abstract,
+        )
+      )
+        continue;
+      const id = createHash("sha256")
+        .update(
+          parsed.doi || parsed.external || norm(parsed.title) + parsed.date,
+        )
+        .digest("hex")
+        .slice(0, 32);
+      const a = { ...parsed, id, ...cls, added: time };
+      const orig = duplicate(a)
+        .map((k) => previous.get(k))
+        .find(Boolean);
+      if (orig) {
+        a.added = orig.added;
+        a.id = orig.id;
+      }
+      add(a);
+    } catch {
+      j.rejected = (j.rejected || 0) + 1;
+    }
+  }
+}
+for (const a of old.articles)
+  if (journals.some((j) => j.id === a.journal)) add(a);
+if (!articles.length) throw Error("No valid records");
+for (const a of articles) {
+  delete a.inferred;
+  Object.assign(a, classify(a.title, a.abstract));
+}
+refine(articles);
+articles.sort(
+  (a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id),
+);
+const report = {
+  time,
+  added: articles.filter((a) => a.added.slice(0, 10) === time.slice(0, 10))
+    .length,
+  checked: journals.length,
+  errors: journals.filter(
+    (j) => !j.status || /Retry|Review|No records/.test(j.status),
+  ).length,
+};
+console.log(
+  report,
+  articles.length,
+  journals.filter((j) => j.status?.startsWith("Review")).map((j) => j.status),
+);
+fs.writeFileSync(
+  "research.json",
+  JSON.stringify({
+    articles,
+    journals,
+    logs: [
+      report,
+      ...old.logs.filter((x) => x.time.slice(0, 10) !== time.slice(0, 10)),
+    ].slice(0, 60),
+  }),
+);

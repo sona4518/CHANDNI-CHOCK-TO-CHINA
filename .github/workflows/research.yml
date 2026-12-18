@@ -1,0 +1,36 @@
+name: Research monitor
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['journals.json','normalize.mjs','collect.mjs','sync-db.mjs','scholar.ts']
+permissions:
+  contents: write
+concurrency: cctc-research
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node --test scholar.test.mjs
+      - if: github.event_name != 'push'
+        run: node collect.mjs && node normalize.mjs
+      - run: node sync-db.mjs
+        env:
+          CCTC_RESEARCH_SYNC: ${{ secrets.CCTC_RESEARCH_SYNC }}
+      - run: |
+          cp research.json docs/research.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add research.json docs/research.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update research catalogue"
+          git pull --rebase origin main
+          git push

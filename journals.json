@@ -1,0 +1,202 @@
+[
+  {
+    "id": "1002-5685",
+    "name": "国际新闻界 · Chinese Journal of Journalism & Communication",
+    "scope": "Chinese language",
+    "broad": false,
+    "index": "CSSCI · AMI",
+    "home": "https://cjjc.ruc.edu.cn/CN/home"
+  },
+  {
+    "id": "1005-2577",
+    "name": "新闻与传播研究 · Journalism & Communication",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "id": "1007-8770",
+    "name": "现代传播 · Modern Communication",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "id": "1006-1460",
+    "name": "新闻大学 · Journalism University",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "id": "1007-2438",
+    "name": "新闻界 · Journalism & Mass Communication",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "id": "1006-3277",
+    "name": "新闻记者 · Shanghai Journalism Review",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "id": "1754-4750",
+    "name": "Chinese Journal of Communication",
+    "scope": "China studies",
+    "broad": false
+  },
+  {
+    "id": "2059-4364",
+    "name": "Global Media and China",
+    "scope": "China studies",
+    "broad": false
+  },
+  {
+    "id": "0305-7410",
+    "name": "The China Quarterly",
+    "scope": "China studies",
+    "broad": true
+  },
+  {
+    "id": "1324-9347",
+    "name": "The China Journal",
+    "scope": "China studies",
+    "broad": true
+  },
+  {
+    "id": "1067-0564",
+    "name": "Journal of Contemporary China",
+    "scope": "China studies",
+    "broad": true
+  },
+  {
+    "id": "0021-9916",
+    "name": "Journal of Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1461-4448",
+    "name": "New Media & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1464-8849",
+    "name": "Journalism",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1461-670X",
+    "name": "Journalism Studies",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "2167-0811",
+    "name": "Digital Journalism",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0163-4437",
+    "name": "Media, Culture & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1369-118X",
+    "name": "Information, Communication & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1050-3293",
+    "name": "Communication Theory",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0093-6502",
+    "name": "Communication Research",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1058-4609",
+    "name": "Political Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1468-4527",
+    "name": "Online Information Review",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1521-3269",
+    "name": "Media Psychology",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1077-6990",
+    "name": "Journalism & Mass Communication Quarterly",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1751-2786",
+    "name": "Journalism Practice",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1742-7665",
+    "name": "Global Media and Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "2056-3051",
+    "name": "Social Media + Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1940-1612",
+    "name": "The International Journal of Press/Politics",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0197-2243",
+    "name": "The Information Society",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0003-1224",
+    "name": "American Sociological Review",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0032-3195",
+    "name": "Political Science Quarterly",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0002-9602",
+    "name": "American Journal of Sociology",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0003-0554",
+    "name": "American Political Science Review",
+    "scope": "International",
+    "broad": true
+  }
+]

@@ -318,7 +318,22 @@
     reminder.lang = "hi-Latn";
     const wish = el("p", "祝你学业顺利，一路顺风！", "wish");
     wish.lang = "zh-Hans";
+    const portrait = el("img");
+    portrait.src = "creator.jpeg";
+    portrait.alt = "SHUBHAM KUAMR";
+    portrait.className = "founderPortrait";
+    const credit = el("figure", "", "founder");
+    credit.append(
+      portrait,
+      el("figcaption", "SHUBHAM KUAMR"),
+      el("small", "Creator & maintainer · CCTC"),
+    );
     note.append(
+      credit,
+      el(
+        "p",
+        "Welcome to Chandni Chowk to China. This space is maintained by Shubham for students following opportunities across China and Japan. Start with one question, save the sources you trust and build a reading list at your own pace.",
+      ),
       el(
         "p",
         "CCTC brings together scholarship and admissions notices from official sources, including smaller university offices. Some announcements may be missed or appear here late.",
@@ -329,7 +344,11 @@
       ),
       reminder,
       wish,
-      el("small", "SHIVAM KUAMR · CCTC", "signature"),
+      el(
+        "small",
+        "Use the Research Monitor to follow journals and the Theme Explorer to find connections across fields.",
+        "signature",
+      ),
     );
     stage.append(
       note,

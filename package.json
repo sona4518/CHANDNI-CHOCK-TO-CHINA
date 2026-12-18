@@ -3,15 +3,19 @@
   "scripts": {
     "refresh": "node refresh.mjs",
     "start": "node server.mjs",
-    "bundle": "esbuild cloud.js --bundle --minify --outfile=cloud.bundle.js"
+    "bundle": "esbuild cloud.js --bundle --minify --outfile=cloud.bundle.js",
+    "research": "tsc --strict --noEmit --moduleResolution bundler --module esnext --target es2022 --skipLibCheck research.ts scholar.ts opencc.d.ts && esbuild research.ts --bundle --minify --outfile=research.js && node build.mjs"
   },
   "dependencies": {
-    "cheerio": "1.1.2",
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "cheerio": "1.1.2"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
+    "opencc-js": "^1.0.5",
     "playwright": "1.56.1",
-    "prettier": "3.6.2"
+    "prettier": "3.6.2",
+    "typescript": "^5.9.3",
+    "zod": "^4.1.12"
   }
 }

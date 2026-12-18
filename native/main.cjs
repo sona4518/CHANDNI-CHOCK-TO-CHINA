@@ -43,13 +43,15 @@ app.whenReady().then(() => {
         bypassCustomProtocolHandlers: true,
       });
     const name = new URL(req.url).pathname.slice(1) || "index.html";
-    if (!/^[\w-]+(?:\.\w+)+$/.test(name)) return new Response("", { status: 404 });
+    if (!/^[\w-]+(?:\.\w+)+$/.test(name))
+      return new Response("", { status: 404 });
     const type =
       {
         html: "text/html; charset=utf-8",
         css: "text/css",
         js: "application/javascript",
         png: "image/png",
+        jpeg: "image/jpeg",
         svg: "image/svg+xml",
         json: "application/json",
         webmanifest: "application/manifest+json",

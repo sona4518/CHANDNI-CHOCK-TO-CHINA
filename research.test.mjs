@@ -1,0 +1,73 @@
+import { chromium, webkit, firefox } from "playwright";
+import { spawn } from "node:child_process";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const url = process.argv[2] || "http://127.0.0.1:4199/";
+const server = process.argv[2]
+  ? null
+  : spawn(process.execPath, ["server.mjs"], {
+      env: { ...process.env, PORT: 4199, RADAR_DB: ":memory:" },
+    });
+if (server) await new Promise((r) => server.stdout.once("data", r));
+fs.mkdirSync("qa", { recursive: true });
+try {
+  for (const [engine, width] of [
+    [chromium, 1380],
+    [webkit, 390],
+    [firefox, 820],
+  ]) {
+    const b = await engine.launch(
+      engine === chromium ? { channel: "msedge" } : {},
+    );
+    try {
+      const p = await b.newPage({
+        viewport: { width, height: 860 },
+        serviceWorkers: "block",
+      });
+      p.setDefaultTimeout(14000);
+      const errors = [];
+      p.on("pageerror", (e) => {
+        console.log(e.message);
+        errors.push(e.message);
+      });
+      if (server) await p.route("**/main/research.json", (r) => r.abort());
+      await p.goto(url, { waitUntil: "domcontentloaded" });
+      const click = async (s) => p.locator(s).first().click();
+      await p.locator("[data-rs=monitor]").scrollIntoViewIfNeeded();
+      await p.screenshot({ path: "qa/home" + width + ".png" });
+      await click("[data-rs=monitor]");
+      await p.waitForSelector("#results article");
+      await p.screenshot({ path: "qa/research" + width + ".png" });
+      await click('[data-do="lang:Chinese (original)"]');
+      assert.match(
+        await p.locator("#results h3").first().innerText(),
+        /\p{Script=Han}/u,
+      );
+      await click("#results h3 button");
+      await p.fill("#note", "**Private**");
+      await click("[data-do=store]");
+      await click('[data-do="page:library"]');
+      await click("#results h3 button");
+      assert.equal(await p.inputValue("#note"), "**Private**");
+      await click("[data-do=back]");
+      await click('[data-do="page:themes"]');
+      assert.equal(await p.locator(".grid button").count(), 18);
+      await click(".grid button");
+      await click("[data-do=mode]");
+      await p.screenshot({ path: "qa/themes" + width + ".png" });
+      await click("[data-do=clear]");
+      await click('[data-do="page:directory"]');
+      await p.fill("#directory", "国际新闻界");
+      await p.waitForTimeout(400);
+      assert.equal(await p.locator("#journals article").count(), 1);
+      await click('[data-do="page:digest"]');
+      await click("[data-do=exit]");
+      assert.deepEqual(errors, []);
+      console.log(width, "passed");
+    } finally {
+      await b.close();
+    }
+  }
+} finally {
+  server?.kill();
+}

@@ -42,6 +42,10 @@ createServer(async (req, res) => {
       if (
         ![
           "index.html",
+          "creator.jpeg",
+          "launch.js",
+          "research.js",
+          "research.json",
           "install.js",
           "install-qr.png",
           "explore.js",
@@ -95,6 +99,7 @@ createServer(async (req, res) => {
           json: "application/json",
           svg: "image/svg+xml",
           png: "image/png",
+          jpeg: "image/jpeg",
           webmanifest: "application/manifest+json",
         }[file.split(".").pop()] + "; charset=utf-8",
       );

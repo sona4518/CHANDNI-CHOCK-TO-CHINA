@@ -1,17 +1,8 @@
-Chandni Chowk to China (CCTC)
+# CCTC 1.2.0
 
-Open https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install
+[Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
-Windows - Open in Edge or Chrome and choose Install in the address bar or browser menu.
-Android - In Chrome, open the menu and choose Add to Home screen, then Install.
-iPhone or iPad - In Safari, tap Share, Add to Home Screen, Open as Web App if shown, then Add.
-Mac - In Safari on macOS Sonoma or later, choose File, then Add to Dock.
-
-Open once online. Account sync and fresh headlines need internet access.
-To invite others, use Install or Share in the app and copy the public link or scan the QR.
-The Windows and Mac shortcuts open the live site. The web ZIP is for hosting on a web server.
-
-# CCTC 1.1.0
+Search English and original Chinese records, build reading lists, export citation drafts and explore 18 overlapping domains. The journal directory reports coverage gaps. The updated welcome note introduces the creator.
 
 [Install the web app on iPhone, iPad, Android, Windows or Mac](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)
 

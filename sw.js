@@ -1,8 +1,12 @@
-const version = "cctc-v8";
+const version = "cctc-v9";
 const files = [
   "./",
   "index.html",
   "journey.css",
+  "creator.jpeg",
+  "launch.js",
+  "research.js",
+  "research.json",
   "install.js",
   "install-qr.png",
   "explore.js",
@@ -23,6 +27,7 @@ const files = [
   "updates.json",
   "privacy.html",
   "terms.html",
+  "seasons.png",
   "jade.png",
   "fuji.png",
   "manifest.webmanifest",
@@ -58,7 +63,6 @@ files.push(
     "cn.json",
     "jp.json",
     "credits.txt",
-    "seasons.png",
     "three.min.js",
     "three-license.txt",
     "writer.min.js",
