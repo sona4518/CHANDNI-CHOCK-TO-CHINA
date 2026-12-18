@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
         Uri u=r.getUrl();if(!u.toString().startsWith(HOME))return null;
         String file=u.getPath().substring(1);if(file.isEmpty())file="index.html";
-        if(!file.matches("[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+"))return new WebResourceResponse("text/plain","UTF-8",null);
+        if(!file.matches("[a-zA-Z0-9_-]+([.][a-zA-Z0-9]+)+"))return new WebResourceResponse("text/plain","UTF-8",null);
         String ext=file.substring(file.lastIndexOf('.')+1);
         String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
         if(ext.equals("js"))mime="application/javascript";

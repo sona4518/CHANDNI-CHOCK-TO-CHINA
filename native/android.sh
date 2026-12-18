@@ -15,4 +15,4 @@ printf %s "$STORE" | base64 -d > "$key"
 apksigner sign --ks "$key" --ks-type PKCS12 --ks-pass env:PASS --key-pass env:PASS --out dist/CCTC-Android.apk out/aligned.apk
 apksigner verify --verbose --print-certs dist/CCTC-Android.apk
 unzip -tq dist/CCTC-Android.apk
-
+unzip -p dist/CCTC-Android.apk assets/cloud.bundle.js | cmp - docs/cloud.bundle.js

@@ -1,7 +1,6 @@
 name: CCTC release
 on:
   push:
-    branches: ['codex/packages']
     tags: ['v*']
 permissions:
   contents: write

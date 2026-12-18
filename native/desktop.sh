@@ -21,4 +21,3 @@ else
   codesign --verify --deep "$app"
   ditto -c -k --keepParent "$app" "dist/CCTC-Mac-$1.zip"
 fi
-

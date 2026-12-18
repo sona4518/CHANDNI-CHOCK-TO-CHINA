@@ -10,3 +10,16 @@ Mac - In Safari on macOS Sonoma or later, choose File, then Add to Dock.
 Open once online. Account sync and fresh headlines need internet access.
 To invite others, use Install or Share in the app and copy the public link or scan the QR.
 The Windows and Mac shortcuts open the live site. The web ZIP is for hosting on a web server.
+
+# CCTC 1.1.0
+
+[Install the web app on iPhone, iPad, Android, Windows or Mac](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)
+
+- **Android** · CCTC-Android.apk is signed for direct distribution. Use Android 8 or later and an up-to-date Android System WebView.
+- **Windows** · Extract CCTC-Windows-x64.zip and open CCTC.exe inside its folder. Keep the other files beside it.
+- **Mac** · Choose arm64 for Apple silicon or x64 for Intel. Extract the ZIP. The app has a local signature only.
+- **iPhone and iPad** · Open the install link in Safari and add CCTC to your Home Screen.
+
+The desktop builds have no verified publisher certificate or Apple notarization. If your device blocks them, use the web install link. No security settings need to be disabled.
+
+The packaged apps include the study interface and offline materials. Sign in with email inside the package. Google sign-in and background push use a separate browser session. For scheduled alerts, sign in there, open Alerts & install, save device alerts and send a server test. Allow notifications separately on each device. Website shortcuts always open the current public site. The web ZIP is for hosting. Download a new package for binary upgrades.
