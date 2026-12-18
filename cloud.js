@@ -149,6 +149,7 @@ if (window.radarConfig) {
       editor: check(role) === true,
       seen: check(receipt)?.seen || [],
       uid: user.id,
+      googleLinked: user.identities?.some((identity) => identity.provider === "google"),
       display: user.user_metadata?.full_name,
       name: user.email,
       records: Object.fromEntries(rows.map((x) => [x.opportunity, x.stage])),

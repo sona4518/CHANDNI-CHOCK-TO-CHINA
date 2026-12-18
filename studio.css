@@ -335,6 +335,14 @@ dialog::backdrop {
 #google {
   border: 1px solid var(--edge);
 }
+#auth #google:not([hidden]) {
+  display: block;
+  width: 100%;
+  font-weight: 700;
+  margin: 12px 0 18px;
+  min-height: 48px;
+  border: 2px solid currentColor;
+}
 .note {
   display: block;
   width: 100%;

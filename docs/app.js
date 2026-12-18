@@ -403,7 +403,9 @@ function showAuth() {
   $("forgot").hidden = !!account.name || signup || !window.radarStore;
   const enabled = local || window.cloudAccount;
   $("info").textContent =
-    account.name ||
+    (account.name && account.uid && typeof account.googleLinked === "boolean"
+      ? account.name + (account.googleLinked ? " · Google connected" : " · Google not linked")
+      : account.name) ||
     (!enabled
       ? "Cloud sign-in is pending setup. Use Start Radar.cmd on your computer for local accounts."
       : window.cloudAccount
@@ -418,7 +420,7 @@ function showAuth() {
   $("logout").hidden = !account.name;
   $("form").querySelector("button").textContent = signup
     ? "Create account"
-    : "Sign in";
+    : window.cloudAccount ? "Sign in with password" : "Sign in";
   $("switch").textContent = signup ? "Sign in" : "Create account";
   $("error").textContent = "";
   if (!$("auth").open) $("auth").showModal();
@@ -504,6 +506,11 @@ navigate(tab);
 request("me")
   .then((a) => {
     account = a;
+    // A direct #login visit may open the form before session restoration.
+    if (a.name && $("auth").open) {
+      $("form").reset();
+      showAuth();
+    }
     render();
   })
   .catch((e) => ($("message").textContent = e.message));
