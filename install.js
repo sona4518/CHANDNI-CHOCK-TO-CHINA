@@ -125,7 +125,8 @@
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
   foot.append(el("small", "CCTC · v1.2.0"), link("GitHub releases", latest));
-  dialog.append(close, head, offerBox, help, share, foot);
+  const guide = link("Field guide & handover · PDF, 34 pages (28 MB)", "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/manual/CCTC-Guide.pdf");
+  dialog.append(close, head, offerBox, help, share, guide, foot);
   document.body.append(dialog);
   function update() {
     const active = done || running();
