@@ -97,6 +97,10 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.waitForSelector(".welcomeNote");
   assert.match(await p.innerText(".welcomeNote"), /khud bhi regularly/);
   assert.doesNotMatch(await p.innerText(".welcomeNote"), /I built|humein/i);
+  await p.waitForFunction(
+    () => document.querySelector(".founderPortrait")?.naturalWidth > 0,
+  );
+  assert.equal(await p.innerText(".founder figcaption"), "SHUBHAM KUAMR");
   await shot("creator-note");
   await p.getByRole("button", { name: "Skip tour" }).click();
   await p.waitForSelector("#journey", { state: "hidden" });

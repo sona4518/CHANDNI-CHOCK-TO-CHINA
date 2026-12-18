@@ -42,6 +42,15 @@ const text = (s) => (typeof s === "string" ? load(s).text().trim() : "");
 const articles = [],
   seen = new Map();
 function add(a) {
+  a.title = a.title.replace(/\s+/gu, " ").trim();
+  if (/^(acknowledg(e)?ments?\b|reviewers\b)|\bISBN\b/i.test(a.title)) return;
+  if (
+    journals.find((j) => j.id === a.journal)?.broad &&
+    !/\bmedia\b|social network|journalis|communication|\bnews\b|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform/i.test(
+      a.title + " " + a.abstract,
+    )
+  )
+    return;
   const keys = duplicate(a);
   const other = keys.map((k) => seen.get(k)).find(Boolean);
   if (other) {

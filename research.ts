@@ -535,10 +535,11 @@ Object.assign(window, {
     const snapshot = async () => {
       const r = await fetch("research.json");
       if (!r.ok) throw Error("Snapshot unavailable");
+      msg = "Using the bundled snapshot. Check the last sync date.";
       return r.json();
     };
     try {
-      if (!data || Date.parse(data.logs[0].time) < Date.now() - 86400000) {
+      if (!data || Date.parse(data.logs[0].time) < Date.now() - 3600000) {
         data = await fetch(
           "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json",
           { signal: AbortSignal.timeout(4500) },
@@ -558,6 +559,7 @@ Object.assign(window, {
             ),
           );
       }
+      ctx = get();
       await userData();
       if (host.open) route(p);
     } catch {
