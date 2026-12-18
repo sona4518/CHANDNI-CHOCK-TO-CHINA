@@ -1,18 +1,42 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-17T18:59:47.993Z",
-    "Peking University": "2026-12-17T18:59:47.993Z",
-    "Yenching Academy": "2026-12-17T18:59:47.993Z",
-    "Study in Japan": "2026-12-17T18:59:49.641Z",
-    "University of Tokyo": "2026-12-17T18:59:49.612Z",
-    "Waseda University": "2026-12-17T18:59:50.130Z",
-    "Zhejiang University": "2026-12-17T19:00:00.856Z",
-    "Kyoto University": "2026-12-17T18:59:49.864Z",
-    "Zhejiang Admissions": "2026-12-17T18:59:49.855Z",
-    "Fudan International": "2026-12-17T18:59:49.550Z"
+    "Schwarzman Scholars": "2026-12-18T08:12:19.598Z",
+    "Peking University": "2026-12-18T08:12:19.598Z",
+    "Yenching Academy": "2026-12-18T08:12:19.598Z",
+    "Study in Japan": "2026-12-18T08:12:24.112Z",
+    "University of Tokyo": "2026-12-18T08:12:24.283Z",
+    "Waseda University": "2026-12-18T08:12:25.823Z",
+    "Zhejiang University": "2026-12-18T08:12:35.464Z",
+    "Kyoto University": "2026-12-18T08:12:24.773Z",
+    "Zhejiang Admissions": "2026-12-18T08:12:23.179Z",
+    "Fudan International": "2026-12-18T08:12:24.423Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "—September 5, 2027 Special Exhibition “Siebold 1826: The Court Journey to Edo and the Natural History Specime... Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0301_00043.html",
+      "date": "2026-12-19",
+      "discovered": "2026-12-18T08:12:19.598Z"
+    },
+    {
+      "org": "Yenching Academy",
+      "title": "My China Story | Amna Khan",
+      "date": "2026-12-18",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5883.htm",
+      "country": "CN",
+      "discovered": "2026-12-18T08:12:19.598Z"
+    },
+    {
+      "org": "Kyoto University",
+      "country": "JP",
+      "title": "Published on 2026/12/18 タグ Awards 2026 Clarivate Highly Cited Researchers include five from KyotoU",
+      "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-18",
+      "date": "2026-12-18",
+      "discovered": "2026-12-18T08:12:19.598Z"
+    },
     {
       "org": "Waseda University",
       "country": "JP",
