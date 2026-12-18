@@ -1,0 +1,12 @@
+Chandni Chowk to China (CCTC)
+
+Open https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install
+
+Windows - Open in Edge or Chrome and choose Install in the address bar or browser menu.
+Android - In Chrome, open the menu and choose Add to Home screen, then Install.
+iPhone or iPad - In Safari, tap Share, Add to Home Screen, Open as Web App if shown, then Add.
+Mac - In Safari on macOS Sonoma or later, choose File, then Add to Dock.
+
+Open once online. Account sync and fresh headlines need internet access.
+To invite others, use Install or Share in the app and copy the public link or scan the QR.
+The Windows and Mac shortcuts open the live site. The web ZIP is for hosting on a web server.

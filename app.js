@@ -136,17 +136,26 @@ let place = "CN",
 const inPlace = (x) => (x.country || "CN") === place;
 const guides = () =>
   [...posts.filter((x) => x.published), ...listings].filter(inPlace);
+const calendarDays = Object.fromEntries(
+  ["Asia/Tokyo", "Asia/Shanghai"].map((zone) => [
+    zone,
+    new Intl.DateTimeFormat("sv-SE", { timeZone: zone }),
+  ]),
+);
 const today = () =>
-  new Intl.DateTimeFormat("sv-SE", {
-    timeZone: place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai",
-  }).format(new Date());
-const fmt = (d) =>
-  new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  calendarDays[place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai"].format(
+    new Date(),
+  );
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+const fmt = (d) => {
+  const date = new Date(d + "T00:00:00Z");
+  return Number.isFinite(+date) ? shortDate.format(date) : "Date unavailable";
+};
 function el(tag, t, cls) {
   let n = document.createElement(tag);
   n.textContent = t || "";
@@ -191,22 +200,39 @@ function navigate(next) {
     );
   render();
 }
+let lastChecks;
+const cardCache = new WeakMap();
+function patchCards(parent, nodes) {
+  let current = parent.firstChild;
+  for (const node of nodes) {
+    if (current === node) current = current.nextSibling;
+    else parent.insertBefore(node, current);
+  }
+  while (current) {
+    const old = current;
+    current = current.nextSibling;
+    old.remove();
+  }
+}
 function render() {
   window.dispatchEvent(new Event("radar-render"));
   renderAlerts();
   $("admin").hidden = !account.editor;
   const query = $("q").value.toLowerCase().trim(),
-    matches = (x) => Object.values(x).join(" ").toLowerCase().includes(query);
+    matches = (x) =>
+      !query || Object.values(x).join(" ").toLowerCase().includes(query);
   const tracking = tab === "My applications",
     updates = tab === "Updates";
   $("login").textContent = account.name ? "Account" : "Sign in";
   $("title").textContent = tab === "Explore" ? "Opportunities" : tab;
-  $("news").replaceChildren(...feed.items.slice(0, 4).map(news));
-  $("checks").textContent = Object.entries(feed.checks)
-    .map(([org, d]) => org + " checked " + new Date(d).toLocaleString())
-    .join("\n");
+  if (lastChecks !== feed.checks) {
+    lastChecks = feed.checks;
+    $("checks").textContent = Object.entries(feed.checks)
+      .map(([org, d]) => org + " checked " + new Date(d).toLocaleString())
+      .join("\n");
+  }
   const cards = $("cards");
-  cards.replaceChildren();
+  if (updates || tracking) cards.replaceChildren();
   const tabs = tracking
     ? ["All", ...stages]
     : updates
@@ -215,6 +241,7 @@ function render() {
   $("tabs").replaceChildren(
     ...tabs.map((t) => {
       let b = btn(t, () => {
+        if (filter === t) return;
         filter = t;
         render();
       });
@@ -246,22 +273,20 @@ function render() {
     );
     return;
   }
-  const results = guides();
+  const results = guides(),
+    day = today(),
+    batch = [];
   if ($("order").selectedIndex === 1)
     results.sort((a, b) =>
-      (a.date && a.date >= today() ? a.date : "9999").localeCompare(
-        b.date && b.date >= today() ? b.date : "9999",
+      (a.date && a.date >= day ? a.date : "9999").localeCompare(
+        b.date && b.date >= day ? b.date : "9999",
       ),
     );
   if ($("order").selectedIndex === 2)
     results.sort((a, b) => a.title.localeCompare(b.title));
   for (const x of results) {
     const stage = account.records?.[x.id],
-      status = !x.date
-        ? "Programme guides"
-        : x.date < today()
-          ? "Closed"
-          : "Open";
+      status = !x.date ? "Programme guides" : x.date < day ? "Closed" : "Open";
     if (
       !matches(x) ||
       (tracking && !stage) ||
@@ -269,6 +294,24 @@ function render() {
       (filter !== "All" && filter !== (tracking ? stage : status))
     )
       continue;
+    const key = JSON.stringify([
+      account.uid,
+      account.name,
+      window.studioUI?.settings.lang,
+      place,
+      stage,
+      day,
+      window.enhanceGuide !== undefined,
+    ]);
+    const cached = cardCache.get(x);
+    if (
+      !tracking &&
+      cached?.key === key &&
+      !cached.node.querySelector("[disabled]")
+    ) {
+      batch.push(cached.node);
+      continue;
+    }
     const card = el("article"),
       top = el("div", "", "row"),
       bottom = el("div", "", "actions");
@@ -314,10 +357,12 @@ function render() {
           account.name ? save(x.id, "Shortlisted", e.target) : showAuth(),
         ),
       );
-    if (!tracking) window.enhanceGuide?.(card, x);
+    if (!tracking) window.enhanceGuide?.(card, x, day);
     if (tracking) window.prepare?.(card, x);
-    cards.append(card);
+    if (!tracking) cardCache.set(x, { key, node: card });
+    batch.push(card);
   }
+  patchCards(cards, batch);
   if (!cards.children.length)
     cards.append(
       el(
@@ -343,6 +388,8 @@ async function request(action, data = {}) {
 }
 async function save(id, stage, control) {
   control.disabled = true;
+  control.setAttribute("aria-busy", "true");
+  if (control.tagName === "BUTTON") control.textContent = "Saving…";
   try {
     account = await request("save", { id, stage });
     $("message").textContent = "";
@@ -460,7 +507,7 @@ async function loadPosts() {
   if (!window.radarStore) return;
   try {
     const rows = await window.radarStore.posts();
-    posts = rows
+    const nextPosts = rows
       .filter((r) => /^https:\/\//.test(r.url))
       .map((r) => ({
         ...r,
@@ -468,6 +515,8 @@ async function loadPosts() {
         desc: r.description,
         more: "Confirm the current terms with the institution.",
       }));
+    if (JSON.stringify(posts) === JSON.stringify(nextPosts)) return;
+    posts = nextPosts;
     render();
   } catch (e) {
     $("message").textContent = "Unable to refresh listings. " + e.message;
@@ -507,9 +556,9 @@ function seen() {
   }
 }
 function renderAlerts() {
-  const ids = seen(),
+  const ids = new Set(seen()),
     items = alerts(),
-    count = items.filter((x) => !ids.includes(x.key)).length;
+    count = items.filter((x) => !ids.has(x.key)).length;
   $("alerts").textContent = "Alerts" + (count ? " · " + count : "");
   if (!$("inbox").open) return;
   const list = $("notices");
@@ -544,7 +593,7 @@ function renderAlerts() {
   if (!items.length) list.append(el("p", "No alerts yet."));
   for (const i of items) {
     const a = news(i);
-    if (!ids.includes(i.key)) a.classList.add("unread");
+    if (!ids.has(i.key)) a.classList.add("unread");
     list.append(a);
   }
 }
@@ -616,9 +665,10 @@ function manage() {
 }
 $("admin").onclick = async () => {
   if (!account.editor) return;
-  await loadPosts();
   manage();
   $("desk").showModal();
+  await loadPosts();
+  if (account.editor && $("desk").open) manage();
 };
 form.onsubmit = async (e) => {
   e.preventDefault();

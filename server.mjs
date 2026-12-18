@@ -42,6 +42,8 @@ createServer(async (req, res) => {
       if (
         ![
           "index.html",
+          "install.js",
+          "install-qr.png",
           "explore.js",
           "explore.css",
           "campus.js",

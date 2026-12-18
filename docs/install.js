@@ -1,0 +1,187 @@
+(() => {
+  const url = "https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/";
+  const latest =
+    "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest";
+  const standalone = matchMedia("(display-mode: standalone)");
+  const running = () => standalone.matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const ios =
+    /iPhone|iPad|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const platforms = [
+    [
+      "Windows",
+      "In Edge, select the app icon in the address bar and choose Install. In Chrome, open the menu, choose Cast, save and share, then Install page as app. Find CCTC in Start.",
+    ],
+    [
+      "Android",
+      "Open the public link in Chrome. Tap ⋮, then Add to Home screen or Install and create shortcut. Choose Install app and confirm.",
+    ],
+    [
+      "iPhone & iPad",
+      "Open the public link in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if available, then tap Add.",
+    ],
+    [
+      "Mac",
+      "In Safari on macOS Sonoma or later, choose File → Add to Dock, then Add. In Chrome, look for the install icon in the address bar.",
+    ],
+    [
+      "Other browsers",
+      "Look for Install in the browser menu. If it’s missing, open the link in Chrome, Edge or Safari, or bookmark the site. Private windows can limit installation.",
+    ],
+  ];
+  const initial = ios
+    ? 2
+    : /Android/.test(ua)
+      ? 1
+      : /Macintosh/.test(ua)
+        ? 3
+        : /Windows/.test(ua)
+          ? 0
+          : 4;
+  let offer,
+    done = false;
+  const launch = $("getApp");
+  const dialog = el("dialog", "", "installer");
+  dialog.setAttribute("aria-labelledby", "installTitle");
+  const close = btn("×", () => dialog.close(), "close");
+  close.ariaLabel = "Close";
+  const title = el("h2", "Install & share");
+  title.id = "installTitle";
+  const logo = el("img");
+  logo.src = "cctc-120.png";
+  logo.alt = "";
+  logo.width = 48;
+  logo.height = 48;
+  const head = el("div", "", "installHead");
+  head.append(logo, title);
+  const offerBox = el("div"),
+    help = el("details"),
+    summary = el("summary", "Installation instructions");
+  const devices = trip.choose(
+    platforms.map(([name]) => name),
+    platforms[initial][0],
+  );
+  devices.ariaLabel = "Choose device";
+  const instructions = el("p");
+  devices.onchange = () =>
+    (instructions.textContent = platforms[devices.selectedIndex][1]);
+  devices.onchange();
+  help.append(summary, devices, instructions);
+  const share = el("section", "", "shareKit"),
+    qr = el("img");
+  qr.alt = "Scan to open CCTC";
+  qr.src = "install-qr.png";
+  qr.width = 140;
+  qr.height = 140;
+  qr.loading = "lazy";
+  const field = trip.input("url", url);
+  field.readOnly = true;
+  field.ariaLabel = "Public app link";
+  field.onclick = () => field.select();
+  const status = el("div", "", "shareStatus");
+  status.role = "status";
+  const copy = btn(
+    "Copy link",
+    async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = "Public link copied.";
+      } catch {
+        field.focus();
+        field.select();
+        status.textContent = "Select Copy from your device menu.";
+      }
+    },
+    "solid",
+  );
+  const buttons = trip.row(copy);
+  if (navigator.share)
+    buttons.append(
+      btn("Share…", async () => {
+        try {
+          await navigator.share({ title: "Chandni Chowk to China", url });
+        } catch (e) {
+          if (e.name !== "AbortError")
+            status.textContent = "Use Copy link to share manually.";
+        }
+      }),
+    );
+  const qrLink = el("a", "Save QR code ↓");
+  qrLink.href = qr.src;
+  qrLink.download = "CCTC-QR.png";
+  buttons.append(qrLink);
+  const details = el("div");
+  details.append(
+    el("h3", "Share CCTC"),
+    el(
+      "p",
+      "Scan the code or send the public link. Your account and private notes stay out of the link.",
+    ),
+    field,
+    buttons,
+    status,
+  );
+  share.append(details, qr);
+  const foot = el("div", "", "installFoot");
+  foot.append(el("small", "CCTC · v1.0.0"), link("GitHub releases", latest));
+  dialog.append(close, head, offerBox, help, share, foot);
+  document.body.append(dialog);
+  function update() {
+    const active = done || running();
+    launch.querySelector("span").textContent = active ? "Share" : "Install";
+    offerBox.replaceChildren();
+    if (active)
+      offerBox.append(
+        el(
+          "p",
+          running()
+            ? "CCTC is running as an app."
+            : "Installation accepted. Check your device for the CCTC icon.",
+        ),
+      );
+    else if (offer)
+      offerBox.append(
+        btn(
+          "Install CCTC",
+          async () => {
+            const request = offer;
+            if (!request) return;
+            offer = null;
+            try {
+              await request.prompt();
+              const choice = await request.userChoice;
+              if (choice?.outcome === "accepted") done = true;
+            } catch {
+              status.textContent =
+                "Follow the steps above to install from your browser.";
+            }
+            update();
+          },
+          "solid",
+        ),
+      );
+    help.open = !active && !offer;
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    offer = e;
+    update();
+  });
+  window.addEventListener("appinstalled", () => {
+    done = true;
+    offer = null;
+    update();
+  });
+  standalone.addEventListener?.("change", update);
+  function show() {
+    status.textContent = "";
+    update();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  launch.onclick = $("shareApp").onclick = show;
+  window.showInstall = show;
+  update();
+  if (location.hash === "#install") show();
+})();

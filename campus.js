@@ -239,10 +239,16 @@
     utter.rate = 0.87;
     speechSynthesis.speak(utter);
   }
+  let lastIssue;
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
       saved = pref(key, []),
-      list = el("div", "", "dispatch");
+      stamp = JSON.stringify([place, who(), savedOnly, source, q.value, saved]);
+    if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
+      cards.append(...lastIssue.nodes);
+      return;
+    }
+    const list = el("div", "", "dispatch");
     const org = choose(
       [
         "All institutions",
@@ -290,6 +296,7 @@
         btn("Stop audio", () => speechSynthesis.cancel()),
       );
     cards.append(actions, list);
+    lastIssue = { feed: feed.items, stamp, nodes: [actions, list] };
     for (const x of data) {
       const a = el("article"),
         star = saved.some((y) => y.url === x.url);

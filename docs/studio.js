@@ -127,12 +127,18 @@
       /^Alerts|^सूचनाएँ|^通知/,
       tr(16, "Alerts"),
     );
-    document
-      .querySelectorAll(".actions button:first-child")
-      .forEach((b) => (b.textContent = tr(19, "Details →")));
-    document
-      .querySelectorAll(".actions button:nth-child(2)")
-      .forEach((b) => (b.textContent = tr(20, "＋ Shortlist")));
+    if (
+      settings.lang !== "English" ||
+      document.querySelector("#cards .actions button")?.textContent !==
+        "Details →"
+    ) {
+      document
+        .querySelectorAll("#cards .actions button:first-child")
+        .forEach((b) => (b.textContent = tr(19, "Details →")));
+      document
+        .querySelectorAll("#cards .actions button:nth-child(2)")
+        .forEach((b) => (b.textContent = tr(20, "＋ Shortlist")));
+    }
     document.querySelectorAll("#tabs button").forEach((b, i) => {
       if (i === 0 || tab === "Explore")
         b.textContent = tr(i + 21, b.textContent);
@@ -396,7 +402,14 @@
           : "Notes stay in this browser. Anyone using this browser profile may read them.",
       ),
     );
-    const notes = cloud ? await store.notes() : read(key, []);
+    const loading = el("p", "Opening notebook…");
+    if (cloud) panel.append(loading);
+    let notes;
+    try {
+      notes = cloud ? await store.notes() : read(key, []);
+    } finally {
+      loading.remove();
+    }
     if (token !== generation) return;
     const title = el("input"),
       body = el("textarea"),

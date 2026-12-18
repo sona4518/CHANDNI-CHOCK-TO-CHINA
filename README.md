@@ -31,3 +31,9 @@ The Explore catalogue is maintained in app.js. Dated entries use the Beijing cal
 Run node build.mjs after changing frontend files and commit docs with the source. Pages serves docs on main. The hosted client reads updates.json from the public main branch to avoid waiting for a Pages rebuild after bot commits. The bundled copy is a fallback.
 
 The Chandni database has editor.sql applied. Editor access requires a confirmed login with an address listed in radar_private.editors by the database owner. Keep the allowlist out of Git. Admin can prepare a listing from a notice, save a private draft, publish, edit or unpublish. The original built-in directory remains in app.js. Alerts appear inside the app. Signed-in read state is synced to Supabase, guest state stays on device. Active shortlists get reminders within 14 calendar days.
+
+## Install and share CCTC
+
+[Install on your device](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install) · [Latest release](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest) · [Setup instructions](INSTALL.txt)
+
+Run `node platform.test.mjs` with Edge, Chrome and Playwright Firefox and WebKit installed. After running `node build.mjs`, commit the synced docs directory. Push a version tag such as `v1.0.0` to publish the web archive, shortcuts and QR through GitHub Actions. Update RELEASE.md for each version.

@@ -49,7 +49,7 @@
         getComputedStyle($("welcome")).backgroundColor !== "rgba(0, 0, 0, 0)")
     )
       showNotice(
-        "Your browser appears to be changing Day view colours. Check per-site dark mode or try an InPrivate window.",
+        "Day view is on. If this page still looks dark, pause the night-mode extension for this site and reload. In Edge, open Extensions or try Ctrl + Shift + N.",
         btn("Check again", dayView),
       );
   }
@@ -153,11 +153,12 @@
       );
     document.querySelectorAll("[data-compare]").forEach((b) => {
       const selected = ids.includes(b.dataset.compare);
+      if (b.getAttribute("aria-pressed") === String(selected)) return;
       b.setAttribute("aria-pressed", String(selected));
       b.textContent = selected ? "✓ Selected" : "＋ Compare";
     });
   }
-  window.enhanceGuide = (card, x) => {
+  window.enhanceGuide = (card, x, day) => {
     const top = card.querySelector(".row"),
       action = btn("＋ Compare", () => {
         let ids = chosen();
@@ -171,9 +172,9 @@
     action.className = "pin";
     action.ariaLabel = "Compare " + x.title + " at " + x.org;
     const deadline = top.querySelector("small");
-    if (x.date && x.date >= today()) {
+    if (x.date && x.date >= day) {
       const days = Math.round(
-        (Date.parse(x.date) - Date.parse(today())) / 86400000,
+        (Date.parse(x.date) - Date.parse(day)) / 86400000,
       );
       if (days <= 14)
         deadline.prepend(
@@ -371,11 +372,16 @@
     country = place;
   const rule =
     /scholar|application|admission|exchange|programme|program\b|fellowship|enrol|tuition|internship|summer school|research grant|call for|registration|deadline|opportunit|apply|training|workshop|招生|申请|奨学金|奖学金|募集/i;
+  let lastHeadlines, lastLens;
   function headlines() {
+    if (lastHeadlines === feed.items && country === place && lastLens === lens)
+      return;
+    lastHeadlines = feed.items;
     if (country !== place) {
       country = place;
       lens = "Recent";
     }
+    lastLens = lens;
     let data = feed.items;
     const focused = data.filter((x) => rule.test(x.title));
     const bar = $("newsLens");
@@ -409,6 +415,7 @@
   function refreshView() {
     paint();
     sync();
+    if (tab !== "Explore") return;
     headlines();
     const count = $("cards").querySelectorAll("article").length;
     $("goSearch").textContent = $("q").value.trim() ? count + " ↵" : "↵";

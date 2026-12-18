@@ -1,8 +1,10 @@
-const version = "cctc-v6";
+const version = "cctc-v7";
 const files = [
   "./",
   "index.html",
   "journey.css",
+  "install.js",
+  "install-qr.png",
   "explore.js",
   "explore.css",
   "campus.js",
@@ -76,13 +78,30 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(version);
-      try {
-        const res = await fetch(r);
-        if (res.ok) await cache.put(url.href, res.clone());
-        return res;
-      } catch {
-        return (await cache.match(url.href)) || Response.error();
-      }
+      const cached = await cache.match(url.href);
+      // Heavy local assets are versioned with the worker. Keep feeds network-first.
+      if (
+        cached &&
+        /\.(png|svg)$|\/(three|writer)\.min\.js$|\/(strokes|cn|jp)\.json$/.test(
+          url.pathname,
+        )
+      )
+        return cached;
+      let saving;
+      const network = fetch(r)
+        .then((res) => {
+          if (res.ok) {
+            saving = cache.put(url.href, res.clone()).catch(() => {});
+          }
+          return res.status >= 500 && cached ? cached : res;
+        })
+        .catch(() => cached || Response.error());
+      event.waitUntil(network.then(() => saving));
+      if (!cached) return network;
+      return Promise.race([
+        network,
+        new Promise((resolve) => setTimeout(() => resolve(cached), 2200)),
+      ]);
     })(),
   );
 });

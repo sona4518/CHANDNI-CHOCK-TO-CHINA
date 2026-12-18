@@ -15,8 +15,7 @@
   let forced = false,
     profile = null,
     active = "",
-    epoch = 0,
-    installed;
+    epoch = 0;
   const jp = () => place === "JP",
     who = () => account.uid || account.name || "guest";
   function pref(key, fallback = false) {
@@ -141,7 +140,12 @@
   let flip = false;
   setInterval(() => {
     flip = !flip;
-    if (profile && settings.motion && body.dataset.theme !== "Lite") {
+    if (
+      !document.hidden &&
+      profile &&
+      settings.motion &&
+      body.dataset.theme !== "Lite"
+    ) {
       for (const n of document.querySelectorAll(".hello")) {
         n.textContent = greet(flip);
         n.animate?.(
@@ -160,6 +164,22 @@
     img.src = src;
     return img;
   }
+  async function decodePhoto(file) {
+    if (window.createImageBitmap) {
+      try {
+        return await createImageBitmap(file);
+      } catch {}
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    try {
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
   async function picture(file) {
     if (
       !file ||
@@ -167,7 +187,7 @@
       file.size > 6000000
     )
       throw Error("Choose a JPEG, PNG or WebP image under 6 MB.");
-    const img = await createImageBitmap(file),
+    const img = await decodePhoto(file),
       c = el("canvas"),
       n = Math.min(img.width, img.height);
     c.width = c.height = 192;
@@ -182,7 +202,7 @@
       192,
       192,
     );
-    img.close();
+    img.close?.();
     return c.toDataURL("image/jpeg", 0.82);
   }
   function editProfile(required = false) {
@@ -648,9 +668,12 @@
   async function planner(title = "", date = "", offset = 0) {
     const id = screen("Weekly planner");
     if (need()) return;
+    const loading = el("p", "Loading your week…");
+    loading.role = "status";
+    stage.append(loading);
     const items = await result(
       db.from("cctc_plan").select("*").eq("country", place).order("due"),
-    );
+    ).finally(() => loading.remove());
     if (id !== epoch) return;
     const from = new Date();
     from.setHours(0, 0, 0, 0);
@@ -1032,6 +1055,9 @@
   async function board(review = false, room = "Questions") {
     const id = screen(review ? "Editorial review" : "Student common room");
     if (need()) return;
+    const loading = el("p", "Loading discussions…");
+    loading.role = "status";
+    stage.append(loading);
     const list = await result(
       db
         .from("cctc_board")
@@ -1041,7 +1067,7 @@
         .eq("country", place)
         .order("created", { ascending: false })
         .limit(150),
-    );
+    ).finally(() => loading.remove());
     if (id !== epoch) return;
     const msg = el("textarea"),
       notice = el(
@@ -1189,11 +1215,6 @@
           )
           .catch(() => null)
       : Promise.resolve(null);
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    installed = e;
-  });
-  window.addEventListener("appinstalled", () => (installed = null));
   async function existing() {
     const reg = await service;
     return reg?.pushManager?.getSubscription();
@@ -1226,22 +1247,8 @@
       })
       .catch(() => (state.textContent = "Offline storage unavailable."));
     window.deliveryTools(stage);
-    if (installed)
-      stage.append(
-        action(
-          "Install CCTC",
-          async () => {
-            await installed.prompt();
-            installed = null;
-          },
-          "solid",
-        ),
-      );
     stage.append(
-      el(
-        "p",
-        "iPhone or iPad · Safari → Share → Add to Home Screen. Android or desktop · browser menu → Install app. On Mac you can also use Safari → Add to Dock.",
-      ),
+      btn("Install & share", () => window.showInstall(), "solid"),
       el(
         "p",
         "Open once online to save the guide and practice cards for offline use. Sign-in and synced work need a connection.",
@@ -1410,14 +1417,6 @@
     body.append(film);
     let timer = setTimeout(end, 5200);
   }
-  document.querySelector(".hero").addEventListener("pointermove", (e) => {
-    if (!settings.motion || settings.theme === "Lite") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty(
-      "--shift",
-      ((e.clientX - r.left) / r.width - 0.5) * 16 + "px",
-    );
-  });
   async function weather() {
     const data = pref("weather" + place),
       id = active,

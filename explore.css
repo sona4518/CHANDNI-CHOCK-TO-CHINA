@@ -818,3 +818,190 @@ body:not(
     background-color: transparent !important;
   }
 }
+
+/* Install and share */
+button,
+a,
+summary,
+select {
+  touch-action: manipulation;
+}
+button {
+  transition:
+    background-color 90ms,
+    color 90ms;
+}
+button:active {
+  opacity: 0.8;
+}
+#getApp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+#getApp svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.installer {
+  width: min(640px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  padding: clamp(16px, 3vw, 28px);
+  color: var(--ink);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+.installHead,
+.installFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.installHead {
+  margin-bottom: 20px;
+}
+.installHead img {
+  border-radius: 12px;
+}
+.installHead h2 {
+  font:
+    normal clamp(22px, 3vw, 32px) Georgia,
+    serif;
+  margin: 0;
+}
+.installer details {
+  border-radius: 14px;
+  background: var(--tint);
+  padding: 14px 18px;
+  margin: 12px 0 20px;
+}
+.installer summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.installer select {
+  margin-top: 10px;
+}
+.installer p {
+  font-size: 14px;
+  margin: 10px 0 4px;
+}
+.shareKit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 18px;
+  align-items: center;
+}
+.shareKit h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.shareKit input {
+  padding: 9px;
+  margin: 10px 0;
+}
+.shareKit .tripRow {
+  gap: 4px;
+}
+.shareKit .tripRow > * {
+  font-size: 13px;
+  padding: 9px;
+}
+.installFoot {
+  justify-content: space-between;
+  border-top: 1px solid var(--edge);
+  margin-top: 16px;
+  padding-top: 8px;
+  color: var(--muted);
+}
+.shareStatus {
+  font-size: 13px;
+  margin-top: 5px;
+}
+@media (max-width: 1350px) {
+  #getApp span {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  #dayView span {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  .shareKit {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 9px;
+  }
+  .shareKit input {
+    font-size: 16px;
+  }
+  .installHead {
+    gap: 9px;
+  }
+  .installHead img {
+    width: 35px;
+    height: 35px;
+  }
+  .installFoot a {
+    font-size: 12px;
+  }
+  .bar .tools {
+    gap: 1px;
+  }
+}
+@media (max-width: 375px) {
+  .bar .brand {
+    font-size: 0;
+  }
+  .bar .tools button {
+    padding: 8px 4px;
+  }
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    backdrop-filter: none;
+  }
+  #vista #painting {
+    transition: none;
+    scale: 1 !important;
+  }
+  article {
+    transition: none;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    font-size: 16px;
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+@supports (content-visibility: auto) {
+  #cards > article:nth-child(n + 4),
+  .dispatch article:nth-child(n + 7) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 255px;
+  }
+  .dispatch article:nth-child(n + 7) {
+    contain-intrinsic-size: auto 125px;
+  }
+}
