@@ -1288,7 +1288,11 @@
       stage.append(el("small", "Sign in to set up device alerts."));
       return;
     }
-    const sub = await existing();
+    let sub;
+    try { sub = await existing(); } catch {
+      if (id === epoch) stage.append(el("p","Could not check this device. Allow site notifications, reload and reopen Alerts & install."));
+      return;
+    }
     if (id !== epoch) return;
     if (
       !("PushManager" in window) ||
@@ -1317,7 +1321,8 @@
       (prev?.country || place) === "JP" ? "Japan" : "China",
     );
     stage.append(
-      el("h3", prev ? "Background alerts enabled" : "Enable background alerts"),
+      el("h3", prev && Notification.permission === "granted" ? "Background alerts enabled" : "Enable background alerts"),
+      el("p", "Browser permission · " + ({granted:"Allowed", denied:"Blocked — allow notifications in site settings", default:"Not requested yet"}[Notification.permission]) + " · " + (prev ? "Device saved on server" : "Device not registered yet")),
       el(
         "p",
         "For this device only. We check due tasks in both countries every five minutes. Delivery depends on your browser and OS. Add a planner reminder from an opportunity’s details.",
@@ -1368,12 +1373,14 @@
         "solid",
       ),
     );
-    if (prev)
+    if (prev && Notification.permission === "granted")
       stage.append(
         action("Send server test", async () => {
           const { data, error } = await db.functions.invoke("cctc-delivery", {
             body: { test: sub.endpoint },
           });
+          if (error?.context?.status === 429) throw Error("Wait one minute before sending another test.");
+          if (error?.context?.status === 401) throw Error("Sign in again before testing alerts.");
           if (error || !data?.sent)
             throw Error(
               "Test failed. Check permissions or re-enable device alerts.",

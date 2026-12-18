@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [android, win32, arm64, x64]
-    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-15' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +59,7 @@ jobs:
           mkdir -p dist
           git archive --format=zip -o "dist/CCTC-$tag-web.zip" HEAD:docs
           cp docs/install-qr.png dist/CCTC-QR.png
-          cp INSTALL.txt dist/
+          cp INSTALL.txt manual/CCTC-Guide.pdf dist/
           printf '[InternetShortcut]\r\nURL=https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/\r\n' > dist/CCTC-Windows.url
           printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>URL</key><string>https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/</string></dict></plist>' > dist/CCTC-Mac.webloc
           (cd dist && sha256sum * > SHA256SUMS.txt)
