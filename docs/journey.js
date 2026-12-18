@@ -1289,8 +1289,16 @@
       return;
     }
     let sub;
-    try { sub = await existing(); } catch {
-      if (id === epoch) stage.append(el("p","Could not check this device. Allow site notifications, reload and reopen Alerts & install."));
+    try {
+      sub = await existing();
+    } catch {
+      if (id === epoch)
+        stage.append(
+          el(
+            "p",
+            "Could not check this device. Allow site notifications, reload and reopen Alerts & install.",
+          ),
+        );
       return;
     }
     if (id !== epoch) return;
@@ -1321,8 +1329,23 @@
       (prev?.country || place) === "JP" ? "Japan" : "China",
     );
     stage.append(
-      el("h3", prev && Notification.permission === "granted" ? "Background alerts enabled" : "Enable background alerts"),
-      el("p", "Browser permission · " + ({granted:"Allowed", denied:"Blocked — allow notifications in site settings", default:"Not requested yet"}[Notification.permission]) + " · " + (prev ? "Device saved on server" : "Device not registered yet")),
+      el(
+        "h3",
+        prev && Notification.permission === "granted"
+          ? "Background alerts enabled"
+          : "Enable background alerts",
+      ),
+      el(
+        "p",
+        "Browser permission · " +
+          {
+            granted: "Allowed",
+            denied: "Blocked — allow notifications in site settings",
+            default: "Not requested yet",
+          }[Notification.permission] +
+          " · " +
+          (prev ? "Device saved on server" : "Device not registered yet"),
+      ),
       el(
         "p",
         "For this device only. We check due tasks in both countries every five minutes. Delivery depends on your browser and OS. Add a planner reminder from an opportunity’s details.",
@@ -1379,8 +1402,10 @@
           const { data, error } = await db.functions.invoke("cctc-delivery", {
             body: { test: sub.endpoint },
           });
-          if (error?.context?.status === 429) throw Error("Wait one minute before sending another test.");
-          if (error?.context?.status === 401) throw Error("Sign in again before testing alerts.");
+          if (error?.context?.status === 429)
+            throw Error("Wait one minute before sending another test.");
+          if (error?.context?.status === 401)
+            throw Error("Sign in again before testing alerts.");
           if (error || !data?.sent)
             throw Error(
               "Test failed. Check permissions or re-enable device alerts.",
@@ -1412,61 +1437,7 @@
         localStorage.getItem("cctcFilm") === "false")
     )
       return;
-    const film = el("div", "", "film"),
-      sky = el("div", "", "moon"),
-      title = el("div", "", "filmTitle");
-    title.append(
-      el("span", "Chandni Chowk to China"),
-      el("span", "从月光集市到中国"),
-    );
-    const controls = row(),
-      skip = btn("Skip →", end),
-      sound = btn("♫  Play with sound", () => {
-        const audio = new AudioContext();
-        audio.resume();
-        film
-          .getAnimations({ subtree: true })
-          .forEach((a) => (a.currentTime = 0));
-        for (const [i, hz] of [
-          196, 294, 392, 440, 587, 784, 660, 587, 392,
-        ].entries()) {
-          const osc = audio.createOscillator(),
-            gain = audio.createGain(),
-            t = audio.currentTime + i * 0.38;
-          osc.frequency.value = hz;
-          osc.type = i % 2 ? "sine" : "triangle";
-          gain.gain.setValueAtTime(0, t);
-          gain.gain.linearRampToValueAtTime(0.065, t + 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-          osc.connect(gain).connect(audio.destination);
-          osc.start(t);
-          osc.stop(t + 2);
-        }
-        sound.hidden = true;
-        film.sound = audio;
-        clearTimeout(timer);
-        timer = setTimeout(end, 5400);
-      });
-    function end() {
-      clearTimeout(timer);
-      film.sound?.close();
-      film.remove();
-      document.dispatchEvent(new Event("film-end"));
-      document.removeEventListener("keydown", key);
-    }
-    function key(e) {
-      if (e.key === "Escape") end();
-    }
-    document.addEventListener("keydown", key);
-    controls.append(sound, skip);
-    film.append(
-      sky,
-      el("small", "C C T C    ·    学 无 止 境"),
-      title,
-      controls,
-    );
-    body.append(film);
-    let timer = setTimeout(end, 5200);
+    window.cctcOpening(jp());
   }
   async function weather() {
     const data = pref("weather" + place),
@@ -1529,7 +1500,12 @@
   light();
   setInterval(light, 60000);
   setInterval(() => weather().catch(() => {}), 1800000);
-  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone)
+  if (
+    matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone ||
+    window.cctcNative ||
+    new URLSearchParams(location.search).get("intro") === "1"
+  )
     cinema();
   session();
   existing()

@@ -59,7 +59,8 @@ jobs:
           mkdir -p dist
           git archive --format=zip -o "dist/CCTC-$tag-web.zip" HEAD:docs
           cp docs/install-qr.png dist/CCTC-QR.png
-          cp INSTALL.txt manual/CCTC-Guide.pdf dist/
+          cp INSTALL.txt dist/
+          cp manual/CCTC-Guide.pdf dist/CCTC-Illustrated-Guide.pdf
           printf '[InternetShortcut]\r\nURL=https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/\r\n' > dist/CCTC-Windows.url
           printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>URL</key><string>https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/</string></dict></plist>' > dist/CCTC-Mac.webloc
           (cd dist && sha256sum * > SHA256SUMS.txt)

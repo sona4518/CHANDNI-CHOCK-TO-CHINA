@@ -1,4 +1,11 @@
-const { app, BrowserWindow, protocol, shell, session } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  protocol,
+  shell,
+  session,
+  dialog,
+} = require("electron");
 const fs = require("node:fs/promises"),
   path = require("node:path");
 const home = "https://cctc.invalid/";
@@ -15,6 +22,7 @@ function open() {
     autoHideMenuBar: true,
     icon: path.join(__dirname, "site/cctc-512.png"),
     webPreferences: {
+      autoplayPolicy: "no-user-gesture-required",
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -22,7 +30,24 @@ function open() {
     },
   });
   w.webContents.setWindowOpenHandler(({ url }) => {
-    outside(url);
+    if (url === home + "CCTC-Illustrated-Guide.pdf") {
+      const name = "CCTC-Illustrated-Guide.pdf";
+      dialog
+        .showSaveDialog(w, {
+          defaultPath: name,
+          filters: [{ name: "PDF", extensions: ["pdf"] }],
+        })
+        .then(async (result) => {
+          if (!result.canceled && result.filePath)
+            await fs.copyFile(path.join(__dirname, name), result.filePath);
+        })
+        .catch(() =>
+          dialog.showErrorBox(
+            "CCTC",
+            "Could not save this guide. Check the destination.",
+          ),
+        );
+    } else outside(url);
     return { action: "deny" };
   });
   w.webContents.on("will-navigate", (e, url) => {

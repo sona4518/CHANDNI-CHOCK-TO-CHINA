@@ -178,6 +178,117 @@ async function save(table: string, row: object, remove = "", v = "") {
     localStorage.setItem(local(), JSON.stringify({ books, alerts }));
   }
 }
+
+// A temporary reading set follows the reader across the two tools.
+const bench = new Set<string>();
+const selected = () =>
+  Array.from(bench)
+    .map((id) => data.articles.find((a) => a.id === id))
+    .filter((a): a is Article => !!a);
+function updateDesk() {
+  const target = $("readingSet");
+  if (!target) return;
+  const articles = selected();
+  target.hidden = !articles.length;
+  const overlap =
+    articles.length > 1
+      ? tags(articles[0]).filter((t) =>
+          articles.every((a) => tags(a).includes(t)),
+        )
+      : [];
+  target.innerHTML = articles.length
+    ? `<div class="row"><h2>Reading set · ${articles.length}/3</h2>${b("brief", "Reading brief ↓")}${b("setbib", "BibTeX ↓")}${b("unpick", "Clear set")}</div>
+  <p>${articles.length === 1 ? "Pick another paper to compare topic tags, sources and publication dates." : overlap.length ? "Shared topics · " + h(overlap.map((i) => topics[i]).join(" • ")) : "No topic tag is shared by every paper."}</p>
+  <div class="bench">${articles
+    .map(
+      (a, i) =>
+        `<section><small>0${i + 1} / ${h(a.date)} · ${lang(a)}</small><h3>${h(a.title)}</h3><p>${h(journal(a))}</p><p>${h(a.authors.join(", ") || "Author metadata unavailable")}</p><p>${h(
+          tags(a)
+            .map((i) => topics[i])
+            .join(" · ") || "Unclassified",
+        )}</p><details><summary>Abstract</summary><p>${h(a.abstract || "No abstract in this index. Check the publisher.")}</p></details><div class="row">${link(a.url, "Source")}${b("pick:" + a.id, "Remove")}</div></section>`,
+    )
+    .join(
+      "",
+    )}</div><small>Temporary selection · topic overlap alone cannot establish agreement between papers.</small>`
+    : "";
+  root
+    .querySelectorAll<HTMLButtonElement>(
+      '#results article button[data-do^="pick:"]',
+    )
+    .forEach((btn) => {
+      const active = bench.has(btn.dataset.do!.slice(5));
+      btn.setAttribute("aria-pressed", String(active));
+      btn.textContent = active ? "✓ In set" : "＋ Compare paper";
+      btn.disabled = !active && bench.size >= 3;
+    });
+}
+function brief() {
+  const entries = selected().map((a, i) =>
+    [
+      i + 1 + ". " + a.title,
+      a.authors.join(", "),
+      journal(a) + " · " + a.date,
+      a.doi || "",
+      a.url,
+      "Topics: " +
+        tags(a)
+          .map((t) => topics[t])
+          .join(" · "),
+      "What question does this paper ask?",
+      "Method and evidence:",
+      "Page or section checked:",
+      "Limitations:",
+      "How does this change my argument?",
+    ].join("\n"),
+  );
+  const anchor = document.createElement("a");
+  anchor.download = "CCTC-reading-brief.txt";
+  anchor.href = URL.createObjectURL(
+    new Blob(
+      [
+        [
+          "CCTC / Reading set / " + day(),
+          "Verify metadata against each original. Fill the prompts after reading.",
+          ...entries,
+          "Synthesis • Which findings agree, which conflict, and what is still unknown?",
+        ].join("\n\n"),
+      ],
+      { type: "text/plain;charset=utf-8" },
+    ),
+  );
+  window.cctcSave(anchor);
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 15000);
+}
+function bucket(k: string) {
+  const date = new Date(
+    k.length === 4 ? k + "-01-01" : k.length === 7 ? k + "-01" : k,
+  );
+  const start = date.toISOString().slice(0, 10);
+  if (k.length === 4) date.setUTCFullYear(date.getUTCFullYear() + 1);
+  else if (k.length === 7) date.setUTCMonth(date.getUTCMonth() + 1);
+  else date.setUTCDate(date.getUTCDate() + (period === "Week" ? 7 : 1));
+  date.setUTCDate(date.getUTCDate() - 1);
+  if (f.date === "Custom") {
+    f.from = f.from > start ? f.from : start;
+    f.to =
+      f.to && f.to < date.toISOString().slice(0, 10)
+        ? f.to
+        : date.toISOString().slice(0, 10);
+  } else {
+    const min =
+      f.date === "Today"
+        ? day()
+        : f.date === "7 days"
+          ? day(6)
+          : f.date === "30 days"
+            ? day(29)
+            : "";
+    f.from = min > start ? min : start;
+    f.to = date.toISOString().slice(0, 10);
+  }
+  f.date = "Custom";
+}
 function results() {
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
@@ -197,7 +308,7 @@ function results() {
         b.relevance - a.relevance,
     );
   $("results").innerHTML =
-    `<div class="row"><h2>${filtered.length} papers</h2><label>${input("alertName", "Alert name")}</label>${b("follow", "＋ Follow this search")}${select("format", ["BibTeX", "RIS", "CSV"], "BibTeX")}${b("export", "Export results")}</div>${
+    `<div id="readingSet" hidden></div><div class="row"><h2>${filtered.length} papers</h2><label>${input("alertName", "Alert name")}</label>${b("follow", "＋ Follow this search")}${select("format", ["BibTeX", "RIS", "CSV"], "BibTeX")}${b("export", "Export results")}</div>${
       filtered
         .slice(0, count)
         .map(
@@ -208,11 +319,12 @@ function results() {
               .map((t) => b("tag:" + t, topics[t], f.tags.includes(t)))
               .join(
                 "",
-              )}</div><footer>${link(a.url, a.doi || "Publisher")} ${b("save:" + a.id, book(a) ? "✓ " + book(a)!.folder : "＋ Save")}</footer></article>`,
+              )}</div><footer>${link(a.url, a.doi || "Publisher")} ${b("pick:" + a.id, "＋ Compare paper")} ${b("save:" + a.id, book(a) ? "✓ " + book(a)!.folder : "＋ Save")}</footer></article>`,
         )
         .join("") ||
       "<p>No results here. Clear a filter or widen the dates.</p>"
     }${count < filtered.length ? b("more", "Load more") : ""}`;
+  updateDesk();
 }
 function filters() {
   return `<div class="filter">${input("q", "Title, author, journal, DOI or tag", f.q, "search")}<div class="row">${["All languages", "English", "Chinese (original)", "Other"].map((l) => b("lang:" + l, l, l === f.language)).join("")}</div><div class="row">${select("date", ["All dates", "Today", "7 days", "30 days", "Custom"], f.date)}${f.date === "Custom" ? input("from", "From", f.from, "date") + input("to", "Until", f.to, "date") : ""}${select("journal", ["All journals", ...data.journals.map((j) => j.name)], f.journal)}${select("scope", ["All scopes", "Chinese language", "International", "China studies"], f.scope)}${select("order", ["Newest", "Relevance", "Most overlap"], f.order)}${page === "library" ? select("folder", ["All lists", ...new Set(books.map((x) => x.folder))], f.folder) : ""}${b("oa", "Open access", f.oa)}${b("clear", "Reset")}</div><div class="row">${select("topic", ["Add theme", ...topics], "Add theme")}${b("mode", f.all ? "Match ALL" : "Match ANY", f.all)}${f.tags.map((t) => b("tag:" + t, topics[t] + " ×", true)).join("")}</div></div>`;
@@ -243,12 +355,12 @@ function trends() {
   }
   const max = Math.max(1, ...map.values()),
     peak = Math.max(1, ...matrix.flat());
-  return `<article><h2>Publication timeline</h2>${select("period", ["Day", "Week", "Month", "Year"], period)} · ${filtered.filter((a) => a.lang === "en").length} English / ${filtered.filter((a) => a.lang === "zh").length} Chinese
+  return `<article><h2>Publication timeline</h2><p>Select a date below to narrow these results. Counts cover indexed records only.</p>${select("period", ["Day", "Week", "Month", "Year"], period)} · ${filtered.filter((a) => a.lang === "en").length} English / ${filtered.filter((a) => a.lang === "zh").length} Chinese
 <div class="bars">${[...map]
     .sort()
     .map(
       ([k, n]) =>
-        `<div><b>${n}</b><i style="height:${(120 * n) / max}px"></i>${k}</div>`,
+        `<div><b>${n}</b><i style="height:${(120 * n) / max}px"></i>${b("bucket:" + k, k)}</div>`,
     )
     .join("")}</div><h2>Leading journals</h2>${[...sources]
     .sort((a, b) => b[1] - a[1])
@@ -258,20 +370,35 @@ function trends() {
       "",
     )}<h2>Shared themes</h2><p>Choose a square to see papers in both fields. Numbers follow the domain cards.</p><div class="scroll"><table><tr><th></th>${topics.map((_, i) => "<th>" + (i + 1) + "</th>").join("")}</tr>${matrix.map((r, i) => `<tr><th>${i + 1} ${h(topics[i])}</th>${r.map((n, j) => `<td><button data-do="pair:${i},${j}" title="${h(topics[i] + " × " + topics[j])}" style="background:rgba(23,151,139,${0.06 + 0.55 * Math.sqrt(n / peak)})">${n}</button></td>`).join("")}</tr>`).join("")}</table></div></article>`;
 }
+let gapsOnly = false;
+const indexed = new Map<string, { count: number; last: string }>();
+const checkSource = (j: Journal) =>
+  /Retry|Review ISSN|unavailable|No records|failed/i.test(j.status || "") ||
+  !indexed.has(j.id);
 function directory() {
-  return `<h2>Journal registry</h2>${input("directory", "Name, language or ISSN", search, "search")}<div id="journals"></div><h2>Suggest a journal</h2><p>Editors review publisher identity, peer review, corrections and ownership before adding a source. Index listings alone do not establish journal quality.</p>${ctx.user ? input("proposal", "Official URL, RSS feed or ISSN") + b("suggest", "Submit for review") : "Sign in to submit."}${queue.map((q) => `<p>${h(q.proposal)} · ${q.state} ${ctx.editor ? b("approve:" + q.id, "Reviewed") + b("reject:" + q.id, "Reject") : ""}</p>`).join("")}`;
+  indexed.clear();
+  for (const paper of data.articles) {
+    const item = indexed.get(paper.journal) || { count: 0, last: "" };
+    if (item.last < paper.date) item.last = paper.date;
+    item.count++;
+    indexed.set(paper.journal, item);
+  }
+  const gaps = data.journals.filter(checkSource).length;
+  return `<h2>Journal registry</h2><section class="audit"><strong>${data.journals.length} tracked · ${gaps} to check manually</strong><p>Failed, empty or unindexed sources can leave gaps. Check the publisher before ruling out a topic.</p>${b("gaps", gapsOnly ? "Show all journals" : "Show gaps only", gapsOnly)}</section>${input("directory", "Name, language or ISSN", search, "search")}<div id="journals"></div><h2>Suggest a journal</h2><p>Editors review publisher identity, peer review, corrections and ownership before adding a source. Index listings alone do not establish journal quality.</p>${ctx.user ? input("proposal", "Official URL, RSS feed or ISSN") + b("suggest", "Submit for review") : "Sign in to submit."}${queue.map((q) => `<p>${h(q.proposal)} · ${q.state} ${ctx.editor ? b("approve:" + q.id, "Reviewed") + b("reject:" + q.id, "Reject") : ""}</p>`).join("")}`;
 }
 function journals() {
   $("journals").innerHTML =
     data.journals
-      .filter((j) =>
-        norm([j.name, j.scope, j.issns, j.index].join(" ")).includes(
-          norm(search),
-        ),
+      .filter(
+        (j) =>
+          (!gapsOnly || checkSource(j)) &&
+          norm([j.name, j.scope, j.issns, j.index].join(" ")).includes(
+            norm(search),
+          ),
       )
       .map(
         (j) =>
-          `<article><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status)} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, data.articles.filter((a) => a.journal === j.id).length + " papers →")}</article>`,
+          `<article><small>${checkSource(j) ? "Manual check recommended" : "Indexed"} · ${indexed.has(j.id) ? "Latest indexed publication " + h(indexed.get(j.id)!.last) : "No papers in this catalogue"}</small><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status)} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, (indexed.get(j.id)?.count || 0) + " papers →")}</article>`,
       )
       .join("") || "No matching journals.";
 }
@@ -349,7 +476,7 @@ function download(items: Article[], fmt: string) {
   const a = document.createElement("a");
   a.download = "CCTC-references." + fmt;
   a.href = url;
-  a.click();
+  window.cctcSave(a);
   setTimeout(() => URL.revokeObjectURL(url), 15000);
 }
 const value = (id: string) => $<HTMLInputElement>(id).value.trim();
@@ -372,6 +499,29 @@ async function act(key: string) {
     (a) => a.id === (k === "read" || k === "save" ? v : openId),
   )!;
   msg = "";
+  if (k === "gaps") {
+    gapsOnly = !gapsOnly;
+    render();
+    return;
+  }
+  if (k === "bucket") {
+    bucket(v);
+    count = 15;
+    render();
+    $("results").scrollIntoView();
+    return;
+  }
+  if (k === "pick" || k === "unpick") {
+    if (k === "unpick") bench.clear();
+    else if (bench.has(v)) bench.delete(v);
+    else if (bench.size < 3) bench.add(v);
+    updateDesk();
+    if (bench.size && k === "pick" && bench.has(v))
+      $("readingSet").scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if (k === "brief") return brief();
+  if (k === "setbib") return download(selected(), "bib");
   if (k === "exit") {
     host.close();
     return;
@@ -517,6 +667,7 @@ addEventListener("radar-out", () => {
   books = [];
   alerts = [];
   queue = [];
+  bench.clear();
   ctx = {};
   if (host.open) host.close();
 });
@@ -524,6 +675,7 @@ Object.assign(window, {
   openResearch: async (p: string, get: () => Context) => {
     getContext = get;
     if (ctx.user !== get().user) {
+      bench.clear();
       f = defaults();
       search = "";
       msg = "";
@@ -569,7 +721,7 @@ Object.assign(window, {
     }
   },
 });
-const css = `:host{display:block;text-align:left;}
+const css = `:host{display:block;text-align:left;}.audit{background:var(--surface);border-inline-start:4px solid #c68047;padding:18px;border-radius:8px 18px 18px 8px;margin-bottom:16px}.audit p{margin:8px 0}.bench{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}.bench section{border-top:3px solid #be7434;background:var(--paper);padding:14px;border-radius:12px}.bench summary{cursor:pointer;font-weight:600}#readingSet{border:1px solid #bc8a55;padding:1rem;border-radius:16px;background:var(--surface);margin-bottom:18px}button:disabled{opacity:.55;cursor:default}.bars button{padding:5px;white-space:nowrap;font:inherit}.bars>div{flex:none}
 *{box-sizing:border-box}main{max-width:1230px;margin:auto;padding:0 clamp(14px,4vw,50px) 80px;font:16px/1.6 "Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 nav,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}nav{padding:10px 0;background:var(--paper);margin:0}nav button:last-child{margin-left:auto}
 button,input,textarea,select,a{color:inherit;font:600 14px/1.45 inherit;font-family:inherit;font-size:14px;background:var(--surface);border:1px solid var(--edge);border-radius:11px;padding:11px;max-width:100%;min-height:42px;text-align:left;white-space:normal}
@@ -581,3 +733,9 @@ dialog{background:var(--paper);color:inherit;border:none;border-radius:18px 0 0 
 .scroll,.bars{overflow:auto;max-height:430px}.bars{display:flex;align-items:end;gap:8px;font-size:12px;text-align:center;padding:12px 0}.bars div{min-width:80px}.bars i{display:block;border-radius:5px;background:#269086}th{text-align:left;min-width:32px;font-size:12px}th:first-child{min-width:180px}td button{padding:5px;min-height:33px;min-width:32px;text-align:center}
 @media(max-width:600px){nav button{padding:7px;font-size:12px}.row select{flex:1;min-width:120px}.grid{grid-template-columns:1fr 1fr}.grid button{padding:10px}.grid strong{font-size:16px}header small{font-size:12px}}
 `;
+
+declare global {
+  interface Window {
+    cctcSave: (a: HTMLAnchorElement) => void;
+  }
+}

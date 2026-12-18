@@ -2,6 +2,7 @@ set -euo pipefail
 mkdir -p dist shell
 cp native/main.cjs native/package.json shell/
 cp -r docs shell/site
+cp manual/CCTC-Guide.pdf shell/CCTC-Illustrated-Guide.pdf
 npm install --ignore-scripts --prefix tools @electron/packager@20.3.1
 if [ "$1" = win32 ]; then
   convert docs/cctc-512.png -define icon:auto-resize=256,128,64,48,32,16 app.ico

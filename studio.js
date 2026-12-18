@@ -219,7 +219,7 @@
     const a = el("a");
     a.download = name;
     a.href = URL.createObjectURL(new Blob([text], { type }));
-    a.click();
+    window.cctcSave(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   function calendar(x) {

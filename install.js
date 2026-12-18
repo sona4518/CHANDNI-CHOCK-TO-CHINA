@@ -110,6 +110,11 @@
   const qrLink = el("a", "Save QR code ↓");
   qrLink.href = qr.src;
   qrLink.download = "CCTC-QR.png";
+  if (location.hostname === "appassets.androidplatform.net")
+    qrLink.onclick = (e) => {
+      e.preventDefault();
+      window.cctcSave(qrLink);
+    };
   buttons.append(qrLink);
   const details = el("div");
   details.append(
@@ -124,8 +129,25 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  foot.append(el("small", "CCTC · v1.2.1"), link("GitHub releases", latest));
-  const guide = link("Illustrated field guide · PDF, 40 pages (28 MB)", "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/manual/CCTC-Guide.pdf");
+  foot.append(el("small", "CCTC · v1.3.0"), link("GitHub releases", latest));
+  const guide = link(
+    "Illustrated field guide · PDF, 46 pages",
+    "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/manual/CCTC-Guide.pdf",
+  );
+  if (window.cctcNative) {
+    guide.textContent = "Save the 46-page guide · offline PDF ↓";
+    guide.href = "CCTC-Illustrated-Guide.pdf";
+    guide.target = "_blank";
+    if (location.hostname === "appassets.androidplatform.net")
+      guide.onclick = (event) => {
+        event.preventDefault();
+        window.prompt(
+          "cctc.document",
+          JSON.stringify({ filename: "CCTC-Illustrated-Guide.pdf" }),
+        );
+      };
+  }
+  guide.classList.add("guideEdition");
   dialog.append(close, head, offerBox, help, share, guide, foot);
   document.body.append(dialog);
   function update() {

@@ -1,4 +1,4 @@
-const version = "cctc-v12";
+const version = "cctc-v13";
 const files = [
   "./",
   "index.html",
@@ -17,6 +17,10 @@ const files = [
   "garden.js",
   "rates.json",
   "journey.js",
+  "overture.js",
+  "overture.css",
+  "desk.js",
+  "desk.css",
   "style.css",
   "studio.css",
   "studio.js",
@@ -74,6 +78,7 @@ files.push(
 self.addEventListener("fetch", (event) => {
   const r = event.request;
   const url = new URL(r.url);
+  if (url.searchParams.get("intro") === "1") url.searchParams.delete("intro");
   if (url.searchParams.has("dest") || url.searchParams.get("view") === "day") {
     url.searchParams.delete("dest");
     url.searchParams.delete("view");

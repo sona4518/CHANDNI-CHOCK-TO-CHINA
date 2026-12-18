@@ -192,7 +192,7 @@
     const a = el("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "text/plain" }));
     a.download = name;
-    a.click();
+    window.cctcSave(a);
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   window.prepare = (card, x) => {

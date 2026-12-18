@@ -57,8 +57,9 @@ try {
   await page.getByLabel("Surface").selectOption("Liquid crystal");
   await page.getByLabel("Colour theme").selectOption("Sepia");
   await click("Replay opening");
-  await page.locator(".film button").first().click();
-  await click("Skip →");
+  assert.equal(await page.locator(".film button").count(), 1);
+  await page.locator(".film button").click();
+  await page.locator(".film").waitFor({ state: "detached" });
   await page.waitForFunction(
     () => navigator.serviceWorker.controller?.state === "activated",
   );
@@ -130,22 +131,58 @@ window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {da
     await p.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       let saved = false;
-      Object.defineProperty(window, "Notification", {value: {permission:"granted", requestPermission: async () => "granted"}});
-      const device = {endpoint:"https://example.invalid/mock", toJSON(){return {endpoint:this.endpoint,keys:{}}}};
-      Object.defineProperty(registration,"pushManager",{value:{
-        getSubscription:async()=>saved?device:null,subscribe:async()=>device
-      }});
-      const old=window.cctcDB.from;
-      window.cctcDB.from = name => name !== "cctc_devices" ? old(name) : {
-        upsert(){saved=true;return {data:null}},
-        select(){return this},eq(){return this},
-        maybeSingle(){return {data:saved?{news:true,tasks:true,country:"CN"}:null}}
+      Object.defineProperty(window, "Notification", {
+        value: {
+          permission: "granted",
+          requestPermission: async () => "granted",
+        },
+      });
+      const device = {
+        endpoint: "https://example.invalid/mock",
+        toJSON() {
+          return { endpoint: this.endpoint, keys: {} };
+        },
       };
-      window.cctcDB.functions={invoke: async()=>({data:{sent:1}})};
-      const oldFetch=window.fetch;
-      window.fetch=(url,...args)=>String(url).endsWith("/cctc-delivery")?Promise.resolve(Response.json({key:"fixture"})):oldFetch(url,...args);
+      Object.defineProperty(registration, "pushManager", {
+        value: {
+          getSubscription: async () => (saved ? device : null),
+          subscribe: async () => device,
+        },
+      });
+      const old = window.cctcDB.from;
+      window.cctcDB.from = (name) =>
+        name !== "cctc_devices"
+          ? old(name)
+          : {
+              upsert() {
+                saved = true;
+                return { data: null };
+              },
+              select() {
+                return this;
+              },
+              eq() {
+                return this;
+              },
+              maybeSingle() {
+                return {
+                  data: saved
+                    ? { news: true, tasks: true, country: "CN" }
+                    : null,
+                };
+              },
+            };
+      window.cctcDB.functions = { invoke: async () => ({ data: { sent: 1 } }) };
+      const oldFetch = window.fetch;
+      window.fetch = (url, ...args) =>
+        String(url).endsWith("/cctc-delivery")
+          ? Promise.resolve(Response.json({ key: "fixture" }))
+          : oldFetch(url, ...args);
     });
-    await p.getByRole("button",{name:"Alerts & install", exact:true}).first().click();
+    await p
+      .getByRole("button", { name: "Alerts & install", exact: true })
+      .first()
+      .click();
     await p.getByText(/Device not registered yet/).waitFor();
     await p.getByText("Save device alerts").click();
     await p.getByText(/Device saved on server/).waitFor();

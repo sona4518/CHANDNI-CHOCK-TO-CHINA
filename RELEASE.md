@@ -1,4 +1,8 @@
-# CCTC 1.2.1
+# CCTC 1.3.0
+
+[Watch the new opening](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Illustrated field guide and handover](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf)
+
+Deadline studio turns a verified closing time into Beijing or Tokyo, Delhi and device clocks, a checklist and a calendar file. Compare three papers across the research tools, export a reading brief and explore a month or week by selecting it in the timeline. The installed opening includes a new original score. On restrictive browsers tap the scene once to allow audio.
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 

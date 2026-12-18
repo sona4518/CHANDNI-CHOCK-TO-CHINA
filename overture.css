@@ -1,0 +1,276 @@
+.film.crossing {
+  isolation: isolate;
+  background: #071d29;
+  color: #fff4d9;
+  pointer-events: auto;
+  transition:
+    opacity 1.36s ease,
+    transform 1.45s cubic-bezier(0.4, 0.1, 0.15, 1);
+  font-family: Georgia, "Songti SC", "SimSun", serif;
+  outline: none;
+}
+.crossing .panorama,
+.crossing .low-cloud {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.crossing .panorama {
+  background:
+    linear-gradient(0deg, #081c31bd, transparent 28%, #011c2b50 67%, #03172977),
+    linear-gradient(90deg, #00172573, #15101870),
+    url(jade.png) center/cover;
+  animation: drift-view 14s both ease;
+}
+.crossing.east .panorama {
+  background:
+    linear-gradient(#0a122593, #2b131e7a, #041830ae),
+    url(fuji.png) center/cover;
+}
+.crossing .low-cloud {
+  inset: 15% -50% -15%;
+  background:
+    radial-gradient(60% 13% at 40% 71%, #d8faff49, transparent),
+    radial-gradient(50% 16% at 60% 63%, #ffdec524, transparent);
+  animation: river-mist 14s ease both;
+}
+.crossing .flight {
+  position: absolute;
+  overflow: visible;
+  width: min(91vw, 148vh);
+  top: 48%;
+  transform: translateY(-50%);
+  opacity: 0.85;
+  animation: take-wing 14s both;
+  pointer-events: none;
+}
+.crossing .flight > path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trace-route 9s ease both;
+}
+.crossing .fold {
+  offset-path: path("M25 229Q230 -76 506 80T785 105");
+  animation: fly-over 9s ease both;
+}
+.crossing .stamp {
+  position: absolute;
+  top: 12%;
+  font: 500 clamp(15px, 2.4vh, 29px) / 1.12 serif;
+  padding: 0.25em 0.2em;
+  color: #fff7dc;
+  border: 1px solid #ffdbc8;
+  outline: 2px solid #a93927;
+  border-radius: 3px;
+  background: #af3624;
+  box-shadow: 0 5px 22px #4324165e;
+}
+.crossing .verse {
+  position: absolute;
+  top: 50%;
+  width: 96%;
+  left: 2%;
+  line-height: 1.22;
+  text-align: center;
+  opacity: 0;
+  text-shadow:
+    0 3px 18px #001828,
+    0 1px 4px #031017d6;
+  animation: river-type 3.8s both;
+}
+.crossing .origin {
+  font:
+    500 clamp(16px, 2.4vw, 40px) Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  animation-duration: 2.9s;
+}
+.crossing .origin i {
+  display: inline-block;
+  width: 9vw;
+  height: 1px;
+  vertical-align: middle;
+  background: #ffde9a;
+  margin: 0 0.6em;
+}
+.crossing .latin {
+  font-size: min(7.2vw, 13vh);
+  letter-spacing: -0.046em;
+  animation-delay: 2.32s;
+}
+.crossing .latin em {
+  font-size: 0.76em;
+  letter-spacing: 0;
+  color: #ffdfab;
+}
+.crossing .han {
+  font-size: min(8vw, 13vh);
+  letter-spacing: 0.09em;
+  animation-delay: 5.82s;
+}
+.crossing .coda {
+  font-size: min(6vw, 10vh);
+  letter-spacing: 0.24em;
+  animation-delay: 9.25s;
+  animation-duration: 3.78s;
+}
+.crossing .coda span {
+  display: block;
+  font:
+    italic 48% Georgia,
+    serif;
+  margin-top: 0.65em;
+  letter-spacing: 0.02em;
+}
+.crossing .running-ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #bf6440, #ffdd91);
+  transform-origin: left;
+  animation: trace-time 14s linear both;
+}
+.crossing button {
+  position: absolute;
+  bottom: max(6%, env(safe-area-inset-bottom));
+  right: 5%;
+  border-radius: 100px;
+  border: 1px solid #fff8dc82;
+  background: #112833b0;
+  color: white;
+  padding: 0.6em 1.25em;
+  font: 500 15px/1.5 system-ui;
+  min-height: 44px;
+}
+.crossing .crossing-petal {
+  pointer-events: none;
+  position: absolute;
+  top: -8%;
+  width: 6px;
+  height: 12px;
+  border-radius: 100% 0;
+  background: #ffdeb0aa;
+  animation: gold-rain linear infinite;
+}
+.film.crossing.dissolving {
+  opacity: 0;
+  transform: scale(1.105);
+  pointer-events: none;
+}
+@keyframes drift-view {
+  0% {
+    opacity: 0.08;
+    transform: scale(1.13) translateX(-4%);
+  }
+  26% {
+    opacity: 0.96;
+  }
+  75% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+@keyframes river-mist {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(20%);
+  }
+}
+@keyframes gold-rain {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(-27vw, 120vh) rotate(660deg);
+  }
+}
+@keyframes trace-time {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes take-wing {
+  0%,
+  65%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  49% {
+    opacity: 0.86;
+  }
+}
+@keyframes fly-over {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes trace-route {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes river-type {
+  0% {
+    opacity: 0;
+    transform: translateY(-27%) scale(0.94);
+  }
+  22%,
+  75% {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-68%) scale(1.03);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .crossing .latin {
+    font-size: 12.4vw;
+    text-wrap: balance;
+  }
+  .crossing .han {
+    font-size: 9.6vw;
+  }
+  .crossing .coda {
+    font-size: 9vw;
+  }
+  .crossing .flight {
+    top: 31%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film.crossing * {
+    animation: none !important;
+  }
+  .film.crossing .flight,
+  .crossing .crossing-petal {
+    display: none;
+  }
+  .crossing .latin {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  .film.crossing.dissolving {
+    transform: none;
+  }
+}

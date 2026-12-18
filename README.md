@@ -1,5 +1,9 @@
 # CHANDNI-CHOCK-TO-CHINA
 
+[Opening film](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Current illustrated PDF](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) · [Guide production and checks](manual/source/README.md)
+
+Version 1.3.0 adds Deadline studio under Explore, a three-paper reading set shared across the research tools, period drill-down and a journal coverage filter. Deadline plans stay in this browser and account. The reading set is temporary. Export the calendar and reading brief to keep a copy.
+
 [Open Chandni Chowk to China (CCTC)](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Download the complete source](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/archive/refs/heads/main.zip) · [Owner setup](SETUP.md) · [Illustrated field guide and handover PDF](manual/CCTC-Guide.pdf) · [Download apps](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest)
 
 Chandni Chowk to China (CCTC) helps students browse programmes, follow dated university announcements and track applications. Dashboard collects active deadlines, a device checklist and category suggestions. Guest notes stay in this browser. Signed-in notes sync to Supabase. Use Help to submit feedback and check its status. Editors can mark feedback resolved. Settings changes the theme, reading layout, motion, notifications and core navigation language. Keep the page open for local timers. For scheduled background notifications, sign in through the web app and register each device in Alerts & install. Export a calendar file from Details for a separate reminder.

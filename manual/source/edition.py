@@ -1,0 +1,490 @@
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics as pm
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Paragraph
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics import renderPDF
+from xml.sax.saxutils import escape
+from PIL import Image
+from pypdf import PdfReader
+from pathlib import Path
+for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
+ pm.registerFont(TTFont(f,'C:/Windows/Fonts/'+t+'.ttf'))
+W,H=600,850
+file='output/pdf/CCTC-Illustrated-Guide.pdf'
+c=Canvas(file,pagesize=(W,H),pageCompression=1)
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.3.0')
+c.setAuthor('CCTC   /   Product and design')
+paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
+def box(x,y,w,h,col,r=0):
+ c.setFillColor(HexColor(col));c.roundRect(x,y,w,h,r,fill=1,stroke=0)
+def txt(x,y,t,f='S',s=12,col=ink):
+ c.setFillColor(HexColor(col));c.setFont(f,s);c.drawString(x,y,t)
+ assert x+pm.stringWidth(t,f,s)<599,(t,s)
+def photo(fn,x,y,w,h,cover=False,r=0):
+ with Image.open(fn) as im:a,b=im.size
+ k=(max if cover else min)(w/a,h/b);c.saveState();p=c.beginPath();p.roundRect(x,y,w,h,r);c.clipPath(p,stroke=0);c.drawImage(fn,x+(w-a*k)/2,y+(h-b*k)/2,a*k,b*k,mask='auto');c.restoreState()
+def para(t,x,y,w,s=12.5,f='S',color=ink):
+ p=Paragraph(escape(t).replace(home, '<link href="'+home+'"><u><font color="#004DBB" backColor="#E0F0FF">'+home+'</font></u></link>'),ParagraphStyle('P',fontName=f,fontSize=s,leading=s*1.39,textColor=HexColor(color)))
+ h=p.wrap(w,900)[1];p.drawOn(c,x,y-h);return y-h
+home='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
+repo='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA'
+release=repo+'/releases/tag/v1.3.0'
+dl=repo+'/releases/download/v1.3.0/'
+urls={'Opening film':home+'?intro=1','Open CCTC':home,'Install & share':home+'#install','Latest release':repo+'/releases/latest','Version 1.3.0':release,'Source code':repo,'Windows x64':dl+'CCTC-Windows-x64.zip','Apple silicon':dl+'CCTC-Mac-arm64.zip','Intel Mac':dl+'CCTC-Mac-x64.zip','Android APK':dl+'CCTC-Android.apk','Web bundle':dl+'CCTC-v1.3.0-web.zip','Checksums':dl+'SHA256SUMS.txt','Sign in':home+'#login','Privacy':home+'privacy.html','Terms':home+'terms.html','Japan':home+'?dest=JP','Updates':home+'#Updates','Applications':home+'#My%20applications','Monitor':home+'#research/monitor','Themes':home+'#research/themes','Apple guide':'https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios','Safari on Mac':'https://support.apple.com/en-us/104996','Android guide':'https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en','Web Push':'https://webkit.org/blog/13878/','Auth limits':'https://supabase.com/docs/guides/auth/rate-limits','Transfer project':'https://supabase.com/docs/guides/platform/project-transfer','Transfer repo':'https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository','Google IAM':'https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access','Codex':'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan','Workflows':repo+'/actions','Research guide':repo+'/blob/v1.3.0/RESEARCH.md','Build guide':repo+'/blob/v1.3.0/RELEASE.md','SQL files':repo+'/tree/v1.3.0','Google login':'https://supabase.com/docs/guides/auth/social-login/auth-google','SMTP guide':'https://supabase.com/docs/guides/auth/auth-smtp','GitHub Pages':repo+'/settings/pages','Google console':'https://console.cloud.google.com/auth/overview?project=chandni-chowk-to-china-g-cloud','CCTC console':'https://supabase.com/dashboard/project/xwjtxcltbmdbciqdhdcv','Domain guide':'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site'}
+def mark(t):
+ n=c.getPageNumber();c.bookmarkPage('p'+str(n));c.addOutlineEntry(t,'p'+str(n));return n
+
+from math import sin,cos,pi,radians
+import json,re
+blue='#004DBB';tint='#E0F0FF';brass='#CD9A48';lotus='#C64A44';jade='#237B70'
+palettes=[
+ ('#113C40','#95C9AD','#E4B267','#E6694F','#F9CDA5','#FFF9EB','Plum blossom'),
+ ('#243452','#87B9CD','#F3CD84','#CE6B55','#E9AC96','#F6F8FC','Indigo waves'),
+ ('#692B39','#F8C071','#E8AB63','#D45A46','#FFD6BF','#FFF7F0','Silk fans'),
+ ('#174745','#AED0A2','#E0AE58','#F68F70','#F8D2AF','#F4FAF4','Jade bamboo'),
+ ('#413455','#C5A4D4','#EDC480','#BC5C7A','#FEC8CA','#FCF7FB','Lotus petals')]
+def paint(col): c.setFillColor(HexColor(col))
+def pen(col,w=.7):c.setStrokeColor(HexColor(col));c.setLineWidth(w);c.setLineCap(1)
+def line(x,y,X,Y,col,w=.7):pen(col,w);c.line(x,y,X,Y)
+def dot(x,y,r,col):paint(col);c.circle(x,y,r,fill=1,stroke=0)
+def ring(x,y,r,col,w=.7):pen(col,w);c.circle(x,y,r,fill=0,stroke=1)
+def poly(pts,col):
+ p=c.beginPath();p.moveTo(*pts[0])
+ for pt in pts[1:]:p.lineTo(*pt)
+ p.close();paint(col);c.drawPath(p,fill=1,stroke=0)
+def local(x,y,angle=0,k=1):
+ c.saveState();c.translate(x,y);c.rotate(angle);c.scale(k,k)
+def leaf(x,y,a,l,w,col,vein=None):
+ local(x,y,a);p=c.beginPath();p.moveTo(0,0);p.curveTo(l*.35,w,l*.8,w*.46,l,0);p.curveTo(l*.63,-w*.15,l*.34,-w,0,0);paint(col);c.drawPath(p,fill=1,stroke=0)
+ if vein:line(0,0,l*.78,.3,vein,.42)
+ c.restoreState()
+def bloom(x,y,r,C):
+ local(x,y,0,r/10)
+ for i in range(5):
+  c.rotate(72);p=c.beginPath();p.moveTo(0,0);p.curveTo(-9,7,-3,12,0,9);p.curveTo(3,12,9,7,0,0);paint(C[4] if i%2 else C[3]);c.drawPath(p,fill=1,stroke=0)
+  line(0,1,0,6,C[0],.55);dot(0,5,1,C[2])
+ dot(0,0,2.2,C[2]);c.restoreState()
+def fan(x,y,r,C,ang=0):
+ local(x,y,ang,r/18)
+ for i in range(12):
+  a=radians(18+i*12);b=a+pi/15
+  poly([(0,0),(cos(a)*18,sin(a)*18),(cos(b)*18,sin(b)*18)],[C[3],C[4],C[2],C[1]][i%4])
+  line(0,0,cos(a)*18,sin(a)*18,C[0],.4)
+ for k in (7,15,18):
+  pen(C[2] if k!=15 else C[0],.6);c.arc(-k,-k,k,k,18,144)
+ dot(0,0,2,C[2]);c.restoreState()
+def wave(x,y,r,C):
+ local(x,y,0,r/11)
+ for k in [11,8.2,5.4,2.6]:
+  pen(C[1] if k!=11 else C[2],1);c.arc(-k,-k,k,k,0,180)
+ c.restoreState()
+def lotusflower(x,y,r,C):
+ local(x,y,0,r/20)
+ for i in range(-3,4):
+  leaf(0,0,90+24*i,21-abs(i)*2,6,C[3] if i%2 else C[4],C[2])
+ dot(0,0,2.6,C[2]);c.restoreState()
+def crane(x,y,s,C,theta=0):
+ local(x,y,theta,s)
+ poly([(-30,3),(0,-4),(23,10),(28,7),(22,8),(6,-9)],C[2])
+ poly([(-9,-5),(-24,19),(6,-6),(-4,-15)],C[4])
+ poly([(-9,-5),(8,23),(4,-7),(-4,-15)],C[3])
+ poly([(-9,-5),(8,23),(-3,-7)],C[2])
+ line(-4,-14,-3,-7,C[5],.6)
+ c.restoreState()
+def spray(x,y,a,k,C):
+ local(x,y,a,k)
+ # Wax and ink, two fine stems in opposite corners, with a trail of pollen.
+ pen(C[2],.72);c.bezier(-2,0,31,13,85,-7,145,6)
+ pen(C[1],.48);c.bezier(18,5,24,4,47,18,72,10)
+ for u,v,d,l in [(5,2,61,17),(14,3,39,24),(19,3,-12,21),(36,9,29,14),(46,11,-17,20),(68,4,-9,16),(76,2,21,17),(110,2,-6,13)]:
+  leaf(u,v,d,l,3.7,C[1] if u%2 else C[2])
+ for u,v,r in [(32,7,4.3),(65,11,6),(97,4,3.2)]:bloom(u,v,r,C)
+ for i in range(7):dot(148+i*6,6+sin(i*.9)*2,1.1-i*.12,C[2])
+ c.restoreState()
+def frame(k):
+ C=palettes[k]
+ for x,y,a in [(12,11,0),(588,839,180)]:
+  local(x,y,a)
+  spray(0,0,0,.95,C)
+  c.saveState();c.scale(-1,1);spray(0,0,90,.72,C);c.restoreState()
+  c.restoreState()
+ for x,y,a in [(12,839,-90),(588,11,90)]:
+  local(x,y,a)
+  spray(0,0,0,.86,C)
+  dot(1,4,6.5,C[2]);dot(1,4,4.2,C[3])
+  c.restoreState()
+ for x,y,a in [(4,500,-90),(596,350,90)]:
+  local(x,y,a)
+  pen(C[2],.42);c.bezier(-74,1,-6,5,28,0,142,8)
+  for t in range(6):leaf(t*20,3,25 if t%2 else 6,16,2,C[1])
+  c.restoreState()
+ crane(299,13,.44,C,8)
+def getk(n):
+ return ([0,2,0,2,1,3,2,0,4,1,3,2,0,3,4,3,0,2,1,4,1,3,0,2,1,4,3,2,0,1,4,2,1,3,0,2,1,3,4,1,2,0,3,1,0,1][n-1])
+def rich(n):return n in [1,2,3,4,10,12,16,21,27,32,33,34,35,39,40,41,42,45,46]
+def corner(x,y,a,C):
+ local(x,y,a)
+ pen(C[2],1);c.bezier(0,0,9,13,15,0,32,9);c.bezier(0,0,13,9,0,15,9,32)
+ for x1,y1,ang in [(6,8,70),(9,6,20),(9,23,63),(23,9,17)]:leaf(x1,y1,ang,10,3.8,C[1])
+ bloom(6,6,8,C);c.restoreState()
+def linklabel(x,y,t,dest,f='B',s=11,internal=False,pad=5):
+ w=pm.stringWidth(t,f,s);area=(x-pad,y-5,x+w+pad,y+s+4)
+ box(x-pad,y-5,w+pad*2,s+9,tint,4);txt(x,y,t,f,s,blue);line(x,y-1.6,x+w,y-1.6,blue,.75)
+ if internal:c.linkRect('',dest,area,thickness=0)
+ else:c.linkURL(dest,area)
+def qr(u,x,y,s):
+ C=palettes[getk(c.getPageNumber())]
+ # Leave the sides open. The folded bird and brush tail never enter the white field.
+ if s>100:
+  dot(x+s-3,y+s-4,15,C[2])
+  crane(x+s-4,y+s-1,.72,C,5)
+  local(x-3,y-2)
+  pen(C[2],.75)
+  for i in range(3):c.bezier(-5,8+i*4,12,-16+i*5,39,-4+i,65,-5)
+  leaf(11,-4,167,29,5,C[1]);bloom(6,1,8,C);dot(40,-9,1.6,C[3])
+  c.restoreState()
+ else:
+  local(x-3,y-2)
+  pen(C[2],.72);c.bezier(0,29,-2,2,6,1,27,-1)
+  leaf(0,3,94,22,3.5,C[1]);leaf(3,0,-5,17,2.7,C[2]);bloom(1,1,4,C)
+  c.restoreState()
+  crane(x+s+1,y+s,.25,C,6)
+ box(x,y,s,s,white)
+ q=QrCodeWidget(u,barLevel='M',barBorder=5)
+ a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
+def footer(n):
+ y=32 if rich(n) else 22
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.3.0','B',9,ink)
+ linklabel(350,y,'Contents','p2',s=10,internal=True)
+ if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
+ if n<46:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ txt(543,y,'%02d'%n,'H',12,red);c.showPage()
+def links(names):
+ a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
+ for i,t in enumerate(a):
+  x=36+i*step;u=urls[t];w=step-5
+  if i:line(x-3,64,x-3,123,C[2],.45)
+  qr(u,x+8,59,68)
+  size=min(11,(w-94)/pm.stringWidth(t,'B',1))
+  linklabel(x+90,98,t,u,s=size,pad=3)
+  linklabel(x+90,75,'Open link  >',u,s=9,pad=3)
+  if len(a)==2:crane(x+w-31,78,.67,C,11)
+def top(cat,title):
+ n=mark(title);k=getk(n);C=palettes[k]
+ global red,ink,teal,pale
+ ink=C[0];red=['#9B3A2D','#8A3D25','#8F283D','#7A421E','#803055'][k];teal=ink;pale=['#E2F0E9','#E0ECF4','#F4E2DC','#E1EFDE','#EBE4F1'][k]
+ box(0,0,W,H,C[5]);pad=21 if rich(n) else 0
+ art=['jade','fuji','seasons','jade','fuji'][k]
+ if n==12:art='fuji'
+ photo(art+'.png',pad,763,600-2*pad,87-pad,True)
+ if rich(n):frame(k)
+ else:
+  for x in (12,588):
+   for y in (726,101):
+    dot(x,y,9,C[0]);bloom(x,y,7,C)
+   for i in range(5):dot(x,704-i*6,1.7-i*.25,C[2])
+  for i in range(4):wave(259+20*i,24,9,C)
+ box(pad,772,280-pad,40,C[0]);txt(38,787,cat.upper(),'B',11,C[2])
+ fan(255,780,20,C)
+ s=min(30,521/pm.stringWidth(title,'G',1));txt(37,715,title,'G',s)
+ line(38,695,283,695,C[2],.65);line(317,695,562,695,C[2],.65)
+ for i in [-1,1]:leaf(300+i*6,695,0 if i>0 else 180,17,3,C[1])
+ bloom(300,695,8,C)
+ return n
+def framedpic(fn,x,y,w,h):
+ C=palettes[getk(c.getPageNumber())]
+ box(x,y,w,h,C[0],9);photo(fn,x+5,y+5,w-10,h-10)
+ for xx,yy,r in [(x+2,y+2,0),(x+w-2,y+2,90),(x+w-2,y+h-2,180),(x+2,y+h-2,-90)]:
+  local(xx,yy,r,.55);corner(0,0,0,C);c.restoreState()
+def page(title,body,keys='Open CCTC|Install & share',pic='',caption='',cat=None):
+ n=top(cat or chapter,title);y=680
+ if pic:
+  pics=pic.split('|');w=524/len(pics);h=280 if len(pics)==1 else 328
+  for i,a in enumerate(pics):
+   x=38+i*w;framedpic('qa/guide-'+a+'.png',x,y-h,w-3,h)
+  y-=h+18;txt(39,y,caption,'I',10,teal);y-=25
+ rows=[v.split('~',1) for v in body.strip().split('\n')]
+ def fill(s,draw):
+  b=y
+  for k,t in rows:
+   if draw:
+    C=palettes[getk(n)];bloom(45,b-8,6,C);txt(59,b-13,k,'B',s+1,red)
+   b-=22
+   if draw:b=para(t,38,b,524,s)
+   else:b-=Paragraph(escape(t),ParagraphStyle('T',fontName='S',fontSize=s,leading=s*1.39)).wrap(524,900)[1]
+   b-=15
+  return b
+ s=13.5
+ while fill(s,False)<141 and s>10:s-=.25
+ if s<11:print('tight',n,title,s)
+ assert fill(s,True)>138,title
+ links(keys);footer(n)
+
+def gate(fn,x,y,r,C):
+ dot(x,y,r+11,C[2]);dot(x,y,r+9,C[0]);ring(x,y,r+4,C[2],.85)
+ c.saveState();p=c.beginPath();p.circle(x,y,r);c.clipPath(p,stroke=0)
+ with Image.open(fn) as im:a,b=im.size
+ photo(fn,x-r-(a/b-1)*2*r*.79,y-r,2*r*a/b,2*r,True);c.restoreState()
+ for i in range(48):
+  t=pi*i/24;dot(x+cos(t)*(r+7),y+sin(t)*(r+7),1.25,C[4])
+def branch(x,y,a,k,C):
+ local(x,y,a,k)
+ pen(C[2],2.3);c.bezier(0,0,65,43,115,2,189,64)
+ for u,v,theta in [(17,9,57),(42,16,-25),(87,24,69),(122,31,35),(147,40,-10)]:
+  local(u,v,theta);pen(C[2],1.3);c.bezier(0,0,8,5,22,-5,45,10)
+  leaf(9,2,42,24,8,C[1],C[0]);leaf(20,2,-26,20,7,C[1],C[0])
+  bloom(33,4,9,C);bloom(45,11,13,C);dot(22,12,3,C[3]);c.restoreState()
+ c.restoreState()
+def plate(end=False):
+ C=palettes[1 if end else 0];box(0,0,W,H,C[0]);frame(1 if end else 0)
+ for i in range(3):
+  for j in range(12):wave(44+44*j+22*(i%2),272-i*13,21,C)
+ box(22,23,556,225,C[0])
+ gate('fuji.png' if end else 'jade.png',300,555,210,C)
+ branch(26,308,11,1.25,C);branch(578,802,188,1.14,C)
+ branch(577,324,129,.89,C)
+ for x in [66,534]:
+  line(x,827,x,698,C[2]);dot(x,692,8,C[2]);dot(x,692,5,C[3])
+  for i in range(5):line(x-4+i*2,683,x-5+i*2,655+abs(i-2)*3,C[2],1)
+ def center(y,t,f,s,col):txt((600-pm.stringWidth(t,f,s))/2,y,t,f,s,col)
+ center(790,'C  C  T  C      /      1 . 3 . 0','B',12,C[2])
+ center(305,'J A P A N     /     T H E   N E X T   C H A P T E R' if end else 'I N D I A       •       C H I N A       •       J A P A N','B',11,white)
+ if not end:
+  txt(48,218,'STUDENT FIELD GUIDE    /    OPERATIONS & HANDOVER','B',11,C[2])
+  txt(46,167,'Chandni Chowk','G',43,white);txt(46,118,'to China','I',43,white)
+  txt(48,89,'Illustrated edition     •     19 December 2026','S',12,C[4])
+  linklabel(54,53,'Open CCTC',home,s=13);linklabel(181,53,'Browse contents','p2',s=13,internal=True)
+  qr(home,402,57,155)
+ else:
+  txt(47,210,'A NOTE FOR YOUR NEXT VISIT','B',11,C[2]);txt(46,164,'Keep the source.','G',37,white)
+  txt(46,121,'Pass it on.','I',37,white);qr(home,410,86,133)
+  txt(48,91,'Share the public app. Keep personal login links private.','S',12,white)
+  linklabel(53,53,'Open CCTC',home,s=12);linklabel(167,53,'Contents','p2',s=12,internal=True);linklabel(276,53,'Latest release',urls['Latest release'],s=12);linklabel(429,53,'Previous','p45',s=12,internal=True);txt(541,54,'46','H',11,white)
+ c.showPage()
+mark('Chandni Chowk to China');plate()
+n=top('00    /    Navigation','Choose your route')
+toc=[(3,'A letter from Shubham Kumar'),(4,'Start here and share the app'),(5,'Windows, Mac, Android, iPhone and iPad'),(10,'Sign in, alerts and account recovery'),(12,'Explore, updates and applications'),(15,'Study tools and accessible reading'),(16,'Research Monitor and Theme Explorer'),(21,'Software, services and build process'),(24,'Publishing and operating CCTC'),(27,'Access, ownership and migration'),(32,'Two memoranda and acceptance record'),(35,'Quick start, diagnostics and field notes'),(39,'Downloads for each device'),(43,'Calendar, reading set and opening film')]
+for i,(a,b) in enumerate(toc):
+ y=655-36*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
+para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
+photo('seasons.png',22,53,556,33,True);footer(n)
+n=top('01    /    From the creator','A desk for the next student')
+box(34,491,135,180,brass,11);photo('creator.jpeg',38,495,127,172,True,10);txt(188,631,'19 December 2026','B',12,teal);txt(188,592,'Dear students and future custodians,','I',17);para('A scholarship can turn on a single line in a notice. A deadline changes, a document needs a translation, or an office publishes an update in another language.',188,567,368,13)
+y=469
+for t in ['My hope for Chandni Chowk to China is that a student opening it after a long day can answer three questions. What changed today? Which source can I trust? What should I do tomorrow?','Start with one city and one opportunity. Follow the original notice, record the date and leave a note for your future self. Keep a manual watch on the offices that matter most. Even a careful feed has blind spots.','In the next editions I would like to see more regional journals, clearer translations alongside original texts and reminders that respect quiet hours. The first measure of progress should be whether a student catches an important change in time.','To the next maintainer, please keep the sources visible, make corrections easy to find and test every release on a modest phone. Leave the desk ready for the next person.']:
+ y=para(t,38,y,524,13);y-=14
+fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham Kumar','G',19);txt(38,80,'Creator and maintainer   /   CCTC','S',11,teal);txt(332,102,'Signature _________________________','S',11);txt(332,79,'Date _____________________________','S',11);footer(n)
+chapter='02    /    Install & share'
+page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
+Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.3.0, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
+Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
+page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
+Use the portable package~Download the Windows ZIP. Choose Extract All and open CCTC.exe from the extracted folder. Keep its companion files together. The publisher is unverified. If Windows blocks it, choose the web installation and leave security controls enabled.""",'Windows x64|Install & share|Checksums','Windows','Microsoft Edge   /   Desktop browser capture, 1380 × 856')
+page('Mac   /   choose your chip',"""Identify your Mac~Open the Apple menu and choose About This Mac. A chip named Apple M uses the Apple silicon ZIP. A processor named Intel uses the Intel Mac ZIP. Extract the archive and move the app to Applications.
+Use Safari if blocked~The local build has no Apple notarization. Keep Gatekeeper enabled. On supported macOS versions, open CCTC in Safari and choose File, Add to Dock. Sign in again if the new window asks.""",'Apple silicon|Intel Mac|Safari on Mac','Mac','WebKit   /   Mac layout preview, 1300 × 815. Native hardware testing remains open.')
+page('Android   /   phone',"""From Chrome~Open the install link. Use the browser menu, Add to Home screen, then Install if offered. Launch the icon and enable alerts on this device.
+From the release~On Android 8 or later, open the signed APK from the trusted release. Follow device policy. If installation is blocked, use Chrome. Keep System WebView current. Update over the existing install with the same signing identity.""",'Android APK|Install & share|Android guide','Android|Android-install','Chromium mobile preview   /   Explore and the installation panel')
+page('iPhone   /   Home Screen',"""Add the icon~Open CCTC in Safari. Tap Share, then Add to Home Screen. If hidden, edit the available actions. Turn on Open as Web App where shown. Tap Add and launch the new icon.
+Check the result~The app should open in its own window. Sign in there before enabling notifications. This edition uses the installed website. No App Store package or IPA is supplied.""",'Install & share|Apple guide|Web Push','iPhone|iPhone-install','WebKit phone preview   /   The Safari system menus are outside this picture.')
+page('iPad   /   study with two windows',"""Set up~Open the public link in Safari, tap Share and Add to Home Screen. Launch CCTC from the icon. On supported iPads keep the publisher page beside the app while reading.
+Test the narrow layout~Rotate the iPad or reduce the window width. Open a paper, return to results and check that the search remains usable. On iPadOS 16.4 or later, request push access from the Home Screen app.""",'Open CCTC|Install & share|Web Push','iPad|iPad-install','WebKit tablet preview   /   834 × 1100 layout, portrait orientation')
+chapter='03    /    Student desk'
+page('Your account and your inbox',"""First sign-in~Choose Sign in. Use an email address you control. Open the newest confirmation in the browser you intend to use. Account shows Google connected when linked. A password session alone does not prove Google login.
+Recovery~Use the password reset option if you use a password. Check Spam before retrying. A rate warning means wait. Google sign-in opens a browser and may use a different session from the downloaded app. Never share the callback address, code or password.""",'Sign in|Privacy|Terms','signin','Account panel   /   Session and message delivery depend on the configured provider.')
+page('Will a reminder arrive?',"""1   Connect this device~Open CCTC in a supported browser or installed web app. Sign in and open Alerts & install. Allow notifications when asked, choose the categories you need and save device alerts. Repeat on every device you expect to receive a message.
+2   Request a server test~Check for Device saved on server and use Send server test. Then set a Planner reminder a few minutes ahead. Close the tab, keep the browser running and allow one five-minute check after the due time. Confirm the alert in the OS notification centre.
+3   If nothing arrives~Confirm the browser and site permissions, the account, internet connection and OS focus settings. Check power restrictions. On iPhone and iPad launch the Home Screen icon. On desktop allow background browser processes where your policy permits.
+4   Know what is separate~The APK and desktop packages use the web session for background push. The research topic digest appears when you open the research desk. For high-stakes deadlines, set a second calendar reminder.
+5   On a shared device~Disable the device subscription before signing out. Protect local notes and exported files. Closing a window can leave an account signed in.""",'Install & share|Web Push|Sign in')
+page('Explore across two countries',"""Choose the destination~Start with China. Use Explore Japan to switch opportunities, artwork, time and currency. Use the return control to go back. If you hide the destination shortcut, restore it in Settings.
+Read the clocks and rates~Compare the city date with New Delhi before converting a deadline. Select 7, 30 or 90 days, enter an amount and check the currency direction. The chart uses dated reference rates. Confirm the final amount with your bank.""",'Open CCTC|Japan','japan','Japan   /   A separate view for the destination you are researching')
+page('Read a notice critically',"""Find the original~Open Updates and switch between recent news and study calls. Refresh once. Follow a relevant item to the university and confirm its academic year, programme, funding, applicant nationality and deadline.
+If a source goes quiet~Check Sources and open the university website directly. Save a manual reminder. A quiet feed can mean a moved page, a blocked fetch or a delay. Khud bhi official notice check karte rahna.""",'Updates|Open CCTC','updates','Campus dispatch   /   Use the source publication date when comparing notices.')
+page('From shortlist to submission',"""Step 1    Narrow the list~Search by university, field or programme. Use the category and availability filters. Programme guides can help you prepare even if a call has closed. Open Details and record the original URL.
+Step 2    Compare like with like~Use Compare for your top choices. Record tuition, funding duration, accommodation, language score, referee requirements and travel separately. Treat missing costs as unknown. Budget for the gap between arrival and the first payment.
+Step 3    Build a checklist~Shortlist a programme and open My applications. Use Planner for tasks and Notebook for questions. Give each item a date, owner and proof of completion. Check whether references must arrive before you submit.
+Step 4    Submit at the institution~Open the official portal and complete its submission. Save the acknowledgement and application number securely. Updating CCTC progress records your own work. The institution must issue the receipt.
+Step 5    Follow up~Set a reminder ahead of the decision date. Recheck your email and the portal. After a status change, update the next task so your dashboard reflects the work still needed.""",'Applications|Open CCTC|Updates')
+page('A quieter study session',"""Make a twenty-minute plan~On Dashboard review active tasks. Use Matches and Atlas to find one candidate city. Open the language tool for a short vocabulary review, then start Focus. Try five minutes of reading, ten of writing and five to record the next action.
+Make reading comfortable~Open Settings and select a reading palette. Check Day view, enlarge text and reduce motion if useful. Start Music only if you want sound. Some browsers require a tap before audio can play. Reopen Help to revisit guidance.
+If Edge changes the colours~Compare the same page in InPrivate and in a regular window, signed out in both. Check site-specific colour extensions and browser appearance settings. Keep accessibility preferences that you rely on. Record the browser version, zoom and screenshot if it persists.
+If a click feels slow~Keep unsaved notes safe. Reload once with a network connection and compare the same action in a fresh tab. Report the exact button, elapsed time and screen size. Avoid clearing site storage until you have protected guest work.
+Community etiquette~Ask one precise question with a public source. Remove personal details from images. Report suspicious links and confirm advice with the institution.""",'Open CCTC|Privacy|Terms')
+chapter='04    /    Research desk'
+page('Two doors into the literature',"""Research Monitor~Choose the illustrated card to browse articles. Try an English keyword and its Chinese equivalent separately. Inspect author, journal, publication date and DOI. Keep the original title in your notes.
+Theme Explorer~Start from a domain to see patterns across journals. Both desks share a catalogue. The launch snapshot contained 316 records across 33 tracked journals, including 51 Chinese-language records. Coverage will change with each import.""",'Monitor|Themes|Research guide','tiles','Explore   /   Select a painted card with touch, mouse or keyboard.')
+page('Find a paper you can cite',"""Search in stages~Start broad, then filter by date, journal or language. Search checks the supplied metadata. Chinese character normalization helps match simplified and traditional variants. Translated concepts can still need separate searches.
+Read before saving~Open a result. Check the abstract against the research question and follow the DOI or publisher link. Look for errata or retractions. Confirm access through your institution. CCTC does not provide restricted full texts.""",'Monitor|Research guide','paper','An article record   /   Follow its source before relying on an abstract.')
+page('Make a reading list',"""Record your reasoning~Save a paper. Give your list a useful name such as Thesis chapter two. Add a tag for method and a note describing the claim, the evidence and one weakness. Reopen the entry to check it saved.
+Take your work with you~Guests use browser storage. Signed-in research notes use private account records. Copy important guest work before switching. Export a citation draft, RIS, BibTeX or CSV as appropriate. Verify authors, page numbers, punctuation and DOI before submission.""",'Monitor|Sign in|Privacy','note','Reading desk   /   Export only material you are entitled to share.')
+page('Read a theme map',"""Build a question~Select two of the 18 domains. ANY includes either theme. ALL keeps the overlap. Compare how many papers remain under each rule and read examples before drawing a conclusion.
+Interpret with care~The timeline uses publication dates. Matrix cells show overlapping classifications. A paper can appear in multiple domains. Text patterns and TF-IDF scores help with discovery. They do not establish a finding or a calibrated probability.""",'Themes|Monitor','graph','Theme Explorer   /   Changes in source coverage can change the shape of a trend.')
+page('What the index can miss',"""Check journal coverage~Open the directory and find the journal by title or ISSN. Seven tracked journals had no matching records at launch. Check the publisher directly. Inclusion in this directory cannot establish peer review or indexing.
+Follow up tomorrow~Under Journals use Show gaps only to find failed or empty sources. Digest lists recent matches. Suggest a missing journal with its official URL and ISSN. Licensed sources need approved metadata. Keep a separate search record for systematic reviews.""",'Monitor|Research guide','directory','Journal directory   /   Keep a separate record of databases consulted and search dates.')
+chapter='05    /    Technical handover'
+page('How the pieces fit together',"""People and intent~Shubham Kumar is credited here as creator and maintainer. Shivam is the application architect and front-end designer. The design starts with a practical constraint. A student should be able to move from a notice to evidence and then to a dated task without losing the source.
+Authoring tools~The project brief names ChatGPT Business as the planning workspace and Codex for code changes, tests and delivery. The owner also uses the labels Astra 6.3 and ChatGPT Dot. Their exact model, provider or automation roles are unverified. Record any account-specific workflows with their owner before retiring access.
+Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
+Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
+Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.3.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
+03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
+04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
+05   Keep evidence~Save the commit, OS, browser version, test output and screenshots. Inspect git status before committing. Exclude credentials, browser profiles, local database exports and signing material.""",'Source code|Build guide|Research guide')
+page('Follow a record into the app',"""Campus notices~The radar workflow runs at 02:17 and 14:17 UTC. Review sources.mjs and refresh.mjs. Check whether a missing item is absent from the official page, skipped during extraction or hidden by a date or category filter. Preserve the last known good dataset on errors.
+Research import~At 01:20 UTC the research workflow collects provider metadata. Crossref and OpenAlex coverage differs by journal. collect.mjs and normalize.mjs prepare the catalogue. scholar.ts supplies classification. Compare identifiers, date, language and titles before approving bulk changes.
+Two paths to readers~research.json supports local browsing. sync-db.mjs sends batches of 50 to rs_import. The public rs_catalog function supports paged lookup. Compare a Chinese keyword, an English keyword and a DOI across both stores after a change.
+Add an approved source~Review ISSN, title, publisher and licensing. Use journals.json and connectors.json. Test one trusted HTTPS RSS, Atom or OAI-PMH endpoint first. For CNKI, CQVIP, Wanfang or CSSCI use authorized exports only. Never ingest a submitted URL automatically.
+Keep the audit trail~Record source URL, import time, counts, failures and the reason for exclusions. Review a sample manually. Archive false matches and retain a correction path.""",'Research guide|Workflows|Monitor')
+page('Publish a release safely',"""Prepare the change~Review a focused branch. Run tests against the built site and inspect the diff for credentials. Update native/package.json, native/AndroidManifest.xml, install.js, RELEASE.md and INSTALL.txt together. Increment the Android version code. Confirm the signing identity before building.
+Publish the web edition~Merge reviewed source and generated docs into main. Check Pages deployment and the public URL in a clean browser. Confirm the release version after reload and an offline reopen. Check that the service worker refreshes stale assets.
+Publish binaries~On the intended main commit create a new semantic tag, for example v1.3.1, and push that tag. release.yml builds Android, Windows and both Mac variants. Inspect all runners, the publish step and the files under Assets. Preserve every published version.
+Verify the bytes~Download SHA256SUMS.txt and the chosen file. On Windows run Get-FileHash followed by the filename. On Mac use shasum -a 256 followed by the filename. Compare the whole digest. A match checks the bytes against the manifest. Publisher identity requires separate verification.
+Rollback~If a build fails, pause promotion and identify the last good tag. Revert the defective change in a reviewed commit and publish a higher patch version. Keep data migrations compatible with older clients.""",'Workflows|Version 1.3.0|Checksums')
+page('Operate sign-in and mail',"""Separate the paths~Test an external email account and Google login independently in fresh sessions. For email, check acceptance, inbox arrival, the clicked return and confirmed identity. A 200 response alone records acceptance. If the link fails, compare the return address with the allow-list.
+SMTP checks~In the CCTC Supabase dashboard inspect Authentication, Emails and SMTP settings. Confirm sender verification, server, port, credentials and provider logs. Record the actual plan limits. Check Authentication rate limits too. On 429 wait for recovery and retry only the failed address once.
+Google checks~In project chandni-chowk-to-china-g-cloud review Branding, Audience and Clients. Use the Web application client, the website origin without its path and the callback shown in Supabase. Store the secret in the provider settings. Keep nonce validation enabled and require an email.
+Before public promotion~Review Google publishing status, test-user restrictions and any verification request. Confirm the privacy and terms pages are reachable. Test a permitted external account through the entire redirect and verify its CCTC profile. A provider switch marked Enabled proves only configuration.
+Recovery drill~Request one reset on a controlled account. Check expiry handling and sign in again. Never copy reset URLs, tokens or passwords into tickets.""",'SMTP guide|Auth limits|Google login')
+page('Run the daily checks',"""Each morning~Open the latest radar and research jobs. Check the last successful time and compare counts with yesterday. Open a China notice, a Japan notice and two paper sources. If a provider is down, identify the affected dates and keep the previous snapshot available.
+Delivery worker~Review delivery.sql and delivery.ts. The cctc-reminders job calls radar_private.pulse every five minutes. Check the cctc_delivery heartbeat, the cctc-delivery function log and failed subscriptions. Use a dedicated test device. Keep the token and VAPID material private.
+Each week~Review source suggestions and community reports. Confirm deadline corrections with publishers. Check the release downloads, storage and mail quotas. Close a test reminder on a phone and verify it opens the intended screen. Log failures by browser and OS.
+Each month~Review access grants, dependencies and recovery contacts. Export permitted data to encrypted storage and restore a sample in isolation. Verify account ownership rules across two test identities. Keep dated evidence of a successful restore.
+During an incident~Record the first failure time and affected paths. Stop only the failing job, retain sanitized logs and identify a known good version. Verify recovery on a clean device before restarting scheduled work.""",'Workflows|CCTC console|Install & share')
+chapter='06    /    Change of ownership'
+page('Give the right person access',"""Inventory first~Name the outgoing and incoming owner, an alternate, the effective date and a rollback contact. Record the repository, hosting origin, Supabase project, Google client, SMTP service, signing keys, domain and backups. Use separate accounts with multi-factor authentication.
+App editor~Have the successor verify their CCTC email. An authorized database operator checks editor.sql and adds the normalized lowercase address to radar_private.editors. The radar_editor function also checks the authenticated and confirmed user. Never grant editor access through editable profile text.
+Prove the boundary~The successor signs in again, opens Admin and saves an unpublished draft. A second ordinary user should be unable to read that draft or change any other user’s notes. Check the database policy as well as the visible controls. Record the result.
+Platform operator~Grant only the required role on each service. Editing a notice, releasing code, changing Google credentials and owning the database are distinct responsibilities. Give the successor a recovery path without transferring a personal password.
+Close the handoff~After acceptance, remove obsolete editor rows and former service grants. Rotate shared credentials, terminate old sessions where appropriate and retest the live site. Keep one tested recovery administrator.""",'CCTC console|Google IAM|Source code')
+page('Move the repository and website',"""Before the move~Confirm the destination owner, visibility, Pages support and Actions permissions. Make a mirror backup including tags. Save release assets and checksums separately. Record current URLs, branch rules, workflow secrets by name, DNS settings and existing QR codes.
+Prefer a staged rehearsal~Publish docs or the web bundle on the proposed HTTPS host. Preserve path case and trailing slash. Test the manifest, service-worker scope, icons, privacy links and deep links. Search the code for sona4518.github.io and the repository name. Regenerate QR artwork and package shortcuts.
+Cut over~Use the repository transfer control in Settings if ownership changes. Accept from the destination account. Update Git remotes and verify Pages source, workflows, tags, release assets and secret access. Allow both authorized origins during the transition where possible.
+After the move~Test old printed QR codes. Repository redirects alone cannot guarantee a working Pages address. Keep an old-host notice or redirect where you control it. Update Google origins and Supabase redirects. Have users save local notes before reinstalling on a new origin.
+Fallback~Keep the former hosting path available until sign-in, data freshness and package downloads pass. If a critical route fails, restore the previous hosting configuration and document the failure.""",'Transfer repo|Domain guide|Web bundle')
+page('Transfer or replace Supabase',"""Stay on the same project when feasible~Review organization eligibility and billing with the transfer guide. Invite the successor and test access. Scope every operation to xwjtxcltbmdbciqdhdcv. Record enabled extensions, policies, Auth URLs, providers, edge functions and cron schedules.
+If a new project is necessary~Take an encrypted backup and rehearse restoration in an isolated target. Include Auth identities through a supported migration, storage objects, private schemas and permissions. Compare user IDs with note owners. Avoid reapplying initial SQL blindly to a populated database.
+Recreate services~Review schema.sql, editor.sql, journal.sql, journey.sql, rooms.sql, research.sql, research-archive.sql and delivery.sql. Check embedded project URLs. Deploy the delivery function and recreate secrets. Leave target schedules paused until the final sync.
+Switch carefully~Schedule a write freeze. Reconcile final changes and sampled rows. Update config.js, Google callback, email redirects and import destination. Rebuild web and native clients. Verify two accounts stay isolated, then switch schedules exactly once.
+Recovery~Keep the old project intact and restrict writes until validation. If the target fails, pause it, reconcile new writes and restore the old configuration. Require a fresh sign-in or push subscription if identity or keys changed.""",'Transfer project|SQL files|CCTC console')
+page('Move Google sign-in without lockout',"""Keep email recovery available~First confirm the successor can use a separate verified recovery route. Grant Google project access through IAM and have the successor check Branding, Audience, Clients and support contacts. Avoid sharing a personal Google login.
+If replacing the client~Create a Web application OAuth client in the target project. Enter the authorized web origin https://sona4518.github.io for the present site. Use the exact callback copied from the destination Supabase Google provider. The current callback is shown below.
+Current callback~https://xwjtxcltbmdbciqdhdcv.supabase.co/auth/v1/callback
+Return to CCTC~Set Site URL and the permitted app return address to https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/ for the present deployment. Replace these values together for a new host. Save client ID and secret only in the correct Supabase provider configuration.
+Test before retiring anything~Check a returning user and a new external user through consent, callback and profile. Compare the original account ID and saved work. If switching identity providers entirely, design and test account linking first. Restore the prior provider if a user loses access.""",'Google IAM|Google console|Google login')
+page('Hand over keys and recovery',"""Android continuity~The release workflow reads CCTC_KEYSTORE and CCTC_KEYPASS. A Windows DPAPI backup can depend on the original Windows user and machine. Before losing access, the current custodian should transfer recoverable signing material using an approved encrypted vault. Test a signed update on a spare device.
+Research imports~Rotate CCTC_RESEARCH_SYNC and its corresponding SHA-256 verifier together. Test one authorized import and rejection of an invalid credential. Keep service-role credentials out of browser code, repository files and support screenshots.
+Web Push and email~Record the worker, schedule, sending domain and credential owners. Replacing VAPID keys or moving the web origin can require users to subscribe again. Check sender records and authentication mail after a DNS move.
+Package trust~Budget for a verified Windows publisher and Apple Developer signing and notarization if distributing broadly. Native iOS distribution would require a separate build, signing and review process. Document these as planned work.
+Acceptance evidence~Store the recovery procedure, vault references, fingerprints, release tag, backup date and restore evidence with the new owner. Keep raw secrets outside this guide. Revoke the outgoing owner only after the recovery test passes.""",'Workflows|Build guide|Version 1.3.0')
+def memo(subject,person,role,to,items):
+ n=top('07    /    Memorandum   •   %02d'%(c.getPageNumber()-31),subject)
+ box(38,537,524,140,pale,10)
+ for i,(k,v) in enumerate([('TO',to),('FROM',person+'   /   '+role),('DATE','19 December 2026'),('SUBJECT',subject)]):
+  txt(55,648-30*i,k,'B',10,teal);txt(135,648-30*i,v,'S',12)
+ y=504
+ for k,t in items:
+  txt(38,y,k,'B',14,red);y=para(t,38,y-10,522,13)-29
+ assert y>112,y
+ branch(366,132,4,.71,palettes[getk(n)]);txt(38,115,person,'I',18);txt(38,90,role,'S',11,teal);txt(305,96,'Approval __________________________','S',11)
+ footer(n)
+memo('Source integrity and student trust','Shubham Kumar','Creator and maintainer','Editorial team and incoming administrators',[
+('Confirm the original notice','Before featuring an opportunity, record the institution, public source, applicable intake, deadline with time zone and last review date. Leave uncertain dates unconfirmed. Never suggest that an automated search guarantees complete coverage.'),
+('Correct the record openly','When a date changes, link the revised notice and add a dated correction. Check related reminders. Escalate misleading offers and keep a record of the decision without collecting private student documents.'),
+('Review the gaps every Friday','Assign one editor to sample smaller university offices and one to inspect missing journals. Record failed sources, next check and owner. Bring unresolved gaps to the weekly review. Measure success by the quality of corrections and the clarity of the next action.')])
+memo('Release quality and inclusive design','Shivam','Application architect and front-end designer','Engineering, design and release maintainers',[
+('Protect the reading experience','Preserve the artwork, two clocks and readable search field. Test at narrow phone, tablet and desktop widths. Check keyboard focus, large text, touch targets, light and dark palettes and reduced motion. Every hover action must also work by tap.'),
+('Measure before release','Compare navigation, list filtering and opening a paper on a modest device against the prior build. Record slow actions and network conditions. Verify that a failed request leaves the student with a recovery option and preserves unsaved work.'),
+('Define a release stop','Stop promotion if an account can see another student’s private data, a login route fails or a package hash differs. Record the affected build and owner. Repeat the failed scenario and archive evidence of recovery before resuming distribution.')])
+n=top('08    /    Acceptance record','Before the keys change hands')
+y=para('Use one copy for each transfer. Mark a row only after the incoming owner has seen the result. Attach a private evidence reference where needed.',38,673,520,13)-25
+for t in ['New editor can save a draft. Ordinary users cannot see it.','External email confirmation and recovery both return to CCTC.','Google login preserves the returning user’s research notes.','A background notification arrives on a real enrolled device.','A fresh browser and an installed copy both open the latest site.','China and Japan notices link to credible original pages.','Both research tools open and personal lists remain private.','Android updates in place. Desktop packages match their hashes.','Backup restoration and the rollback procedure have been rehearsed.','Billing, recovery, scheduled jobs and signing custody are assigned.']:
+ c.rect(39,y-1,11,11);txt(63,y,t,'S',12);y-=31
+txt(38,277,'Open items and evidence ______________________________________________','S',12)
+txt(38,239,'Outgoing owner _____________________     Incoming owner __________________','S',12)
+txt(38,201,'Date ______________________________     Next review _____________________','S',12)
+links('Open CCTC|Source code|Latest release');footer(n)
+
+chapter='09    /    Field notes'
+page('Pehla din   /   Quick start',"""01    Sabse pehle apni destination chuniye~Explore par China se shuru karein. Japan ke liye Explore Japan dabayein. City aur New Delhi ki date dekhein. Deadline ki local time zone official notice se confirm karein.
+02    Ek mauka chuniye~Apne subject se search karein. Details mein university ki original website kholein. Course, eligibility, funding aur last date apni Notebook mein likhein. Koi information missing ho toh usse confirm karna baaki hai.
+03    Kaam ko din aur samay dein~Shortlist karne ke baad My applications dekhein. Planner mein pehla kaam likhein, jaise referee se letter maangna. Ek alag calendar reminder bhi rakhein. Application university ke portal par submit hogi.
+04    Research ki pehli list~Research Monitor mein ek keyword se paper dhoondhein. DOI kholkar title, author aur year milayein. Paper save karke ek line likhein ki yeh aapke kaam ka kyun hai.
+05    Doosre phone par kholne se pehle~Guest notes isi browser mein reh sakte hain. Zaroori text ki copy rakhein. Personal account mein sign in karke apne saved items dobara dekhein.""",'Open CCTC|Applications|Monitor')
+page('A login you can verify',"""The screen still says Sign in~Open the public site in a regular browser. Choose Continue with Google above the email fields. At Google, select the intended account and follow the consent prompt. Return to the same CCTC site and open Account.
+The label says Google not linked~Check the displayed email. A saved password can reopen an existing email session. Sign out, select Continue with Google again and keep the CCTC password form empty. Signing out may remove push on that device. Register it again after returning.
+The label says Google connected~The account has a Google identity. To verify this particular sign-in, the operator should match the new session time and OAuth authentication method to the same user. Check that the user still has the expected saved work.
+Google blocks access~Record the displayed error and time. The operator should check the OAuth audience, allowed users, app publishing status and exact callback on page 30. If you need help, share only a cropped error message. Never share the browser address after login.
+Before handing off~Repeat with a permitted non-editor account. Confirm that the student can read their own list and cannot publish a notice. Record only the test result and date.""",'Sign in|Google login|Privacy')
+page('Trace a missing notification',"""Browser permission is blocked~Open site permissions for the CCTC address and review Notifications. If allowed by device policy, grant site access. Return to Alerts & install and save again. Check the operating system’s separate notification settings.
+Device not registered yet~Keep Planner reminders on. Press Save device alerts and accept the browser prompt. Reopen the panel. Confirm both Allowed and Device saved on server. A successful local test checks only the display path.
+Server accepted the test~Check the notification centre on this device. A successful push request and a visible alert are two separate observations. Wait at least one minute between server tests. Remove obsolete subscriptions after checking the current device.
+Test with the tab closed~Create a one-time task five minutes ahead. Record the local due time. Close all CCTC tabs, leave the browser running and wait through the next five-minute check. Record the arrival time and tap the message. Remove the test task afterward.
+What to report~Send the OS, browser, time zone, test time, panel status and whether the alert arrived. Hide the email address, account identifiers and any subscription or callback URL.""",'Install & share|Web Push|Open CCTC')
+page('A handover rehearsal',"""Student   /   10 minutes~Choose one funded programme and trace its deadline to a university page. Save the source and write the next task. Open Japan, return to China and check that each destination shows its own currency and notices.
+Researcher   /   10 minutes~Search one author in Research Monitor. Open an original record and add a private note. Export one citation and compare it with the publisher. Use Theme Explorer to compare ANY and ALL on two topics. Record what changed.
+Editor   /   10 minutes~Use an authorized test account to save an unpublished draft. Check that an ordinary account cannot see it. Review a source that returned no results. Record its last successful check and a manual fallback.
+Maintainer   /   before approval~Confirm the deployed commit, newest release and latest successful jobs. Rehearse recovery in an isolated environment. Check alerts with the app tab closed. Record untested devices separately. Keep release evidence private.
+Decision~On page 34, mark only what you observed. Give each unresolved issue a named owner, a next check date and a way to reverse the change.""",'Research guide|Workflows|Version 1.3.0')
+def pair(title,cap,items,note):
+ n=top('10    /    Download atlas',title);C=palettes[getk(n)]
+ para(cap,38,675,514,13)
+ for i,(key,label,detail) in enumerate(items):
+  y=440-i*220
+  x,tx=(58,255) if i==0 else (390,40)
+  qr(urls[key],x,y,150)
+  txt(tx,y+133,'0'+str(i+1)+'    /    '+label.upper(),'B',10.5,red)
+  linklabel(tx+5,y+98,key,urls[key],s=16)
+  para(detail,tx,y+77,291,12.5)
+  if i==0:
+   for j in range(3):
+    pen(C[2],.45)
+    c.bezier(47,407+j*3,215,383+j*3,390,428-j*2,553,402+j*2)
+   crane(293,403,.56,C,8)
+ box(38,69,524,101,pale,15)
+ txt(56,145,'BEFORE YOU CONTINUE','B',10.5,red)
+ para(note,56,133,486,12.2)
+ footer(n)
+pair('Start here on a phone','Scan the code from a second screen. On the phone itself, tap the blue name or the code to open it directly.',[
+ ('Install & share','iPhone, iPad and web','Open the install page in Safari. Use Share and Add to Home Screen. Android users can also install from Chrome. The browser edition receives site updates.'),
+ ('Android APK','Packaged Android app','Download the signed APK for Android 8 or newer. Use the file from this release and check its checksum. If your device blocks installation, use the web option above.')],
+ 'The package keeps study material on the device. Use the browser edition for Google sign-in and scheduled push alerts. On iPhone and iPad, launch the installed web app before enabling alerts.')
+pair('Windows and the web','The portable Windows app and the public website work side by side. Their sign-in sessions are separate.',[
+ ('Windows x64','Portable desktop','Extract the whole ZIP into a new folder. Launch CCTC.exe from that folder. Keep its companion files together. Use the browser if Windows blocks this publisher.'),
+ ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
+ 'Each native package is a snapshot. For an upgrade, get a new release, keep an export of local notes and check your study plan in the new version before retiring the previous copy.')
+pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
+ ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
+ ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
+ 'These desktop builds have no verified publisher certificate or Apple notarization. If a device blocks a package, keep its protections enabled and open CCTC in your browser.')
+pair('Verify and deploy','For maintainers and readers who need to verify a download. The linked files belong to release 1.3.0.',[
+ ('Checksums','Integrity manifest','Compute SHA-256 for the downloaded file. Compare the full result to its filename in this list. On a mismatch, stop and obtain a fresh copy.'),
+ ('Web bundle','Hosting operators','This ZIP contains the static web app. Stage the extracted files on an HTTPS origin. Check the public paths, sign-in redirects and service worker scope before switching traffic.')],
+ 'Archive the release tag and digest with your handover record. Keep service credentials outside the web bundle. Check the latest release before a new deployment.')
+chapter='11    /    Field practice'
+page('From a cut-off to a calendar',"""01   Find the official hour~On Explore, choose Deadline studio below the research tiles. Pick a dated programme or Custom deadline. Verify the closing hour on the institution’s page and enter it in Beijing or Tokyo time.
+02   Check the day as well as the hour~A Beijing deadline of 01:30 on 1 January falls at 23:00 in Delhi on 31 December. The device clock can show a third date or time. Review all three before you commit.
+03   Work backwards~Request references, collect records, review and submit early. Check off the steps locally. Export future dates into a calendar that accepts ICS, then set its reminders. Replace old events if a date changes.""",'Open CCTC|Japan','schedule1360','Deadline studio    /    Example dates for practice. Confirm the hour with the institution.')
+page('Three papers, one question',"""01   Build a small set~In Research Monitor choose Compare paper on up to three results. Move to Theme Explorer to add another paper from a domain. Use Remove to free a slot. The set is temporary.
+02   Check the overlap~Review the journal, author list, date and available abstracts. A shared topic describes catalogue tags. Read the originals to compare methods, findings and limitations.
+03   Leave with evidence~Download a reading brief with source links and prompts, or export the selected BibTeX entries. In Theme Explorer, select a date below the timeline to investigate that period. Clear filters to widen the search again.""",'Monitor|Themes','study1360','Reading set    /    Compare metadata, then follow the source before citing it.')
+page('The opening sequence',"""01   A flight across the map~The installed app opens with a paper crane following a gold arc. The name appears in English and Chinese. The last line dissolves into the workspace. Choose Skip to enter sooner.
+02   Listen or replay~The score is generated on the device. Some browsers wait for a gesture before playing sound. Tap the picture during the sequence to join the music. In Settings choose Replay opening to watch again.
+03   Choose a quieter launch~Switch off Opening film on launch, disable motion or use Lite. For a sharing test, pass on the film link below. Leave out any private account or sign-in link.""",'Opening film|Latest release','cross1360','The crossing    /    An original score, a folded crane and a journey from Delhi.')
+mark('Share the public app');plate(True)
+c.save()
+doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
+out=set()
+for page in doc.pages:
+ for a in page.get('/Annots',[]):
+  u=a.get_object().get('/A',{}).get('/URI')
+  if u:out.add(u)
+print('external links',len(out))
+assert len(doc.pages)==46 and len(out)>28

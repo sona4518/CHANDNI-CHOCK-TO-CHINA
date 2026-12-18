@@ -1,0 +1,83 @@
+import { chromium, webkit, devices } from "playwright";
+import { spawn } from "node:child_process";
+const server = spawn(process.execPath, ["server.mjs"], {
+  env: { ...process.env, RADAR_DB: ":memory:", PORT: "4198" },
+});
+await new Promise((r) => server.stdout.once("data", r));
+try {
+  for (const [name, engine, base, w, height] of [
+    ["Windows", chromium, null, 1380, 856],
+    ["Mac", webkit, null, 1300, 815],
+    ["Android", chromium, "Pixel 7", 412, 890],
+    ["iPhone", webkit, "iPhone 13", 390, 844],
+    ["iPad", webkit, "iPad Pro 11", 834, 1100],
+  ]) {
+    const browser = await engine.launch(
+      engine === chromium ? { channel: "msedge" } : {},
+    );
+    try {
+      const p = await browser.newPage({
+        ...devices[base],
+        viewport: { width: w, height },
+        deviceScaleFactor: 1,
+        serviceWorkers: "block",
+        colorScheme: "light",
+      });
+      p.setDefaultTimeout(12000);
+      await p.route("**/main/research.json", (r) => r.abort());
+      await p.goto("http://127.0.0.1:4198/", { waitUntil: "domcontentloaded" });
+      const click = (s) => p.locator(s).first().click();
+      const shot = async (id) => {
+        await p.waitForTimeout(380);
+        await p.screenshot({ path: "qa/guide-" + id + ".png" });
+      };
+      await p.waitForSelector("#cards article");
+      await p.waitForSelector("#money svg");
+      await shot(name);
+      await click("#getApp");
+      await shot(name + "-install");
+      await click(".installer .close");
+      if (name === "Windows") {
+        await click("#login");
+        await p.waitForSelector("#google");
+        await shot("signin");
+        await click("#auth .close");
+        await p.locator("#researchLaunch").scrollIntoViewIfNeeded();
+        await shot("tiles");
+        await click("[data-rs=themes]");
+        await p.waitForSelector("#results article");
+        await p.locator(".grid").evaluate((n) => n.scrollIntoView());
+        await shot("grid");
+        await p.locator("#trends").evaluate((n) => n.scrollIntoView());
+        await shot("graph");
+        await p.locator(".scroll").evaluate((n) => n.scrollIntoView());
+        await shot("matrix");
+        await click('[data-do="page:monitor"]');
+        await p.locator("#results").evaluate((n) => n.scrollIntoView());
+        await shot("feed");
+        await click("#results h3 button");
+        await shot("paper");
+        await p.locator("#note").scrollIntoViewIfNeeded();
+        await shot("note");
+        await click("[data-do=back]");
+        await click('[data-do="page:directory"]');
+        await shot("directory");
+        await click("[data-do=exit]");
+        await click('[data-tab="Updates"]');
+        await shot("updates");
+        await click('[data-tab="Explore"]');
+        await click(".country");
+        await p.waitForSelector('#painting[src="fuji.png"]');
+        await shot("japan");
+      }
+      console.log(name);
+    } catch (e) {
+      process.exitCode = 1;
+      console.error(e.message.slice(0, 180));
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  server.kill();
+}
