@@ -5,7 +5,7 @@ sdk="$ANDROID_HOME/platforms/android-35/android.jar"
 export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 aapt2 compile --dir out/res -o out/res.zip
 aapt2 link -I "$sdk" --manifest native/AndroidManifest.xml -A docs -o out/app.apk out/res.zip
-javac -source 8 -target 8 -bootclasspath "$sdk" -d out/classes native/MainActivity.java
+javac -source 8 -target 8 -classpath "$sdk" -d out/classes native/MainActivity.java
 d8 --lib "$sdk" --min-api 26 --output out/dex out/classes/org/cctc/study/*.class
 zip -j out/app.apk out/dex/classes.dex
 zipalign -f 4 out/app.apk out/aligned.apk
