@@ -58,14 +58,20 @@ if (window.radarConfig) {
       check(
         await client.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: location.origin + location.pathname },
+          options: {
+            redirectTo: window.cctcNative
+              ? window.cctcHome
+              : location.origin + location.pathname,
+          },
         }),
       );
     },
     async forgot(email) {
       check(
         await client.auth.resetPasswordForEmail(email, {
-          redirectTo: location.origin + location.pathname,
+          redirectTo: window.cctcNative
+            ? window.cctcHome
+            : location.origin + location.pathname,
         }),
       );
     },
@@ -103,11 +109,20 @@ if (window.radarConfig) {
         await client.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: location.origin + location.pathname },
+          options: {
+            emailRedirectTo: window.cctcNative
+              ? window.cctcHome
+              : location.origin + location.pathname,
+          },
         }),
       );
       if (!data.session)
-        throw Error("Check your email to confirm your account, then sign in.");
+        throw Object.assign(
+          Error(
+            "Open the confirmation email, then sign in here. Check spam if it takes a few minutes.",
+          ),
+          { code: "confirm_email" },
+        );
     }
     if (action === "login")
       check(await client.auth.signInWithPassword({ email, password }));

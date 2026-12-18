@@ -1,0 +1,73 @@
+const { app, BrowserWindow, protocol, shell, session } = require("electron");
+const fs = require("node:fs/promises"),
+  path = require("node:path");
+const home = "https://cctc.invalid/";
+function outside(url) {
+  if (/^https:\/\//i.test(url) && !url.startsWith(home))
+    shell.openExternal(url).catch(() => {});
+}
+function open() {
+  const w = new BrowserWindow({
+    width: 1360,
+    height: 900,
+    minWidth: 360,
+    minHeight: 500,
+    autoHideMenuBar: true,
+    icon: path.join(__dirname, "site/cctc-512.png"),
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+    },
+  });
+  w.webContents.setWindowOpenHandler(({ url }) => {
+    outside(url);
+    return { action: "deny" };
+  });
+  w.webContents.on("will-navigate", (e, url) => {
+    if (!url.startsWith(home)) {
+      e.preventDefault();
+      outside(url);
+    }
+  });
+  w.loadURL(home);
+}
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((wc, p, cb) =>
+    cb(p === "notifications" && wc.getURL().startsWith(home)),
+  );
+  protocol.handle("https", async (req) => {
+    if (!req.url.startsWith(home))
+      return session.defaultSession.fetch(req, {
+        bypassCustomProtocolHandlers: true,
+      });
+    const name = new URL(req.url).pathname.slice(1) || "index.html";
+    if (!/^[\w-]+\.\w+$/.test(name)) return new Response("", { status: 404 });
+    const type =
+      {
+        html: "text/html; charset=utf-8",
+        css: "text/css",
+        js: "application/javascript",
+        png: "image/png",
+        svg: "image/svg+xml",
+        json: "application/json",
+        webmanifest: "application/manifest+json",
+      }[name.split(".").pop()] || "text/plain";
+    try {
+      return new Response(
+        await fs.readFile(path.join(__dirname, "site", name)),
+        { headers: { "Content-Type": type } },
+      );
+    } catch {
+      return new Response("", { status: 404 });
+    }
+  });
+  open();
+  app.on("activate", () => {
+    if (!BrowserWindow.getAllWindows().length) open();
+  });
+});
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});

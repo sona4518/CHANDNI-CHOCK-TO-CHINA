@@ -971,8 +971,13 @@
         $("google").hidden = !p.google || !!account.name;
       })
       .catch(() => {});
+    if (window.cctcNative) $("google").textContent = "Use Google in browser ↗";
     $("google").onclick = async () => {
       try {
+        if (window.cctcNative) {
+          location.href = window.cctcHome + "#login";
+          return;
+        }
         await store.google();
       } catch (e) {
         $("error").textContent = e.message;

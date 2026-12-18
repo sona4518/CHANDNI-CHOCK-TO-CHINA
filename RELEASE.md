@@ -1,10 +1,12 @@
-**[Install CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)** or [open the live app](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).
+# CCTC 1.1.0
 
-This version adds a device guide, QR sharing and a direct install prompt where supported. It reduces repeat rendering of searches and headlines and improves Day view compatibility with automatic darkening.
+[Install the web app on iPhone, iPad, Android, Windows or Mac](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)
 
-## Downloads
+- **Android** · CCTC-Android.apk is signed for direct distribution. Use Android 8 or later and an up-to-date Android System WebView.
+- **Windows** · Extract CCTC-Windows-x64.zip and open CCTC.exe inside its folder. Keep the other files beside it.
+- **Mac** · Choose arm64 for Apple silicon or x64 for Intel. Extract the ZIP. The app has a local signature only.
+- **iPhone and iPad** · Open the install link in Safari and add CCTC to your Home Screen.
 
-- CCTC-QR.png is a printable invitation to the live app.
-- The Windows and Mac files are website shortcuts. Use the install link above for a standalone app icon.
-- INSTALL.txt contains setup steps for desktop, phone and tablet.
-- The web ZIP contains the static site for hosting. GitHub also supplies the full source archives. SHA256SUMS.txt checks the attached files.
+The desktop builds have no verified publisher certificate or Apple notarization. If your device blocks them, use the web install link. No security settings need to be disabled.
+
+The packaged apps include the study interface and offline materials. Sign in with email inside the package. Google sign-in and background push use a separate browser session. For scheduled alerts, sign in there, open Alerts & install, save device alerts and send a server test. Allow notifications separately on each device. Website shortcuts always open the current public site. The web ZIP is for hosting. Download a new package for binary upgrades.

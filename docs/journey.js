@@ -1202,6 +1202,7 @@
     }
   }
   const service =
+    !window.cctcNative &&
     "serviceWorker" in navigator &&
     isSecureContext &&
     location.protocol !== "file:"
@@ -1246,6 +1247,16 @@
             : "Offline guides not ready yet. Reopen online to check.";
       })
       .catch(() => (state.textContent = "Offline storage unavailable."));
+    if (window.cctcNative) {
+      state.textContent =
+        "Offline guides included. For background push, sign in on the web and choose Alerts & install → Save device alerts. Keep notifications allowed for that browser.";
+      stage.append(
+        action("Open CCTC in browser ↗", () => {
+          location.href = window.cctcHome + "#login";
+        }),
+      );
+      return;
+    }
     window.deliveryTools(stage);
     stage.append(
       btn("Install & share", () => window.showInstall(), "solid"),
@@ -1338,6 +1349,20 @@
         "solid",
       ),
     );
+    if (prev)
+      stage.append(
+        action("Send server test", async () => {
+          const { data, error } = await db.functions.invoke("cctc-delivery", {
+            body: { test: sub.endpoint },
+          });
+          if (error || !data?.sent)
+            throw Error(
+              "Test failed. Check permissions or re-enable device alerts.",
+            );
+          warning.textContent =
+            "Push service accepted the test. Check the notification centre on this device.";
+        }),
+      );
     if (sub)
       stage.append(
         action("Turn off on this device", async () => {

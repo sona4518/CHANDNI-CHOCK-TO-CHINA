@@ -1,22 +1,63 @@
 name: CCTC release
 on:
   push:
+    branches: ['codex/packages']
     tags: ['v*']
 permissions:
   contents: write
 jobs:
+  packages:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [android, win32, arm64, x64]
+    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-latest' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.target == 'android'
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - if: matrix.target == 'android'
+        env:
+          STORE: ${{ secrets.CCTC_KEYSTORE }}
+          PASS: ${{ secrets.CCTC_KEYPASS }}
+        run: bash native/android.sh
+      - if: matrix.target == 'win32'
+        run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine
+      - if: matrix.target != 'android'
+        run: bash native/desktop.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cctc-${{ matrix.target }}
+          path: |
+            dist/*.apk
+            dist/*.zip
+          if-no-files-found: error
   publish:
+    needs: packages
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
       - name: Package published site and shortcuts
         run: |
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          mkdir dist
+          mkdir -p dist
           git archive --format=zip -o "dist/CCTC-$tag-web.zip" HEAD:docs
           cp docs/install-qr.png dist/CCTC-QR.png
           cp INSTALL.txt dist/

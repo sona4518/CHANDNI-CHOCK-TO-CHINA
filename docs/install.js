@@ -124,7 +124,7 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  foot.append(el("small", "CCTC · v1.0.0"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.1.0"), link("GitHub releases", latest));
   dialog.append(close, head, offerBox, help, share, foot);
   document.body.append(dialog);
   function update() {
@@ -183,5 +183,6 @@
   launch.onclick = $("shareApp").onclick = show;
   window.showInstall = show;
   update();
+  if (location.hash === "#login") $("login").click();
   if (location.hash === "#install") show();
 })();

@@ -430,9 +430,10 @@ $("switch").onclick = () => {
 $("login").onclick = showAuth;
 $("form").onsubmit = async (e) => {
   e.preventDefault();
-  const b = e.submitter;
+  const b = e.submitter || $("form").querySelector("button");
   b.disabled = true;
   try {
+    $("error").textContent = signup ? "Creating account…" : "Signing in…";
     account = await request(
       signup ? "signup" : "login",
       Object.fromEntries(new FormData(e.target)),
@@ -443,6 +444,12 @@ $("form").onsubmit = async (e) => {
     render();
   } catch (err) {
     $("error").textContent = err.message;
+    if (signup && err.code === "confirm_email") {
+      signup = false;
+      $("form").elements.password.value = "";
+      showAuth();
+      $("error").textContent = err.message;
+    }
   } finally {
     b.disabled = false;
   }
@@ -468,7 +475,7 @@ $("category").onchange = render;
 async function refresh() {
   try {
     let r = await fetch(
-      location.hostname === "sona4518.github.io"
+      window.cctcNative || location.hostname === "sona4518.github.io"
         ? "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json"
         : "updates.json",
       { cache: "no-store" },
