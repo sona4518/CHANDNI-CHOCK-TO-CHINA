@@ -1,0 +1,69 @@
+name: Complete CCTC 1.2.0
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intel:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.2.0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          test "$(git rev-parse HEAD)" = 993b30b32144fba25df586fe378a78f2d647c262
+          bash native/desktop.sh x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cctc-x64
+          path: dist/CCTC-Mac-x64.zip
+          if-no-files-found: error
+  publish:
+    needs: intel
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.2.0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          name: cctc-x64
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          run-id: 50264179913
+          github-token: ${{ github.token }}
+          pattern: cctc-*
+          merge-multiple: true
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 993b30b32144fba25df586fe378a78f2d647c262
+          for file in dist/CCTC-{Windows-x64,Mac-arm64,Mac-x64}.zip dist/CCTC-Android.apk; do
+            unzip -tq "$file"
+          done
+      - name: Package published site and shortcuts
+        run: |
+          set -euo pipefail
+          tag="v1.2.0"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p dist
+          git archive --format=zip -o "dist/CCTC-$tag-web.zip" HEAD:docs
+          cp docs/install-qr.png dist/CCTC-QR.png
+          cp INSTALL.txt dist/
+          printf '[InternetShortcut]\r\nURL=https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/\r\n' > dist/CCTC-Windows.url
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>URL</key><string>https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/</string></dict></plist>' > dist/CCTC-Mac.webloc
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.2.0" dist/* --verify-tag --title "CCTC v1.2.0" --notes-file RELEASE.md
+
