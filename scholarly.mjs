@@ -70,17 +70,24 @@ for (const book of [true, false])
     tasks.push([book, q, zh]);
   }
 const token = process.env.OPENALEX_API_KEY?.trim();
+if(!token) console.log("::warning::Repository secret OPENALEX_API_KEY was not supplied to this job. Public results only.")
 console.log(
   token
     ? "Authenticated mode requested"
     : "No OPENALEX_API_KEY supplied. Public first page only.",
 );
 let paid = false;
+if(full && !token) {
+ // Survey historical publication periods independently. No restricted pages.
+ for(let y=2006; y<2026; y+=5)
+ for(let q of terms)tasks.push([false,q,/[一-鿿]/.test(q),y])
+}
 function flush() {
   fs.writeFileSync(
     file,
     JSON.stringify({
       day,
+      authenticatedRequest: Boolean(token),
       checks,
       records: [...records.values()].sort((a, b) =>
         b.date.localeCompare(a.date),
@@ -88,7 +95,7 @@ function flush() {
     }),
   );
 }
-for (let [book, q, zh] of tasks) {
+for (let [book, q, zh, period] of tasks) {
   if (paid || checks.length >= 350) break;
   let cursor = "*";
   for (let p = 0; p < (full && token ? (book ? 3 : 8) : 1) && cursor; p++) {
@@ -103,7 +110,7 @@ for (let [book, q, zh] of tasks) {
           (zh ? ",language:zh" : "") +
           ",from_publication_date:" +
           (full
-            ? "2006-01-01"
+            ? period ? period+"-01-01,to_publication_date:"+(period+4)+"-12-31" : "2006-01-01"
             : new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10)) +
           ",is_retracted:false",
         sort: "publication_date:desc",
@@ -112,7 +119,7 @@ for (let [book, q, zh] of tasks) {
         per_page: 100,
         ...(token ? { cursor, api_key: token } : {}),
       });
-    let check = { q, book, page: p + 1, found: 0 };
+    let check = { q, book, period, page: p + 1, found: 0 };
     checks.push(check);
     try {
       let res = await fetch(url, { signal: AbortSignal.timeout(24000) });
