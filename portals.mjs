@@ -1,0 +1,131 @@
+import { load } from "cheerio";
+import fs from "node:fs";
+const allow = (url, domain) =>
+  url.protocol === "https:" &&
+  !url.username &&
+  !url.password &&
+  !url.port &&
+  (url.hostname === domain || url.hostname.endsWith("." + domain));
+import { parseIndex } from "./discovery.mjs";
+const today = new Date().toISOString().slice(0, 10),
+  file = "portals.json";
+const schools = JSON.parse(fs.readFileSync("institutions.json")),
+  previous = new Map(
+    (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : []).map((x) => [
+      x.ror,
+      x,
+    ]),
+  );
+import { request } from "./campus-http.mjs";
+let completed = 0;
+function flush() {
+  fs.writeFileSync(
+    file,
+    JSON.stringify(
+      [...previous.values()].sort((a, b) => a.org.localeCompare(b.org)),
+    ),
+  );
+}
+async function worker() {
+  while (schools.length) {
+    const s = schools.shift(),
+      old = previous.get(s.ror),
+      domain = new URL(s.url).hostname.replace(/^www\./, "");
+    const item = {
+      ...s,
+      date: today,
+      last: old?.last,
+      links: [],
+      notices: (old?.notices || []).filter(
+        (a) => Date.parse(today) - Date.parse(a.last) < 120 * 86400000,
+      ),
+      history: (old?.history || []).filter((x) => x.date !== today).slice(-29),
+    };
+    try {
+      const queue = [new URL(s.url)],
+        seen = new Set();
+      while (queue.length && seen.size < 4) {
+        const u = queue.shift();
+        if (seen.has(u.href)) continue;
+        seen.add(u.href);
+        let doc;
+        try {
+          doc = await request(u, domain);
+        } catch (e) {
+          if (seen.size === 1) throw e;
+          item.sectionFailure = e.cause?.code || e.message;
+          continue;
+        }
+        const { url, text } = doc,
+          $ = load(text);
+        if ($("a[href]").length < 3) throw Error("No public index");
+        item.last = today;
+        for (let a of parseIndex(text, url.href, s.zh || s.org).items) {
+          if (
+            !/奖学金|来华留学|留学生招生|国际学生招生|scholarship|international student admissions/i.test(
+              a.title,
+            ) ||
+            /颁奖|仪式|评选|报道|捐赠|访问|名单|结果|获奖|座谈|成功|故事|代表团/.test(
+              a.title,
+            )
+          )
+            continue;
+          const prior = item.notices.find((x) => x.url === a.url);
+          if (prior) prior.last = today;
+          else item.notices.push({ ...a, last: today, seen: today });
+        }
+        let list = [];
+        $("a[href]").each((_, node) => {
+          try {
+            let a = $(node),
+              label = (a.attr("title") || a.text()).trim().replace(/\s+/g, " "),
+              v = new URL(a.attr("href"), url);
+            v.hash = "";
+            if (v.protocol === "http:") v.protocol = "https:";
+            if (
+              !allow(v, domain) ||
+              label.length > 58 ||
+              !label ||
+              seen.has(v.href) ||
+              /\.(pdf|xlsx?|docx?|zip)$/i.test(v.pathname)
+            )
+              return;
+            let rank =
+              /奖学金|来华留学|留学生|国际学生|scholarship|study in|international student/i.test(
+                label,
+              )
+                ? 1
+                : /国际教育|国际合作|国际交流|招生简章|admissions/i.test(label)
+                  ? 2
+                  : /招生|international|通知公告/i.test(label)
+                    ? 3
+                    : 9;
+            if (rank < 9) list.push({ label, url: v.href, rank });
+          } catch {}
+        });
+        for (let a of list.sort((a, b) => a.rank - b.rank).slice(0, 6))
+          if (!item.links.some((x) => x.url === a.url)) {
+            item.links.push(a);
+            queue.push(new URL(a.url));
+          }
+      }
+      item.state = item.sectionFailure
+        ? "Partial"
+        : item.notices.some((x) => x.last === today)
+          ? "Matched"
+          : "No match";
+    } catch (e) {
+      item.state = String(e.cause?.code || e.message).slice(0, 65);
+    }
+    if (!item.links.length && old?.links) item.links = old.links;
+    item.history.push({ date: today, state: item.state });
+    previous.set(s.ror, item);
+    if (++completed % 40 === 0) {
+      flush();
+      console.log(completed);
+    }
+  }
+}
+await Promise.all(Array.from({ length: 15 }, worker));
+flush();
+console.log("checked", completed);

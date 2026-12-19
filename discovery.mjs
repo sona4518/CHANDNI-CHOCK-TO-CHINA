@@ -639,6 +639,7 @@ async function run() {
   let entries = coalesce([
     ...books.map((b) => ({ ...b, seen: today })),
     ...prior.books,
+    ...(fs.existsSync('shelf.json') ? JSON.parse(fs.readFileSync('shelf.json')).books : []),
   ]);
   const res = {
     updated: today,
