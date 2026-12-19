@@ -1,0 +1,28 @@
+name: Research access check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/readiness.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+    steps:
+      - name: No OpenAlex secret configured
+        if: env.OPENALEX_API_KEY == ''
+        run: echo "::warning::Use free public queries until an authorized key is configured."
+      - name: Confirm OpenAlex access without disclosing credentials
+        if: env.OPENALEX_API_KEY != ''
+        run: |
+          node <<'NODE'
+          (async function(){
+            const r=await fetch('https://api.openalex.org/rate-limit',{headers:{Authorization:'Bearer '+process.env.OPENALEX_API_KEY},redirect:'error',signal:AbortSignal.timeout(15000)})
+            console.log('OpenAlex access check', r.status)
+            if(!r.ok)process.exitCode=1
+          })().catch(()=>{console.error('Endpoint unavailable');process.exitCode=1})
+          NODE
+
