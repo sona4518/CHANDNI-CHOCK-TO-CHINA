@@ -230,13 +230,16 @@ export function coalesce(books) {
   return list.sort((a, b) => b.date.localeCompare(a.date));
 }
 async function request(url, json = false) {
-  const r = await fetch(url, {
+  const attempt=()=>fetch(url, {
     signal: AbortSignal.timeout(14500),
     headers: {
       "User-Agent":
         "CCTC/1.4 public catalogue (+https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA)",
     },
   });
+  let r
+  try {r=await attempt()}catch(e){await wait(1200);r=await attempt()}
+  if(r.status>=500){await wait(2500);r=await attempt()}
   if (!r.ok) throw Error("HTTP " + r.status);
   if (json) return r.json();
   if (new URL(r.url).hostname !== new URL(url).hostname)
@@ -422,7 +425,7 @@ async function run() {
     await check("Notices", org, url, async () => {
       let { items, more, count } = parseIndex(await request(url), url, org);
       if (!count) throw Error("No public index links");
-      for (let next of more.slice(0, 3)) {
+      for (let next of more.slice(0, 6)) {
         await wait(650);
         try {
           items.push(...parseIndex(await request(next), next, org).items);
@@ -514,7 +517,7 @@ async function run() {
           )
             continue;
           links.add(u.href);
-          if (links.size > 6) break;
+          if (links.size > 14) break;
           await wait(850);
           try {
             const doc = load(await request(u.href));

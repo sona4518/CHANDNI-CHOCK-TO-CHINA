@@ -24,16 +24,27 @@ jobs:
         run: node collect.mjs && node normalize.mjs
       - run: node --test discovery.test.mjs
       - if: github.event_name != 'push'
-        run: node discovery.mjs
+        run: node discovery.mjs && node field.mjs && node archive.mjs
       - run: node sync-db.mjs
         env:
           CCTC_RESEARCH_SYNC: ${{ secrets.CCTC_RESEARCH_SYNC }}
       - run: |
-          cp research.json discovery.json docs/
+          cp research.json discovery.json field.json docs/
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add research.json docs/research.json discovery.json docs/discovery.json
+          git add field.json docs/field.json journals.json research.json docs/research.json discovery.json docs/discovery.json
           git diff --cached --quiet && exit 0
           git commit -m "Update research catalogue"
           git pull --rebase origin main
           git push
+      - if: github.event_name != 'push'
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const d=require('./discovery.json'), f=require('./field.json'), r=require('./research.json')
+          for(const list of [d.checks,f.checks,r.archive.checks]){
+            const fails=list.filter(x=>x.issue && x.issue!=='No matching metadata' || x.state&&!['Matched','No match'].includes(x.state))
+            console.log(fails.length,'unavailable of', list.length)
+            if(fails.length)console.log('::warning::Some collection sources unavailable. Review the desk and research.json')
+            if(fails.length===list.length)process.exitCode=1
+          }
+          NODE

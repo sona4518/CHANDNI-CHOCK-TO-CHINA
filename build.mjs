@@ -1,7 +1,7 @@
 import { mkdirSync, copyFileSync, writeFileSync } from "node:fs";
 mkdirSync("docs", { recursive: true });
 for (const name of [
-  "index.html",
+  "index.html", "field.js","field.json",
   "opencc-license.txt",
   "creator.jpeg",
   "launch.js",

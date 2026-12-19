@@ -367,7 +367,7 @@
  <div class="dawn-type">
    <div class="verse han" lang="zh-Hans">从月光集市到中国</div>
    <div class="verse kana" lang="ja">チャンドニー・チョークから中国へ</div>
-   <div class="verse latin" lang="hi-Latn">Chandni Chowk se China tak</div>
+   <div class="verse latin" lang="en">Chandni Chowk to China</div>
  </div>
  <button type="button">Skip <span aria-hidden="true">→</span></button>`;
     const scene = chooseScene();
@@ -382,7 +382,7 @@
       const title = line.textContent;
       const units =
         n === 2
-          ? ["Chandni Chowk", "se China tak"]
+          ? ["Chandni Chowk", "to China"]
           : n === 1
             ? ["チャンドニー・チョーク", "から中国へ"]
             : [title];

@@ -715,5 +715,821 @@
     "id": "1007-2888",
     "scope": "Chinese language",
     "broad": false
+  },
+  {
+    "id": "2949-3390",
+    "name": "Dynamics of Media Systems",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.47475/2949-3390-2025-5-2-239-244"
+  },
+  {
+    "id": "2095-9516",
+    "name": "Global Journal of Media Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.26599/gjms.2023.9330006"
+  },
+  {
+    "id": "2284-1881",
+    "name": "Lingue Culture Mediazioni - Languages Cultures Mediation (LCM Journal)",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.7358/lcm-2018-002-lupa"
+  },
+  {
+    "id": "2673-5172",
+    "name": "Journalism and Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.3390/journalmedia5040095"
+  },
+  {
+    "id": "0957-6851",
+    "name": "Journal of Asian Pacific Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1075/japc.22.1.01cao"
+  },
+  {
+    "id": "2373-9037",
+    "name": "Media Industries Journal",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.3998/mij.15031809.0004.102"
+  },
+  {
+    "id": "2050-1579",
+    "name": "Mobile Media & Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1177/20501579221134947"
+  },
+  {
+    "id": "1741-6590",
+    "name": "Crime, Media, Culture: An International Journal",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1177/1741659017710063"
+  },
+  {
+    "id": "2365-4244",
+    "name": "Chinese Political Science Review",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1007/s41111-018-0099-x"
+  },
+  {
+    "id": "2791-1330",
+    "name": "Journal of Media and Entrepreneurial Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.56536/jmes.v1i.4"
+  },
+  {
+    "id": "2197-4233",
+    "name": "International Communication of Chinese Culture",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1007/s40636-015-0012-3"
+  },
+  {
+    "id": "2753-7048",
+    "name": "Lecture Notes in Education Psychology and Public Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.54254/2753-7048/2025.21300"
+  },
+  {
+    "id": "2324-2035",
+    "name": "Pacific Journalism Review",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.24135/pjr.v22i1.24"
+  },
+  {
+    "id": "1864-1105",
+    "name": "Journal of Media Psychology",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1027/1864-1105/a000459"
+  },
+  {
+    "id": "0899-7764",
+    "name": "Journal of Media Economics",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/08997764.2026.2664436"
+  },
+  {
+    "id": "1744-6716",
+    "name": "Westminster Papers in Communication and Culture",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.16997/wpcc.244"
+  },
+  {
+    "id": "2587-7445",
+    "name": "Russian and Chinese Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17150/2587-7445.2019.3(3).82-87"
+  },
+  {
+    "id": "1424-4896",
+    "name": "Studies in Communication Sciences",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1016/j.scoms.2013.11.003"
+  },
+  {
+    "id": "2048-0601",
+    "name": "British Journal of Chinese Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.51661/bjocs.v8i2.8"
+  },
+  {
+    "id": "1652-2354",
+    "name": "Journal of Media Business Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/16522354.2020.1853467"
+  },
+  {
+    "id": "2500-106X",
+    "name": "International Journal of Media and Information Literacy",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.13187/ijmil.2023.1.246"
+  },
+  {
+    "id": "1468-0777",
+    "name": "Feminist Media Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/14680777.2019.1573535"
+  },
+  {
+    "id": "2326-9987",
+    "name": "The International Journal of New Media, Technology and the Arts",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.18848/2326-9987/cgp/v07i02/36303"
+  },
+  {
+    "id": "1645-7641",
+    "name": "IADIS INTERNATIONAL JOURNAL ON WWW/INTERNET",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.33965/ijwi_202220103"
+  },
+  {
+    "id": "1673-5447",
+    "name": "China Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1109/cc.2013.6472866"
+  },
+  {
+    "id": "2617-121X",
+    "name": "International Journal of Crisis Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.31907/2617-121x.2019.03.01.4"
+  },
+  {
+    "id": "3008-1971",
+    "name": "Insights in Media and Journalism",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.70088/m25mg138"
+  },
+  {
+    "id": "2587-9103",
+    "name": "Scientific Research and Development. Modern Communication Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.12737/2587-9103-2023-12-1-5-11"
+  },
+  {
+    "id": "2542-3851",
+    "name": "Internet Pragmatics",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1075/ip.00124.wu"
+  },
+  {
+    "id": "2211-6958",
+    "name": "Discourse, Context & Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1016/j.dcm.2022.100610"
+  },
+  {
+    "id": "1057-2252",
+    "name": "Technical Communication Quarterly",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/10572252.2021.1930178"
+  },
+  {
+    "id": "2162-3317",
+    "name": "AoIR Selected Papers of Internet Research",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.5210/spir.v2019i0.11025"
+  },
+  {
+    "id": "1747-5759",
+    "name": "Journal of Intercultural Communication Research",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/17475759.2022.2142271"
+  },
+  {
+    "id": "2577-5103",
+    "name": "Journal of Media Management and Entrepreneurship",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.4018/jmme.2020070101"
+  },
+  {
+    "id": "2576-5396",
+    "name": "Communication, Society and Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.22158/csm.v6n4p15"
+  },
+  {
+    "id": "2753-7064",
+    "name": "Communications in Humanities Research",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.54254/2753-7064/22/20231564"
+  },
+  {
+    "id": "2468-6964",
+    "name": "Online Social Networks and Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1016/j.osnem.2020.100095"
+  },
+  {
+    "id": "2334-0770",
+    "name": "Proceedings of the International AAAI Conference on Web and Social Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1609/icwsm.v7i1.14462"
+  },
+  {
+    "id": "2330-4766",
+    "name": "Journalism and Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.12677/jc.2026.1410271"
+  },
+  {
+    "id": "1836-5132",
+    "name": "Platform: Journal of Media and Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.46580/p74850"
+  },
+  {
+    "id": "2960-1320",
+    "name": "Interdisciplinary Humanities and Communication Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.61173/v1rq1z48"
+  },
+  {
+    "id": "2050-0084",
+    "name": "Journal of Digital & Social Media Marketing",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.69554/dcln8295"
+  },
+  {
+    "id": "2673-8813",
+    "name": "Journal of Quantitative Description: Digital Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.51685/jqd.2021.013"
+  },
+  {
+    "id": "2160-6579",
+    "name": "Journalism and Mass Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17265/2160-6579/2016.07.004"
+  },
+  {
+    "id": "0361-1434",
+    "name": "IEEE Transactions on Professional Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1109/tpc.2021.3064409"
+  },
+  {
+    "id": "2749-9049",
+    "name": "Online Media and Global Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1515/omgc-2024-0011"
+  },
+  {
+    "id": "2662-9992",
+    "name": "Humanities and Social Sciences Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1057/s41599-026-09800-6"
+  },
+  {
+    "id": "2206-9119",
+    "name": "Made in China Journal",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.22459/mic.03.02.2018.01"
+  },
+  {
+    "id": "1598-2408",
+    "name": "Journal of East Asian Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1017/jea.2018.19"
+  },
+  {
+    "id": "2514-9342",
+    "name": "Global Knowledge, Memory and Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1108/gkmc-12-2021-0195"
+  },
+  {
+    "id": "1751-3057",
+    "name": "Journal of International and Intercultural Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/17513057.2016.1235222"
+  },
+  {
+    "id": "1752-4032",
+    "name": "Environmental Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/17524032.2021.1941176"
+  },
+  {
+    "id": "2689-9752",
+    "name": "Communication & Education Review",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.37420/j.cer.2021.097"
+  },
+  {
+    "id": "1976-1562",
+    "name": "Journal of Communication Design",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.25111/jcd.2021.76.29"
+  },
+  {
+    "id": "1994-4195",
+    "name": "Media Education (Mediaobrazovanie)",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.13187/me.2022.4.645"
+  },
+  {
+    "id": "0128-1763",
+    "name": "International Journal of Law Government and Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.35631/ijlgc.1144016"
+  },
+  {
+    "id": "2166-1642",
+    "name": "Communication Design Quarterly",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1145/2875501.2875503"
+  },
+  {
+    "id": "0973-2586",
+    "name": "Journal of Creative Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1177/09732586251337569"
+  },
+  {
+    "id": "1404-1634",
+    "name": "Journal of Intercultural Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.36923/jicc.v24i4.967"
+  },
+  {
+    "id": "2203-1693",
+    "name": "Journal of Telecommunications and the Digital Economy",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.18080/jtde.v9n4.443"
+  },
+  {
+    "id": "2289-1528",
+    "name": "Jurnal Komunikasi: Malaysian Journal of Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17576/jkmjc-2023-3904-15"
+  },
+  {
+    "id": "2325-808X",
+    "name": "Studies in Media and Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.11114/smc.v12i4.7011"
+  },
+  {
+    "id": "2372-479X",
+    "name": "INTERNATIONAL JOURNAL OF LINGUISTICS & COMMUNICATION",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.15640/ijlc.v6n2a4"
+  },
+  {
+    "id": "2658-7734",
+    "name": "Galactica Media: Journal of Media Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.46539/gmd.v5i3.388"
+  },
+  {
+    "id": "0749-1409",
+    "name": "Women's Studies in Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/07491409.2026.2621284"
+  },
+  {
+    "id": "3030-5055",
+    "name": "Journal of Human Development and Communication (JoHDeC)",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.58915/johdec.v14.2025.2086"
+  },
+  {
+    "id": "1470-949X",
+    "name": "International Journal of Mobile Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1504/ijmc.2017.082537"
+  },
+  {
+    "id": "1573-7721",
+    "name": "Multimedia Tools and Applications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1007/s11042-023-16498-0"
+  },
+  {
+    "id": "2327-5219",
+    "name": "Journal of Computer and Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.4236/jcc.2014.21004"
+  },
+  {
+    "id": "1976-7277",
+    "name": "KSII Transactions on Internet and Information Systems",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.3837/tiis.2016.03.029"
+  },
+  {
+    "id": "1999-5903",
+    "name": "Future Internet",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.3390/fi13050129"
+  },
+  {
+    "id": "2959-3646",
+    "name": "Research in Media and Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.53104/res.media.commun.2026.06003"
+  },
+  {
+    "id": "2515-7620",
+    "name": "Environmental Research Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1088/2515-7620/acacee"
+  },
+  {
+    "id": "2470-9247",
+    "name": "The Journal of Communication and Media Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.18848/2470-9247/cgp/v06i01/1-19"
+  },
+  {
+    "id": "1916-5897",
+    "name": "Stream: Interdisciplinary Journal of Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.21810/strm.v7i2.145"
+  },
+  {
+    "id": "2520-7989",
+    "name": "International Journal of Communication and Public Relation",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.47604/ijcpr.3197"
+  },
+  {
+    "id": "1613-4087",
+    "name": "Communications",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1515/commun-2019-2071"
+  },
+  {
+    "id": "2009-4078",
+    "name": "Alphaville: Journal of Film and Screen Media",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.33178/alpha.19.27"
+  },
+  {
+    "id": "1041-794X",
+    "name": "Southern Communication Journal",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/1041794x.2025.2552858"
+  },
+  {
+    "id": "2056-9785",
+    "name": "Journal of Media Critiques",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17349/jmc115203"
+  },
+  {
+    "id": "1986-3497",
+    "name": "Online Journal of Communication and Media Technologies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.29333/ojcmt/2489"
+  },
+  {
+    "id": "2189-8286",
+    "name": "Asian Journal of Journalism and Media Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.33664/ajjms.2.0_74"
+  },
+  {
+    "id": "2386-7876",
+    "name": "Communication & Society",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.15581/003.32.34020"
+  },
+  {
+    "id": "2542-1395",
+    "name": "Communications. Media. Design",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17323/cmd.2016.7349"
+  },
+  {
+    "id": "2308-6211",
+    "name": "Theoretical and Practical Issues of Journalism",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.17150/2308-6203.2024.13(4).789-804"
+  },
+  {
+    "id": "2186-7275",
+    "name": "Southeast Asian Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.20495/seas.11.3_477"
+  },
+  {
+    "id": "0882-4096",
+    "name": "Communication Research Reports",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/08824096.2025.2578438"
+  },
+  {
+    "id": "2297-900X",
+    "name": "Frontiers in Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.3389/fcomm.2023.1129376"
+  },
+  {
+    "id": "1757-2681",
+    "name": "Interactions: Studies in Communication & Culture",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1386/iscc.7.3.281_1"
+  },
+  {
+    "id": "2168-5428",
+    "name": "Chinese Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.4236/chnstd.2015.41002"
+  },
+  {
+    "id": "1229-3806",
+    "name": "JOURNAL OF CHINESE STUDIES",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.26585/chlab.2018..60.005"
+  },
+  {
+    "id": "2038-3010",
+    "name": "Media Education",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.36253/me-8664"
+  },
+  {
+    "id": "0890-0523",
+    "name": "Journal of Mass Media Ethics",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/08900523.2012.746124"
+  },
+  {
+    "id": "2640-9747",
+    "name": "Media+Environment",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1525/001c.77347"
+  },
+  {
+    "id": "1424-1277",
+    "name": "International Journal on Media Management",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/14241270903558459"
+  },
+  {
+    "id": "1229-7526",
+    "name": "Korean Journal of Journalism & Communication Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.20879/kjjcs.2016.60.3.013"
+  },
+  {
+    "id": "2374-3670",
+    "name": "African Journalism Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/23743670.2018.1473275"
+  },
+  {
+    "id": "1535-8593",
+    "name": "Review of Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/15358590903370266"
+  },
+  {
+    "id": "2637-0360",
+    "name": "International Online Journal of Language, Communication, and Humanities (INSANIAH)",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.47254/t3t6hj13"
+  },
+  {
+    "id": "1526-7431",
+    "name": "Journal of Family Communication",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1080/15267431.2016.1170685"
+  },
+  {
+    "id": "2413-6182",
+    "name": "Communication studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.24147/2413-6182.2023.10(1).85-100"
+  },
+  {
+    "id": "1568-0584",
+    "name": "European Journal of East Asian Studies",
+    "scope": "International",
+    "broad": true,
+    "index": "Crossref · candidate",
+    "home": "https://doi.org/10.1163/15700615-01302009"
   }
 ]

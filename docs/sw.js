@@ -1,7 +1,7 @@
-const version = "cctc-v14";
+const version = "cctc-v15";
 const files = [
   "./",
-  "index.html",
+  "index.html", "field.js","field.json",
   "journey.css",
   "creator.jpeg",
   "launch.js",
