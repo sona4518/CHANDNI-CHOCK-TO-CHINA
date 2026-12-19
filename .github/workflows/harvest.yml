@@ -1,0 +1,35 @@
+name: Multi-source research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 6 * * *'
+permissions:
+  contents: write
+concurrency: cctc-secondary-sources
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node --test acquire.test.mjs
+      - run: node harvest.mjs ${{ github.event_name == 'workflow_dispatch' && '--history' || '' }}
+        env:
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      - run: |
+          node -e "const v=require('./supplement.json');if(!v.records.length)throw Error('Empty feed');console.log(v.checks.filter(x=>x.failed).length,'failed requests')"
+          cp supplement.json docs/
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add supplement.json docs/supplement.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh multidisciplinary sources"
+          git pull --rebase origin main
+          git push

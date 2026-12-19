@@ -25,6 +25,23 @@ Deno.serve(async (req) => {
     from = Deno.env.get("CCTC_FROM"),
     now = new Date(),
     day = now.toISOString().slice(0, 10);
+  const { count, error: checkError } = await db
+    .from("desk_preferences")
+    .select("owner", { count: "exact", head: true });
+  if (checkError || count === null) return new Response(null, { status: 503 });
+  async function finish(delivered: number, failed: number) {
+    const { error } = await db.from("desk_status").upsert({
+      id: 1,
+      last_run: now.toISOString(),
+      push_ready: !!cfg.vapid?.privateKey,
+      email_ready: !!(key && from),
+    });
+    return Response.json(
+      { delivered, failed },
+      { status: error || failed ? 503 : 200 },
+    );
+  }
+  if (!count) return finish(0, 0);
   const yesterday = new Date(+now - 86400000).toISOString().slice(0, 10);
   const records = new Map<string, string>();
   for (const file of [
@@ -35,10 +52,12 @@ Deno.serve(async (req) => {
     "shelf",
     "portals",
     "updates16",
+    "supplement",
   ]) {
     const response = await fetch(base + file + ".json", {
       signal: AbortSignal.timeout(12000),
     });
+    if (file === "supplement" && response.status === 404) continue;
     if (!response.ok) return new Response(null, { status: 503 });
     const v = await response.json();
     for (const x of Array.isArray(v)
@@ -82,6 +101,7 @@ Deno.serve(async (req) => {
     if (error) return new Response(null, { status: 503 });
     for (const user of users) {
       const terms = user.terms
+        .filter((t: unknown) => typeof t === "string")
         .map((t: string) => t.trim().toLowerCase())
         .filter(Boolean);
       const count = [...records.values()].filter((s) =>
@@ -176,16 +196,5 @@ Deno.serve(async (req) => {
     }
     if (users.length < 100) break;
   }
-  const { error } = await db
-    .from("desk_status")
-    .upsert({
-      id: 1,
-      last_run: now.toISOString(),
-      push_ready: !!cfg.vapid?.privateKey,
-      email_ready: !!(key && from),
-    });
-  return Response.json(
-    { delivered, failed },
-    { status: error || failed ? 503 : 200 },
-  );
+  return finish(delivered, failed);
 });

@@ -28,7 +28,7 @@ try {
       await p.waitForSelector("#fdTabs button");
       for (const tab of [
         "Briefing",
-        "Universities",
+        "Universities","Access","Supervisors","Repository",
         "Outlets",
         "Profiles",
         "Changes",
@@ -53,6 +53,7 @@ try {
         if (tab === "Private") {
           await p.click("#localFile summary");
           for (let [ext, src] of [
+            ["txt","RT Journal Article\nT1 Sample private paper\nYR 2025"],
             ["ris", "TY  - JOUR\nTI  - Sample private paper\nER  -"],
             ["bib", "@article{A,title={Sample private paper},author={Smith}}"],
             ["csv", "题名,作者\nSample private paper,李"],

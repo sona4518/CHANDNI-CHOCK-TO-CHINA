@@ -55,7 +55,17 @@ function signals(content) {
   const results = {};
   for (let [k, re] of Object.entries({
     Funding: /学费|奖学金标准|元\/|生活费|tuition|stipend|allowance/i,
-    Housing: /住宿费|accommodation|insurance|医疗保险/i,
+    Housing: /住宿费|住宿費|accommodation|housing/i,
+    Stipend: /生活费|生活費|monthly allowance|stipend/i,
+    Insurance: /insurance|医疗保险|醫療保險/i,
+    Tuition: /学费|學費|tuition/i,
+    Nationality: /国籍|國籍|non.chinese|citizenship|nationality/i,
+    Degree: /学士|博士|硕士|碩士|degree|doctoral|master.s/i,
+    Documents:
+      /申请材料|申請材料|成绩单|推荐信|transcript|recommendation letter/i,
+    Renewal: /年度评审|年度評審|annual review|renewal/i,
+    Route: /申请流程|申请方式|申请系统|application portal|apply online/i,
+    Restrictions: /不得|不能同时|不可同时|not eligible|other scholarships/i,
     Eligibility:
       /年龄|申请条件|学历要求|学位证书|eligible|age of|years old|bachelor.s degree/i,
     Language: /HSK|TOEFL|IELTS|语言要求/i,
@@ -175,6 +185,7 @@ async function updates() {
     [
       ...read("research").articles,
       ...read("shelf").records,
+      ...read("supplement").records,
       ...read("catalogue").records,
     ].map((x) => [
       (x.doi || x.url.replace(/^https:\/\/doi.org\//, "")).toLowerCase(),

@@ -1,3 +1,4 @@
+import { write, read, get, unique, safeMessage, budget } from "./acquire.mjs";
 import fs from "node:fs";
 const file = "catalogue.json",
   old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {},
@@ -5,10 +6,16 @@ const file = "catalogue.json",
 const records = new Map((old.records || []).map((x) => [x.url, x])),
   checks = [];
 const journal =
-  /新闻|传播|报刊|传媒|新媒体|新闻学|电视|出版|社交媒体|舆论|舆情|国际传播|短视频|抖音|微信|微博|融媒体|数字媒体|编辑学|journalis|mass communication|newspapers?|television|propaganda|social media|news media|digital media|broadcast|media studies|public opinion|social networking|media coverage|online news|political communication|public diplomacy|media and communication|media research|weibo|wechat|douyin|tiktok|xiaohongshu|bilibili|internet censorship|press freedom|soft power|chinese media|china.s media|film industry/i;
+  /新聞|傳播|媒體|輿論|新闻|传播|报刊|传媒|新媒体|新闻学|电视|出版|社交媒体|舆论|舆情|国际传播|短视频|抖音|微信|微博|融媒体|数字媒体|编辑学|journalis|mass communication|newspapers?|television|propaganda|social media|news media|digital media|broadcast|media studies|public opinion|social networking|media coverage|online news|political communication|public diplomacy|media and communication|media research|weibo|wechat|douyin|tiktok|xiaohongshu|bilibili|internet censorship|press freedom|soft power|chinese media|china.s media|film industry/i;
 const geo =
-  /china\b|chinese\b|beijing|hong kong|shanghai|weibo|wechat|douyin|xiaohongshu|bilibili|中国|中华|中文|大陆|香港|抖音|微信|微博|新华社|人民日报/i;
+  /china\b|chinese\b|beijing|hong kong|shanghai|weibo|wechat|douyin|xiaohongshu|bilibili|中國|臺灣|中国|中华|中文|大陆|香港|抖音|微信|微博|新华社|人民日报/i;
 const terms = [
+  "Chinese social media",
+  "新聞傳播",
+  "新聞學",
+  "媒體研究",
+  "社群媒體",
+  "輿論",
   "新闻传播",
   "新闻学",
   "新媒体",
@@ -37,7 +44,7 @@ const terms = [
   "新闻教育",
   "新闻采编",
   "China journalism",
-  "Chinese social media",
+
   "Chinese news media",
   "WeChat",
   "Weibo",
@@ -60,83 +67,163 @@ const terms = [
   "Xiaohongshu",
   "Chinese media studies",
 ];
-const full = process.argv.includes("--history");
-const tasks = [];
-for (const book of [true, false])
-  for (let q of terms) {
-    let zh = /[\u3400-\u9fff]/.test(q);
-    if (!full && terms.indexOf(q) % 4 !== Math.floor(Date.now() / 86400000) % 4)
-      continue;
-    tasks.push([book, q, zh]);
-  }
-const token = process.env.OPENALEX_API_KEY?.trim();
-if(!token) console.log("::warning::Repository secret OPENALEX_API_KEY was not supplied to this job. Public results only.")
-console.log(
-  token
-    ? "Authenticated mode requested"
-    : "No OPENALEX_API_KEY supplied. Public first page only.",
-);
-let paid = false;
-if(full && !token) {
- // Survey historical publication periods independently. No restricted pages.
- for(let y=2006; y<2026; y+=5)
- for(let q of terms)tasks.push([false,q,/[一-鿿]/.test(q),y])
-}
-function flush() {
-  fs.writeFileSync(
-    file,
-    JSON.stringify({
-      day,
-      authenticatedRequest: Boolean(token),
-      checks,
-      records: [...records.values()].sort((a, b) =>
-        b.date.localeCompare(a.date),
-      ),
-    }),
+const full = process.argv.includes("--history"),
+  token = process.env.OPENALEX_API_KEY?.trim(),
+  stateFile = "openalex-progress.json",
+  state = read(stateFile, { streams: {} }),
+  headers = token ? { Authorization: "Bearer " + token } : {},
+  cap = Math.min(
+    550,
+    Math.max(1, Number(process.env.CCTC_PAGES || (full ? 210 : 32))),
   );
+const from = Number(process.env.CCTC_FROM_YEAR || 2006),
+  year = Number(day.slice(0, 4)),
+  through = Number(process.env.CCTC_TO_YEAR || year);
+if (
+  !(
+    Number.isInteger(from) &&
+    from >= 1600 &&
+    Number.isInteger(through) &&
+    through <= year + 1 &&
+    through >= from
+  )
+)
+  throw Error("Invalid collection window");
+const filters = [];
+for (const [env, field, pattern] of [
+  ["CCTC_AUTHOR", "author.id", /^A\d+$/],
+  ["CCTC_INSTITUTION", "institutions.id", /^I\d+$/],
+]) {
+  const value = process.env[env];
+  if (!value) continue;
+  if (!pattern.test(value)) throw Error("Expected OpenAlex ID");
+  filters.push(field + ":" + value);
 }
-for (let [book, q, zh, period] of tasks) {
-  if (paid || checks.length >= 350) break;
-  let cursor = "*";
-  for (let p = 0; p < (full && token ? (book ? 3 : 8) : 1) && cursor; p++) {
-    let url =
-      "https://api.openalex.org/works?" +
-      new URLSearchParams({
-        filter:
-          "type:" +
-          (book ? "book" : "article") +
-          ",title.search:" +
-          q +
-          (zh ? ",language:zh" : "") +
-          ",from_publication_date:" +
-          (full
-            ? period ? period+"-01-01,to_publication_date:"+(period+4)+"-12-31" : "2006-01-01"
-            : new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10)) +
-          ",is_retracted:false",
-        sort: "publication_date:desc",
-        select:
-          "id,display_name,publication_date,doi,language,authorships,primary_location,biblio,type",
-        per_page: 100,
-        ...(token ? { cursor, api_key: token } : {}),
-      });
-    let check = { q, book, period, page: p + 1, found: 0 };
+let balance = 0,
+  status = "public",
+  stopped = false;
+async function funds() {
+  const r = await get("https://api.openalex.org/rate-limit", { headers });
+  const v = await r.json();
+  balance = budget(v.rate_limit);
+  if (!balance) throw Error("Free allowance reserved");
+  status = "verified";
+}
+if (token)
+  try {
+    await funds();
+  } catch (e) {
+    throw Error("OpenAlex access check failed. " + safeMessage(e));
+  }
+let tasks = [];
+const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+for (let i = 0; i < terms.length; i++)
+  for (let book of [false, true]) {
+    let q = terms[i],
+      zh = /[一-鿿]/.test(q);
+    if (!full && (i + Math.floor(Date.now() / 86400000)) % 4 !== 0) continue;
+    const base = [
+      "type:" + (book ? "book" : "article"),
+      "title.search:" + q,
+      ...(zh ? ["language:zh"] : []),
+      ...filters,
+      "is_retracted:false",
+    ];
+    let span = full ? (token ? through - from + 1 : 5) : through - from + 1;
+    for (let y = from; y <= through; y += span) {
+      const filter = [
+        ...base,
+        "from_publication_date:" + (full ? y + "-01-01" : since),
+        ...(full
+          ? [
+              "to_publication_date:" +
+                Math.min(through, y + span - 1) +
+                "-12-31",
+            ]
+          : []),
+      ].join(",");
+      const progress =
+        full && token ? (state.streams[filter] ||= { page: 0 }) : { page: 0 };
+      if (
+        progress.done &&
+        Date.parse(day) - Date.parse(progress.done) < 30 * 864e5
+      )
+        continue;
+      if (progress.done)
+        Object.assign(progress, { page: 0, done: null, cursor: null });
+      tasks.push({ q, book, zh, filter, progress });
+    }
+  }
+tasks.sort((a, b) =>
+  (a.progress.run || "").localeCompare(b.progress.run || ""),
+);
+function flush() {
+  const rows = unique(
+    [...records.values()].sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  write(file, {
+    day,
+    authenticatedRequest: status === "verified",
+    mode: full ? "history" : "recent",
+    checks,
+    records: rows,
+  });
+  if (full && token) write(stateFile, state);
+}
+let start = records.size;
+while (!stopped && tasks.length && checks.length < cap) {
+  let job = tasks.shift(),
+    { book, q, zh, filter, progress } = job;
+  for (
+    let batch = 0;
+    batch < (full && token ? 4 : 1) && checks.length < cap;
+    batch++
+  ) {
+    const check = {
+      q,
+      book,
+      page: progress.page + 1,
+      found: 0,
+      attempts: 0,
+      period: filter.match(/from_publication_date:(\d+)/)[1],
+    };
     checks.push(check);
     try {
-      let res = await fetch(url, { signal: AbortSignal.timeout(24000) });
-      if (!res.ok) {
-        if ([429, 401, 403].includes(res.status)) paid = true;
-        throw Error("HTTP " + res.status);
-      }
-      let data = await res.json();
-      cursor = data.meta.next_cursor;
+      if (token && checks.length % 10 === 0) await funds();
+      if (token && balance < 0.012) throw Error("Free allowance reserved");
+      const url =
+        "https://api.openalex.org/works?" +
+        new URLSearchParams({
+          filter,
+          sort: "publication_date:desc",
+          per_page: 100,
+          select:
+            "id,display_name,publication_date,doi,language,authorships,primary_location,biblio,type",
+          ...(token ? { cursor: progress.cursor || "*" } : {}),
+        });
+      const res = await get(url, {
+        headers,
+        onAttempt: () => {
+          if (token && check.attempts) balance -= 0.01;
+          if (token && balance < 0.012) throw Error("Free allowance reserved");
+          check.attempts++;
+        },
+      });
+      const data = await res.json();
+      if (!Array.isArray(data.results) || !data.meta)
+        throw Error("Malformed response");
+      check.retrieved = data.results.length;
+      check.available = data.meta.count;
+      balance -= Math.max(0.001, Number(data.meta.cost_usd) || 0.001);
+      const before = records.size;
       for (let x of data.results) {
         let title = x.display_name || "",
           src = x.primary_location?.source,
           org = src?.display_name || "",
           date = x.publication_date,
-          link = x.doi || x.id;
+          link = x.doi?.toLowerCase() || x.id;
         if (
-          !date ||
+          !/^\d{4}-\d\d-\d\d$/.test(date) ||
           !/^https:\/\//.test(link) ||
           title.length < 5 ||
           title.length > 320 ||
@@ -148,17 +235,17 @@ for (let [book, q, zh, period] of tasks) {
         )
           continue;
         if (!book && (!src || src.type !== "journal" || !org)) continue;
-        let authors = x.authorships
+        let authors = (x.authorships || [])
           .slice(0, 12)
-          .map((t) => t.author.display_name)
+          .map((t) => t.author?.display_name)
           .filter(Boolean);
-        let people = x.authorships
+        let people = (x.authorships || [])
           .slice(0, 12)
-          .filter((t) => t.author.orcid)
+          .filter((t) => t.author?.orcid)
           .map((t) => [
-            t.author.display_name,
-            t.author.orcid,
-            t.institutions[0]?.display_name || "",
+            t.author?.display_name,
+            t.author?.orcid,
+            t.institutions?.[0]?.display_name || "",
           ]);
         records.set(link, {
           title,
@@ -177,22 +264,51 @@ for (let [book, q, zh, period] of tasks) {
         });
         check.found++;
       }
-      if (data.results.length < 100) cursor = null;
+
+      check.new = records.size - before;
+      check.duplicates = check.found - check.new;
+      check.excluded = check.retrieved - check.found;
+      const cursor = data.meta.next_cursor;
+      if (
+        cursor &&
+        (typeof cursor !== "string" ||
+          cursor.length > 8192 ||
+          cursor === progress.cursor ||
+          (token && cursor.includes(token)))
+      )
+        throw Error("Missing cursor");
+      Object.assign(progress, {
+        page: check.page,
+        run: new Date().toISOString(),
+        cursor: cursor || null,
+      });
+      if (!cursor || !data.results.length) {
+        progress.done = day;
+        break;
+      }
+      if (batch === 3) tasks.push(job);
     } catch (e) {
-      check.failed = /^HTTP \d+$/.test(e.message)
-        ? e.message
-        : "Request failed";
-      cursor = null;
+      check.failed = safeMessage(e);
+      stopped = /429|401|403|allowance/.test(check.failed);
+      if (check.failed === "HTTP 400" && progress.cursor)
+        Object.assign(progress, { cursor: null, page: 0 });
+      break;
+    } finally {
+      if (checks.length % 8 === 0) {
+        flush();
+        console.log(checks.length, records.size, check.failed || "OK");
+      }
+      await new Promise((r) => setTimeout(r, 550));
     }
-    if (checks.length % 8 === 1) {
-      flush();
-      console.log(checks.length, records.size, check.failed || "ok");
-    }
-    await new Promise((r) => setTimeout(r, 310));
   }
 }
-flush();
-console.log("OpenAlex", records.size, checks.length);
-
-if (!checks.some((x) => x.found))
-  throw Error("No matching OpenAlex results, inspect status codes");
+if (checks.length) flush();
+console.log({
+  status,
+  pages: checks.length,
+  next: checks.filter((x) => x.page > 1 && !x.failed).length,
+  growth: records.size - start,
+  errors: checks.filter((x) => x.failed).length,
+});
+if (checks.length && !checks.some((x) => Number.isInteger(x.retrieved)))
+  throw Error("No successful responses, previous records retained");

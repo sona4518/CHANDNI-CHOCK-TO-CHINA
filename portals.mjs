@@ -17,14 +17,28 @@ const schools = JSON.parse(fs.readFileSync("institutions.json")),
     ]),
   );
 import { request } from "./campus-http.mjs";
+import { write } from "./acquire.mjs";
+const progress = "portals-progress.local.json",
+  resume = process.argv.includes("--resume");
+let done = new Set(
+  resume && fs.existsSync(progress)
+    ? JSON.parse(fs.readFileSync(progress))
+    : [],
+);
+const remaining = schools
+  .filter((x) => !done.has(x.ror))
+  .sort(
+    (a, b) =>
+      Number(!!previous.get(a.ror)?.last) - Number(!!previous.get(b.ror)?.last),
+  );
+schools.splice(0, schools.length, ...remaining);
 let completed = 0;
 function flush() {
-  fs.writeFileSync(
+  write(
     file,
-    JSON.stringify(
-      [...previous.values()].sort((a, b) => a.org.localeCompare(b.org)),
-    ),
+    [...previous.values()].sort((a, b) => a.org.localeCompare(b.org)),
   );
+  write(progress, [...done]);
 }
 async function worker() {
   while (schools.length) {
@@ -42,7 +56,13 @@ async function worker() {
       history: (old?.history || []).filter((x) => x.date !== today).slice(-29),
     };
     try {
-      const queue = [new URL(s.url)],
+      const queue = [
+          new URL(s.url),
+          ...(old?.links || [])
+            .filter((x) => x.rank === 1 && allow(new URL(x.url), domain))
+            .slice(0, 2)
+            .map((x) => new URL(x.url)),
+        ],
         seen = new Set();
       while (queue.length && seen.size < 4) {
         const u = queue.shift();
@@ -52,17 +72,22 @@ async function worker() {
         try {
           doc = await request(u, domain);
         } catch (e) {
-          if (seen.size === 1) throw e;
+          if (!queue.length && !item.read) throw e;
           item.sectionFailure = e.cause?.code || e.message;
           continue;
         }
         const { url, text } = doc,
           $ = load(text);
-        if ($("a[href]").length < 3) throw Error("No public index");
+        if ($("a[href]").length < 3) {
+          if (!item.read && !queue.length) throw Error("No public index");
+          item.sectionFailure = "No public index";
+          continue;
+        }
+        item.read = (item.read || 0) + 1;
         item.last = today;
         for (let a of parseIndex(text, url.href, s.zh || s.org).items) {
           if (
-            !/奖学金|来华留学|留学生招生|国际学生招生|scholarship|international student admissions/i.test(
+            !/奖学金|獎學金|國際學生|留學生|来华留学|留学生招生|国际学生招生|scholarship|international student admissions/i.test(
               a.title,
             ) ||
             /颁奖|仪式|评选|报道|捐赠|访问|名单|结果|获奖|座谈|成功|故事|代表团/.test(
@@ -91,7 +116,7 @@ async function worker() {
             )
               return;
             let rank =
-              /奖学金|来华留学|留学生|国际学生|scholarship|study in|international student/i.test(
+              /奖学金|獎學金|國際學生|留學生|来华留学|留学生|国际学生|scholarship|study in|international student/i.test(
                 label,
               )
                 ? 1
@@ -120,12 +145,13 @@ async function worker() {
     if (!item.links.length && old?.links) item.links = old.links;
     item.history.push({ date: today, state: item.state });
     previous.set(s.ror, item);
+    done.add(s.ror);
     if (++completed % 40 === 0) {
       flush();
       console.log(completed);
     }
   }
 }
-await Promise.all(Array.from({ length: 15 }, worker));
+await Promise.all(Array.from({ length: 21 }, worker));
 flush();
 console.log("checked", completed);

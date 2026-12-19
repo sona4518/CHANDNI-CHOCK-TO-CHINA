@@ -1,9 +1,9 @@
-const version = "cctc-v16-offline";
+const version = "cctc-v17-offline";
 const files = [
   "./",
   "index.html",
   "field.js",
-  "field.json",
+  "field.json","lens.js","supplement.json","access.json",
   "library.js",
   "catalogue.json",
   "portals.json",

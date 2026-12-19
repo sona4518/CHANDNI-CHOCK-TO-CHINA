@@ -10,3 +10,7 @@ research.tmp
 
 /output/pdf/CCTC-Illustrated-Guide.pdf
 /tmp/pdfs/page-*.png
+
+*.next
+*-progress.local.json
+!.env.example

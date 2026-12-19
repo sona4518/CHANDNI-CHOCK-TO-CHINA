@@ -2,7 +2,26 @@ import Papa from "papaparse";
 import bib from "./vendor/bibtex.cjs";
 export function parse(s, fmt) {
   let all = [];
-  if (fmt === "ris" || /^TY\s+-/m.test(s)) {
+  if (/^(?:RT |%0 |Title-题名:)/m.test(s)) {
+    for (const chunk of s.split(/(?=^(?:RT |%0 |Title-题名:))/m)) {
+      const tags = {};
+      for (const line of chunk.split(/\r?\n/)) {
+        const match = line.match(
+          /^([%\w]{2}|[A-Za-z]+-[^\s:：]+)(?:[:：]|\s)\s*(.+)$/,
+        );
+        if (match) (tags[match[1]] ??= []).push(match[2].trim());
+      }
+      const field = (...keys) => keys.flatMap((k) => tags[k] || []).join("; ");
+      all.push({
+        title: field("T1", "%T", "Title-题名"),
+        authors: field("A1", "%A", "Author-作者"),
+        date: field("YR", "%D", "Year-年"),
+        org: field("JF", "%J", "Source-文献来源"),
+        doi: field("DO", "%R", "DOI-DOI"),
+        link: field("UL", "%U"),
+      });
+    }
+  } else if (fmt === "ris" || /^TY\s+-/m.test(s)) {
     for (let chunk of s.split(/^ER\s*-/m)) {
       let d = {};
       for (let line of chunk.split(/\r?\n/)) {
@@ -78,7 +97,7 @@ export function attach({ dialog, $, button, el, get, select }) {
   let box = document.createElement("details");
   box.id = "localFile";
   box.innerHTML =
-    '<summary>Private import　·　CNKI / RIS / BibTeX / CSV</summary><p>Use a permitted bibliographic export. Records stay in this tab until you clear, close or reload the desk. No database password is needed. Open original links only if you trust the destination.</p><input aria-label="Local references" type="file" accept=".ris,.bib,.bibtex,.csv,.txt"><select aria-label="File encoding"><option>UTF-8</option><option>GB18030</option></select><button type="button">Read file</button><button type="button">Clear private records</button><p role="status"></p>';
+    '<summary>Private import　·　CNKI / Wanfang / CQVIP · Tagged text, RIS, BibTeX, CSV</summary><p>Use a permitted bibliographic export. Records stay in this tab until you clear, close or reload the desk. No database password is needed. Open original links only if you trust the destination.</p><input aria-label="Local references" type="file" accept=".ris,.bib,.bibtex,.csv,.txt"><select aria-label="File encoding"><option>UTF-8</option><option>GB18030</option></select><button type="button">Read file</button><button type="button">Clear private records</button><p role="status"></p>';
   dialog.querySelector("section").prepend(box);
   let [read, clear] = box.querySelectorAll("button"),
     pick = box.querySelector("input"),

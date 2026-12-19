@@ -216,9 +216,10 @@
         .join(" ")
         .toLowerCase()
         .includes(t);
+    const fits = lens.query(needle);
     shown = data[mode].filter(
       (x) =>
-        (!needle || match(x, needle)) &&
+        fits(x) &&
         (mode !== "Briefing" ||
           !terms.length ||
           terms.some((t) => match(x, t))),
@@ -268,7 +269,13 @@
       }
       el(
         "p",
-        [x.authors?.join(", ") || x.editors?.join(", "), x.info]
+        [
+          x.authors?.join(", ") || x.editors?.join(", "),
+          x.info,
+          typeof x.source === "string" && !x.source.startsWith("http")
+            ? x.source
+            : "",
+        ]
           .filter(Boolean)
           .join(" · "),
         card,
@@ -443,7 +450,14 @@
         rows,
       );
   }
+  const lens = CCTCLens.create(q, draw);
   const hints = {
+    Access:
+      "Choose a database. Directory links open the provider. A search request may still fail or return no matches.",
+    Supervisors:
+      "Official faculty evidence. A listed doctoral role does not guarantee a funded opening. Check the linked department.",
+    Repository:
+      "Separate leads for preprints, deposits, datasets and works with uncertain publication type. Verify before citing.",
     Universities:
       "University directory from ROR. Partial means at least one section failed. A readable page does not prove that applications are open.",
     Outlets:
@@ -478,6 +492,7 @@
       "Select a subject to see connected articles, researchers and books.",
   };
   function select(k) {
+    lens.reset();
     mode = k;
     limit = 25;
     $("#fdHint").textContent =
@@ -778,50 +793,64 @@
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";
     try {
-      let [d, r, f, alex, portals, shelf, updates] = await Promise.all(
-        [
-          "discovery",
-          "research",
-          "field",
-          "catalogue",
-          "portals",
-          "shelf",
-          "updates16",
-        ].map(async (n) => {
-          try {
-            if (refresh === true) {
+      let [d, r, f, alex, portals, shelf, updates, other, access] =
+        await Promise.all(
+          [
+            "discovery",
+            "research",
+            "field",
+            "catalogue",
+            "portals",
+            "shelf",
+            "updates16",
+            "supplement",
+            "access",
+          ]
+            .map(async (n) => {
               try {
-                const res = await fetch(
-                  "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/" +
-                    n +
-                    ".json",
-                  { cache: "no-store", signal: AbortSignal.timeout(22000) },
-                );
+                if (refresh === true) {
+                  try {
+                    const res = await fetch(
+                      "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/" +
+                        n +
+                        ".json",
+                      { cache: "no-store", signal: AbortSignal.timeout(22000) },
+                    );
+                    if (res.ok) return await res.json();
+                  } catch {}
+                  fallback++;
+                }
+                let res = await fetch(n + ".json");
                 if (res.ok) return await res.json();
               } catch {}
-              fallback++;
-            }
-            let res = await fetch(n + ".json");
-            if (res.ok) return await res.json();
-          } catch {}
-          if (location.protocol === "file:") {
-            return await new Promise((resolve, reject) => {
-              let req = new XMLHttpRequest();
-              req.onload = () => {
-                try {
-                  resolve(JSON.parse(req.responseText));
-                } catch {
-                  reject(Error(n));
-                }
-              };
-              req.onerror = reject;
-              req.open("GET", n + ".json");
-              req.send();
-            });
-          }
-          throw Error(n);
-        }),
-      );
+              if (location.protocol === "file:") {
+                return await new Promise((resolve, reject) => {
+                  let req = new XMLHttpRequest();
+                  req.onload = () => {
+                    try {
+                      resolve(JSON.parse(req.responseText));
+                    } catch {
+                      reject(Error(n));
+                    }
+                  };
+                  req.onerror = reject;
+                  req.open("GET", n + ".json");
+                  req.send();
+                });
+              }
+              throw Error(n);
+            })
+            .map((p, i) =>
+              i < 7
+                ? p
+                : p.catch(() => {
+                    fallback++;
+                    return i === 7
+                      ? { records: [], books: [], checks: [], additional: [] }
+                      : [];
+                  }),
+            ),
+        );
       try {
         if (epoch !== generation || !dialog.open) return;
         ({ terms = [], matrix = {} } = JSON.parse(
@@ -849,16 +878,20 @@
         return records.filter((x) => {
           const keys = [
             x.url?.toLowerCase(),
-            x.doi?.toLowerCase(),
-            ...(x.isbn || []),
+            x.doi?.toLowerCase()||x.url?.toLowerCase().split("doi.org/")[1],
+            ...(x.isbn || []).map(t=>t.replace(/[^\dX]/gi,"")),
             "title:" + norm(x.title) + String(x.date || "").slice(0, 4),
           ].filter(Boolean);
-          if (keys.some((k) => seen.has(k))) return false;
-          keys.forEach((k) => seen.add(k));
+          const duplicate=keys.some(k=>seen.has(k));
+          keys.forEach((k) => seen.add(k)); if(duplicate)return false;
           return true;
         });
       }
-      const extra = distinct([...alex.records, ...shelf.records]);
+      const extra = distinct([
+        ...alex.records,
+        ...shelf.records,
+        ...other.records,
+      ]);
       for (let x of extra) {
         for (let [title, url, org] of x.people || [])
           if (/^https:\/\/orcid.org\/\d/.test(url)) {
@@ -889,6 +922,7 @@
         ...d.books,
         ...f.books,
         ...shelf.books,
+        ...other.books,
         ...alex.records
           .filter((x) => x.book)
           .map((x) => ({
@@ -931,6 +965,7 @@
         return {
           ...x,
           org: names.get(x.journal) || x.org,
+          flagged: corrections.has(x.doi?.toLowerCase()),
           seen: x.seen || x.added?.slice(0, 10),
           info: [
             corrections.has(x.doi?.toLowerCase())
@@ -1048,6 +1083,17 @@
               " · based on a past notice",
           })),
         Library: library,
+        Supervisors: CCTCLens.faculty,
+        Access: access.map(([title, path, org, info]) => ({
+          title,
+          url: "https://" + path,
+          org,
+          info,
+        })),
+        Repository: other.additional.map((x) => ({
+          ...x,
+          info: x.source + " · " + x.kind,
+        })),
         Universities: university,
         Outlets: venues,
         Profiles: profiles,
@@ -1095,6 +1141,17 @@
         })),
         Matrix: library.filter((x) => matrix[x.url]),
         Sources: [
+          ...other.checks.map((x) => ({
+            title: x.q,
+            org: x.source,
+            date: other.day,
+            info:
+              x.failed ||
+              x.retrieved +
+                " retrieved · " +
+                x.matched +
+                " candidates before deduplication",
+          })),
           ...university,
           ...[
             ...shelf.checks.map((x) => ({
@@ -1134,9 +1191,9 @@
           $("#fdTabs"),
         );
       select(mode);
-      if (refresh === true)
+      if (refresh === true || fallback)
         message.textContent = fallback
-          ? fallback + " files used the bundled copy."
+          ? fallback + " files unavailable or using bundled copies."
           : "Public index refreshed.";
     } catch (e) {
       console.error(e);

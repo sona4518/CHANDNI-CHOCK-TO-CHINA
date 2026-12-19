@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scholarly.mjs', '.github/workflows/collection.yml']
+    paths: ['scholarly.mjs', 'acquire.mjs', '.github/workflows/collection.yml']
   schedule:
     - cron: '45 3 * * *'
 permissions:
@@ -21,17 +21,22 @@ jobs:
       - name: Refresh bibliographic metadata
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-        run: node scholarly.mjs ${{ github.event_name == 'schedule' && '--daily' || '--history' }}
+          CCTC_PAGES: 24
+        run: |
+          node scholarly.mjs --daily
+          if [[ -n "$OPENALEX_API_KEY" ]]; then node scholarly.mjs --history; fi
       - name: Report coverage
         if: always()
         run: |
           node -e "const d=require('./catalogue.json'); console.log(d.day,d.records.length,'items',d.checks.filter(x=>x.page>1 && x.found).length,'extra pages with results',d.checks.filter(x=>x.failed).map(x=>x.failed).slice(0,3))"
       - name: Publish public index
+        if: always() && !cancelled()
         run: |
+          node -e "if(!require('./catalogue.json').records.length)process.exit(1)"
           cp catalogue.json docs/
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add catalogue.json docs/catalogue.json
+          git add catalogue.json docs/catalogue.json openalex-progress.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh public OpenAlex catalogue"
           git pull --rebase origin main
