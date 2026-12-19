@@ -129,13 +129,13 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  foot.append(el("small", "CCTC · v1.6.1"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.7.0"), link("GitHub releases", latest));
   const guide = link(
-    "Illustrated field guide · PDF, 80 pages",
-    "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/v1.6.1/manual/CCTC-Guide.pdf",
+    "Illustrated field guide · PDF, 88 pages",
+    "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/v1.7.0/manual/CCTC-Guide.pdf",
   );
   if (window.cctcNative) {
-    guide.textContent = "Save the 80-page guide · offline PDF ↓";
+    guide.textContent = "Save the 88-page guide · offline PDF ↓";
     guide.href = "CCTC-Illustrated-Guide.pdf";
     guide.target = "_blank";
     if (location.hostname === "appassets.androidplatform.net")

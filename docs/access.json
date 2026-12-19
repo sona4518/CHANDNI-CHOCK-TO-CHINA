@@ -1,0 +1,332 @@
+[
+ [
+  "OpenAlex",
+  "api.openalex.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "Crossref",
+  "www.crossref.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "Semantic Scholar",
+  "www.semanticscholar.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "PubMed",
+  "pubmed.ncbi.nlm.nih.gov",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "Europe PMC",
+  "europepmc.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "arXiv",
+  "arxiv.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "DOAJ",
+  "doaj.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "DataCite",
+  "datacite.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "Open Library",
+  "openlibrary.org",
+  "Collection",
+  "See Sources for the latest attempt and candidate count."
+ ],
+ [
+  "CNKI",
+  "www.cnki.net",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "Wanfang",
+  "www.wanfangdata.com.cn",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "CQVIP",
+  "www.cqvip.com",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "Scopus",
+  "www.scopus.com",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "Web of Science",
+  "www.webofscience.com",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "Dimensions",
+  "www.dimensions.ai",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "Lens",
+  "www.lens.org",
+  "Private import",
+  "Use your institution’s permitted export in Private import. No shared download."
+ ],
+ [
+  "ChinaXiv",
+  "www.chinaxiv.org",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "National Science Library",
+  "www.las.ac.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Chinese Academy of Sciences",
+  "www.cas.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "NSTL",
+  "www.nstl.gov.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Chinese patents",
+  "www.cnipa.gov.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Campus China · CSC",
+  "www.campuschina.org",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "China Scholarship Council",
+  "www.csc.edu.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Ministry of Education",
+  "www.moe.gov.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Beijing education",
+  "jw.beijing.gov.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Shanghai education",
+  "edu.sh.gov.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "National Library of China",
+  "www.nlc.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "CAS repositories",
+  "www.irgrid.ac.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Peking University library",
+  "www.lib.pku.edu.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Tsinghua library",
+  "lib.tsinghua.edu.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "Chinese journals",
+  "www.cqvip.com",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "China social sciences",
+  "www.ncpssd.cn",
+  "China · originals",
+  "Check the original Chinese title, date and issuing office. Follow the portal’s access terms."
+ ],
+ [
+  "CORE",
+  "core.ac.uk",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "OpenAIRE",
+  "explore.openaire.eu",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "PMC",
+  "pmc.ncbi.nlm.nih.gov",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Unpaywall",
+  "unpaywall.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Zenodo",
+  "zenodo.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Google Scholar",
+  "scholar.google.com",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Google Books",
+  "books.google.com",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "WorldCat",
+  "search.worldcat.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "OAPEN",
+  "library.oapen.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "DOAB",
+  "www.doabooks.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Internet Archive",
+  "archive.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "Project Gutenberg",
+  "www.gutenberg.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "ISBN International",
+  "www.isbn-international.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "ERIC",
+  "eric.ed.gov",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "RePEc",
+  "ideas.repec.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "ACM Digital Library",
+  "dl.acm.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "NASA ADS",
+  "ui.adsabs.harvard.edu",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "IEEE Xplore",
+  "ieeexplore.ieee.org",
+  "Find a copy",
+  "Search by ISBN or DOI. Confirm edition, availability and reuse rights on the original page."
+ ],
+ [
+  "ORCID",
+  "orcid.org",
+  "Check provenance",
+  "Follow identifiers and publisher notices. Confirm identity separately on the department website."
+ ],
+ [
+  "ROR",
+  "ror.org",
+  "Check provenance",
+  "Follow identifiers and publisher notices. Confirm identity separately on the department website."
+ ],
+ [
+  "OpenCitations",
+  "opencitations.net",
+  "Check provenance",
+  "Follow identifiers and publisher notices. Confirm identity separately on the department website."
+ ],
+ [
+  "Open Research Knowledge Graph",
+  "orkg.org",
+  "Check provenance",
+  "Follow identifiers and publisher notices. Confirm identity separately on the department website."
+ ],
+ [
+  "Retraction Watch",
+  "retractionwatch.com",
+  "Check provenance",
+  "Follow identifiers and publisher notices. Confirm identity separately on the department website."
+ ]
+]

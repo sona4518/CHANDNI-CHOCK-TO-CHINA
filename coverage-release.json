@@ -1,0 +1,38 @@
+{
+  "day": "2026-12-19",
+  "openAlex": {
+    "items": 16547,
+    "pages": 145,
+    "beyondFirst": 110,
+    "failures": 0
+  },
+  "institutions": 655,
+  "readable": 398,
+  "partial": 90,
+  "completeOrNoMatch": 308,
+  "articles": {
+    "rows": 24954,
+    "distinctCandidates": 20462,
+    "chineseLanguageTag": 11397,
+    "doi": 11089
+  },
+  "books": {
+    "rows": 1233,
+    "distinctCandidates": 605,
+    "chineseLanguageTag": 65,
+    "doi": 380
+  },
+  "dossiers": 261,
+  "updates": 23,
+  "providers": [
+    "Europe PMC",
+    "DataCite",
+    "Semantic Scholar",
+    "DOAJ",
+    "Open Library",
+    "arXiv",
+    "PubMed search",
+    "PubMed",
+    "Crossref"
+  ]
+}
