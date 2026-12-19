@@ -58,7 +58,7 @@ jobs:
           tag="$GITHUB_REF_NAME"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p dist
-          git archive --format=zip -o "dist/CCTC-$tag-web.zip" HEAD:docs
+          git archive --format=zip -o "dist/CCTC-web.zip" HEAD:docs
           (cd manual/art && zip -q ../../dist/CCTC-Opening-Art-8K.zip CCTC-*.jpg)
           cp docs/install-qr.png dist/CCTC-QR.png
           cp INSTALL.txt dist/

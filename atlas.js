@@ -58,14 +58,6 @@ const routes = [
     "work-in-japan/employment/",
   ],
   [
-    "budget",
-    9,
-    "Monthly living costs",
-    "Study in Japan",
-    "Compare rent, food and transport before you accept an offer.",
-    "life/cost-of-living/",
-  ],
-  [
     "research",
     5,
     "Research fellowships",

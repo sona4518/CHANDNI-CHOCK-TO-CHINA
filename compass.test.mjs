@@ -54,6 +54,7 @@ try {
       const click = (s) => p.locator(s).first().click();
       const open = async (key) => {
         if (await p.locator("#compass").isVisible()) await click("#cpClose");
+        await click("#toolsOpen");
         await click("#studentTools [data-view=" + key + "]");
         await p.waitForFunction(
           () => document.querySelector("#cpMain").textContent !== "Opening…",
@@ -94,15 +95,6 @@ try {
       await p.fill("#facultySearch", "media");
       await click("[data-keep]");
       await shot("faculty");
-      await open("costs");
-      await p.fill("#stipend0", dest === "JP" ? "70000" : "3500");
-      await p.fill("#stipend1", dest === "JP" ? "50000" : "2200");
-      await p.fill("#fees0", "12000");
-      assert.match(
-        await p.innerText("#out0"),
-        dest === "JP" ? /7,32,000/ : /42,000/,
-      );
-      await shot("costs");
       await open("academy");
       await p.waitForSelector("[data-answer]");
       await shot("academy");
@@ -164,11 +156,11 @@ try {
       assert.equal(await p.inputValue("#draftText"), "");
       await click("#cpClose");
       // Keep this navigation adjacent to close. It exposes WebKit’s queued close event.
-      await p.goto(base + "?dest=" + dest + "#tools/costs", {
+      await p.goto(base + "?dest=" + dest + "#tools/draft", {
         waitUntil: "domcontentloaded",
       });
-      await p.waitForSelector("#compass[open] #fees0");
-      assert.equal(await p.inputValue("#fees0"), "12000");
+      await p.waitForSelector("#compass[open] #draftText");
+      assert.equal(await p.inputValue("#draftText"), "");
       assert.deepEqual(errors, []);
       console.log("COMPASS PASS", engine.name(), width);
     } catch (e) {

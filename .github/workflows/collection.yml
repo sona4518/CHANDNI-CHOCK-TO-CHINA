@@ -25,6 +25,14 @@ jobs:
         run: |
           node scholarly.mjs --daily
           if [[ -n "$OPENALEX_API_KEY" ]]; then node scholarly.mjs --history; fi
+      - name: Backfill scholarly books weekly
+        if: github.event_name == 'schedule'
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: |
+          if [[ -n "$OPENALEX_API_KEY" && "$(date -u +%u)" == 7 ]]; then
+            CCTC_BOOKS_ONLY=1 CCTC_FROM_YEAR=1980 CCTC_PAGES=20 node scholarly.mjs --history
+          fi
       - name: Report coverage
         if: always()
         run: |

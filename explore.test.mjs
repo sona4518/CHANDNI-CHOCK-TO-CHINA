@@ -66,7 +66,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
     await p.waitForSelector("#news .news");
     assert.equal(
       await p
-        .locator("header")
+        .locator("body > header")
         .evaluate((x) => getComputedStyle(x).backgroundColor),
       "rgb(255, 255, 255)",
     );
@@ -133,17 +133,8 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
     await p.innerText(".comparison"),
     /Three programmes selected/,
   );
-  const costs = p.locator(".compareGrid section").first();
-  for (const [i, value] of ["10000", "1000", "2000"].entries())
-    await costs.locator("input").nth(i).fill(value);
-  assert.match(await costs.innerText(), /20,000 CNY \/ year/);
-  assert.match(await costs.innerText(), /₹/);
-  await p.fill(".ceiling input", "18000");
-  assert.match(await costs.innerText(), /over budget/);
-  const saved = p.waitForEvent("download");
-  await p.click(".budgetTools button");
-  assert.match((await saved).suggestedFilename(), /CCTC-CN/);
-  await shot("budget");
+  assert.equal(await p.locator(".compareGrid section").count(),2);
+  assert.equal(await p.locator(".budgetTools").count(),0);
   await p.setViewportSize({ width: 375, height: 820 });
   assert(
     await p
@@ -171,7 +162,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.goto(url + "?view=day&dest=CN");
   await ready();
   await p.click("#compareStrip button");
-  assert.match(await costs.innerText(), /20,000 CNY \/ year/);
+  assert.equal(await p.locator(".compareGrid section").count(),2);
   await p.keyboard.press("Escape");
   await p.route("**/jade.png*", (route) => route.abort());
   await p.reload();

@@ -17,11 +17,6 @@
       "Follow a research question from a department to a paper.",
     ],
     [
-      "costs",
-      "Living costs",
-      "Compare two budgets and test a change in your stipend.",
-    ],
-    [
       "academy",
       "Language academy",
       "Practise in both directions, then revisit difficult words.",
@@ -96,8 +91,14 @@
           "</button>",
       )
       .join("");
-  menu.innerHTML = "<h2>Student tools</h2><div>" + nav() + "</div>";
-  document.querySelector("#deadlineOpen").after(menu);
+  const chooser=document.createElement("dialog");
+  chooser.id="chooseTools";
+  chooser.setAttribute("aria-labelledby","toolsHeading");
+  menu.innerHTML='<button class="toolsClose" aria-label="Close">×</button><h2 id="toolsHeading">Student tools</h2><div>'+pages.map(([id,title,detail],i)=>
+    '<button data-view="'+id+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+html(title)+'<em>'+html(detail)+'</em></span></button>').join("")+'</div>';
+  chooser.append(menu);
+  document.body.append(chooser);
+  document.getElementById("toolsOpen").onclick=()=>{chooser.showModal();chooser.scrollTop=0};
   dialog.innerHTML =
     '<div class="cp-head"><button id="cpClose" aria-label="Close student tools">×</button><small id="cpLabel"></small><h2 id="cpTitle"></h2><p id="cpLead"></p></div><div class="cp-tabs">' +
     nav() +
@@ -230,7 +231,7 @@
             funding,
             draft,
             faculty,
-            costs,
+
             academy,
             papers,
             stories,
@@ -266,7 +267,7 @@
     const button = e.target.closest("[data-view]");
     if (button?.tagName === "BUTTON") show(button.dataset.view);
   }
-  menu.onclick = click;
+  menu.onclick = e=>{if(e.target.closest("button")){chooser.close();click(e)}};
   dialog.querySelector(".cp-tabs").onclick = click;
   $("cpClose").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
@@ -752,9 +753,7 @@
               pinned.has(a.url) +
               '">' +
               (pinned.has(a.url) ? "Remove from shortlist" : "Shortlist") +
-              '</button><button data-budget="' +
-              i +
-              '">Model costs</button></div></article>',
+              '</button></div></article>',
           )
           .join("") +
         (!matches.length
@@ -762,7 +761,7 @@
           : "");
     }
     $("cpHits").onclick = (e) => {
-      if (e.target.dataset.budget != null) return show("costs");
+
       if (e.target.dataset.pin == null) return;
       const x = matches[+e.target.dataset.pin].a.url;
       if (pinned.has(x)) pinned.delete(x);
@@ -1152,201 +1151,6 @@
         );
     }
   }
-  function costs() {
-    const regions =
-      country === "CN"
-        ? [
-            [
-              "Beijing",
-              6000,
-              "Peking University · 2026 guide, monthly estimate including housing",
-              "https://isd.pku.edu.cn/userfiles/downfile/2026/06/202606221503281209.pdf#page=6",
-            ],
-            [
-              "Shanghai",
-              4500,
-              "SHU SILC · midpoint of 3,000–6,000 per month, undated",
-              "https://shusilc.shu.edu.cn/Future_Students/Living_Cost.htm",
-            ],
-          ]
-        : [
-            ["Tokyo", 130000],
-            ["Kinki region", 101000],
-            ["Kanto region", 123000],
-          ].map((x) => [
-            ...x,
-            "JASSO 2023 survey · monthly living expenses excluding tuition",
-            "https://www.studyinjapan.go.jp/en/life/cost-of-living/",
-          ]);
-    const unit = campus.unit(),
-      rate = campus.rate(),
-      defaults = regions.slice(0, 2).map(([name, monthly]) => ({
-        name,
-        monthly,
-        stipend: 0,
-        fees: 0,
-        once: 0,
-      }));
-    let state = get("models", defaults);
-    panel.innerHTML =
-      "<p>All entries in " +
-      unit +
-      '. Change the published starting figures to your own estimates. Compare the same housing and travel assumptions in both columns.</p><div class="cp-grid">' +
-      state
-        .map(
-          (m, i) =>
-            "<article>" +
-            select(
-              "town" + i,
-              "Scenario " + (i + 1),
-              regions.map((r) => r[0]),
-              m.name,
-            ) +
-            '<p id="ref' +
-            i +
-            '"></p>' +
-            [
-              ["monthly", "Living per month"],
-              ["stipend", "Stipend per month"],
-              ["fees", "Annual tuition after waivers"],
-              ["once", "Arrival expenses"],
-            ]
-              .map(([k, t]) =>
-                input(
-                  k + i,
-                  t,
-                  m[k],
-                  "number",
-                  'min="0" max="1000000000" step="any" required',
-                ),
-              )
-              .join("") +
-            '<output id="out' +
-            i +
-            '"></output></article>',
-        )
-        .join("") +
-      '</div><div id="delta" role="status"></div><p>' +
-      html(
-        rate
-          ? "1 INR = " + rate.rate + " " + unit + " · Frankfurter, " + rate.date
-          : "INR unavailable until the next rate update.",
-      ) +
-      '</p><div class="cp-row">' +
-      btn("costReport", "Export scenarios", true) +
-      btn("costReset", "Restore published estimates") +
-      "</div>";
-    function draw() {
-      const totals = [];
-      let ok = true;
-      for (let i = 0; i < 2; i++) {
-        const item = regions.find((r) => r[0] === val("town" + i));
-        $("ref" + i).innerHTML = link(item[3], item[2]);
-        const m = { name: item[0] };
-        for (const k of ["monthly", "stipend", "fees", "once"]) {
-          m[k] = +val(k + i);
-          if (!$(k + i).checkValidity()) ok = false;
-        }
-        state[i] = m;
-        const net = m.monthly - m.stipend,
-          total = net * 12 + m.fees + m.once;
-        totals.push(total);
-        const label =
-          (total >= 0 ? "Year-one gap" : "Year-one surplus") +
-          " · " +
-          number(Math.abs(total)) +
-          " " +
-          unit;
-        note(
-          "out" + i,
-          label +
-            (rate ? " ≈ ₹" + number(Math.abs(total) / rate.rate) : "") +
-            "\n" +
-            (net >= 0 ? "Living gap" : "Monthly surplus") +
-            " · " +
-            number(Math.abs(net)) +
-            " " +
-            unit +
-            "\n10% living-cost increase adds " +
-            number(m.monthly * 1.2) +
-            " " +
-            unit +
-            " per year",
-        );
-      }
-      $("costReport").disabled = !ok;
-      if (!ok) {
-        note("delta", "Complete all fields with non-negative numbers.");
-        note("out0", "");
-        note("out1", "");
-        return;
-      }
-      save("models", state);
-      const d = totals[0] - totals[1];
-      note(
-        "delta",
-        d === 0
-          ? "The plans have equal net costs."
-          : state[d > 0 ? 1 : 0].name +
-              " costs " +
-              number(Math.abs(d)) +
-              " " +
-              unit +
-              " less over 12 months after funding.",
-      );
-    }
-    for (const i of [0, 1])
-      $("town" + i).onchange = () => {
-        $("monthly" + i).value = regions.find(
-          (r) => r[0] === val("town" + i),
-        )[1];
-        draw();
-      };
-    for (const node of panel.querySelectorAll("input")) node.oninput = draw;
-    $("costReset").onclick = () => {
-      save(
-        "models",
-        regions.slice(0, 2).map(([name, monthly]) => ({
-          name,
-          monthly,
-          fees: 0,
-          once: 0,
-          stipend: 0,
-        })),
-      );
-      show("costs");
-    };
-    $("costReport").onclick = () =>
-      download(
-        state
-          .map((x, i) =>
-            [
-              x.name + " · " + unit,
-              "Living/month " + x.monthly,
-              "Stipend/month " + x.stipend,
-              "Tuition/year " + x.fees,
-              "Arrival " + x.once,
-              $("out" + i).textContent,
-              $("ref" + i).querySelector("a").href,
-            ].join("\n"),
-          )
-          .join("\n\n") +
-          "\n" +
-          $("delta").textContent +
-          "\n" +
-          (rate
-            ? "Frankfurter " +
-              rate.date +
-              " · 1 INR = " +
-              rate.rate +
-              " " +
-              unit
-            : ""),
-        "costs",
-      );
-    draw();
-  }
-
   async function academy(id) {
     const jp = country === "JP",
       levels = jp
@@ -1964,4 +1768,100 @@
     };
     render();
   }
+})();
+
+// Appearance controls live outside the dock, which is rebuilt on theme changes.
+(()=>{
+ const themes=
+        [
+          "Snow white",
+          "Ice",
+          "Wisteria",
+          "Matcha",
+          "Rose quartz",
+          "Ocean",
+          "Coal",
+          "Jade",
+          "Sakura",
+          "Indigo",
+          "Night",
+          "Contrast",
+          "Light",
+          "Dark",
+          "Sepia",
+          "Daylight",
+          "Sunlight",
+          "Lite",
+          "Porcelain",
+          "Vermilion",
+          "Midnight",
+        ], surfaces=["Paper","Glass","Liquid crystal","Ink"];
+ const rail=$("rail"), controls=el("div"), auto=btn("Auto theme",toggle), panel=el("div");
+ controls.id="appearance";auto.id="cycle";auto.setAttribute("role","switch");
+ controls.append(auto,panel);rail.append(controls);
+ const toast=el("div");toast.id="styleTip";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
+ let owner, running, timer, confirmed=new Set(), tip;
+ function sync(){
+   if(owner===trip.who())return;
+   owner=trip.who(); running=trip.pref("rotateStyle",true);
+   panel.hidden=true;toast.hidden=true;
+   const choice=trip.pref("fixedStyle");
+   if(!running&&choice)preview(choice[0],choice[1]);
+   schedule();
+ }
+ function preview(t,f){
+   document.body.dataset.theme=t;document.body.dataset.finish=f;
+   studioUI.settings.theme=t;
+   studioUI.put("prefs",studioUI.settings);
+   trip.savePref("finish",f);
+ }
+ function schedule(){
+   clearInterval(timer);auto.setAttribute("aria-checked",String(running));
+   if(running)timer=setInterval(()=>{
+     const b=document.body.dataset;
+     preview(themes[(themes.indexOf(b.theme)+1)%themes.length],surfaces[(surfaces.indexOf(b.finish)+1)%surfaces.length]);
+   },120000);
+ }
+ function toggle(){
+   running=!running;trip.savePref("rotateStyle",running);schedule();
+   panel.hidden=running;toast.hidden=running;confirmed.clear();clearTimeout(tip);
+   if(running)return;
+   toast.textContent="Auto theme is off. Preview a colour theme and surface, then tick one of each to keep them.";
+   tip=setTimeout(()=>toast.hidden=true,9000);
+   panel.replaceChildren();
+   for(const [label,values,key] of [["Colour theme",themes,"theme"],["Surface",surfaces,"finish"]]){
+     const group=el("div");panel.append(el("strong",label),group);
+     for(const value of values){
+       const choose=()=>{const b=document.body.dataset;
+         preview(key==="theme"?value:b.theme,key==="finish"?value:b.finish);
+         for(const item of group.children)item.classList.toggle("selected",item===row);
+         confirmed.delete(key);
+         for(const tick of group.querySelectorAll("[aria-pressed]"))tick.setAttribute("aria-pressed","false");
+       };
+       const row=el("div"), tick=btn("✓",()=>{
+         choose();confirmed.add(key);tick.setAttribute("aria-pressed","true");
+         if(confirmed.size===2){
+           const b=document.body.dataset;trip.savePref("fixedStyle",[b.theme,b.finish]);
+           panel.hidden=toast.hidden=true;auto.focus();
+         }
+       });
+       tick.setAttribute("aria-label","Keep "+value);tick.setAttribute("aria-pressed","false");
+       row.classList.toggle("selected",document.body.dataset[key]===value);
+       row.append(btn(value,choose),tick);group.append(row);
+     }
+   }
+   controls.scrollIntoView({block:"nearest"});
+ }
+ sync();window.addEventListener("cctc-user-changed",sync);
+ if(window.cctcNative)return;
+ const hint=el("div");hint.id="installHint";hint.hidden=true;hint.setAttribute("role","status");
+ const message="For a better experience, continue in the app.";
+ hint.append(el("span",message),btn("Install & share",()=>{hint.hidden=true;window.showInstall()}),btn("Dismiss",()=>hint.hidden=true));
+ document.body.append(hint);
+ setInterval(()=>{
+   if(document.hidden||document.querySelector("dialog[open]")||window.cctcNative)return;
+   hint.hidden=false;setTimeout(()=>hint.hidden=true,18000);
+   if(window.Notification?.permission==="granted"&&navigator.serviceWorker)
+     navigator.serviceWorker.getRegistration().then(reg=>reg?.showNotification("CCTC",{body:message,tag:"cctc-install",icon:"cctc-192.png",silent:true,data:{url:"./#install"}})).catch(()=>{});
+ },300000);
 })();

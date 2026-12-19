@@ -1,6 +1,6 @@
 # Rebuilding the CCTC illustrated guide
 
-The distributable in this repository is [manual/CCTC-Guide.pdf](../CCTC-Guide.pdf). The web app uses the main-branch copy. The release job and both packaging scripts take that exact file and name it CCTC-Illustrated-Guide.pdf. Publish a single guide asset per release and keep historical app archives immutable. Do not attach a second PDF by hand.
+The distributable in this repository is [manual/CCTC-Guide.pdf](../CCTC-Guide.pdf). The web app uses the latest release download. The release job and both packaging scripts take that exact file and name it CCTC-Illustrated-Guide.pdf. Publish a single guide asset per release and keep historical app archives immutable. Do not attach a second PDF by hand.
 
 ## Rebuild on Windows
 

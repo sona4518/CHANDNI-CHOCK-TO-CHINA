@@ -1168,40 +1168,6 @@
     panel.append(row(filter, search), comparison, list);
     filter.onchange();
   };
-  window.cityTools = (info, cities) => {
-    const all = el("details"),
-      wrap = el("div");
-    function costs() {
-      wrap.replaceChildren();
-      const values = cities
-        .map(([c]) => [
-          c,
-          pref("cost:" + c, [0, 0, 0]).reduce((a, b) => a + b, 0),
-        ])
-        .filter((x) => x[1])
-        .sort((a, b) => a[1] - b[1]);
-      if (!values.length)
-        wrap.append(
-          el(
-            "p",
-            "Enter estimates in each city to compare your monthly budgets.",
-          ),
-        );
-      for (let [city, v] of values) {
-        let bar = el("progress");
-        bar.max = values.at(-1)[1];
-        bar.value = v;
-        wrap.append(
-          el("b", city + " · ₹" + v.toLocaleString("en-IN") + " / month"),
-          bar,
-        );
-      }
-    }
-    all.append(el("summary", "Compare city budgets"), wrap);
-    all.ontoggle = costs;
-    info.oninput = costs;
-    info.append(all);
-  };
   window.sourceTools = (panel) => {
     const search = searchBox("Filter sources or check status");
     const box = el("details");

@@ -594,9 +594,9 @@
           "p",
           "Your budget · ₹" +
             budget.toLocaleString("en-IN") +
-            " per month. Tuition and living costs need a manual check.",
+            " per month. Fees and funding need a manual check.",
         ),
-        btn("Estimate living costs", atlas),
+
       );
     const terms = subject
       .toLowerCase()
@@ -981,9 +981,6 @@
     const lat = cities.map((x) => x[2]),
       lon = cities.map((x) => x[3]);
     function visit([city, uni, y, x, url]) {
-      const key = "cost:" + city,
-        cost = pref(key, [0, 0, 0]),
-        total = el("p");
       info.replaceChildren(
         el("h3", city + " · " + uni),
         row(
@@ -1000,36 +997,8 @@
               x,
           ),
         ),
-        el("h3", "Monthly budget · INR"),
-        el(
-          "small",
-          "Enter your own estimates to compare cities on this device.",
-        ),
       );
-      const sum = () => {
-        const v = cost.reduce((a, b) => a + b, 0);
-        total.textContent =
-          "₹" +
-          v.toLocaleString("en-IN") +
-          (profile?.budget
-            ? " · ₹" +
-              (profile.budget - v).toLocaleString("en-IN") +
-              " remaining"
-            : "");
-      };
-      const inputs = ["Rent", "Food", "Transport"].map((l, i) => {
-        const n = input("number", cost[i]);
-        n.min = 0;
-        n.oninput = () => {
-          cost[i] = Math.max(0, Number(n.value));
-          savePref(key, cost);
-          sum();
-        };
-        return field(l, n);
-      });
-      info.append(row(...inputs), total);
-      window.cityTools(info, cities);
-      sum();
+
       info.append(
         action("Explore campus map", () => {
           const frame = el("iframe");
@@ -1052,10 +1021,6 @@
         }),
         link("Weather by Open-Meteo", "https://open-meteo.com/"),
       );
-      if (jp())
-        info.append(
-          link("Living cost guide", japanBase + "life/cost-of-living/"),
-        );
     }
     const pct = (arr, v) =>
       21 +

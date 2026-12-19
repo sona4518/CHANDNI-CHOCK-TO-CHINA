@@ -1,4 +1,4 @@
-const version = "cctc-v171-offline";
+const version = "cctc-v172-offline";
 const files = [
   "./",
   "index.html",
@@ -150,7 +150,7 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(
     clients.openWindow(
-      self.registration.scope + (e.notification.data?.desk ? "#field" : ""),
+      self.registration.scope + (e.notification.tag==="cctc-install" ? "#install" : e.notification.data?.desk ? "#field" : ""),
     ),
   );
 });

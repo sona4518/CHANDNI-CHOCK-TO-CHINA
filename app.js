@@ -134,8 +134,9 @@ let account = {},
 let place = "CN",
   rawFeed = { items: [], checks: {} };
 const inPlace = (x) => (x.country || "CN") === place;
+let notices=[],limitCards=10, lastSearch="";
 const guides = () =>
-  [...posts.filter((x) => x.published), ...listings].filter(inPlace);
+  [...posts.filter((x) => x.published), ...listings,...notices].filter(inPlace);
 const calendarDays = Object.fromEntries(
   ["Asia/Tokyo", "Asia/Shanghai"].map((zone) => [
     zone,
@@ -231,13 +232,17 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
       .map(([org, d]) => org + " checked " + new Date(d).toLocaleString())
       .join("\n");
   }
-  const cards = $("cards");
+  const cards = $("cards"), expanded=$("extended"), more=$("goMore");
+  expanded.hidden=more.hidden=true;
+  const search=JSON.stringify([tab,place,filter,query,$("category").value,$("order").value]);
+  if(lastSearch!==search){lastSearch=search;limitCards=10;}
+  if(tab!=="Explore") expanded.replaceChildren();
   if (updates || tracking) cards.replaceChildren();
   const tabs = tracking
     ? ["All", ...stages]
     : updates
       ? []
-      : ["All", "Open", "Programme guides", "Closed"];
+      : ["All", "Open", "Programme guides", "Source notices", "Closed"];
   $("tabs").replaceChildren(
     ...tabs.map((t) => {
       let b = btn(t, () => {
@@ -284,9 +289,10 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     );
   if ($("order").selectedIndex === 2)
     results.sort((a, b) => a.title.localeCompare(b.title));
+  let total=0;
   for (const x of results) {
     const stage = account.records?.[x.id],
-      status = !x.date ? "Programme guides" : x.date < day ? "Closed" : "Open";
+      status = x.notice ? "Source notices" : !x.date ? "Programme guides" : x.date < day ? "Closed" : "Open";
     if (
       !matches(x) ||
       (tracking && !stage) ||
@@ -294,6 +300,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
       (filter !== "All" && filter !== (tracking ? stage : status))
     )
       continue;
+    if(!tracking && ++total>limitCards) continue;
     const key = JSON.stringify([
       account.uid,
       account.name,
@@ -319,7 +326,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
       ? (status === "Closed" ? "Closed " : "Due ") +
         fmt(x.date) +
         (place === "JP" ? " · Tokyo" : " · Beijing")
-      : "Guide · Check dates";
+      : x.notice ? "Source notice · Verify dates" : "Guide · Check dates";
     top.append(el("span", x.cat, "tag"), el("small", date));
     card.append(
       top,
@@ -362,7 +369,20 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     if (!tracking) cardCache.set(x, { key, node: card });
     batch.push(card);
   }
-  patchCards(cards, batch);
+  patchCards(cards, tracking?batch:batch.slice(0,20));
+  if(!tracking){
+    patchCards(expanded,batch.slice(20));
+    expanded.hidden=batch.length<=20;
+    more.hidden=total<=limitCards;
+    more.textContent="Go for more ↓   ·   "+batch.length+" of "+total;
+    more.onclick=()=>{
+      const next=limitCards;
+      limitCards+=10;
+      render();
+      const first=next<20?cards.children[next]:expanded.children[next-20];
+      if(first){first.tabIndex=-1;first.focus({preventScroll:true});first.scrollIntoView({block:"start"});}
+    };
+  }
   if (!cards.children.length)
     cards.append(
       el(
@@ -724,3 +744,27 @@ form.onsubmit = async (e) => {
     e.submitter.disabled = false;
   }
 };
+
+async function loadNotices(){
+  const seen=new Set([...posts,...listings].map(x=>x.url));
+  const groups=await Promise.allSettled(["discovery","field","portals"].map(async name=>{
+    const r=await fetch(name+".json");
+    if(!r.ok)throw Error(name);
+    const d=await r.json();
+    return name==="portals"?d.flatMap(x=>x.notices||[]):d.notes||d.notices;
+  }));
+  const rows=groups.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+  notices=rows.filter(x=>{
+    if(!x?.title||!/^https:\/\//i.test(x.url)||seen.has(x.url))return false;
+    seen.add(x.url);return true;
+  }).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).map(x=>({
+    id:"notice-"+Array.from(x.url).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),
+    title:x.title,org:x.org,url:x.url,notice:true,country:"CN",date:"",
+    cat:x.type==="Funding"?"Scholarship":"University admission",
+    desc:(x.posted?"Published "+x.posted+" · ":"")+ (x.signals?.join(" · ")||"Check the intake year and eligibility on the original page."),
+    more:"This notice may be archived. Confirm deadlines and funding directly with the institution."
+  }));
+  if(groups.some(r=>r.status==="rejected"))$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
+  render();
+}
+loadNotices();

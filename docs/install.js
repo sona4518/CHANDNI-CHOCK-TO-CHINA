@@ -134,13 +134,13 @@
     setup.style.cssText="display:inline-block;background:#075958;color:white;border-radius:12px;font-weight:650;padding:13px 18px;margin:10px 0";
     foot.append(setup,el("p","Desktop installer · Unsigned build. Google sign-in and web push use your browser."));
   }
-  foot.append(el("small", "CCTC · v1.7.1"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.7.2"), link("GitHub releases", latest));
   const guide = link(
-    "Illustrated field guide · PDF, 88 pages",
-    "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/v1.7.0/manual/CCTC-Guide.pdf",
+    "Illustrated field guide · PDF, 90 pages",
+    "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
   );
   if (window.cctcNative) {
-    guide.textContent = "Save the 88-page guide · offline PDF ↓";
+    guide.textContent = "Save the 90-page guide · offline PDF ↓";
     guide.href = "CCTC-Illustrated-Guide.pdf";
     guide.target = "_blank";
     if (location.hostname === "appassets.androidplatform.net")

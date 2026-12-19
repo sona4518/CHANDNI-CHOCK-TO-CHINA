@@ -1,3 +1,13 @@
+# CCTC 1.7.2
+
+Start with git status, origin/main and coverage-release.json. Run node build.mjs before testing. Check the release job, latest asset digests and Pages separately. Source and docs are both tracked.
+
+Two authenticated article runs collected 48 and 36 pages. The subsequent book-only runs collected 60 and 18 pages. Last-run checks in catalogue.json describe only the most recent batch. Sunday OpenAlex runs include books. A local retry of 510 failed institutions recovered 259 readable indexes. Partial reads do not prove complete coverage. Recheck failures before application deadlines. Windows Edge web Google sign-in and planner push were confirmed by the owner. Research briefing receipt and email sender, independent supervisor and dossier verification, licensed data, hardware, cinematic video, store signing and distribution remain separate checks. No billing.
+
+Use tests/explore172.mjs for responsive navigation, pagination and appearance. The release uses manual/CCTC-Guide.pdf. Compare each decoded QR to its annotation and check latest assets. Never commit private credentials or institutional exports.
+
+## Historical notes
+
 # CCTC 1.7.0 • 19 December 2026
 
 Read this file, ACTIONS.md, coverage-release.json and git log before continuing on another account. Fetch origin main and check git status. Do not overwrite local work. Baseline cf6517c. Public repository and Pages, keep private exports out. No billing, subscriptions or commercial store submissions. Only the new tagged manual is the current release guide.

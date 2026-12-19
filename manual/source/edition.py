@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.7.0')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.7.2')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -32,9 +32,9 @@ def para(t,x,y,w,s=12.5,f='S',color=ink):
  h=p.wrap(w,900)[1];p.drawOn(c,x,y-h);return y-h
 home='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
 repo='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA'
-release=repo+'/releases/tag/v1.7.0'
-dl=repo+'/releases/download/v1.7.0/'
-urls={'Opening film':home+'?intro=1','Open CCTC':home,'Install & share':home+'#install','Latest release':repo+'/releases/latest','Version 1.7.0':release,'Source code':repo,'Windows x64':dl+'CCTC-Windows-x64.zip','Apple silicon':dl+'CCTC-Mac-arm64.zip','Intel Mac':dl+'CCTC-Mac-x64.zip','Android APK':dl+'CCTC-Android.apk','Web bundle':dl+'CCTC-v1.7.0-web.zip','Checksums':dl+'SHA256SUMS.txt','Sign in':home+'#login','Privacy':home+'privacy.html','Terms':home+'terms.html','Japan':home+'?dest=JP','Updates':home+'#Updates','Applications':home+'#My%20applications','Monitor':home+'#research/monitor','Themes':home+'#research/themes','Apple guide':'https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios','Safari on Mac':'https://support.apple.com/en-us/104996','Android guide':'https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en','Web Push':'https://webkit.org/blog/13878/','Auth limits':'https://supabase.com/docs/guides/auth/rate-limits','Transfer project':'https://supabase.com/docs/guides/platform/project-transfer','Transfer repo':'https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository','Google IAM':'https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access','Codex':'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan','Workflows':repo+'/actions','Research guide':repo+'/blob/v1.7.0/RESEARCH.md','Build guide':repo+'/blob/v1.7.0/RELEASE.md','SQL files':repo+'/tree/v1.7.0','Google login':'https://supabase.com/docs/guides/auth/social-login/auth-google','SMTP guide':'https://supabase.com/docs/guides/auth/auth-smtp','GitHub Pages':repo+'/settings/pages','Google console':'https://console.cloud.google.com/auth/overview?project=chandni-chowk-to-china-g-cloud','CCTC console':'https://supabase.com/dashboard/project/xwjtxcltbmdbciqdhdcv','Domain guide':'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site'}
+release=repo+'/releases/latest'
+dl=repo+'/releases/latest/download/'
+urls={'Opening film':home+'?intro=1','Open CCTC':home,'Install & share':home+'#install','Latest release':repo+'/releases/latest','Releases':release,'Source code':repo,'Windows x64':dl+'CCTC-Setup-x64.exe','Apple silicon':dl+'CCTC-Mac-arm64.zip','Intel Mac':dl+'CCTC-Mac-x64.zip','Android APK':dl+'CCTC-Android.apk','Web bundle':dl+'CCTC-web.zip','Checksums':dl+'SHA256SUMS.txt','Sign in':home+'#login','Privacy':home+'privacy.html','Terms':home+'terms.html','Japan':home+'?dest=JP','Updates':home+'#Updates','Applications':home+'#My%20applications','Monitor':home+'#research/monitor','Themes':home+'#research/themes','Apple guide':'https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios','Safari on Mac':'https://support.apple.com/en-us/104996','Android guide':'https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en','Web Push':'https://webkit.org/blog/13878/','Auth limits':'https://supabase.com/docs/guides/auth/rate-limits','Transfer project':'https://supabase.com/docs/guides/platform/project-transfer','Transfer repo':'https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository','Google IAM':'https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access','Codex':'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan','Workflows':repo+'/actions','Research guide':repo+'/blob/main/RESEARCH.md','Build guide':repo+'/blob/main/RELEASE.md','SQL files':repo+'/tree/main','Google login':'https://supabase.com/docs/guides/auth/social-sign-in/auth-google','SMTP guide':'https://supabase.com/docs/guides/auth/auth-smtp','GitHub Pages':repo+'/settings/pages','Google console':'https://console.cloud.google.com/auth/overview?project=chandni-chowk-to-china-g-cloud','CCTC console':'https://supabase.com/dashboard/project/xwjtxcltbmdbciqdhdcv','Domain guide':'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site'}
 def mark(t):
  n=c.getPageNumber();c.bookmarkPage('p'+str(n));c.addOutlineEntry(t,'p'+str(n));return n
 
@@ -158,10 +158,10 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.7.0','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.7.2','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<88:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<90:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -284,11 +284,11 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.7.0, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.7.2, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
-Use the portable package~Download the Windows ZIP. Choose Extract All and open CCTC.exe from the extracted folder. Keep its companion files together. The publisher is unverified. If Windows blocks it, choose the web installation and leave security controls enabled.""",'Windows x64|Install & share|Checksums','Windows','Microsoft Edge   /   Desktop browser capture, 1380 × 856')
+Install Windows Setup~Download CCTC-Setup-x64.exe. Close CCTC, verify the checksum and run the wizard. Open CCTC from Start. The publisher is unverified. If blocked, use the web app. Use Edge for Google login and notifications.""",'Windows x64|Install & share|Checksums','Windows','Microsoft Edge   /   Desktop browser capture, 1380 × 856')
 page('Mac   /   choose your chip',"""Identify your Mac~Open the Apple menu and choose About This Mac. A chip named Apple M uses the Apple silicon ZIP. A processor named Intel uses the Intel Mac ZIP. Extract the archive and move the app to Applications.
 Use Safari if blocked~The local build has no Apple notarization. Keep Gatekeeper enabled. On supported macOS versions, open CCTC in Safari and choose File, Add to Dock. Sign in again if the new window asks.""",'Apple silicon|Intel Mac|Safari on Mac','Mac','WebKit   /   Mac layout preview, 1300 × 815. Native hardware testing remains open.')
 page('Android   /   phone',"""From Chrome~Open the install link. Use the browser menu, Add to Home screen, then Install if offered. Launch the icon and enable alerts on this device.
@@ -315,7 +315,7 @@ Step 3    Build a checklist~Shortlist a programme and open My applications. Use 
 Step 4    Submit at the institution~Open the official portal and complete its submission. Save the acknowledgement and application number securely. Updating CCTC progress records your own work. The institution must issue the receipt.
 Step 5    Follow up~Set a reminder ahead of the decision date. Recheck your email and the portal. After a status change, update the next task so your dashboard reflects the work still needed.""",'Applications|Open CCTC|Updates')
 page('A quieter study session',"""Make a twenty-minute plan~On Dashboard review active tasks. Use Matches and Atlas to find one candidate city. Open the language tool for a short vocabulary review, then start Focus. Try five minutes of reading, ten of writing and five to record the next action.
-Make reading comfortable~Open Settings and select a reading palette. Check Day view, enlarge text and reduce motion if useful. Start Music only if you want sound. Some browsers require a tap before audio can play. Reopen Help to revisit guidance.
+Make reading comfortable~Turn off Auto theme in the side menu to keep a palette and surface. Check Day view, enlarge text and reduce motion if useful. Start Music only if you want sound. Some browsers require a tap before audio can play. Reopen Help to revisit guidance.
 If Edge changes the colours~Compare the same page in InPrivate and in a regular window, signed out in both. Check site-specific colour extensions and browser appearance settings. Keep accessibility preferences that you rely on. Record the browser version, zoom and screenshot if it persists.
 If a click feels slow~Keep unsaved notes safe. Reload once with a network connection and compare the same action in a fresh tab. Report the exact button, elapsed time and screen size. Avoid clearing site storage until you have protected guest work.
 Community etiquette~Ask one precise question with a public source. Remove personal details from images. Report suspicious links and confirm advice with the institution.""",'Open CCTC|Privacy|Terms')
@@ -336,7 +336,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.7.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.7.2 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -348,9 +348,9 @@ Add an approved source~Review ISSN, title, publisher and licensing. Use journals
 Keep the audit trail~Record source URL, import time, counts, failures and the reason for exclusions. Review a sample manually. Archive false matches and retain a correction path.""",'Research guide|Workflows|Monitor')
 page('Publish a release safely',"""Prepare the change~Review a focused branch. Run tests against the built site and inspect the diff for credentials. Update native/package.json, native/AndroidManifest.xml, install.js, RELEASE.md and INSTALL.txt together. Increment the Android version code. Confirm the signing identity before building.
 Publish the web edition~Merge reviewed source and generated docs into main. Check Pages deployment and the public URL in a clean browser. Confirm the release version after reload and an offline reopen. Check that the service worker refreshes stale assets.
-Publish binaries~On the intended main commit create a new semantic tag, for example v1.4.1, and push that tag. release.yml builds Android, Windows and both Mac variants. Inspect all runners, the publish step and the files under Assets. Preserve every published version.
+Publish binaries~On the intended main commit create a new semantic tag, using the next available version, and push that tag. release.yml builds Android, Windows and both Mac variants. Inspect all runners, the publish step and the files under Assets. Preserve every published version.
 Verify the bytes~Download SHA256SUMS.txt and the chosen file. On Windows run Get-FileHash followed by the filename. On Mac use shasum -a 256 followed by the filename. Compare the whole digest. A match checks the bytes against the manifest. Publisher identity requires separate verification.
-Rollback~If a build fails, pause promotion and identify the last good tag. Revert the defective change in a reviewed commit and publish a higher patch version. Keep data migrations compatible with older clients.""",'Workflows|Version 1.7.0|Checksums')
+Rollback~If a build fails, pause promotion and identify the last good tag. Revert the defective change in a reviewed commit and publish a higher patch version. Keep data migrations compatible with older clients.""",'Workflows|Releases|Checksums')
 page('Operate sign-in and mail',"""Separate the paths~Test an external email account and Google login independently in fresh sessions. For email, check acceptance, inbox arrival, the clicked return and confirmed identity. A 200 response alone records acceptance. If the link fails, compare the return address with the allow-list.
 SMTP checks~In the CCTC Supabase dashboard inspect Authentication, Emails and SMTP settings. Confirm sender verification, server, port, credentials and provider logs. Record the actual plan limits. Check Authentication rate limits too. On 429 wait for recovery and retry only the failed address once.
 Google checks~In project chandni-chowk-to-china-g-cloud review Branding, Audience and Clients. Use the Web application client, the website origin without its path and the callback shown in Supabase. Store the secret in the provider settings. Keep nonce validation enabled and require an email.
@@ -386,7 +386,7 @@ page('Hand over keys and recovery',"""Android continuity~The release workflow re
 Research imports~Rotate CCTC_RESEARCH_SYNC and its corresponding SHA-256 verifier together. Test one authorized import and rejection of an invalid credential. Keep service-role credentials out of browser code, repository files and support screenshots.
 Web Push and email~Record the worker, schedule, sending domain and credential owners. Replacing VAPID keys or moving the web origin can require users to subscribe again. Check sender records and authentication mail after a DNS move.
 Package trust~Budget for a verified Windows publisher and Apple Developer signing and notarization if distributing broadly. Native iOS distribution would require a separate build, signing and review process. Document these as planned work.
-Acceptance evidence~Store the recovery procedure, vault references, fingerprints, release tag, backup date and restore evidence with the new owner. Keep raw secrets outside this guide. Revoke the outgoing owner only after the recovery test passes.""",'Workflows|Build guide|Version 1.7.0')
+Acceptance evidence~Store the recovery procedure, vault references, fingerprints, release tag, backup date and restore evidence with the new owner. Keep raw secrets outside this guide. Revoke the outgoing owner only after the recovery test passes.""",'Workflows|Build guide|Releases')
 def memo(subject,person,role,to,items):
  n=top('07    /    Memorandum   •   %02d'%(c.getPageNumber()-31),subject)
  box(38,537,524,140,pale,10)
@@ -435,7 +435,7 @@ page('A handover rehearsal',"""Student   /   10 minutes~Choose one funded progra
 Researcher   /   10 minutes~Search one author in Research Monitor. Open an original record and add a private note. Export one citation and compare it with the publisher. Use Theme Explorer to compare ANY and ALL on two topics. Record what changed.
 Editor   /   10 minutes~Use an authorized test account to save an unpublished draft. Check that an ordinary account cannot see it. Review a source that returned no results. Record its last successful check and a manual fallback.
 Maintainer   /   before approval~Confirm the deployed commit, newest release and latest successful jobs. Rehearse recovery in an isolated environment. Check alerts with the app tab closed. Record untested devices separately. Keep release evidence private.
-Decision~On page 34, mark only what you observed. Give each unresolved issue a named owner, a next check date and a way to reverse the change.""",'Research guide|Workflows|Version 1.7.0')
+Decision~On page 34, mark only what you observed. Give each unresolved issue a named owner, a next check date and a way to reverse the change.""",'Research guide|Workflows|Releases')
 def pair(title,cap,items,note):
  n=top('10    /    Download atlas',title);C=palettes[getk(n)]
  para(cap,38,675,514,13)
@@ -459,15 +459,15 @@ pair('Start here on a phone','Scan the code from a second screen. On the phone i
  ('Install & share','iPhone, iPad and web','Open the install page in Safari. Use Share and Add to Home Screen. Android users can also install from Chrome. The browser edition receives site updates.'),
  ('Android APK','Packaged Android app','Download the signed APK for Android 8 or newer. Use the file from this release and check its checksum. If your device blocks installation, use the web option above.')],
  'The package keeps study material on the device. Use the browser edition for Google sign-in and scheduled push alerts. On iPhone and iPad, launch the installed web app before enabling alerts.')
-pair('Windows and the web','The portable Windows app and the public website work side by side. Their sign-in sessions are separate.',[
- ('Windows x64','Portable desktop','Extract the whole ZIP into a new folder. Launch CCTC.exe from that folder. Keep its companion files together. Use the browser if Windows blocks this publisher.'),
+pair('Windows and the web','The Windows application and the public website work side by side. Their sign-in sessions are separate.',[
+ ('Windows x64','Windows Setup','Close CCTC, check the file and run Setup. Launch from Start. Remove via Settings, Apps, Installed apps. Use the browser if Windows blocks the unsigned publisher.'),
  ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
  'Each native package is a snapshot. For an upgrade, get a new release, keep an export of local notes and check your study plan in the new version before retiring the previous copy.')
 pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
  ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
  ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
  'These desktop builds have no verified publisher certificate or Apple notarization. If a device blocks a package, keep its protections enabled and open CCTC in your browser.')
-pair('Verify and deploy','Compare the downloaded file with its checksum. The links on this page belong to release 1.7.0.',[
+pair('Verify and deploy','Compare the downloaded file with its checksum. The links follow the latest published release. Save the matching checksums with your package.',[
  ('Checksums','Integrity manifest','Compute SHA-256 for the downloaded file. Compare the full result to its filename in this list. On a mismatch, stop and obtain a fresh copy.'),
  ('Web bundle','Hosting operators','This ZIP contains the static web app. Stage the extracted files on an HTTPS origin. Check the public paths, sign-in redirects and service worker scope before switching traffic.')],
  'Archive the release tag and digest with your handover record. Keep service credentials outside the web bundle. Check the latest release before a new deployment.')
@@ -504,13 +504,14 @@ filmstrip('III','The sentinel','sentinel',[
  'A single textured mesh moves the original beard and moustache. Reduced motion keeps the portrait still. The title sits low enough to leave the eyes visible.',
  'On a browser that pauses sound, tap the scene once to join the score. Reduced motion shortens the sequence. The film uses original illustrations and animated layers.'])
 chapter='13    /    Student tools'
-routes=[('Scholarships','funding'),('Draft check','draft'),('Supervisors','faculty'),('Living costs','costs'),('Language','academy'),('Workspace','papers'),('Experiences','stories'),('Reliability','health'),('Book watch','books'),('China notices','notices'),('CN journals','cnki')]
+routes=[('Scholarships','funding'),('Draft check','draft'),('Supervisors','faculty'),('Appearance','appearance'),('Language','academy'),('Workspace','papers'),('Experiences','stories'),('Reliability','health'),('Book watch','books'),('China notices','notices'),('CN journals','cnki')]
 urls.update({label:home+'#tools/'+route for label,route in routes})
-urls.update({'PKU budget':'https://isd.pku.edu.cn/userfiles/downfile/2026/06/202606221503281209.pdf#page=6','Shanghai':'https://shusilc.shu.edu.cn/Future_Students/Living_Cost.htm','JASSO':'https://www.studyinjapan.go.jp/en/life/cost-of-living/','Crossref':'https://www.crossref.org/documentation/retrieve-metadata/rest-api','CUCP':'https://www.cucp.com.cn/Book/Details/2401','CNKI':'https://www.cnki.net/','Journal portal':'https://whds.cbpt.cnki.net/portal','Data checks':repo+'/blob/v1.7.0/discovery.mjs'})
+urls['Appearance']=home
+urls.update({'Crossref':'https://www.crossref.org/documentation/retrieve-metadata/rest-api','CUCP':'https://www.cucp.com.cn/Book/Details/2401','CNKI':'https://www.cnki.net/','Journal portal':'https://whds.cbpt.cnki.net/portal','Data checks':repo+'/blob/main/discovery.mjs'})
 n=top(chapter,'Choose a task')
-framedpic('qa/guide-toolbars.png',38,368,524,309)
+framedpic('qa/new1440.png',38,368,524,309)
 txt(38,349,'Explore    /    Research Monitor, Theme Explorer and Deadline studio, in reading order.','I',10,teal)
-para('Use the wide scenes to enter a research desk or build a calendar. The smaller buttons below them open student tools. Choose a page here to see a worked example.',39,335,518,12)
+para('Use the wide scenes to enter a research desk or build a calendar. Open Tools beside Sanctuary to reach ten workspaces. Choose a page here to see a worked example.',39,335,518,12)
 for i,(label,route) in enumerate(routes):
  x=47+(i//6)*265;y=263-(i%6)*26
  txt(x,y,str(49+i),'B',10,red);linklabel(x+34,y,label,'p'+str(49+i),s=12,internal=True,pad=3)
@@ -524,9 +525,9 @@ page('Review a draft privately',"""01   Set the brief~Pick your document type. P
 page('Find a potential supervisor',"""01   Choose a topic~Start with a question or a subject. The starting directory covers selected profiles at Tsinghua and the University of Tokyo.
 02   Check identity~Compare names, affiliation and research interests with the official profile before relying on a publication match.
 03   Plan an approach~Save the profile and read a recent paper. Ask the department about intake and supervision before sending any private documents.""",'Supervisors|Crossref','faculty','Supervisor finder    /    A media search leads to department profiles and related literature.')
-page('How far will a stipend go?',"""01   Model two choices~Select China or Japan on Explore first. Replace the estimates with current quotes for your accommodation and university.
-02   Separate recurring costs~Enter one-off charges, annual fees and monthly support in local currency. Check the effect of a ten percent cost increase.
-03   Check the assumptions~Review the sources below. Currency conversion is indicative. Allow for bank fees, deposit dates and delays in the first stipend.""",'PKU budget|Shanghai|JASSO','costs','Living costs    /    Two editable student budgets show a yearly gap and an allowance for price changes.')
+page('Set a reading environment',"""01   Watch the colours change~Auto theme starts on. Every two minutes the colour and surface advance together. Use the switch at the foot of the side menu to pause.
+02   Preview and keep~Tap a name to preview it. Tick one colour and one surface. The menu closes when both are confirmed. Turn the switch on again to resume.
+03   Find a tool~Open Tools beside Sanctuary. Each card describes its task. Choose a card or press Escape to return.""",'Open CCTC|Install & share','tools1440','Tools    /    Ten study workspaces in the navigation bar.')
 page('A ten-card practice session',"""01   Pick a direction~Start with meanings, work backwards from an English cue or choose listening. The current destination sets the language.
 02   Work through misses~Answer before revealing the next card. Missed terms return for practice. Correct answers move into a spaced review queue.
 03   If you hear silence~Check the device volume and whether a suitable Mandarin or Japanese voice is installed. Text practice works independently.""",'Language|Japan','academy','Language academy    /    Choose an answer and revisit uncertain words in later rounds.')
@@ -551,8 +552,8 @@ page('A second route into Chinese journals',"""01   Compare the feeds~Start in R
 chapter='14    /    Research desk'
 urls['Research desk']=home+'#field'
 urls['Collector logs']=repo+'/actions/workflows/research.yml'
-urls['CJJC review']='https://cjjc.ruc.edu.cn/CN/Y2026/V48/I1/25'
-urls['Media review']='https://cjjc.ruc.edu.cn/CN/Y2026/V48/I1/50'
+urls['Case paper']='https://doi.org/10.54254/3029-0740/2026.39710'
+
 def field(title,screen,caption,body,links):
  page(title,body,links,'fd'+screen,caption)
 field('A seven-day briefing','Briefing','Briefing    /    Found this week can include older material.',"""01   Open the desk~Choose Research desk below the two research scenes. Briefing groups items the catalogue first saw in the last seven days.
@@ -564,9 +565,9 @@ field('Check the application route','Notices','Notices    /    The underlined ti
 field('Use a past call wisely','Cycles','Cycles    /    Posting months are historical signals.',"""01   Build a watch list~Find the same institution in Cycles and Notices. Cycles excludes entries with no dated announcement.
 02   Work ahead~If a call appeared in November, set an October review task. Request transcripts early and allow time for translations.
 03   Recheck the year~A prior cycle cannot establish eligibility, stipend or a deadline. Keep watching the programme site until the new prospectus appears.""",'Research desk|Scholarships')
-field('Trace a Chinese article','Library','Library    /    Search by title, author or DOI across the collection.',"""01   Start with the source~Open the CJJC review below. Check volume 48, issue 1 and pages 25–49. Look for the group author.
-02   Compare perspectives~The second review spans pages 50–68. Compare how the papers frame technology, institutions and changes in media work.
-03   Cite precisely~Copy the published title into Library. If only a publication year or month is known, the first day can be a sorting placeholder.""",'Research desk|CJJC review|Media review')
+field('Trace a Chinese article','Library','Library    /    Search by title, author or DOI across the collection.',"""01   Start with the source~Open Case paper below. Confirm the authors and original Chinese title on teaching the history of journalism. Check the DOI against the citation.
+02   Compare perspectives~Open CN journals and follow a journal index. Look for a second paper about journalism education. Compare the course, evidence and research method.
+03   Cite precisely~Copy the published title into Library. If only a publication year or month is known, the first day can be a sorting placeholder.""",'Research desk|Case paper|CN journals')
 field('Read an issue gap','Issues','Issues    /    Volume and issue numbers narrow the search.',"""01   Test the sequence~If volume 48 includes issues 1 and 3, a 48/2 flag tells you where to look. Open the journal and compare its archive.
 02   Resolve exceptions~Combined issues, online-first articles and subject filters can explain a gap. Numeric checks cannot spot a missing last issue.
 03   Judge freshness~Compare the latest indexed date with the publisher. A journal may be listed before any matching article appears.""",'Research desk|CN journals')
@@ -596,7 +597,7 @@ Friday   Hand over~Record unresolved links and responsible reviewers. Verify tha
 chapter='16    /    A second look'
 urls['Campus logs']=repo+'/actions/workflows/evidence.yml'
 urls['OpenAlex logs']=repo+'/actions/workflows/collection.yml'
-urls['ROR']='https://ror.org/'
+urls['ROR']='https://ror.readme.io/docs/ror-data-structure'
 urls['ORCID']='https://orcid.org/'
 field('Read the university trail','Universities','Universities    /    Open the institution, check its status and try a linked office.',"""01   Start with the institution~Search by English name or Chinese characters. Use ROR to distinguish similar names. A directory entry identifies an institution. Its admissions office may operate a separate website.
 02   Read the date~Last readable records a successful page check. A timeout or a partial result leaves a gap. Check the university site directly and look for the latest international admissions circular.
@@ -653,6 +654,15 @@ page('Restart a collection','''01   Confirm the starting point~Fetch main, read 
 03   Recover a batch~The collector saves records before writing progress. A restart may revisit a batch. Compare distinct identifiers and errors. Wait for a free budget reset if necessary.
 04   Verify a release~Compare the site with tagged files and check SHA256SUMS.txt. Preserve the previous working packages until the new release passes inspection.''','Access check|API guide|Latest release')
 
+chapter='18    /    Field notes'
+page('Find the next ten',"""01   Start with a question~Choose a destination. Search by university, programme or keyword. A Chinese university name can reveal notices that an English query misses.
+02   Read past the first screen~Go for more adds up to ten results. The third set and later sets use the full content width. Change a filter to return to the first ten.
+03   Check the notice~Source notices retain the original title and institution. Publication dates do not establish application deadlines. Check the intake year, international eligibility and application channel on the original page before you shortlist it.
+04   Keep a record~In Details open Official source. Save the notice date, required documents and exact closing time. Compare programmes and create a reminder only after checking the call.""",'Open CCTC|Scholarships|Monitor')
+page('Check sign-in and delivery',"""01   Sign in once~Open the website in a regular browser window. Choose Continue with Google. After returning, open Account and check your email and Google linked. Reopen the same browser profile to check the session.
+02   Register this browser~In Alerts & install choose News and Planner reminders. Save device alerts, allow notifications and use Send server test. Repeat after signing out or changing devices.
+03   Separate the channels~An Edge test confirmed a planner reminder with CCTC closed and Edge running. This does not verify research email or delivery on every phone. For research, follow a term and enable the daily briefing separately.
+04   Choose a package~Web sessions can display an installation reminder every five minutes. System alerts need permission. Use Install & share for available packages. Keep the release checksum beside each download.""",'Sign in|Install & share|Latest release')
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -662,4 +672,4 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==88 and len(out)>28
+assert len(doc.pages)==90 and len(out)>28

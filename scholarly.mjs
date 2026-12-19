@@ -116,9 +116,13 @@ if (token)
     throw Error("OpenAlex access check failed. " + safeMessage(e));
   }
 let tasks = [];
+if (process.env.CCTC_BOOKS_ONLY === "1") {
+  for (const term of ["中国新闻史","中国传媒","中国广播电视","中国舆论","中国网络传播","中国国际传播","中国报业","中国出版史","中国新媒体","中国传播学","中国新闻传播","中国影视","中国社交媒体","微博","微信","抖音","China press history","Chinese journalism history","Chinese television","Chinese political communication","Chinese public opinion","Chinese digital culture","China platform governance","China global media","China media policy","Chinese social media","China propaganda","Chinese internet censorship","China broadcasting","China soft power","China public diplomacy"]) if(!terms.includes(term))terms.push(term);
+}
 const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
 for (let i = 0; i < terms.length; i++)
   for (let book of [false, true]) {
+    if (process.env.CCTC_BOOKS_ONLY === "1" && !book) continue;
     let q = terms[i],
       zh = /[一-鿿]/.test(q);
     if (!full && (i + Math.floor(Date.now() / 86400000)) % 4 !== 0) continue;

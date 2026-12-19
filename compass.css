@@ -1,11 +1,3 @@
-#studentTools {
-  display: none;
-}
-body[data-space="explore"] #studentTools {
-  display: block;
-  min-width: 0;
-  margin: 0 0 28px;
-}
 #studentTools h2 {
   font-size: 1.15rem;
   margin: 0 0 12px;
@@ -340,3 +332,30 @@ body[data-space="explore"] #studentTools {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+#chooseTools{width:min(840px,94vw);max-height:85dvh;background:var(--surface);color:inherit;padding:24px;border:1px solid var(--edge);border-radius:22px}
+#chooseTools::backdrop{background:#08202b99;backdrop-filter:blur(6px)}
+#studentTools>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+#studentTools em{display:block;font-weight:400;font-style:normal;line-height:1.5;margin-top:5px;opacity:.85}
+#studentTools .toolsClose{float:right;min-height:32px;padding:6px 12px}
+#studentTools h2{font:normal 30px Georgia;margin-bottom:20px}
+#toolsOpen{display:inline-flex;align-items:center;gap:5px}
+#toolsOpen svg{color:#cc6543;animation:toolsGlow 4s ease infinite}
+@keyframes toolsGlow{50%{transform:translateY(-2px);filter:drop-shadow(0 2px 4px #ed8357aa)}}
+@media(prefers-reduced-motion:reduce){#toolsOpen svg{animation:none}}
+body[data-place=CN] #rail #routes .country{padding:4px;width:80%;margin:auto;min-height:32px;font-size:13px}
+#goMore,#extended{grid-column:1/-1;min-width:0}
+#extended article,#cards article{scroll-margin-top:130px;overflow-wrap:anywhere}
+#extended article{padding:24px;margin:15px 0;border-left:4px solid #29948b}
+#goMore{width:100%;padding:18px;border-radius:16px;background:linear-gradient(105deg,#064c50,#166d63);color:white;font-size:17px}
+#appearance{grid-column:1/-1;padding:8px;min-width:0}
+#appearance>div{max-height:46vh;overflow:auto}
+#appearance>div>div>div{display:flex;justify-content:space-between;border-radius:10px}
+#appearance button{font-size:13px;padding:8px;min-height:36px}
+#appearance .selected,#cycle{background:#30897922}
+#appearance [aria-pressed=true]{background:#08665b;color:white}
+#cycle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:5px}
+#cycle:after{content:"";width:34px;height:20px;border-radius:20px;background:radial-gradient(circle at 10px center,white 6px,transparent 7px),#63737b}
+#cycle[aria-checked=true]:after{background:radial-gradient(circle at 24px center,white 6px,transparent 7px),#087c69}
+#styleTip,#installHint{position:fixed;z-index:1000;bottom:4vh;left:50%;transform:translateX(-50%);width:min(90%,510px);padding:16px 22px;background:#10343d;color:white;box-shadow:0 8px 28px #0003;border-radius:15px}
+#installHint button{color:white;background:#1b5b59;margin:6px}
