@@ -1,7 +1,14 @@
-const version = "cctc-v16";
+const version = "cctc-v16-offline";
 const files = [
   "./",
-  "index.html", "field.js","field.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
+  "index.html",
+  "field.js",
+  "field.json",
+  "library.js",
+  "catalogue.json",
+  "portals.json",
+  "shelf.json",
+  "updates16.json",
   "journey.css",
   "creator.jpeg",
   "launch.js",
@@ -83,6 +90,16 @@ files.push(
 self.addEventListener("fetch", (event) => {
   const r = event.request;
   const url = new URL(r.url);
+  // Fragments carry client routes, never a different document.
+  url.hash = "";
+  const home = new URL(self.registration.scope);
+  if (
+    r.mode === "navigate" &&
+    url.origin === home.origin &&
+    [home.pathname, home.pathname + "index.html"].includes(url.pathname)
+  ) {
+    url.search = "";
+  }
   if (url.searchParams.get("intro") === "1") url.searchParams.delete("intro");
   if (url.searchParams.has("dest") || url.searchParams.get("view") === "day") {
     url.searchParams.delete("dest");
@@ -92,7 +109,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(version);
-      const cached = await cache.match(url.href);
+      const cached = await cache.match(url.href, { ignoreVary: true });
       // Heavy local assets are versioned with the worker. Keep feeds network-first.
       if (
         cached &&
@@ -101,16 +118,17 @@ self.addEventListener("fetch", (event) => {
         )
       )
         return cached;
-      let saving;
+
       const network = fetch(r)
-        .then((res) => {
+        .then(async (res) => {
           if (res.ok) {
-            saving = cache.put(url.href, res.clone()).catch(() => {});
+            if (r.mode !== "navigate" || !new URL(r.url).search)
+              await cache.put(url.href, res.clone()).catch(() => {});
           }
           return res.status >= 500 && cached ? cached : res;
         })
         .catch(() => cached || Response.error());
-      event.waitUntil(network.then(() => saving));
+
       if (!cached) return network;
       return Promise.race([
         network,
@@ -122,7 +140,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (e) =>
   e.waitUntil(
     self.registration.showNotification("CCTC", {
-      data: {desk: e.data?.json()?.desk === true},
+      data: { desk: e.data?.json()?.desk === true },
       body: e.data?.json()?.body || "Study update",
       icon: "cctc-192.png",
     }),
@@ -130,5 +148,9 @@ self.addEventListener("push", (e) =>
 );
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(clients.openWindow(self.registration.scope+(e.notification.data?.desk?"#field":"")));
+  e.waitUntil(
+    clients.openWindow(
+      self.registration.scope + (e.notification.data?.desk ? "#field" : ""),
+    ),
+  );
 });
