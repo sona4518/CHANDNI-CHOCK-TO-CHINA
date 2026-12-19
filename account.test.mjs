@@ -28,6 +28,12 @@ try {
     console.log("Restored account fixture", linked,"passed");
     await p.close();
   }
+  const page=await browser.newPage({serviceWorkers:'block'});
+  await page.goto(root+"?error=server_error&error_description=testPrivateValue#error=server_error");
+  await page.locator("#auth[open] #error").filter({hasText:"Sign-in could not finish"}).waitFor({timeout:8000});
+  assert(!page.url().includes("error") && !(await page.locator('body').innerText()).includes("testPrivateValue"));
+  await page.waitForSelector('a[href$="CCTC-Setup-x64.exe"]',{state:"attached",timeout:6000});
+  console.log("OAuth error and Setup link passed");
 }finally{
   await browser?.close();
   server?.kill();

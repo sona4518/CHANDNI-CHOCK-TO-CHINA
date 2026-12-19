@@ -29,13 +29,14 @@ jobs:
           PASS: ${{ secrets.CCTC_KEYPASS }}
         run: bash native/android.sh
       - if: matrix.target == 'win32'
-        run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine
+        run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine nsis
       - if: matrix.target != 'android'
         run: bash native/desktop.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: cctc-${{ matrix.target }}
           path: |
+            dist/*.exe
             dist/*.apk
             dist/*.zip
           if-no-files-found: error

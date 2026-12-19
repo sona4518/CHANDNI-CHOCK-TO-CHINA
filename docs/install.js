@@ -11,7 +11,7 @@
   const platforms = [
     [
       "Windows",
-      "In Edge, select the app icon in the address bar and choose Install. In Chrome, open the menu, choose Cast, save and share, then Install page as app. Find CCTC in Start.",
+      "For the desktop app, download Windows Setup below. Close CCTC, open the installer and follow the wizard. Find Chandni Chowk to China in Start. Remove it from Settings → Apps → Installed apps. This build is unsigned. Browser installation is also available.",
     ],
     [
       "Android",
@@ -129,7 +129,12 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  foot.append(el("small", "CCTC · v1.7.0"), link("GitHub releases", latest));
+  if (/Windows/.test(ua)) {
+    const setup = link("Download Windows Setup · x64",latest + "/download/CCTC-Setup-x64.exe");
+    setup.style.cssText="display:inline-block;background:#075958;color:white;border-radius:12px;font-weight:650;padding:13px 18px;margin:10px 0";
+    foot.append(setup,el("p","Desktop installer · Unsigned build. Google sign-in and web push use your browser."));
+  }
+  foot.append(el("small", "CCTC · v1.7.1"), link("GitHub releases", latest));
   const guide = link(
     "Illustrated field guide · PDF, 88 pages",
     "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/v1.7.0/manual/CCTC-Guide.pdf",

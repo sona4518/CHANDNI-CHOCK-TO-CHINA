@@ -1,4 +1,4 @@
-# CCTC 1.7.0
+Windows x64 desktop installation\nDownload CCTC-Setup-x64.exe from the release. Close CCTC, verify the SHA256SUMS entry and run Setup. The per-user installer creates Start menu and desktop entries. Remove it through Windows Settings > Apps > Installed apps. Unsigned build. The ZIP is a portable alternative. Google login and push use the browser.\n\n# CCTC 1.7.1
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 

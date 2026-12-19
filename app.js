@@ -398,6 +398,15 @@ async function save(id, stage, control) {
   }
   render();
 }
+// Read only known outcome flags. Never show or log returned OAuth codes.
+const signInReturn = new URL(location.href);
+const authParams = new URLSearchParams(signInReturn.hash.slice(1));
+const failedProvider = signInReturn.searchParams.has("error") || authParams.has("error");
+if (failedProvider) {
+  for (const name of ["error","error_code","error_description","code","state"]) signInReturn.searchParams.delete(name);
+  signInReturn.hash="";
+  history.replaceState(history.state,"",signInReturn.pathname + signInReturn.search);
+}
 function showAuth() {
   $("google").hidden = !!account.name || !window.googleAvailable;
   $("forgot").hidden = !!account.name || signup || !window.radarStore;
@@ -430,6 +439,10 @@ $("switch").onclick = () => {
   showAuth();
 };
 $("login").onclick = showAuth;
+if (failedProvider) {
+  showAuth();
+  $("error").textContent = "Sign-in could not finish. No new session was created. For Google sign-in, ask the administrator to check the Google credentials. You can still use your email and password.";
+}
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const b = e.submitter || $("form").querySelector("button");
