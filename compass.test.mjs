@@ -163,6 +163,7 @@ try {
       await open("draft");
       assert.equal(await p.inputValue("#draftText"), "");
       await click("#cpClose");
+      // Keep this navigation adjacent to close. It exposes WebKit’s queued close event.
       await p.goto(base + "?dest=" + dest + "#tools/costs", {
         waitUntil: "domcontentloaded",
       });

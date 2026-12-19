@@ -169,6 +169,7 @@
   const todayKey = () => new Intl.DateTimeFormat("sv-SE").format(new Date());
   let country,
     owner,
+    openingHash,
     run = 0,
     active,
     abort;
@@ -200,6 +201,7 @@
     const seq = ++run;
     owner = trip.who();
     country = place;
+    openingHash = location.hash;
     active = page;
     dialog.dataset.view = page;
     const [, title, lead] = pages[idx];
@@ -271,7 +273,8 @@
     if (dialog.open) return;
     cancel();
     panel.replaceChildren();
-    if (location.hash.startsWith("#tools/"))
+    // WebKit may deliver close after a new fragment navigation but before hashchange.
+    if (openingHash === location.hash && openingHash.startsWith("#tools/"))
       history.replaceState(
         null,
         "",
