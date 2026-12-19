@@ -30,9 +30,10 @@ jobs:
       - run: node shelf.mjs
       - run: node portals.mjs
       - run: node evidence.mjs
+      - run: node offices.mjs
       - name: Summarize findings
         run: |
-          node -e "let p=require('./portals.json'),u=require('./updates16.json');let n=p.filter(x=>x.last===u.day).length;console.log(n,'readable today',p.length,'institutions'); if(n<p.length)console.log('::warning::Incomplete portal scan. See Universities for status.');if(!n)process.exitCode=1"
+          node -e "let p=require('./portals.json'),u=require('./updates16.json');let n=p.filter(x=>x.date===u.day&&['Matched','No match','Partial'].includes(x.state)).length;console.log(n,'readable today',p.length,'institutions'); if(n<p.length)console.log('::warning::Incomplete portal scan. See Universities for status.');if(!n)process.exitCode=1"
       - name: Publish public findings
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,4 +47,5 @@ jobs:
           gh auth setup-git
           git pull --rebase origin main
           git push
+
 
