@@ -129,7 +129,7 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  foot.append(el("small", "CCTC · v1.6.0"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.6.1"), link("GitHub releases", latest));
   const guide = link(
     "Illustrated field guide · PDF, 80 pages",
     "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/manual/CCTC-Guide.pdf",

@@ -1,4 +1,6 @@
-# CCTC 1.6.0
+# CCTC 1.6.1
+
+Offline browser links now resolve to the installed app after the first completed online load. The campus directory includes direct admissions links with independent check dates. Open the desk and use Workspace to refresh bundled data.
 
 [Watch the new opening](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Illustrated field guide and handover](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf)
 

@@ -1,4 +1,4 @@
-# CCTC 1.6.0
+# CCTC 1.6.1
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 
