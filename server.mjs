@@ -41,7 +41,7 @@ createServer(async (req, res) => {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
         ![
-          "index.html", "field.js","field.json",
+          "index.html", "field.js","field.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
           "creator.jpeg",
           "launch.js",
           "research.js",

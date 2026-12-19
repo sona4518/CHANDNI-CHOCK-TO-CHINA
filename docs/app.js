@@ -214,7 +214,7 @@ function patchCards(parent, nodes) {
     old.remove();
   }
 }
-function render() {
+function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   window.dispatchEvent(new Event("radar-render"));
   renderAlerts();
   $("admin").hidden = !account.editor;
@@ -459,7 +459,7 @@ $("form").onsubmit = async (e) => {
 $("logout").onclick = async () => {
   try {
     await window.stopDelivery?.();
-    account = await request("logout");
+    account = await request("logout"); window.dispatchEvent(new Event("cctc-user-changed"));
     $("auth").close();
     navigate("Explore");
   } catch (e) {
@@ -505,7 +505,7 @@ setInterval(loadPosts, 120000);
 navigate(tab);
 request("me")
   .then((a) => {
-    account = a;
+    account = a; window.dispatchEvent(new Event("cctc-user-changed"));
     // A direct #login visit may open the form before session restoration.
     if (a.name && $("auth").open) {
       $("form").reset();

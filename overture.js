@@ -216,139 +216,210 @@
     } catch {}
     return lastScene;
   }
-  // A draped gauze mesh, fine curved strands rooted at the temples and chin,
-  // and a separate depth field of petals or embers. Faces are always stationary.
+  // One continuous textured surface. Fixed roots, inertial wind response and
+  // neighbouring springs transport a gust down the hair and folds.
   function wind(film, scene) {
     const canvas = film.querySelector("canvas"),
-      g = canvas.getContext("2d");
-    if (!g) return;
-    const silk = scene === "silk",
-      start = performance.now();
-    const { sin, cos, pow } = Math;
-    const frac = (n) => n - Math.floor(n),
-      seed = (n) => frac(sin(n * 33.144 + 1) * 3221.73);
-    const width = 1672,
-      height = 941;
-    let last = 0;
-    function frame(ms) {
-      if (!film.isConnected) return;
-      requestAnimationFrame(frame);
-      if (document.hidden || ms - last < 31) return;
-      last = ms;
-      let t = (ms - start) * 0.001,
-        w = canvas.clientWidth,
-        h = canvas.clientHeight;
-      if (!w || !h) return;
-      let d = Math.min(devicePixelRatio || 1, 7680 / w, 4320 / h);
-      if (
-        canvas.width !== Math.round(w * d) ||
-        canvas.height !== Math.round(h * d)
-      ) {
-        canvas.width = Math.round(w * d);
-        canvas.height = Math.round(h * d);
-      }
-      const scale = Math.max(w / width, h / height);
-      g.setTransform(d, 0, 0, d, 0, 0);
-      g.clearRect(0, 0, w, h);
-      g.translate(w / 2, 0);
-      g.scale(scale, scale);
-      g.translate(-width / 2, 0);
-      // Edge-anchored sheer silk folds transported away from both sleeves.
-      if (silk)
-        for (let side of [-1, 1])
-          for (let k = 0; k < 4; k++) {
-            const path = new Path2D();
-            for (let step = 0; step <= 100; step++) {
-              let u = step <= 50 ? step / 50 : (100 - step) / 50;
-              let phase = 9 * u - 1.11 * t + side + 0.28 * k;
-              let x = 836 + side * (270 + u * 690 + k * 11);
-              let depth = 22 * sin(phase * 0.6);
-              let y =
-                610 +
-                39 * k -
-                150 * u +
-                u * (115 * sin(phase * 0.58) + 42 * cos(phase * 1.2)) +
-                depth;
-              if (step > 50) y += 12 + u * (22 + 20 * sin(phase * 1.5));
-              path.lineTo(x, y);
-            }
-            g.fillStyle = k % 2 ? "rgba(248,84,42,.28)" : "rgba(148,8,9,.29)";
-            g.fill(path);
-            g.strokeStyle = "rgba(255,187,106,.43)";
-            g.lineWidth = 1.3;
-            g.stroke(path);
-          }
-      for (let i = 0; i < (silk ? 72 : 168); i++) {
-        let k = seed(i),
-          q = seed(i + 205),
-          strand = new Path2D();
-        let hair = silk || i < 40,
-          side = i % 2 === 0 ? 1 : -1;
-        for (let s = 0; s <= 26; s++) {
-          let u = s / 26,
-            phase = t * 1.21 - 6 * u + k * 1.2;
-          let x, y;
-          if (hair) {
-            x = (silk ? 706 : 648) - u * (360 + q * 320);
-            y =
-              (silk ? 295 : 328) +
-              k * 98 +
-              u * (59 + k * 203) +
-              u * (62 * sin(phase) + 31 * cos(phase * 1.2 + k * 1.2));
-          } else if (i < 76) {
-            x = 834 + side * (57 + u * (155 + q * 122));
-            y =
-              465 +
-              k * 29 +
-              59 * sin(3 * u) -
-              u * 32 +
-              u * (25 * sin(phase) + 19 * q);
-          } else {
-            x =
-              843 +
-              (k - 0.5) * (221 + u * 261) -
-              u * u * (114 + 52 * sin(phase) + 36 * cos(phase * 0.75 + q));
-            y = 556 + q * 46 + u * (296 + 149 * q);
-          }
-          strand.lineTo(x, y);
-        }
-        g.lineWidth = 0.55 + 1.4 * q;
-        g.strokeStyle =
-          i % 9 === 0
-            ? "rgba(255,185,106,.41)"
-            : silk
-              ? "rgba(44,16,9,.32)"
-              : "rgba(16,10,9,.58)";
-        g.stroke(strand);
-      }
-      g.setTransform(d, 0, 0, d, 0, 0);
-      for (let i = 1; i < (silk ? 24 : 64); i++) {
-        let z = seed(i),
-          x = w * frac(seed(i + 31) - t * (0.016 + z * 0.045)),
-          y =
-            h * frac(seed(i + 102) + (silk ? 1 : -1) * t * (0.015 + z * 0.042));
-        if (Math.abs(x / w - 0.5) < 0.14 && y / h < 0.53) continue;
-        g.save();
-        g.translate(x, y);
-        g.rotate(t * z + i);
-        g.scale(0.35 + z, 0.35 + z);
-        g.fillStyle = silk ? "rgba(165,36,18,.47)" : "rgba(255,189,91,.79)";
-        g.beginPath();
-        g.ellipse(
-          0,
-          0,
-          silk ? 5 : 2.5,
-          0.4 + (silk ? 2 : 1) * Math.abs(cos(i + t)),
-          0,
-          0,
-          7,
-        );
-        g.fill();
-        g.restore();
-      }
+      silk = scene === "silk";
+    const gl = canvas.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      powerPreference: "low-power",
+    });
+    if (!gl) {
+      canvas.hidden = true;
+      return;
     }
-    requestAnimationFrame(frame);
+    const pic = new Image();
+    canvas.style.visibility = "hidden";
+    pic.onload = () => {
+      if (!film.isConnected) return;
+      const program = gl.createProgram();
+      function compile(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+          throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      compile(
+        gl.VERTEX_SHADER,
+        "attribute vec2 uv;attribute vec3 pos;uniform vec2 scale;varying vec2 tex;varying float light;void main(){tex=uv;float w=1.0-pos.z/2200.0;vec2 screen=(pos.xy-vec2(836.,470.5))/vec2(836.,470.5);gl_Position=vec4(screen.x*scale.x,-screen.y*scale.y+(1.0-scale.y)*w,0.,w);light=1.+pos.z*.003;}",
+      );
+      compile(
+        gl.FRAGMENT_SHADER,
+        "precision mediump float;uniform sampler2D art;varying vec2 tex;varying float light;void main(){gl_FragColor=vec4(texture2D(art,tex).rgb*light,1.);}",
+      );
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      const mesh = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, mesh);
+      for (const loc of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, loc, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic);
+      const cols = 192,
+        rows = 112,
+        stride = cols + 1,
+        count = stride * (rows + 1);
+      const uv = new Float32Array(2 * count),
+        pos = new Float32Array(3 * count),
+        ids = [],
+        nodes = [];
+      const clamp = (t) => Math.max(0, Math.min(1, t)),
+        smooth = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+      for (let j = 0, n = 0; j <= rows; j++)
+        for (let i = 0; i <= cols; i++, n++) {
+          const x = (1672 * i) / cols,
+            y = (941 * j) / rows,
+            X = Math.abs(x - 836);
+          uv[n * 2] = i / cols;
+          uv[n * 2 + 1] = j / rows;
+          pos[n * 3] = x;
+          pos[n * 3 + 1] = y;
+          if (i < cols && j < rows)
+            ids.push(n, n + 1, n + stride, n + 1, n + stride + 1, n + stride);
+          const edge = smooth(Math.min(x, 1672 - x, y, 941 - y) / 85);
+          if (!edge) continue;
+          const bell = (v, w) => Math.exp(-(v * v) / (w * w));
+          let a = 0,
+            b = 0,
+            c = 0,
+            delay = 0;
+          if (silk) {
+            const distance = smooth((714 - x) / 540);
+            const locks =
+              distance *
+              bell(y - (350 + distance * 88), 156) *
+              smooth((698 - x) / 67) *
+              smooth((y - 179) / 96);
+            const wing = smooth((X - 270) / 390) * bell(y - 570, 206);
+            const sleeve = smooth((X - 108) / 300) * smooth((y - 490) / 300);
+            const veil = smooth((y - 315) / 115) * wing;
+            a = 9 * locks + 11 * sleeve + 5 * veil;
+            b = 28 * locks + 24 * veil + 9 * sleeve;
+            c = 8 * locks + 20 * veil + 14 * sleeve;
+            delay = X / 177 + y / 305;
+          } else {
+            const beard =
+              smooth((y - 446) / 350) *
+              bell(X, Math.max(46, 105 - (y - 480) * 0.14)) *
+              smooth((896 - y) / 85);
+            const tip =
+              bell(X - (64 + 0.32 * (y - 380)), 17) *
+              smooth((y - 374) / 90) *
+              smooth((528 - y) / 68);
+            const temples = bell(X - 212, 50) * bell(y - 337, 113);
+            a = 18 * beard + 3 * tip + 4 * temples;
+            b = 2 * beard + 2 * tip + 4 * temples;
+            c = 6 * beard + 2 * tip;
+            delay = (y - 380) / 168 + X / 160;
+          }
+          if ((a + b) * edge < 0.06) continue;
+          nodes.push({
+            n,
+            x,
+            y,
+            a: a * edge,
+            b: b * edge,
+            c: c * edge,
+            delay,
+            v: 0,
+            u: 0,
+          });
+        }
+      const buffer = (name, width, arr, usage) => {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, usage);
+        const attr = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(attr);
+        gl.vertexAttribPointer(attr, width, gl.FLOAT, false, 0, 0);
+        return buf;
+      };
+      const fixed = buffer("uv", 2, uv, gl.STATIC_DRAW),
+        dynamic = buffer("pos", 3, pos, gl.DYNAMIC_DRAW);
+      const idx = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
+      gl.bufferData(
+        gl.ELEMENT_ARRAY_BUFFER,
+        new Uint16Array(ids),
+        gl.STATIC_DRAW,
+      );
+      const scale = gl.getUniformLocation(program, "scale"),
+        travel = new Float32Array(count);
+      let start = performance.now(),
+        last = 0;
+      canvas.addEventListener("webglcontextlost", () => {
+        canvas.style.visibility = "hidden";
+      });
+      function frame(now) {
+        if (!film.isConnected || gl.isContextLost()) {
+          gl.deleteTexture(mesh);
+          for (let b of [fixed, dynamic, idx]) gl.deleteBuffer(b);
+          gl.deleteProgram(program);
+          return;
+        }
+        requestAnimationFrame(frame);
+        if (
+          document.hidden ||
+          now - last < 30 ||
+          !canvas.clientWidth ||
+          !canvas.clientHeight
+        )
+          return;
+        const dt = last ? Math.min(0.04, (now - last) / 1000) : 0.016,
+          t = (now - start) / 1000;
+        last = now;
+        const density = Math.min(
+          devicePixelRatio || 1,
+          2560 / canvas.clientWidth,
+          1600 / canvas.clientHeight,
+        );
+        let w = Math.round(canvas.clientWidth * density),
+          h = Math.round(canvas.clientHeight * density);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        let ratio = Math.max(w / 1672, h / 941);
+        gl.uniform2f(scale, (ratio * 1672) / w, (ratio * 941) / h);
+        for (let p of nodes) {
+          let n = p.n,
+            pressure =
+              0.75 * Math.sin(t * 1.38 - p.delay) +
+              0.27 * Math.cos(t * 0.8 - 0.53 * p.delay) +
+              0.13 * Math.sin(2.2 * t - p.delay * 1.6);
+          let restoring =
+            travel[n - 1] +
+            travel[n + 1] +
+            travel[n - stride] +
+            travel[n + stride] -
+            4 * p.u;
+          p.v += dt * (21 * (pressure - p.u) - 7 * p.v + 12 * restoring);
+        }
+        for (let p of nodes) {
+          p.u += dt * p.v;
+          travel[p.n] = p.u;
+          let k = p.n * 3;
+          pos[k] = p.x + p.a * p.u;
+          pos[k + 1] = p.y + p.b * (0.75 * p.u + 0.16 * p.v);
+          pos[k + 2] = p.c * p.u;
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+        gl.drawElements(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0);
+        canvas.style.visibility = "visible";
+      }
+      canvas.dataset.surface = scene;
+      requestAnimationFrame(frame);
+    };
+    pic.src = scene + ".png";
   }
+
   window.cctcOpening = function (japan) {
     if (document.querySelector(".film")) return;
     const short = matchMedia("(prefers-reduced-motion: reduce)").matches;

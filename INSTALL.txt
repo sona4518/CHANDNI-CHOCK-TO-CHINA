@@ -1,10 +1,10 @@
-# CCTC 1.5.0
+# CCTC 1.6.0
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 
 [Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
-Find all eleven student tools below the three wide scenes on Explore. Use the 72-page illustrated guide for a walkthrough.
+Find all eleven student tools below the three wide scenes on Explore. Use the 80-page illustrated guide for a walkthrough.
 
 Search English and original Chinese records, build reading lists, export citation drafts and explore 18 overlapping domains. The journal directory reports coverage gaps. The updated welcome note introduces the creator.
 

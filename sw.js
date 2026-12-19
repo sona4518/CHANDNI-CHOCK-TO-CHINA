@@ -1,7 +1,7 @@
-const version = "cctc-v15";
+const version = "cctc-v16";
 const files = [
   "./",
-  "index.html", "field.js","field.json",
+  "index.html", "field.js","field.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
   "journey.css",
   "creator.jpeg",
   "launch.js",
@@ -122,6 +122,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (e) =>
   e.waitUntil(
     self.registration.showNotification("CCTC", {
+      data: {desk: e.data?.json()?.desk === true},
       body: e.data?.json()?.body || "Study update",
       icon: "cctc-192.png",
     }),
@@ -129,5 +130,5 @@ self.addEventListener("push", (e) =>
 );
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(clients.openWindow(self.registration.scope));
+  e.waitUntil(clients.openWindow(self.registration.scope+(e.notification.data?.desk?"#field":"")));
 });

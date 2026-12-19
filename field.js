@@ -22,7 +22,7 @@
   visibility();
   document.head.insertAdjacentHTML(
     "beforeend",
-    "<style>#fdLaunch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px 26px;width:100%;border:0;border-radius:18px;background:linear-gradient(90deg,#102a39ed,#232445ac),url(fuji.png) center 58%/cover;color:white;margin:12px 0}#fdLaunch[hidden],#researchLaunch[hidden]+#fdLaunch{display:none}#fdLaunch strong,#fdHeading{font:normal 1.8rem Georgia,serif}#fieldDesk{width:min(1030px,96vw);max-width:96vw;height:90dvh;max-height:92vh;box-sizing:border-box;padding:0;background:#fbfaf5;color:#123c40;overflow:auto;border:0;border-radius:20px}#fieldDesk::backdrop{background:#051a26bb}#fieldDesk header{position:relative;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#082934,#0829345e),url(jade.png) center 55%/cover;color:white;padding:22px}#fieldDesk section{display:block;padding:16px 22px}#fieldDesk :is(input,textarea,button,select){background:white;color:#114647;border:1px solid #bdcfcb;padding:10px;border-radius:10px;max-width:100%;margin:3px;font:inherit;min-height:40px}#fieldDesk button[aria-pressed=true],#fieldDesk button:hover{background:#075958;color:white}#fieldDesk article{padding:18px 0;border-bottom:1px solid #c7d6d0;overflow-wrap:anywhere}#fieldDesk article a{color:#005ba3;text-decoration:underline}#fieldDesk :is(p,small){color:#405c61}#fieldDesk p{margin:7px 0}#fieldDesk textarea{width:95%}#fieldDesk h2{color:white;margin:0}#fdRows{line-height:1.5}</style>",
+    "<style>#fieldDesk summary{cursor:pointer;font-weight:600;padding:6px 0}#fieldDesk summary:focus-visible{outline:2px solid currentColor}#fieldDesk #fdTabs{margin-top:12px}#fieldDesk #fdRows details{margin:6px 0}#fieldDesk #fdRows details[open]{padding:12px 16px;background:#edf5ef;border-radius:14px}#fieldDesk #localFile{padding:12px 16px;margin-bottom:12px;border:1px solid #d2dfd9;background:#edf5ef;border-radius:12px;color:#13423d}#localFile summary{cursor:pointer;font-weight:600}#fieldDesk #fdTabs{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0 12px;border-bottom:1px solid #d4dedc}#fieldDesk #fdTabs button{font-size:.94rem;margin:0}#fieldDesk article{border-left:3px solid #b7914b;padding-left:14px!important;margin:12px 0}#fieldDesk #fdRows article a{font-weight:600}#fdLaunch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px 26px;width:100%;border:0;border-radius:18px;background:linear-gradient(90deg,#102a39ed,#232445ac),url(fuji.png) center 58%/cover;color:white;margin:12px 0}#fdLaunch[hidden],#researchLaunch[hidden]+#fdLaunch{display:none}#fdLaunch strong,#fdHeading{font:normal 1.8rem Georgia,serif}#fieldDesk{width:min(1030px,96vw);max-width:96vw;height:90dvh;max-height:92vh;box-sizing:border-box;padding:0;background:#fbfaf5;color:#123c40;overflow:auto;border:0;border-radius:20px}#fieldDesk::backdrop{background:#051a26bb}#fieldDesk header{position:relative;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#082934,#0829345e),url(jade.png) center 55%/cover;color:white;padding:22px}#fieldDesk section{display:block;padding:16px 22px}#fieldDesk :is(input,textarea,button,select){background:white;color:#114647;border:1px solid #bdcfcb;padding:10px;border-radius:10px;max-width:100%;margin:3px;font:inherit;min-height:40px}#fieldDesk button[aria-pressed=true],#fieldDesk button:hover{background:#075958;color:white}#fieldDesk article{padding:18px 0;border-bottom:1px solid #c7d6d0;overflow-wrap:anywhere}#fieldDesk article a{color:#005ba3;text-decoration:underline}#fieldDesk :is(p,small){color:#405c61}#fieldDesk p{margin:7px 0}#fieldDesk textarea{width:95%}#fieldDesk h2{color:white;margin:0}#fdRows{line-height:1.5}</style>",
   );
   dialog.innerHTML =
     '<header><h2 id="fdHeading">Research desk</h2><button type="button" aria-label="Close research desk">Close ×</button></header><section><div id="fdTabs"></div><p id="fdHint"></p><input type="search" id="fdSearch" placeholder="Topic, author, institution…" aria-label="Find in this view"><button id="fdWatch">Follow search</button><div id="fdTerms"></div><select aria-label="Export format" id="fdFormat"><option>RIS</option><option>BibTeX</option><option>CSV</option><option>APA draft</option><option>MLA draft</option><option>Chicago draft</option><option>Harvard draft</option></select><button id="fdExport">Export results</button><p id="fdCount" role="status"></p><div id="fdRows"></div><button id="fdMore">Show more</button></section>';
@@ -47,9 +47,34 @@
     matrix = {};
   const q = $("#fdSearch"),
     rows = $("#fdRows"),
-    key = "cctc:field15";
+    storageKey = () =>
+      "cctc:desk16:" +
+      ((typeof account !== "undefined" && account.uid) || "guest");
+  let key = storageKey(),
+    generation = 0;
+  function forget() {
+    settings.open = false;
+    message.textContent = "";
+    generation++;
+    data = null;
+    shown = [];
+    terms = [];
+    matrix = {};
+    mode = "Briefing";
+    q.value = "";
+    rows.replaceChildren();
+    $("#fdTerms").replaceChildren();
+    $("#fdTabs").replaceChildren();
+    dialog.close();
+  }
+  addEventListener("radar-out", forget);
+  addEventListener("cctc-user-changed", () => {
+    if (key !== storageKey()) forget();
+  });
+  LocalRefs.attach({ dialog, $, button, el, get: () => data, select });
   const save = () => {
     try {
+      if (key !== storageKey()) return;
       localStorage.setItem(key, JSON.stringify({ terms, matrix }));
     } catch {
       $("#fdCount").textContent = "Storage unavailable. Export before closing.";
@@ -61,7 +86,7 @@
       csv = (s) =>
         '"' +
         clean(s)
-          .replace(/^[=+@-]/, "'$&")
+          .replace(/^\s*[=+@-]/, "'$&")
           .replaceAll('"', '""') +
         '"';
     const lines = shown.map((x, i) => {
@@ -80,8 +105,10 @@
           url,
           x.doi,
           x.isbn?.join(" "),
-          x.info,
-          ...fields.map((k) => matrix[url]?.[k]),
+          [x.info, ...Object.values(x.evidence?.values || {})]
+            .filter(Boolean)
+            .join(" | "),
+          ...fields.map((k) => (mode === "Private" ? "" : matrix[url]?.[k])),
         ]
           .map(csv)
           .join(",");
@@ -179,7 +206,9 @@
         x.org,
         x.publisher,
         x.info,
+        ...Object.values(x.evidence?.values || {}),
         x.doi,
+        x.target,
         ...(x.isbn || []),
         ...(x.authors || []),
         ...(x.editors || []),
@@ -189,7 +218,7 @@
         .includes(t);
     shown = data[mode].filter(
       (x) =>
-        match(x, needle) &&
+        (!needle || match(x, needle)) &&
         (mode !== "Briefing" ||
           !terms.length ||
           terms.some((t) => match(x, t))),
@@ -201,6 +230,7 @@
       Math.min(limit, shown.length) +
       " shown. Check citation drafts against originals.";
     $("#fdTerms").replaceChildren();
+    $("#fdWatch").hidden = mode === "Private";
     for (const t of terms)
       button(
         t + " ×",
@@ -281,6 +311,14 @@
           card,
         );
       }
+      if (x.evidence) {
+        const block = el("details", "", card);
+        el("summary", "Review original clauses · " + x.evidence.day, block);
+        for (let [label, text] of Object.entries(x.evidence.values)) {
+          el("strong", label, block);
+          el("p", text, block);
+        }
+      }
       if (mode === "Topics") {
         const links = data.Library.filter((y) =>
           y.title.toLowerCase().includes(x.title.toLowerCase()),
@@ -308,7 +346,59 @@
           }
         }
       }
+      for (let a of x.links || [])
+        if (/^https:\/\//.test(a.url)) {
+          const l = el("a", a.label, card);
+          l.href = a.url;
+          l.target = "_blank";
+          l.rel = "noopener noreferrer";
+          l.style.display = "inline-block";
+          l.style.margin = "3px 14px 4px 0";
+        }
+      if (x.works)
+        button(
+          "Read papers",
+          () => {
+            q.value = x.title;
+            select("Library");
+          },
+          card,
+        );
       if (x.journal || x.isbn) {
+        if (x.authors?.length && mode === "Library") {
+          const net = el("details", "", card);
+          el("summary", "Explore connections", net);
+          net.ontoggle = () => {
+            if (!net.open || net.childElementCount > 1) return;
+            for (const author of x.authors.slice(0, 8)) {
+              const works = data.Library.filter((a) =>
+                a.authors?.includes(author),
+              );
+              const peers = new Set(
+                works.flatMap((w) => w.authors).filter((k) => k !== author),
+              );
+              button(
+                author + " · " + works.length + " works",
+                () => {
+                  q.value = author;
+                  select("Library");
+                },
+                net,
+              );
+              el(
+                "p",
+                "Shared bylines · " +
+                  ([...peers].slice(0, 5).join(" · ") || "None indexed"),
+                net,
+              );
+            }
+            el(
+              "small",
+              "Names may identify different people. Confirm on the original paper.",
+              net,
+            );
+          };
+        }
         button(
           matrix[x.url] ? "Remove from matrix" : "Save to matrix",
           () => {
@@ -330,7 +420,7 @@
           for (let field of fields) {
             let t = el("textarea", "", el("label", field, card));
             t.value = matrix[x.url][field] || "";
-            t.onchange = () => {
+            t.oninput = () => {
               matrix[x.url][field] = t.value;
               save();
             };
@@ -354,12 +444,24 @@
       );
   }
   const hints = {
+    Universities:
+      "University directory from ROR. Partial means at least one section failed. A readable page does not prove that applications are open.",
+    Outlets:
+      "Public metadata grouped by outlet. Chinese records are counted by article language. Check ISSN and peer review before submitting.",
+    Profiles:
+      "ORCID identifiers from OpenAlex bylines. Verify current role and supervision on the institutional page.",
+    Private:
+      "Choose Private import to read an authorized file. Clearing the desk removes imported records.",
+    Changes:
+      "Evidence of changed application wording or publication updates. Verify the source before relying on a new date.",
+    Circulars:
+      "Public PDF leads and extracted text. Check the original even when OCR finds a possible deadline.",
     Deadlines:
       "Possible dates from the source text. These are not verified deadlines. Check the route and time zone first.",
     Upcoming:
       "Forthcoming books by catalogue date. Follow a publisher, title or author for new discoveries.",
     Briefing:
-      "Last 7 days of discoveries. Follow a keyword to narrow the briefing. All follows and notes are local to this browser profile, shared across sign-ins.",
+      "Last 7 days of discoveries. Follow a keyword to narrow the briefing. All follows and notes are local to this browser profile, separate for each account.",
     Notices:
       "Candidate announcements only. Check application route and deadline on the official page. Dates shown are posting dates.",
     Cycles:
@@ -369,7 +471,7 @@
     Sources:
       "Last collection status. No match is different from an inaccessible source. Search HTTP, timeout or No match.",
     Matrix:
-      "Use CSV to export notes. Stored in this browser profile across sign-ins. Leave confidential data out.",
+      "Use CSV to export notes. Stored in this browser profile under the active account. Leave confidential data out.",
     Authors:
       "Names derived from article bylines. Namesakes can overlap. Confirm identity and supervision at the institution.",
     Topics:
@@ -400,14 +502,305 @@
     draw();
   };
   $("#fdExport").onclick = download;
-  async function open() {
+  const settings = el("details", "", $("section"));
+  $("#fdTabs").before(settings);
+  el("summary", "Workspace · back up, restore or refresh", settings);
+  el(
+    "p",
+    "Signed-in users can save a snapshot in their private Notebook. Includes follows and reading notes only. Imported files stay in this tab.",
+    settings,
+  );
+  const message = el("p", "", settings);
+  message.role = "status";
+  const prefix = "CCTC desk · ";
+  function restore(raw) {
+    const o = JSON.parse(raw);
+    if (
+      o.version !== 1 ||
+      !Array.isArray(o.terms) ||
+      !o.matrix ||
+      typeof o.matrix !== "object" ||
+      !o.terms.every((t) => typeof t === "string")
+    )
+      throw Error();
+    const valid = Object.entries(o.matrix).filter(
+      ([k, v]) =>
+        k.startsWith("https://") &&
+        v &&
+        typeof v === "object" &&
+        Object.entries(v).every(
+          ([k, t]) => fields.includes(k) && typeof t === "string",
+        ),
+    );
+    if (
+      !confirm(
+        "Add " +
+          valid.length +
+          " records and " +
+          o.terms.length +
+          " follows? Existing local notes take priority.",
+      )
+    )
+      return;
+    matrix = { ...Object.fromEntries(valid), ...matrix };
+    terms = [...new Set([...terms, ...o.terms])];
+    data.Matrix = data.Library.filter((x) => matrix[x.url]);
+    q.value = "";
+    message.textContent =
+      "Merged on this device. Only indexed records appear in Matrix.";
+    save();
+    select("Matrix");
+  }
+  function action(label, act) {
+    const b = button(
+      label,
+      async () => {
+        if (!data || key !== storageKey()) return;
+        b.disabled = true;
+        message.textContent = "";
+        try {
+          await act(key);
+        } catch {
+          message.textContent =
+            "Could not complete that action. Check your account, connection and file.";
+        } finally {
+          b.disabled = false;
+        }
+      },
+      settings,
+    );
+  }
+  action("Save to Notebook", async (scope) => {
+    if (!window.radarStore || !account.uid) {
+      message.textContent = "Sign in to use your private Notebook.";
+      return;
+    }
+    const body = JSON.stringify({ version: 1, terms, matrix });
+    if (body.length > 12000) {
+      message.textContent =
+        "This snapshot exceeds the 12,000 character Notebook limit. Export your matrix as CSV.";
+      return;
+    }
+    await window.radarStore.writeNote({
+      id: crypto.randomUUID(),
+      title: prefix + new Date().toISOString(),
+      owner: account.uid,
+      body,
+    });
+    if (scope === storageKey())
+      message.textContent =
+        "Saved. Open Notebook to review or remove the copy.";
+  });
+  action("Merge latest backup", async (scope) => {
+    if (!window.radarStore || !account.uid) {
+      message.textContent = "Sign in to restore a backup.";
+      return;
+    }
+    const n = (await window.radarStore.notes()).find((x) =>
+      x.title.startsWith(prefix),
+    );
+    if (scope !== storageKey() || !dialog.open) return;
+    if (n) restore(n.body);
+    else message.textContent = "No desk backups found.";
+  });
+  action("Import v1.5 notes", () => {
+    if (
+      !confirm(
+        "Only continue on your own browser profile. The earlier version shared notes between sign-ins.",
+      )
+    )
+      return;
+    const old = localStorage.getItem("cctc:field15");
+    if (old) restore(JSON.stringify({ ...JSON.parse(old), version: 1 }));
+    else message.textContent = "No earlier notes in this browser.";
+  });
+  action("Refresh public index", async () => {
+    if (
+      data.Private.length &&
+      !confirm("Refresh clears imported private references. Continue?")
+    )
+      return;
+    $("#localFile input").value = "";
+    $("#localFile [role=status]").textContent = "";
+    data = null;
+    rows.replaceChildren();
+    $("#fdTabs").replaceChildren();
+    q.value = "";
+    mode = "Briefing";
+    await open(true);
+  });
+
+  action("Daily calendar check", () => {
+    const when = new Date();
+    when.setDate(when.getDate() + 1);
+    const start = [
+      when.getFullYear(),
+      String(when.getMonth() + 1).padStart(2, "0"),
+      String(when.getDate()).padStart(2, "0"),
+    ].join("");
+    const url = "https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field";
+    const body = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//CCTC//Reading//EN",
+      "BEGIN:VEVENT",
+      "UID:reading-desk-v1@cctc",
+      "DTSTAMP:" +
+        new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) +
+        "Z",
+      "DTSTART:" + start + "T090000",
+      "DURATION:PT15M",
+      "RRULE:FREQ=DAILY",
+      "SUMMARY:CCTC daily research review",
+      "URL:" + url,
+      "DESCRIPTION:Check your latest matches\\n" + url.slice(0, 22),
+      " " + url.slice(22),
+      "BEGIN:VALARM",
+      "TRIGGER:PT0M",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Review CCTC",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
+    a.download = "CCTC-daily.ics";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    message.textContent =
+      "Import once into your calendar. Starts tomorrow at 09:00 local time. Change or remove the reminder in Calendar.";
+  });
+  const opt = el("details", "", settings);
+  el("summary", "Daily research briefing", opt);
+  el(
+    "p",
+    "Receive a daily match count for followed terms. Saving sends the terms and your choices to your CCTC account. Email goes to your verified address. Push uses devices with news enabled. No private imports or reading notes are included.",
+    opt,
+  );
+  const choices = ["Email", "Push"].map((label) => {
+    const l = el("label", label + " ", opt);
+    const t = el("input", "", l);
+    t.type = "checkbox";
+    return t;
+  });
+  function clearPreferences() {
+    for (let t of choices) t.checked = false;
+    opt.open = false;
+  }
+  dialog.addEventListener("close", clearPreferences);
+  async function preference(write) {
+    if (!window.cctcDB || !account.uid) {
+      message.textContent = "Please sign in first.";
+      return;
+    }
+    const scope = storageKey(),
+      owner = account.uid;
+    const { data: ready, error } = await window.cctcDB
+      .from("desk_status")
+      .select("last_run,email_ready,push_ready")
+      .eq("id", 1)
+      .maybeSingle();
+    if (scope !== storageKey() || !dialog.open) return;
+    const enabled = choices.some((t) => t.checked);
+    if (
+      (!write || enabled) &&
+      (error ||
+        !ready ||
+        !(Date.parse(ready.last_run) > Date.now() - 36 * 3600000))
+    ) {
+      message.textContent =
+        "Delivery service unavailable. Use Daily calendar check for now.";
+      return;
+    }
+    if (write && enabled && !terms.length) {
+      message.textContent = "Follow at least one search before subscribing.";
+      return;
+    }
+    if (
+      write &&
+      enabled &&
+      ((choices[0].checked && !ready.email_ready) ||
+        (choices[1].checked && !ready.push_ready))
+    ) {
+      message.textContent = "That channel is unavailable.";
+      return;
+    }
+    const t = window.cctcDB.from("desk_preferences");
+    const result = await (write
+      ? enabled
+        ? t.upsert({
+            owner,
+            terms: terms.slice(0, 25),
+            email: choices[0].checked,
+            push: choices[1].checked,
+          })
+        : t.delete().eq("owner", owner)
+      : t.select("email,push").eq("owner", owner).maybeSingle());
+    if (scope !== storageKey() || !dialog.open) return;
+    if (result.error) {
+      message.textContent =
+        "Delivery service unavailable. Check with the administrator.";
+      return;
+    }
+    if (!write) {
+      choices[0].checked = !!result.data?.email;
+      choices[1].checked = !!result.data?.push;
+    }
+    message.textContent = write
+      ? enabled
+        ? "Saved the first 25 follows. Save again after changing terms."
+        : "Daily delivery switched off."
+      : "Preferences loaded.";
+  }
+  for (const [label, v] of [
+    ["Read preferences", false],
+    ["Save briefing", true],
+  ])
+    button(
+      label,
+      () =>
+        preference(v).catch(
+          () => (message.textContent = "Service unavailable."),
+        ),
+      opt,
+    );
+
+  async function open(refresh = false) {
+    let fallback = 0;
+    if (key !== storageKey()) {
+      forget();
+      key = storageKey();
+    }
+    const epoch = ++generation;
     if (!dialog.open) dialog.showModal();
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";
     try {
-      let [d, r, f] = await Promise.all(
-        ["discovery", "research", "field"].map(async (n) => {
+      let [d, r, f, alex, portals, shelf, updates] = await Promise.all(
+        [
+          "discovery",
+          "research",
+          "field",
+          "catalogue",
+          "portals",
+          "shelf",
+          "updates16",
+        ].map(async (n) => {
           try {
+            if (refresh === true) {
+              try {
+                const res = await fetch(
+                  "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/" +
+                    n +
+                    ".json",
+                  { cache: "no-store", signal: AbortSignal.timeout(22000) },
+                );
+                if (res.ok) return await res.json();
+              } catch {}
+              fallback++;
+            }
             let res = await fetch(n + ".json");
             if (res.ok) return await res.json();
           } catch {}
@@ -430,6 +823,7 @@
         }),
       );
       try {
+        if (epoch !== generation || !dialog.open) return;
         ({ terms = [], matrix = {} } = JSON.parse(
           localStorage.getItem(key) || "{}",
         ));
@@ -440,7 +834,69 @@
         issues = [],
         groups = new Map(),
         names = new Map(r.journals.map((j) => [j.id, j.name]));
-      const books = unique([...f.books, ...d.books])
+      const people = new Map(),
+        outlets = new Map(),
+        corrections = new Set(
+          updates.corrections.map((x) => x.target.toLowerCase()),
+        );
+      const norm = (t) =>
+        (t || "")
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]/gu, "");
+      function distinct(records) {
+        const seen = new Set();
+        return records.filter((x) => {
+          const keys = [
+            x.url?.toLowerCase(),
+            x.doi?.toLowerCase(),
+            ...(x.isbn || []),
+            "title:" + norm(x.title) + String(x.date || "").slice(0, 4),
+          ].filter(Boolean);
+          if (keys.some((k) => seen.has(k))) return false;
+          keys.forEach((k) => seen.add(k));
+          return true;
+        });
+      }
+      const extra = distinct([...alex.records, ...shelf.records]);
+      for (let x of extra) {
+        for (let [title, url, org] of x.people || [])
+          if (/^https:\/\/orcid.org\/\d/.test(url)) {
+            const p = people.get(url) || { title, url, org, works: [] };
+            p.works.push(x.title);
+            if (!p.org) p.org = org;
+            people.set(url, p);
+          }
+        if (x.org && !x.book) {
+          let o = outlets.get(norm(x.org)) || {
+            title: x.org,
+            url: x.url,
+            count: 0,
+            latest: "",
+            zh: 0,
+            org: x.issn || "Check ISSN",
+          };
+          o.count++;
+          if (x.lang === "zh") o.zh++;
+          if (x.date > o.latest) {
+            o.latest = x.date;
+            o.url = x.url;
+          }
+          outlets.set(norm(x.org), o);
+        }
+      }
+      const books = distinct([
+        ...d.books,
+        ...f.books,
+        ...shelf.books,
+        ...alex.records
+          .filter((x) => x.book)
+          .map((x) => ({
+            ...x,
+            publisher: x.org || "Publisher to check",
+            isbn: [],
+          })),
+      ])
         .sort((a, b) => b.date.localeCompare(a.date))
         .map((b) => ({
           ...b,
@@ -458,7 +914,14 @@
             .filter(Boolean)
             .join(" · "),
         }));
-      let articles = r.articles.map((x) => {
+      const extraArticles = extra
+        .filter((x) => !x.book && x.date <= today)
+        .map((x) => ({
+          ...x,
+          journal: x.issn || x.org,
+          doi: x.url.startsWith("https://doi.org/") ? x.url.slice(16) : "",
+        }));
+      let articles = distinct([...r.articles, ...extraArticles]).map((x) => {
         for (let n of x.authors) authors.set(n, (authors.get(n) || 0) + 1);
         let k = x.journal + " " + x.volume;
         if (x.volume && /^\d{1,2}$/.test(x.issue)) {
@@ -467,9 +930,17 @@
         }
         return {
           ...x,
-          org: names.get(x.journal),
-          seen: x.added?.slice(0, 10),
-          info: x.doi,
+          org: names.get(x.journal) || x.org,
+          seen: x.seen || x.added?.slice(0, 10),
+          info: [
+            corrections.has(x.doi?.toLowerCase())
+              ? "Publisher update — check the notice"
+              : "",
+            x.lang,
+            x.doi,
+          ]
+            .filter(Boolean)
+            .join(" · "),
         };
       });
       for (let j of r.journals) {
@@ -492,9 +963,15 @@
             (gaps.length ? " · Check volume/issue " + gaps.join(", ") : ""),
         });
       }
-      const notices = unique([...d.notices, ...f.notes]).map((x) => ({
+      const notices = unique([
+        ...d.notices,
+        ...portals.flatMap((p) => p.notices || []),
+        ...f.notes,
+      ]).map((x) => ({
         ...x,
         date: x.posted,
+        evidence: updates.dossiers[x.url],
+        links: updates.dossiers[x.url]?.links,
         info: [
           x.type,
           x.candidate
@@ -509,6 +986,48 @@
           .join(" · "),
       }));
       const library = unique([...articles, ...books, ...d.toc, ...f.papers]);
+      const warning = new Map(updates.corrections.map((c) => [c.target, c]));
+      for (const x of library) {
+        const c = warning.get(
+          (x.doi || x.url?.replace("https://doi.org/", "") || "").toLowerCase(),
+        );
+        if (c) {
+          x.info = c.org + " · " + (x.info || "");
+          x.links = [{ label: "Read publisher notice", url: c.url }];
+        }
+      }
+      const university = portals.map((p) => ({
+        title: p.org + " · " + p.zh,
+        url: p.url,
+        org: p.state,
+        date: p.date,
+        info: [
+          p.last ? "Last readable " + p.last : "No successful check",
+          p.sectionFailure,
+          p.links.map((x) => x.label).join(" · "),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        links: [{ label: "ROR", url: p.ror }, ...p.links],
+      }));
+      const venues = [...outlets.values()]
+        .map((o) => ({
+          ...o,
+          date: o.latest,
+          info:
+            o.count +
+            " indexed · " +
+            o.zh +
+            " Chinese records · sample publication",
+        }))
+        .sort((a, b) => b.zh - a.zh || b.count - a.count);
+      const profiles = [...people.values()].map((p) => ({
+        ...p,
+        info:
+          p.works.length +
+          " matching works · " +
+          p.works.slice(0, 2).join(" / "),
+      }));
       data = {
         Briefing: [...notices, ...library]
           .filter(
@@ -529,6 +1048,12 @@
               " · based on a past notice",
           })),
         Library: library,
+        Universities: university,
+        Outlets: venues,
+        Profiles: profiles,
+        Changes: [...updates.corrections, ...updates.changes],
+        Circulars: updates.circulars,
+        Private: [],
         Books: books,
         Upcoming: books.filter((x) => x.date > today),
         Deadlines: notices
@@ -569,18 +1094,36 @@
             ).length + " title matches",
         })),
         Matrix: library.filter((x) => matrix[x.url]),
-        Sources: [...d.checks, ...f.checks].map((x) => ({
-          title: x.name || new URL(x.url).hostname,
-          url: x.url,
-          date: x.attempted || x.date,
-          org: x.group || x.kind,
-          info: [
-            x.issue || x.state || "Matched",
-            x.count ?? x.found,
-            "last " + (x.last || "unknown"),
-          ].join(" · "),
-        })),
+        Sources: [
+          ...university,
+          ...[
+            ...shelf.checks.map((x) => ({
+              title: x.term || x.query || "Catalogue search",
+              org: "Crossref",
+              info: x.failed || x.count + " results",
+              date: shelf.day,
+            })),
+            ...alex.checks.map((x) => ({
+              title: x.q,
+              org: "OpenAlex · page " + x.page,
+              info: x.failed || x.found + " results",
+              date: alex.day,
+            })),
+          ],
+          ...[...d.checks, ...f.checks].map((x) => ({
+            title: x.name || new URL(x.url).hostname,
+            url: x.url,
+            date: x.attempted || x.date,
+            org: x.group || x.kind,
+            info: [
+              x.issue || x.state || "Matched",
+              x.count ?? x.found,
+              "last " + (x.last || "unknown"),
+            ].join(" · "),
+          })),
+        ],
       };
+      $("#fdTabs").replaceChildren();
       for (let k of Object.keys(data))
         button(
           k,
@@ -591,12 +1134,16 @@
           $("#fdTabs"),
         );
       select(mode);
+      if (refresh === true)
+        message.textContent = fallback
+          ? fallback + " files used the bundled copy."
+          : "Public index refreshed.";
     } catch (e) {
       console.error(e);
       $("#fdCount").textContent =
         "Catalogue unavailable. Close and reopen with an internet connection.";
     }
   }
-  launch.onclick = open;
+  launch.onclick = () => open();
   if (location.hash === "#field") open();
 })();

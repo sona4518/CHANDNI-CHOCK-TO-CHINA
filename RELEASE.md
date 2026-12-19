@@ -1,14 +1,14 @@
-# CCTC 1.5.0
+# CCTC 1.6.0
 
 [Watch the new opening](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Illustrated field guide and handover](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf)
 
-[Research desk](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field) adds source health, issue gaps, book and author search, a local reading matrix and export. Deadlines and issue gaps are candidates for verification. Some public sources fail. Licensed CNKI content is excluded.
+[Research desk](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field) adds a bilingual university directory, public circulars, publisher updates, ORCID leads, a private RIS/BibTeX/CSV reader, opt-in Notebook backups and calendar reminders. Personalized push and email require server activation. Deadlines and issue gaps are candidates for verification. Some public sources fail. Licensed CNKI material stays outside the public index. Private imports are temporary.
 
-The opening rotates among three original scenes. Each moves through Chinese, Japanese and English. If the browser pauses the music, tap the scene once. On Explore, three animated bars lead to Research Monitor, Theme Explorer and Deadline studio.
+The portraits use a continuous WebGL surface with wind motion and a still fallback. The opening rotates among three original scenes. Each moves through Chinese, Japanese and English. If the browser pauses the music, tap the scene once. On Explore, three animated bars lead to Research Monitor, Theme Explorer and Deadline studio.
 
 Student tools include scholarship screening, private document checks, supervisor profiles, a two-city budget, language practice, an evidence notebook, alumni experiences and source checks. [China notices](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/notices), [Book watch](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/books) and [Chinese journals](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/cnki) open directly. Search by the original title, save references and export them. Verify dates and requirements with the institution.
 
-The 72-page illustrated guide includes all three opening sequences, student workflows, installation and handover. The web app uses the latest reference copy. A downloaded package contains the guide from its own release.
+The 80-page illustrated guide includes all three opening sequences, student workflows, installation and handover. The web app uses the latest reference copy. A downloaded package contains the guide from its own release.
 
 [Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
