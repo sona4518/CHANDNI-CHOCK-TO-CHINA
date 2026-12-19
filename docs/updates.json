@@ -1,18 +1,26 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-18T18:52:59.549Z",
-    "Peking University": "2026-12-18T18:52:59.549Z",
-    "Yenching Academy": "2026-12-18T18:52:59.549Z",
-    "Study in Japan": "2026-12-18T18:53:01.234Z",
-    "University of Tokyo": "2026-12-18T18:53:01.077Z",
-    "Waseda University": "2026-12-18T18:53:01.811Z",
-    "Zhejiang University": "2026-12-18T18:53:12.228Z",
-    "Kyoto University": "2026-12-18T18:53:01.418Z",
-    "Zhejiang Admissions": "2026-12-18T18:53:01.190Z",
-    "Fudan International": "2026-12-18T18:53:01.424Z"
+    "Schwarzman Scholars": "2026-12-19T07:52:33.349Z",
+    "Peking University": "2026-12-19T07:52:33.349Z",
+    "Yenching Academy": "2026-12-19T07:52:33.349Z",
+    "Study in Japan": "2026-12-19T07:52:34.752Z",
+    "University of Tokyo": "2026-12-19T07:52:35.215Z",
+    "Waseda University": "2026-12-19T07:52:37.393Z",
+    "Zhejiang University": "2026-12-19T07:52:46.631Z",
+    "Kyoto University": "2026-12-19T07:52:35.327Z",
+    "Zhejiang Admissions": "2026-12-19T07:52:35.273Z",
+    "Fudan International": "2026-12-19T07:52:35.308Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "IncluDE Public Research Seminar “Rethinking ‘Touching,’ ‘Listening,’ and ‘Seeing’: Inclusi... Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0301_00042.html",
+      "date": "2026-12-20",
+      "discovered": "2026-12-19T07:52:33.349Z"
+    },
     {
       "org": "University of Tokyo",
       "country": "JP",
