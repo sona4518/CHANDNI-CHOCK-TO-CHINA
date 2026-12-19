@@ -1,0 +1,38 @@
+name: Public scholarly archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scholarly.mjs', '.github/workflows/collection.yml']
+  schedule:
+    - cron: '45 3 * * *'
+permissions:
+  contents: write
+concurrency: cctc-public-archive
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Refresh bibliographic metadata
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: node scholarly.mjs ${{ github.event_name == 'schedule' && '--daily' || '--history' }}
+      - name: Report coverage
+        if: always()
+        run: |
+          node -e "const d=require('./catalogue.json'); console.log(d.day,d.records.length,'items',d.checks.filter(x=>x.page>1 && x.found).length,'extra pages with results',d.checks.filter(x=>x.failed).map(x=>x.failed).slice(0,3))"
+      - name: Publish public index
+        run: |
+          cp catalogue.json docs/
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add catalogue.json docs/catalogue.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public OpenAlex catalogue"
+          git pull --rebase origin main
+          git push
