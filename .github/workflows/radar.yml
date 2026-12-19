@@ -26,4 +26,5 @@ jobs:
           git add updates.json docs/updates.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh official education notices"
+          git pull --rebase origin main
           git push

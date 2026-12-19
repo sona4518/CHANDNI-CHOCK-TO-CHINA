@@ -3,6 +3,13 @@ import fs from "node:fs";
 const j = JSON.parse(fs.readFileSync("journals.json"));
 const delay = (n) => new Promise((r) => setTimeout(r, n));
 const batches = [];
+const previous = new Set(
+  fs.existsSync("research.json")
+    ? JSON.parse(fs.readFileSync("research.json")).articles.map(
+        (a) => a.journal,
+      )
+    : [],
+);
 async function get(url, xml = false) {
   for (let n = 0; n < 3; n++) {
     try {
@@ -24,60 +31,68 @@ const from = new Date(
 )
   .toISOString()
   .slice(0, 10);
-for (const entry of j) {
-  const { id, scope } = entry;
-  let data = [],
-    error = "",
-    meta,
-    provider;
-  try {
-    if (scope === "Chinese language") {
-      provider = "OpenAlex";
-      const doc = await get(
-        "https://api.openalex.org/works?filter=primary_location.source.issn:" +
-          id +
-          "&sort=publication_date:desc&per_page=50",
-      );
-      if (!Array.isArray(doc?.results)) throw Error("No metadata");
-      data = doc.results;
-    } else {
-      provider = "Crossref";
-      const url = "https://api.crossref.org/journals/" + id;
-      meta = (await get(url))?.message;
-      if (!meta?.title) throw Error("Check ISSN");
-      data = (
-        await get(
-          url +
-            "/works?filter=type:journal-article,until-pub-date:" +
-            new Date().toISOString().slice(0, 10) +
-            ",from-pub-date:" +
-            from +
-            "&sort=published&order=desc&rows=100" +
-            (scope === "International" ? "&query=China" : ""),
-        )
-      )?.message?.items;
-      if (!Array.isArray(data)) throw Error("No metadata");
+const pending = [...j];
+async function worker() {
+  while (pending.length) {
+    const entry = pending.shift();
+    const { id, scope } = entry;
+    if (!previous.has(id))
+      entry.since = new Date(Date.now() - 730 * 86400000)
+        .toISOString()
+        .slice(0, 10);
+    let data = [],
+      error = "",
+      meta,
+      provider;
+    try {
+      if (scope === "Chinese language") {
+        provider = "OpenAlex";
+        const doc = await get(
+          "https://api.openalex.org/works?filter=primary_location.source.issn:" +
+            id +
+            "&sort=publication_date:desc&per_page=50",
+        );
+        if (!Array.isArray(doc?.results)) throw Error("No metadata");
+        data = doc.results;
+      } else {
+        provider = "Crossref";
+        const url = "https://api.crossref.org/journals/" + id;
+        meta = (await get(url))?.message;
+        if (!meta?.title) throw Error("Check ISSN");
+        data = (
+          await get(
+            url +
+              "/works?filter=type:journal-article,until-pub-date:" +
+              new Date().toISOString().slice(0, 10) +
+              ",from-pub-date:" +
+              (entry.since || from) +
+              "&sort=published&order=desc&rows=100" +
+              (scope === "International" ? "&query=China" : ""),
+          )
+        )?.message?.items;
+        if (!Array.isArray(data)) throw Error("No metadata");
+      }
+    } catch (e) {
+      error = e.message;
+      data = [];
     }
-  } catch (e) {
-    error = e.message;
-    data = [];
+    console.log(
+      id,
+      meta?.title || data[0]?.primary_location?.source?.display_name,
+      data.length,
+      error,
+    );
+    batches.push({
+      id,
+      data,
+      error,
+      meta: meta && { title: meta.title, issns: meta.ISSN },
+      provider,
+    });
+    await delay(950);
   }
-  console.log(
-    id,
-    meta?.title || data[0]?.primary_location?.source?.display_name,
-    data.length,
-    error,
-  );
-  batches.push({
-    id,
-    data,
-    error,
-    meta: meta && { title: meta.title, issns: meta.ISSN },
-    provider,
-  });
-  fs.writeFileSync("research.tmp", JSON.stringify(batches));
-  await delay(1100);
 }
+await Promise.all([worker(), worker()]);
 
 import { extra } from "./adapters.mjs";
 batches.push(...(await extra(get)));

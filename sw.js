@@ -1,4 +1,4 @@
-const version = "cctc-v13";
+const version = "cctc-v14";
 const files = [
   "./",
   "index.html",
@@ -7,6 +7,7 @@ const files = [
   "launch.js",
   "research.js",
   "research.json",
+  "discovery.json",
   "install.js",
   "install-qr.png",
   "explore.js",
@@ -18,8 +19,12 @@ const files = [
   "rates.json",
   "journey.js",
   "overture.js",
+  "silk.png",
+  "sentinel.png",
   "overture.css",
   "desk.js",
+  "compass.js",
+  "compass.css",
   "desk.css",
   "style.css",
   "studio.css",

@@ -197,7 +197,7 @@ function updateDesk() {
         )
       : [];
   target.innerHTML = articles.length
-    ? `<div class="row"><h2>Reading set · ${articles.length}/3</h2>${b("brief", "Reading brief ↓")}${b("setbib", "BibTeX ↓")}${b("unpick", "Clear set")}</div>
+    ? `<div class="row"><h2>Reading set · ${articles.length}/3</h2>${b("senddesk", "Annotate set ↗")}${b("brief", "Reading brief ↓")}${b("setbib", "BibTeX ↓")}${b("unpick", "Clear set")}</div>
   <p>${articles.length === 1 ? "Pick another paper to compare topic tags, sources and publication dates." : overlap.length ? "Shared topics · " + h(overlap.map((i) => topics[i]).join(" • ")) : "No topic tag is shared by every paper."}</p>
   <div class="bench">${articles
     .map(
@@ -435,7 +435,7 @@ function render() {
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p></header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p></header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     results();
     if (page === "themes") $("trends").innerHTML = trends();
@@ -520,6 +520,12 @@ async function act(key: string) {
       $("readingSet").scrollIntoView({ block: "nearest" });
     return;
   }
+  if (k === "books" || k === "cnki") return window.studyTools(k, []);
+  if (k === "senddesk")
+    return window.studyTools(
+      "papers",
+      selected().map((a) => a.id),
+    );
   if (k === "brief") return brief();
   if (k === "setbib") return download(selected(), "bib");
   if (k === "exit") {
@@ -736,6 +742,7 @@ dialog{background:var(--paper);color:inherit;border:none;border-radius:18px 0 0 
 
 declare global {
   interface Window {
+    studyTools: (view: string, items: string[]) => void;
     cctcSave: (a: HTMLAnchorElement) => void;
   }
 }

@@ -198,5 +198,522 @@
     "name": "American Political Science Review",
     "scope": "International",
     "broad": true
+  },
+  {
+    "id": "1748-0485",
+    "name": "International Communication Gazette",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1748-0485"
+  },
+  {
+    "id": "1329-878X",
+    "name": "Media International Australia",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1329-878X"
+  },
+  {
+    "id": "0094-7679",
+    "name": "Journalism History",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0094-7679"
+  },
+  {
+    "id": "2057-0473",
+    "name": "Communication and the Public",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/2057-0473"
+  },
+  {
+    "id": "2183-2439",
+    "name": "Media and Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/2183-2439"
+  },
+  {
+    "id": "1083-6101",
+    "name": "Journal of Computer-Mediated Communication",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1083-6101"
+  },
+  {
+    "id": "1066-2243",
+    "name": "Internet Research",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1066-2243"
+  },
+  {
+    "id": "0747-5632",
+    "name": "Computers in Human Behavior",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0747-5632"
+  },
+  {
+    "id": "2373-6992",
+    "name": "Journal of Media Ethics",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/2373-6992"
+  },
+  {
+    "id": "0363-7751",
+    "name": "Communication Monographs",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0363-7751"
+  },
+  {
+    "id": "1041-0236",
+    "name": "Health Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1041-0236"
+  },
+  {
+    "id": "1081-0730",
+    "name": "Journal of Health Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1081-0730"
+  },
+  {
+    "id": "1062-726X",
+    "name": "Journal of Public Relations Research",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1062-726X"
+  },
+  {
+    "id": "0091-3367",
+    "name": "Journal of Advertising",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0091-3367"
+  },
+  {
+    "id": "0954-2892",
+    "name": "International Journal of Public Opinion Research",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0954-2892"
+  },
+  {
+    "id": "1470-3572",
+    "name": "Visual Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1470-3572"
+  },
+  {
+    "id": "1470-4129",
+    "name": "Journal of Visual Culture",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1470-4129"
+  },
+  {
+    "id": "1529-5036",
+    "name": "Critical Studies in Media Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1529-5036"
+  },
+  {
+    "id": "2057-150X",
+    "name": "Chinese Journal of Sociology",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/2057-150X"
+  },
+  {
+    "id": "1081-1680",
+    "name": "Communication Law and Policy",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1081-1680"
+  },
+  {
+    "id": "1080-6954",
+    "name": "Journal of Chinese Political Science",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1080-6954"
+  },
+  {
+    "id": "0920-203X",
+    "name": "China Information",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0920-203X"
+  },
+  {
+    "id": "0129-2986",
+    "name": "Asian Journal of Communication",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0129-2986"
+  },
+  {
+    "id": "1367-8779",
+    "name": "International Journal of Cultural Studies",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1367-8779"
+  },
+  {
+    "id": "0267-3231",
+    "name": "European Journal of Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0267-3231"
+  },
+  {
+    "id": "1035-7823",
+    "name": "Asian Studies Review",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1035-7823"
+  },
+  {
+    "id": "1868-1026",
+    "name": "Journal of Current Chinese Affairs",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1868-1026"
+  },
+  {
+    "id": "0004-4687",
+    "name": "Asian Survey",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0004-4687"
+  },
+  {
+    "id": "0303-8246",
+    "name": "Asian Journal of Social Science",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0303-8246"
+  },
+  {
+    "id": "0129-6612",
+    "name": "Media Asia",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0129-6612"
+  },
+  {
+    "id": "0009-4633",
+    "name": "Chinese Studies in History",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0009-4633"
+  },
+  {
+    "id": "2162-0555",
+    "name": "Chinese Sociological Review",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/2162-0555"
+  },
+  {
+    "id": "1750-8916",
+    "name": "The Chinese Journal of International Politics",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1750-8916"
+  },
+  {
+    "id": "1097-1467",
+    "name": "Contemporary Chinese Thought",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1097-1467"
+  },
+  {
+    "id": "2151-4399",
+    "name": "Chinese Literature Today",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/2151-4399"
+  },
+  {
+    "id": "1547-402X",
+    "name": "The Chinese Historical Review",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1547-402X"
+  },
+  {
+    "id": "2070-3449",
+    "name": "China Perspectives",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/2070-3449"
+  },
+  {
+    "id": "2731-4650",
+    "name": "Digital Society",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/2731-4650"
+  },
+  {
+    "id": "1028-6632",
+    "name": "International Journal of Cultural Policy",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1028-6632"
+  },
+  {
+    "id": "1939-2397",
+    "name": "Celebrity Studies",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1939-2397"
+  },
+  {
+    "id": "1931-2458",
+    "name": "Communication Methods and Measures",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1931-2458"
+  },
+  {
+    "id": "0146-3373",
+    "name": "Communication Quarterly",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0146-3373"
+  },
+  {
+    "id": "1461-4456",
+    "name": "Discourse Studies",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1461-4456"
+  },
+  {
+    "id": "1750-8061",
+    "name": "Journal of Chinese Cinemas",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1750-8061"
+  },
+  {
+    "id": "0032-3217",
+    "name": "Political Studies",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0032-3217"
+  },
+  {
+    "id": "0894-4393",
+    "name": "Social Science Computer Review",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0894-4393"
+  },
+  {
+    "id": "1396-0466",
+    "name": "First Monday",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1396-0466"
+  },
+  {
+    "id": "1467-2715",
+    "name": "Critical Asian Studies",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1467-2715"
+  },
+  {
+    "id": "1875-4791",
+    "name": "International Journal of Social Robotics",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/1875-4791"
+  },
+  {
+    "id": "1368-8804",
+    "name": "Media History",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1368-8804"
+  },
+  {
+    "id": "0265-0487",
+    "name": "International Journal of Advertising",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0265-0487"
+  },
+  {
+    "id": "0963-6625",
+    "name": "Public Understanding of Science",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/0963-6625"
+  },
+  {
+    "id": "1075-5470",
+    "name": "Science Communication",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1075-5470"
+  },
+  {
+    "id": "1748-2798",
+    "name": "Journal of Children and Media",
+    "scope": "International",
+    "broad": false,
+    "home": "https://api.crossref.org/journals/1748-2798"
+  },
+  {
+    "id": "0899-2363",
+    "name": "Public Culture",
+    "scope": "International",
+    "broad": true,
+    "home": "https://api.crossref.org/journals/0899-2363"
+  },
+  {
+    "id": "1077-6958",
+    "name": "Journalism & Mass Communication Educator",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1522-6379",
+    "name": "Journalism & Communication Monographs",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1753-9129",
+    "name": "Communication Culture and Critique",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0883-8151",
+    "name": "Journal of Broadcasting & Electronic Media",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1527-4764",
+    "name": "Television & New Media",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1520-5436",
+    "name": "Mass Communication & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0306-4573",
+    "name": "Information Processing & Management",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0957-9265",
+    "name": "Discourse & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1354-8565",
+    "name": "Convergence The International Journal of Research into New Media Technologies",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0021-9118",
+    "name": "The Journal of Asian Studies",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "1321-6597",
+    "name": "Journal of International Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "2053-9517",
+    "name": "Big Data & Society",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1944-2866",
+    "name": "Policy & Internet",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "0951-5666",
+    "name": "AI & Society",
+    "scope": "International",
+    "broad": true
+  },
+  {
+    "id": "1750-4813",
+    "name": "Discourse & Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "0271-5309",
+    "name": "Language & Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "id": "1470-8477",
+    "name": "Language and Intercultural Communication",
+    "scope": "International",
+    "broad": false
+  },
+  {
+    "name": "中国记者",
+    "id": "1003-1146",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "name": "编辑学报",
+    "id": "1001-4314",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "name": "中国传媒科技",
+    "id": "1671-0134",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "name": "中国编辑",
+    "id": "1671-9220",
+    "scope": "Chinese language",
+    "broad": false
+  },
+  {
+    "name": "现代广告",
+    "id": "1007-2888",
+    "scope": "Chinese language",
+    "broad": false
   }
 ]

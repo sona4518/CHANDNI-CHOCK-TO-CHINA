@@ -1,276 +1,377 @@
 .film.crossing {
   isolation: isolate;
-  background: #071d29;
-  color: #fff4d9;
-  pointer-events: auto;
+  background: #0a1d2c;
+  color: ivory;
+  font-family: Georgia, "Songti SC", serif;
   transition:
-    opacity 1.36s ease,
-    transform 1.45s cubic-bezier(0.4, 0.1, 0.15, 1);
-  font-family: Georgia, "Songti SC", "SimSun", serif;
-  outline: none;
+    opacity 1.75s cubic-bezier(0.38, 0.02, 0.3, 1),
+    transform 1.87s ease;
+  contain: paint;
 }
-.crossing .panorama,
-.crossing .low-cloud {
+.crossing .dawn,
+.crossing .sky-haze,
+.crossing .valley,
+.crossing .drifting,
+.crossing .sun-water {
   position: absolute;
   inset: 0;
-  z-index: -2;
   pointer-events: none;
 }
-.crossing .panorama {
-  background:
-    linear-gradient(0deg, #081c31bd, transparent 28%, #011c2b50 67%, #03172977),
-    linear-gradient(90deg, #00172573, #15101870),
-    url(jade.png) center/cover;
-  animation: drift-view 14s both ease;
+.crossing .dawn {
+  background: radial-gradient(
+    ellipse at 50% 53%,
+    #f6ad67 0%,
+    #ad6450 34%,
+    #385468 68%,
+    #0d2533 100%
+  );
+  animation: morning 17s both;
 }
-.crossing.east .panorama {
+.crossing .sky-haze {
   background:
-    linear-gradient(#0a122593, #2b131e7a, #041830ae),
-    url(fuji.png) center/cover;
+    linear-gradient(180deg, #061d3296 0%, transparent 47%),
+    url(jade.png) left top / 190% auto;
+  mix-blend-mode: luminosity;
+  opacity: 0.42;
 }
-.crossing .low-cloud {
-  inset: 15% -50% -15%;
-  background:
-    radial-gradient(60% 13% at 40% 71%, #d8faff49, transparent),
-    radial-gradient(50% 16% at 60% 63%, #ffdec524, transparent);
-  animation: river-mist 14s ease both;
-}
-.crossing .flight {
+.crossing .sunrise {
   position: absolute;
-  overflow: visible;
-  width: min(91vw, 148vh);
-  top: 48%;
-  transform: translateY(-50%);
-  opacity: 0.85;
-  animation: take-wing 14s both;
+  left: 50%;
+  top: 44%;
+  width: min(47vw, 64vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 4%,
+    #fffbd9,
+    #ffcf82 42%,
+    #f69552 68%,
+    #e15b3d 90%
+  );
+  box-shadow:
+    0 0 55px #ffb3577a,
+    0 0 135px #ff965761,
+    inset 1px 1px 11px #fff6e2;
+  transform: translate(-50%, -51%);
+  animation: awaken 16s cubic-bezier(0.24, 0.48, 0.18, 0.99) both;
+}
+.crossing .sunrise:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  border-radius: inherit;
+  background: url(jade.png) 72% 25%/350% auto;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+}
+.crossing .valley {
+  background:
+    linear-gradient(0deg, #0317255e, #10243821),
+    url(jade.png) 57% 81% / cover;
+  mask-image: linear-gradient(transparent 25%, #0003 35%, black 64%);
+  animation: liftScene 18s ease both;
+}
+.crossing.east .valley {
+  background-image: linear-gradient(#25193677, #0d1839a6), url(fuji.png);
+}
+.crossing .drifting {
+  inset: 5% -40% -20%;
+  background:
+    radial-gradient(56% 10% at 54% 49%, #f7d3ae68, transparent 93%),
+    radial-gradient(47% 7% at 20% 55%, #bccdd353, transparent);
+  animation: mistOver 17s linear both;
+}
+.crossing .sun-water {
+  background:
+    linear-gradient(transparent 34%, #091623b0 54%, #04152250 70%, #011423a0),
+    radial-gradient(ellipse at 50% 106%, #ffa05f77, transparent 33%);
+}
+.crossing .dawn-type {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
   pointer-events: none;
-}
-.crossing .flight > path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: trace-route 9s ease both;
-}
-.crossing .fold {
-  offset-path: path("M25 229Q230 -76 506 80T785 105");
-  animation: fly-over 9s ease both;
-}
-.crossing .stamp {
-  position: absolute;
-  top: 12%;
-  font: 500 clamp(15px, 2.4vh, 29px) / 1.12 serif;
-  padding: 0.25em 0.2em;
-  color: #fff7dc;
-  border: 1px solid #ffdbc8;
-  outline: 2px solid #a93927;
-  border-radius: 3px;
-  background: #af3624;
-  box-shadow: 0 5px 22px #4324165e;
 }
 .crossing .verse {
   position: absolute;
-  top: 50%;
-  width: 96%;
-  left: 2%;
-  line-height: 1.22;
+  width: 100%;
+  top: 52%;
+  transform: translateY(-50%);
   text-align: center;
-  opacity: 0;
+  line-height: 1.44;
+  text-wrap: balance;
+  color: #fff7e5;
   text-shadow:
-    0 3px 18px #001828,
-    0 1px 4px #031017d6;
-  animation: river-type 3.8s both;
-}
-.crossing .origin {
-  font:
-    500 clamp(16px, 2.4vw, 40px) Georgia,
-    serif;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  animation-duration: 2.9s;
-}
-.crossing .origin i {
-  display: inline-block;
-  width: 9vw;
-  height: 1px;
-  vertical-align: middle;
-  background: #ffde9a;
-  margin: 0 0.6em;
-}
-.crossing .latin {
-  font-size: min(7.2vw, 13vh);
-  letter-spacing: -0.046em;
-  animation-delay: 2.32s;
-}
-.crossing .latin em {
-  font-size: 0.76em;
-  letter-spacing: 0;
-  color: #ffdfab;
+    0 2px 9px #041c27,
+    0 5px 34px #0d111edd;
 }
 .crossing .han {
-  font-size: min(8vw, 13vh);
-  letter-spacing: 0.09em;
-  animation-delay: 5.82s;
-}
-.crossing .coda {
-  font-size: min(6vw, 10vh);
-  letter-spacing: 0.24em;
-  animation-delay: 9.25s;
-  animation-duration: 3.78s;
-}
-.crossing .coda span {
-  display: block;
+  letter-spacing: 0.105em;
   font:
-    italic 48% Georgia,
+    500 min(8.5vw, 14vh) / 1.3 "Songti SC",
+    "STSong",
+    "SimSun",
+    "Microsoft YaHei",
     serif;
-  margin-top: 0.65em;
-  letter-spacing: 0.02em;
 }
-.crossing .running-ink {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, #bf6440, #ffdd91);
-  transform-origin: left;
-  animation: trace-time 14s linear both;
+.crossing .kana {
+  font:
+    500 min(4.8vw, 10vh) / 1.5 "Yu Mincho",
+    "Hiragino Mincho ProN",
+    "MS Mincho",
+    serif;
+  letter-spacing: 0.025em;
 }
-.crossing button {
-  position: absolute;
-  bottom: max(6%, env(safe-area-inset-bottom));
-  right: 5%;
-  border-radius: 100px;
-  border: 1px solid #fff8dc82;
-  background: #112833b0;
-  color: white;
-  padding: 0.6em 1.25em;
-  font: 500 15px/1.5 system-ui;
-  min-height: 44px;
+.crossing .latin {
+  font:
+    normal min(6.7vw, 12vh) / 1.18 Georgia,
+    serif;
+  letter-spacing: -0.05em;
 }
-.crossing .crossing-petal {
-  pointer-events: none;
-  position: absolute;
-  top: -8%;
-  width: 6px;
-  height: 12px;
-  border-radius: 100% 0;
-  background: #ffdeb0aa;
-  animation: gold-rain linear infinite;
+.crossing .phrase {
+  white-space: nowrap;
+  display: inline-block;
+  perspective: 640px;
 }
-.film.crossing.dissolving {
-  opacity: 0;
-  transform: scale(1.105);
-  pointer-events: none;
+.crossing .phrase > span {
+  display: inline-block;
+  animation: inkSun 5.26s var(--offset) cubic-bezier(0.24, 0.46, 0.24, 1) both;
 }
-@keyframes drift-view {
+.crossing .latin .phrase > span {
+  animation-name: inkSet;
+}
+@keyframes inkSun {
   0% {
-    opacity: 0.08;
-    transform: scale(1.13) translateX(-4%);
+    opacity: 0;
+    transform: translateY(calc(var(--delta) + 0.6em)) rotateX(65deg);
+    filter: blur(7px);
   }
-  26% {
-    opacity: 0.96;
+  29%,
+  68% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
   }
-  75% {
-    transform: scale(1.02);
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--delta) - 0.65em)) rotateX(-50deg);
+    filter: blur(7px);
+  }
+}
+@keyframes inkSet {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--delta) + 0.65em)) rotateX(60deg);
+    filter: blur(8px);
+  }
+  34%,
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes awaken {
+  0% {
+    transform: translate(-50%, 25%) scale(0.86);
+    opacity: 0.2;
+  }
+  50% {
     opacity: 1;
   }
   100% {
-    transform: scale(1.06);
+    transform: translate(-50%, -57%) scale(1.02);
   }
 }
-@keyframes river-mist {
+@keyframes morning {
+  0% {
+    opacity: 0.2;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes liftScene {
   from {
-    transform: translateX(-20%);
+    transform: scale(1.065) translateY(-2%);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes mistOver {
+  from {
+    transform: translateX(-19%);
   }
   to {
     transform: translateX(20%);
   }
 }
-@keyframes gold-rain {
-  0% {
-    transform: translate(0, 0) rotate(0);
-  }
-  100% {
-    transform: translate(-27vw, 120vh) rotate(660deg);
-  }
+.film.crossing button {
+  position: absolute;
+  bottom: max(5.5%, env(safe-area-inset-bottom));
+  right: max(5%, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 15px 26px;
+  min-width: 132px;
+  min-height: 56px;
+  border: 1px solid #fff9e490;
+  background: linear-gradient(125deg, #fffaed35, #a7cbd51a), #0d283b55;
+  color: white;
+  border-radius: 40px;
+  font: 550 18px/1.2 system-ui;
+  box-shadow:
+    inset 0 1px 1px #ffffff60,
+    0 9px 28px #09172747;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
-@keyframes trace-time {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.film.crossing button:hover {
+  background-color: #153544a0;
 }
-@keyframes take-wing {
-  0%,
-  65%,
-  100% {
-    opacity: 0;
-  }
-  14%,
-  49% {
-    opacity: 0.86;
-  }
+.film.crossing.dissolving {
+  opacity: 0;
+  transform: scale(1.09);
+  pointer-events: none;
 }
-@keyframes fly-over {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-@keyframes trace-route {
-  0% {
-    stroke-dashoffset: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes river-type {
-  0% {
-    opacity: 0;
-    transform: translateY(-27%) scale(0.94);
-  }
-  22%,
-  75% {
-    opacity: 1;
-    transform: translateY(-50%);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-68%) scale(1.03);
-  }
+.film.crossing.dissolving .sunrise {
+  box-shadow: 0 0 10vw 30vw #ffe7b452;
+  transition: box-shadow 1.6s;
 }
 @media (max-aspect-ratio: 4/5) {
-  .crossing .latin {
-    font-size: 12.4vw;
-    text-wrap: balance;
+  .crossing .sunrise {
+    width: 77vw;
   }
   .crossing .han {
-    font-size: 9.6vw;
+    font-size: 10.1vw;
   }
-  .crossing .coda {
-    font-size: 9vw;
+  .crossing .latin {
+    font-size: 11.7vw;
   }
-  .crossing .flight {
-    top: 31%;
+  .crossing .kana {
+    font-size: 7.7vw;
+  }
+  .crossing .phrase {
+    display: block;
+  }
+  .crossing .valley {
+    background-position: 65% 80%;
+  }
+  .crossing .sky-haze {
+    background-size: auto 100%;
+  }
+  .crossing .verse {
+    top: 49%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .film.crossing * {
     animation: none !important;
   }
-  .film.crossing .flight,
-  .crossing .crossing-petal {
+  .crossing .verse:not(.latin) {
     display: none;
-  }
-  .crossing .latin {
-    opacity: 1;
-    transform: translateY(-50%);
   }
   .film.crossing.dissolving {
     transform: none;
+  }
+}
+
+.film.crossing .posterLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-position: center top;
+  background-size: cover;
+  animation: revealScene 1.75s ease both;
+}
+.crossing[data-scene="silk"] .posterLayer {
+  background-image: url(silk.png);
+}
+.crossing[data-scene="sentinel"] .posterLayer {
+  background-image: url(sentinel.png);
+}
+.crossing .posterLayer canvas,
+.crossing .posterLayer::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.crossing .posterLayer::after {
+  content: "";
+  background: linear-gradient(
+    transparent 43%,
+    #16081024 50%,
+    #19090ce6 78%,
+    #080808fa
+  );
+  animation: breatheGlow 7.5s ease-in-out infinite alternate;
+}
+.crossing[data-scene="sentinel"] .posterLayer::after {
+  background: linear-gradient(
+    #12070536,
+    transparent 40%,
+    #08040438 51%,
+    #090504ce 82%,
+    #030303
+  );
+}
+.film.crossing:not([data-scene="dawn"]) .verse {
+  top: 69%;
+  font-size: min(5.8vw, 10vh);
+  text-shadow:
+    0 3px 14px #190803,
+    0 0 25px #1f0a04;
+}
+.film.crossing:not([data-scene="dawn"]) .kana {
+  font-size: min(4.55vw, 9vh);
+}
+@media (max-aspect-ratio: 4/5) {
+  .film.crossing:not([data-scene="dawn"]) .verse {
+    font-size: 9.75vw;
+    line-height: 1.28;
+  }
+  .film.crossing:not([data-scene="dawn"]) .kana {
+    font-size: 6.4vw;
+    line-height: 1.6;
+  }
+}
+@media (max-height: 480px) {
+  .film.crossing:not([data-scene="dawn"]) .verse {
+    top: 60%;
+  }
+  .film.crossing button {
+    bottom: 3%;
+  }
+}
+@keyframes revealScene {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes breatheGlow {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.86;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crossing .posterLayer,
+  .crossing .posterLayer::after {
+    animation: none !important;
   }
 }

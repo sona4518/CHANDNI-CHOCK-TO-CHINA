@@ -114,6 +114,19 @@ for (const b of batches) {
       } else if (b.provider === "OpenAlex") {
         if (x.is_retracted || !x.primary_location?.source?.issn?.includes(j.id))
           continue;
+        const primary = x.primary_location.source.display_name;
+        const expected = j.name.split(" · ")[0];
+        if (
+          primary &&
+          ![
+            norm(expected),
+            norm(j.name),
+            ...(j.id === "1001-4314" ? ["bianjixuebao"] : []),
+          ].includes(norm(primary))
+        ) {
+          j.status = "Review ISSN · " + primary;
+          continue;
+        }
         const words = [];
         for (const [w, positions] of Object.entries(
           x.abstract_inverted_index || {},

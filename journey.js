@@ -1474,6 +1474,7 @@
   }
   window.trip = {
     profileBudget: () => profile?.budget,
+    matchProfile: () => profile && ({level:profile.level,subject:profile.subject}),
     paint,
     dayPrefs,
     pref,

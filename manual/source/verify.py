@@ -2,7 +2,7 @@ from pypdf import PdfReader
 import json,os
 pdf=PdfReader('output/pdf/CCTC-Illustrated-Guide.pdf')
 qr=[];links=set();counts=[0,0];dest=[]
-assert len(pdf.pages)==len(pdf.outline)==46
+assert len(pdf.pages)==len(pdf.outline)==60
 for i,p in enumerate(pdf.pages,1):
  ids=[]
  for an in p.get('/Annots',[]):

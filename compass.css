@@ -1,0 +1,342 @@
+#studentTools {
+  display: none;
+}
+body[data-space="explore"] #studentTools {
+  display: block;
+  min-width: 0;
+  margin: 0 0 28px;
+}
+#studentTools h2 {
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+#studentTools > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr));
+  gap: 9px;
+}
+#studentTools button,
+#compass .cp-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 14px/1.35 system-ui;
+  text-align: left;
+  background: var(--surface);
+  color: inherit;
+  min-height: 50px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  padding: 11px;
+}
+#studentTools button:hover,
+#compass button:hover {
+  border-color: currentColor;
+}
+#studentTools small,
+#compass .cp-tabs small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  min-width: 26px;
+  height: 26px;
+  font-size: 11px;
+  color: #974227;
+  background: #fff0d8;
+}
+#studentTools button:nth-child(even) small,
+#compass .cp-tabs button:nth-child(even) small {
+  background: #dbefe9;
+  color: #13534e;
+}
+#compass {
+  position: fixed;
+  padding: 0;
+  border: none;
+  width: min(1120px, 96vw);
+  height: min(94dvh, 1010px);
+  max-height: 94vh;
+  max-width: 96vw;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.52 "Segoe UI",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+#compass::backdrop {
+  background: #011d29c7;
+  backdrop-filter: blur(5px);
+}
+#compass .cp-head {
+  position: relative;
+  background:
+    linear-gradient(95deg, #072832f7, #0a2836ae 48%, #10191c12),
+    url(jade.png) center 52% / cover;
+  color: white;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 0;
+}
+#compass:is(
+    [data-view="costs"],
+    [data-view="faculty"],
+    [data-view="papers"],
+    [data-view="stories"]
+  )
+  .cp-head {
+  background-image:
+    linear-gradient(100deg, #281730f7, #30253c9a 48%, #10191c25), url(fuji.png);
+}
+#compass h2,
+#compass h3 {
+  font:
+    normal clamp(24px, 2vw, 31px) / 1.2 Georgia,
+    serif;
+  color: inherit;
+  margin: 6px 0 14px;
+  letter-spacing: -0.025em;
+}
+#compass h2 {
+  font-size: clamp(31px, 4vw, 53px);
+  margin: 8px 0;
+}
+#compass .cp-head small {
+  color: #ffe6b4;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+#compass .cp-head p {
+  margin: 0;
+  text-shadow: 0 2px 6px #122b33;
+  color: #fff;
+}
+#compass #cpClose {
+  float: right;
+  display: grid;
+  place-content: center;
+  position: sticky;
+  top: 9px;
+  min-width: 46px;
+  height: 46px;
+  background: #152631ad;
+  color: white;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  font-size: 28px;
+  z-index: 1;
+  line-height: 1;
+}
+#compass .cp-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--edge);
+}
+#compass .cp-tabs button {
+  white-space: nowrap;
+  min-height: 42px;
+  flex: none;
+}
+#compass button[aria-pressed="true"],
+#compass button.cp-right {
+  color: #fff;
+  background: #0c6159;
+}
+#cpMain {
+  padding: clamp(17px, 3vw, 35px);
+  min-height: 340px;
+}
+#compass :is(.cp-grid, .cp-row) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#compass .cp-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr));
+  gap: 18px;
+}
+#compass .cp-library {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 25px;
+}
+#compass label {
+  display: block;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+#compass :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 16px;
+  background: var(--paper);
+  color: inherit;
+  padding: 11px;
+  line-height: 1.4;
+}
+#compass button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#compass p {
+  margin: 8px 0 15px;
+}
+#compass :is(.cp-grid > *, section) {
+  min-width: 0;
+}
+#compass article {
+  padding: clamp(14px, 2vw, 24px);
+  margin: 0 0 14px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #10423c06;
+}
+#compass :is(output, #delta, #draftResults:not(:empty)) {
+  display: block;
+  background: linear-gradient(105deg, #0b514a, #0c3941);
+  color: white;
+  white-space: pre-line;
+  font-size: 16px;
+  padding: 15px 20px;
+  border-radius: 14px;
+  line-height: 1.85;
+}
+#compass .cp-lesson {
+  text-align: center;
+}
+#compass .cp-lesson .cp-grid {
+  margin-top: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#compass .cp-lesson h3 {
+  font-size: clamp(28px, 4.4vw, 56px);
+  line-height: 1.35;
+}
+#compass .cp-lesson .cp-grid button {
+  padding: 18px;
+  border: 1px solid var(--edge);
+  font-size: 17px;
+}
+#compass button.cp-right:disabled {
+  opacity: 1;
+}
+#compass #paperList button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--edge);
+  padding: 14px;
+  background: var(--surface);
+  color: inherit;
+}
+#compass #paperList button:hover {
+  border-color: currentColor;
+}
+#compass #paperList {
+  max-height: 58vh;
+  overflow: auto;
+}
+#compass a {
+  display: inline-block;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+#cpBottom {
+  font-size: 14px;
+  padding: 0 28px 24px;
+}
+@media (max-width: 690px) {
+  #studentTools > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #studentTools button {
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 10px 8px;
+    gap: 7px;
+    overflow-wrap: anywhere;
+  }
+  #compass .cp-library {
+    grid-template-columns: 100%;
+  }
+  #compass #paperList {
+    max-height: 200px;
+  }
+  #compass .cp-lesson .cp-grid {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  #compass .cp-lesson .cp-grid button {
+    padding: 12px;
+  }
+  #compass .cp-head small {
+    letter-spacing: 0.09em;
+  }
+}
+
+#compass .cp-library :is(button, small, label, article, section, div, a) {
+  min-width: 0;
+  max-width: 100%;
+  word-break: break-word;
+  white-space: normal;
+}
+#compass .cp-library :is(input, textarea) {
+  box-sizing: border-box;
+}
+#compass .cp-library > section {
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.shelfDirectory {
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.shelfDirectory summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.shelfDirectory[open] {
+  max-height: 34vh;
+  overflow: auto;
+}
+#libCards small {
+  color: var(--muted);
+  font-weight: 600;
+}
+#libCards article {
+  border-inline-start: 4px solid #25958c;
+}
+#libCards h3 {
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.35;
+}
+#libMore[hidden] {
+  display: none;
+}
+#compass a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

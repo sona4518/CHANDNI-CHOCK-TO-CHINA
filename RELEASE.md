@@ -1,10 +1,12 @@
-# CCTC 1.3.0
+# CCTC 1.4.0
 
 [Watch the new opening](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Illustrated field guide and handover](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf)
 
-Deadline studio turns a verified closing time into Beijing or Tokyo, Delhi and device clocks, a checklist and a calendar file. Compare three papers across the research tools, export a reading brief and explore a month or week by selecting it in the timeline. The installed opening includes a new original score. On restrictive browsers tap the scene once to allow audio.
+The opening rotates among three original scenes. Each moves through Chinese, Japanese and Hinglish. If the browser pauses the music, tap the scene once. On Explore, three animated bars lead to Research Monitor, Theme Explorer and Deadline studio.
 
-Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
+Student tools include scholarship screening, private document checks, supervisor profiles, a two-city budget, language practice, an evidence notebook, alumni experiences and source checks. [China notices](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/notices), [Book watch](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/books) and [Chinese journals](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/cnki) open directly. Search by the original title, save references and export them. Verify dates and requirements with the institution.
+
+The 60-page illustrated guide includes all three opening sequences, student workflows, installation and handover. The web app uses the latest reference copy. A downloaded package contains the guide from its own release.
 
 [Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
@@ -16,6 +18,8 @@ Search English and original Chinese records, build reading lists, export citatio
 - **Windows** · Extract CCTC-Windows-x64.zip and open CCTC.exe inside its folder. Keep the other files beside it.
 - **Mac** · Choose arm64 for Apple silicon or x64 for Intel. Extract the ZIP. The app has a local signature only.
 - **iPhone and iPad** · Open the install link in Safari and add CCTC to your Home Screen.
+
+CCTC-Opening-Art-8K.zip contains three 7680 × 4320 screen compositions. These are rendered stills with high-resolution lettering, particles and effects over lower-resolution illustrations. They are not native 8K camera footage.
 
 The desktop builds have no verified publisher certificate or Apple notarization. If your device blocks them, use the web install link. No security settings need to be disabled.
 
