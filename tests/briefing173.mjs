@@ -9,6 +9,12 @@ try {
  p.on("pageerror",e=>console.error(e.message));
  await p.goto("http://127.0.0.1:4295/",{waitUntil:"domcontentloaded"});
  await p.waitForTimeout(1100);
+ await p.click("#fdLaunch");
+ await p.locator("#fdTabs button").first().waitFor();
+ for(const label of ["Workspace · back up, restore or refresh","Daily research briefing"])await p.getByText(label,{exact:true}).click();
+ await p.getByText("Sign in to save briefing",{exact:true}).click();
+ await p.locator("#auth[open]").waitFor();
+ await p.keyboard.press("Escape");
  await p.evaluate(()=>{
   account={uid:"fixture",name:"test"};
   let stored=null;

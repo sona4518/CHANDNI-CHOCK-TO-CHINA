@@ -702,14 +702,33 @@
     const l = el("label", label + " ", opt);
     const t = el("input", "", l);
     t.type = "checkbox";
+    l.style.cssText="display:inline-flex;align-items:center;gap:10px;margin-right:24px;min-height:44px";
+    t.style.cssText="width:22px;height:22px;min-height:0;margin:0;order:-1";
     return t;
   });
   const follows=el("p","",opt);
   const received=el("p","",opt);
   received.setAttribute("role","status");
+  const signIn = button("Sign in to save briefing", () => {
+    dialog.close();
+    document.getElementById("login").click();
+  }, opt);
+  const deliveryActions = [];
   function showTerms(){
-    follows.textContent="Selected on this device · "+(terms.slice(0,25).join(", ")||"No followed searches yet")+
-      (terms.length>25?" · Only the first 25 will be sent.":"");
+    const canSave = !!(window.cctcDB && account.uid);
+    signIn.hidden = canSave;
+    for(const action of deliveryActions) action.disabled = !canSave;
+    if (!canSave) received.textContent = "Local only. Sign in, then reopen Research desk to choose keywords for your account.";
+    follows.textContent="No followed searches yet";
+    if (terms.length) {
+      follows.textContent="Selected on this device · Click × to unfollow ";
+      if(terms.length>25) follows.append("Only the first 25 will be sent. ");
+      for(const term of terms) button(term+" ×",()=>{
+        terms=terms.filter(t=>t!==term);
+        save();draw();
+        if(account.uid) received.textContent="Unsaved changes";
+      },follows).setAttribute("aria-label","Unfollow "+term);
+    }
   }
   const addTerm=el("input","",opt);
   addTerm.placeholder="Add a keyword, e.g. journalism";
@@ -720,12 +739,14 @@
     if(!terms.includes(value)){
       if(terms.length>=25){received.textContent="Remove a follow before adding another.";return}
       terms.push(value);save();draw();
+      if(account.uid) received.textContent="Unsaved changes";
     }
     addTerm.value="";showTerms();
   }
   button("Add keyword",addKeyword,opt);
   addTerm.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addKeyword()}};
   opt.ontoggle=()=>{if(opt.open)showTerms()};
+  for(const input of choices) input.onchange=()=>{if(account.uid)received.textContent="Unsaved changes";};
   function clearPreferences() {
     received.textContent=follows.textContent=addTerm.value="";
     for (let t of choices) t.checked = false;
@@ -808,14 +829,14 @@
     ["Read preferences", false],
     ["Save briefing", true],
   ])
-    button(
+    deliveryActions.push(button(
       label,
       () =>
         preference(v).catch(
           () => (received.textContent = "Service unavailable."),
         ),
       opt,
-    );
+    ));
 
   async function open(refresh = false) {
     let fallback = 0;

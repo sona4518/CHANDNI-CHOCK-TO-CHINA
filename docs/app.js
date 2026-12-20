@@ -473,6 +473,7 @@ $("form").onsubmit = async (e) => {
       signup ? "signup" : "login",
       Object.fromEntries(new FormData(e.target)),
     );
+    window.dispatchEvent(new Event("cctc-user-changed"));
     e.target.reset();
     signup = false;
     $("auth").close();
