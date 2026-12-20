@@ -1,0 +1,19 @@
+as_of,kind,scenario,category,period,currency,amount,status
+2026-12-20,actual,owner report,direct cash spending,to date,INR,0,unverified
+2026-12-20,actual,provider review,GitHub Pages and Actions,to date,INR,,unknown
+2026-12-20,actual,provider review,Supabase data and auth,to date,INR,,unknown
+2026-12-20,actual,provider review,Google Cloud,to date,INR,,unknown
+2026-12-20,actual,provider review,APIs media email and licences,to date,INR,,unknown
+2026-12-20,actual,provider review,domain stores and certificates,to date,INR,,unknown
+2026-12-20,estimate,pilot,free allowances,month,INR,0,target only
+2026-12-20,estimate,supported,managed data,month,INR,2500,illustration
+2026-12-20,estimate,supported,workers,month,INR,1000,illustration
+2026-12-20,estimate,supported,monitoring,month,INR,500,illustration
+2026-12-20,estimate,supported,reserve,month,INR,1000,illustration
+2026-12-20,estimate,supported,20 hours at 1000,once,INR,20000,illustration
+2026-12-20,estimate,expanded,data,month,INR,8000,illustration
+2026-12-20,estimate,expanded,search and workers,month,INR,6000,illustration
+2026-12-20,estimate,expanded,delivery,month,INR,4000,illustration
+2026-12-20,estimate,expanded,monitoring,month,INR,3000,illustration
+2026-12-20,estimate,expanded,reserve,month,INR,4000,illustration
+2026-12-20,estimate,expanded,60 hours at 1500,once,INR,90000,illustration

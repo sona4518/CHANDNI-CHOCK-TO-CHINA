@@ -429,3 +429,35 @@
 #newsTimes div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:10px 0;border-bottom:1px solid var(--edge)}
 #newsTimes time{font-weight:600}
 @media(max-width:600px){#rail #routes #announcements{font-size:11px;padding-inline:0;overflow-wrap:anywhere}}
+
+#bulletin{width:min(94vw,730px);overflow-wrap:anywhere}
+#bulletin header{z-index:2}
+#bulletin .roadDate{font-weight:700;letter-spacing:.045em;margin-bottom:0}
+#bulletin .roadCard{margin:14px 0;padding:clamp(14px,3vw,23px);border-radius:18px;background:linear-gradient(118deg,#083f46,#115756);color:#fff}
+#bulletin .localPlan{background:linear-gradient(118deg,#352448,#5c3453)}
+#bulletin .roadCard :is(h3,p,summary,details){color:white;background:transparent}
+#bulletin .roadCard :is(small,strong){color:#ffe1a4;font-weight:bold}
+#bulletin .roadCard h3{font:normal clamp(23px,4vw,31px) Georgia,serif;margin:8px 0}
+#bulletin .roadList{border-bottom:1px solid #809b9988;padding:6px 0}
+#bulletin summary{padding:10px 0;font-weight:650}
+#bulletin li{margin:12px 0}
+#bulletin ol{padding-left:24px}
+#bulletin details{scroll-margin-top:134px}
+
+#rail #routes #announcements {
+ overflow:hidden;color:white;border-radius:15px;border:1px solid #f7cd81;
+ background:linear-gradient(112deg,#033e50,#075c63 45%,#553366);
+ box-shadow:inset 0 1px 0 #ffffff55,0 4px 10px #172b4229;
+ min-height:46px;font-weight:700;letter-spacing:.01em;isolation:isolate
+}
+#rail #routes #announcements.unheard {
+ background:linear-gradient(117deg,#063952,#006863 23%,#553375 48%,#982952 71%,#8d351e 86%,#10476b);
+ background-size:240% 100%;border-color:#ffd390
+}
+#rail #routes #announcements::before {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 80% 120%,#ffa84588,transparent 43%),linear-gradient(155deg,#ffffff31,transparent 36% 77%,#ffffff17 77% 79%,transparent 79%)
+}
+#rail #routes #announcements svg{color:#ffde92;stroke:#ffde92;filter:drop-shadow(0 1px 3px #30132d);flex-shrink:0}
+#rail #routes #announcements:hover{filter:brightness(1.1);border-color:#fff1a6}
+#rail #routes #announcements:focus-visible{outline:3px solid var(--ink);outline-offset:3px}

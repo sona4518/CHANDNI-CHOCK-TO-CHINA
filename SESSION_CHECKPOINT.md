@@ -1,3 +1,7 @@
+# CCTC 1.9.4 · Student roadmap · 20 December 2026
+
+Bulletin only. The feed change has a 25 December 2026 implementation deadline and remains pending. Local Activities is an undated proposal. Do not change user history without a separate rollout. The local spoken greeting requires a display name and installed local speech voice. Do not speak account email or send names to a remote voice provider. Tests use a synthetic profile. Main guide pages 103–116 cover announcements, migration and costs. No verified billing statements. The owner reports INR 0. No purchases, payment work, Resend or physical Android tests.
+
 # CCTC 1.9.3 · Announcements
 
 Use tests/bulletin.mjs for audio completion, read state and fallback. Regenerate bulletin audio and change the edition key when the bulletin changes. Read state is per browser profile and account. No background account sync. Refresh captures before running manual/source/edition.py followed by verify.py and check_guides.py. The two guides contain 104 and 16 pages. All 274 codes decoded against their links. Direct connectivity to CUCP and the journal portal needs a separate recheck. Resend and physical Android testing remain deferred. Payments remain off.

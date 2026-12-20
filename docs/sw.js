@@ -1,4 +1,4 @@
-const version = "cctc-v193-news";
+const version = "cctc-v194-roadmap";
 const files = [
   "./",
   "index.html",
@@ -25,7 +25,7 @@ const files = [
   "garden.js",
   "rates.json",
   "journey.js",
-  "announcements.js", "bulletin-193.mp3", "ascent.js", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
+  "announcements.js", "bulletin-194.mp3", "ascent.js", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
   "silk.png",
   "sentinel.png",
   "overture.css",

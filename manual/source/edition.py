@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.3')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.4')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,10 +158,10 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.3','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.4','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<104:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<117:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -272,8 +272,9 @@ toc.append((60,'Research desk and field exercises'))
 toc.append((72,'Finding evidence and protecting your work'))
 toc.append((80,'Research tools and action centre'))
 toc.append((92,'Student tools, puzzles and device choices'))
+toc.extend([(103,'Announcements and student requests'),(106,'Operations, migration and investment')])
 for i,(a,b) in enumerate(toc):
- y=655-24*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
+ y=655-21*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
 para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
 photo('seasons.png',22,53,556,33,True);footer(n)
 n=top('01    /    From the creator','A desk for the next student')
@@ -285,7 +286,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.3, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.4, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -337,7 +338,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.3 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.4 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -701,9 +702,13 @@ page('Four checks before you rely on a result',"""01   Citation checks~In Resear
 03   Funding gaps~Open My source check in a dossier. Tick a field after reading the official call for your intake. Progress stays on this device. If the extracted wording changes, check that field again.
 04   Supervisors~Read the linked school directory and profile together. The listed role alone cannot establish whether someone is accepting students this year.""","Open CCTC|Monitor",cat="Research practice")
 urls['Quick guide']=dl+'CCTC-Quick-Start.pdf'
-page('Listen to announcements',"""01   Hear the highlights~Choose Announcements below Sources. When the short recording ends, the panel opens. Stop leaves the update unread. Use Read now to skip audio and Mark as read after reading.
+page('Listen to announcements',"""01   Hear the highlights~Choose Announcements below Sources. A local voice can greet you by first name when available. The short summary then opens the panel. Stop leaves the update unread. Use Read now to skip audio and Mark as read after reading.
 02   Check the schedule~Upcoming checks use your local time. A check may run late or return no new items. Replay audio to hear the introduction again.
 03   On shared computers~The browser remembers this edition separately for guests and each signed-in profile. A new browser or clearing site data can bring the highlight back.""","Quick guide|Latest release","announcements","Announcements    /    Product changes and the next collection times.","Product news")
+from operations import chapters
+urls.update({'Hosting guide':'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages','Database plans':'https://supabase.com/pricing','Cost ledger':repo+'/blob/main/manual/costs.csv'})
+for title,body,keys,shot,cap in chapters:
+ page(title,body,keys,shot,cap,'Student roadmap' if shot else 'Operations   /   20 Dec 2026')
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -713,12 +718,12 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==104 and len(out)>28
+assert len(doc.pages)==117 and len(out)>28
 
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.9.3')
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.4')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -729,7 +734,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.9.3','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.4','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

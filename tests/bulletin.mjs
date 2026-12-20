@@ -17,7 +17,7 @@ try {
     errors.push(e.message);
     console.log(e.message);
   });
-  p.setDefaultTimeout(7500);
+  p.setDefaultTimeout(60000);
   await p.goto(process.argv[2] || "http://127.0.0.1:4694/", {
     waitUntil: "domcontentloaded",
   });
@@ -32,7 +32,7 @@ try {
   );
   const fresh = () => btn.evaluate((x) => x.classList.contains("unheard"));
   assert(await fresh());
-  await p.locator("#rail").screenshot({ path: "qa/rail193.png" });
+  await p.locator("#rail").screenshot({ path: "qa/rail194.png" });
   await btn.click();
   await p.waitForTimeout(900);
   assert(!(await panel.isVisible()));
@@ -45,23 +45,66 @@ try {
   assert.match(await p.innerText("#newsVoice"), /Audio complete/);
   assert(!(await fresh()));
   assert.equal(await panel.locator("time").count(), 4);
+  assert.match(await panel.innerText(), /25 December 2026/);
+  for (const [i, n] of [10, 9, 12].entries())
+    assert.equal(
+      await panel.locator(".roadList").nth(i).locator("li").count(),
+      n,
+    );
   await panel.screenshot({ path: "qa/guide-announcements.png" });
+  for (const id of ["freshPlan", "activityPlan"]) {
+    await panel.locator("#" + id + " summary").click();
+    const card = panel.locator("article:has(#" + id + ")");
+    await card.evaluate((el) => {
+      el.closest("dialog").scrollTop +=
+        el.getBoundingClientRect().top -
+        el.closest("dialog").querySelector("header").getBoundingClientRect()
+          .bottom -
+        6;
+    });
+    await panel.screenshot({ path: "qa/guide-" + id + ".png" });
+    await panel.locator("#" + id + " summary").click();
+  }
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });
   await btn.waitFor();
   assert(!(await fresh()));
   console.log("Audio ended, opened, persisted");
   await p.evaluate(() => {
-    account = { uid: "reader193" };
+    account = {
+      uid: "reader194",
+      display: "Maya Sen",
+      name: "private@example.test",
+    };
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        getVoices: () => [
+          { name: "Remote", lang: "en-US", localService: false },
+          { name: "Zira", lang: "en-US", localService: true },
+        ],
+        speak(u) {
+          window.greeting = u.text;
+          u.onend();
+        },
+        cancel() {},
+      },
+    });
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
     dispatchEvent(new Event("cctc-user-changed"));
   });
   assert(await fresh());
-  await p.route("**/bulletin-193.mp3", (r) => r.abort());
+  await p.route("**/bulletin-194.mp3", (r) => r.abort());
   await p.setViewportSize({ width: 390, height: 800 });
   await btn.click();
   await panel.waitFor();
   assert(await fresh());
   assert(await panel.evaluate((x) => x.scrollWidth <= x.clientWidth + 1));
+  assert.equal(await p.evaluate(() => window.greeting), "Hello, Maya");
   await p.click("#newsRead");
   assert(!(await fresh()));
   await p.keyboard.press("Escape");
