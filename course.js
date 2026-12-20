@@ -436,7 +436,7 @@ window.studyPath = function ({
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", "Practice format for new rounds");
     add("span", "New rounds", group);
-    for (const label of ["Mixed", "Meaning", "Listening", "Pinyin"]) {
+    for (const label of ["Mixed", "Meaning", "Listening", "Pinyin", "Tones"]) {
       const btn = action(
         label,
         () => {
@@ -511,13 +511,27 @@ window.studyPath = function ({
       return;
     }
     const w = words[r.index],
+      syllables = w[1]
+        .trim()
+        .split(/\s+/)
+        .map((x) => x.replace(/u:/gi, "ü")),
+      marked = syllables.flatMap((s, i) => {
+        const marks =
+          s.normalize("NFD").match(/[\u0304\u0301\u030c\u0300]/g) || [];
+        if (marks.length !== 1 || /[0-9]/.test(s)) return [];
+        return [{ i, digit: 1 + "\u0304\u0301\u030c\u0300".indexOf(marks[0]) }];
+      }),
+      tone = marked.length ? marked[(r.index + r.unit) % marked.length] : null,
       mode =
-        { Meaning: 0, Listening: 1, Pinyin: 2 }[r.focus] ??
+        { Meaning: 0, Listening: 1, Pinyin: 2, Tones: tone ? 3 : 0 }[r.focus] ??
         (r.unit + r.index) % 3;
     start(
-      ["Choose the meaning", "Listen and find the word", "Type the pinyin"][
-        mode
-      ],
+      [
+        "Choose the meaning",
+        "Listen and find the word",
+        "Type the pinyin",
+        "Find the written tone",
+      ][mode],
       "Unit " + (r.unit + 1) + " · " + (r.index + 1) + " of " + words.length,
     );
     meter(r.index, words.length);
@@ -544,7 +558,39 @@ window.studyPath = function ({
       action("Hear it", () => listen(w[0]), controls);
       action("Continue →", () => play(r), controls, "solid").focus();
     }
-    if (mode === 2) {
+    if (mode === 3) {
+      const prompt = add("p", "", controls);
+      prompt.style.width = "100%";
+      prompt.textContent =
+        "Syllable " +
+        (tone.i + 1) +
+        " · " +
+        plain(syllables[tone.i]).replace(/v/g, "ü") +
+        " · Choose the dictionary tone.";
+      action("Hear the word", () => listen(w[0]), controls);
+      const contours = [
+        "1  ─  High",
+        "2  ↗  Rising",
+        "3  ∨  Dipping",
+        "4  ↘  Falling",
+      ];
+      contours.forEach((label, i) =>
+        action(
+          label,
+          () => {
+            answer(i + 1 === tone.digit);
+            result.textContent +=
+              " · " + syllables[tone.i] + " · " + contours[tone.digit - 1];
+          },
+          controls,
+        ),
+      );
+      add(
+        "small",
+        "Listen for the syllable in the whole word. Spoken tones can change in context. Unmarked words use a meaning question.",
+        page,
+      );
+    } else if (mode === 2) {
       const form = add("form", "", controls),
         input = add("input", "", form);
       input.placeholder = "Pinyin · tones optional · ü = v";

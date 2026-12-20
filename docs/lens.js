@@ -23,6 +23,15 @@ window.CCTCLens = (() => {
     "broadcasting|guang bo|广播|廣播|प्रसारण",
     "press freedom|新闻自由|新聞自由|प्रेस की स्वतंत्रता",
     "digital platforms|数字平台|數字平台",
+    "short video|short videos|短视频|短視頻|लघु वीडियो",
+    "xiaohongshu|rednote|小红书|小紅書",
+    "bilibili|哔哩哔哩|嗶哩嗶哩",
+    "kuaishou|快手",
+    "media literacy|媒介素养|媒體素養|媒体素养|媒介素養|मीडिया साक्षरता",
+    "misinformation|虚假信息|錯誤資訊|错误信息|गलत सूचना",
+    "digital journalism|数字新闻|數字新聞|डिजिटल पत्रकारिता",
+    "algorithm|algorithms|算法|演算法|एल्गोरिदम",
+    "public diplomacy|公共外交|लोक कूटनीति",
     "international communication|国际传播|國際傳播",
   ].map((s) => s.split("|"));
   // Bibliographic check digits validate transcription only. Confirm the edition with the publisher.
@@ -36,7 +45,7 @@ window.CCTCLens = (() => {
     const bar = document.createElement("div");
     bar.id = "fdLens";
     bar.innerHTML =
-      '<select aria-label="Search scope"><option value="">Exact phrase</option><option value="related">Related terms · 中 / हिन्दी / EN</option></select><select aria-label="Record filter"><option value="">All records</option><option value="cn">Chinese text</option><option value="doi">With DOI</option><option value="review">Publisher update</option><option value="isbn">With ISBN</option><option value="checkisbn">ISBN to check</option><option value="both">China + media in title</option><option value="zh">Chinese language tag</option></select><input aria-label="Publication year" type="number" min="1500" max="2100" placeholder="Year" style="width:6em"><button type="button">Reset filters</button><small style="display:block" role="status"></small>';
+      '<select aria-label="Search scope"><option value="">Exact phrase</option><option value="all">All topics · separate with +</option><option value="related">Related terms · 中 / हिन्दी / EN</option></select><select aria-label="Record filter"><option value="">All records</option><option value="cn">Chinese text</option><option value="doi">With DOI</option><option value="review">Publisher update</option><option value="isbn">With ISBN</option><option value="checkisbn">ISBN to check</option><option value="both">China + media in title</option><option value="zh">Chinese language tag</option></select><input aria-label="Publication year" type="number" min="1500" max="2100" placeholder="Year" style="width:6em"><button type="button">Reset filters</button><small style="display:block" role="status"></small>';
     input.before(bar);
     const [scope, filter, year, clear, label] = bar.children;
     function reset() {
@@ -51,14 +60,11 @@ window.CCTCLens = (() => {
     bar.onchange = draw;
     const cache = new WeakMap();
     function query(needle) {
-      const words =
-        scope.value && needle
-          ? lex.find((a) => a.includes(needle)) || [needle]
-          : [needle];
-      label.textContent =
-        words.length > 1
-          ? "Also searching " + words.filter((x) => x !== needle).join(" • ")
-          : "";
+      const terms = scope.value === "all" ? needle.split("+").map(x=>x.trim()).filter(Boolean) : [needle];
+      const groups = [...new Set(terms)].map(term=>scope.value ? lex.find(a=>a.includes(term)) || [term] : [term]);
+      label.textContent = scope.value === "all" ?
+        (groups.length ? "Match every group · " + groups.map(g=>g.join(" / ")).join(" + ") : "Try media + china or 新闻 + 微信") :
+        groups[0]?.length > 1 ? "Also searching " + groups[0].filter(x=>x!==needle).join(" • ") : "";
       return (x) => {
         if (year.value && String(x.date || "").slice(0, 4) !== year.value)
           return false;
@@ -110,7 +116,7 @@ window.CCTCLens = (() => {
               .join(" ")
               .toLowerCase(),
           );
-        return words.some((w) => cache.get(x).includes(w));
+        return groups.length>0 && groups.every(group => group.some(w => cache.get(x).includes(w)));
       };
     }
     return { query, reset };

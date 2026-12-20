@@ -108,8 +108,9 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
     if (!box?.getClientRects().length || box.scrollTop < 1)
       box = owner === document.body ? doc : owner;
     if (
-      box.scrollTop < Math.min(150, box.clientHeight * 0.4) &&
-      !(box === target && box.scrollTop > 10)
+      // Five typical wheel steps. Count distance so trackpad micro-events cannot trigger it.
+      box.scrollTop < 550 &&
+      !(box === target && box.scrollTop >= 500)
     ) {
       target = null;
       host.remove();

@@ -343,7 +343,13 @@
 #toolsOpen svg{color:#cc6543;animation:toolsGlow 4s ease infinite}
 @keyframes toolsGlow{50%{transform:translateY(-2px);filter:drop-shadow(0 2px 4px #ed8357aa)}}
 @media(prefers-reduced-motion:reduce){#toolsOpen svg{animation:none}}
-body[data-place=CN] #rail #routes .country{padding:4px;width:80%;margin:auto;min-height:32px;font-size:13px}
+#rail #appearance {padding:0 0 10px;margin-bottom:8px;border-bottom:1px solid var(--edge)}
+#rail #cycle {justify-content:space-between;min-height:44px}
+#rail #findTool {margin-top:10px}
+#rail #destinations {display:flex;align-items:center;justify-content:center;gap:8px;grid-column:1/-1;margin:8px 0 0}
+#rail #destinations .country {width:auto;min-height:30px;padding:5px 9px;line-height:1.25;font-size:12px;white-space:nowrap}
+#rail #destinations :is(.hideRoute,.showRoute) {min-height:34px;font-size:12px;padding:5px 7px}
+@media(pointer:coarse){#rail #destinations button {min-height:44px!important}}
 #goMore,#extended{grid-column:1/-1;min-width:0}
 #extended article,#cards article{scroll-margin-top:130px;overflow-wrap:anywhere}
 #extended article{padding:24px;margin:15px 0;border-left:4px solid #29948b}

@@ -33,6 +33,36 @@ try {
     );
   console.log(await bars());
   const top = p.getByRole("button", { name: "Back to top", exact: true });
+  const rail = p.locator("#rail");
+  assert.deepEqual(
+    await rail.evaluate((e) => Array.from(e.children, (b) => b.id)),
+    ["appearance", "routes", "dock", "findTool", "destinations"],
+  );
+  await rail.screenshot({ path: "qa/rail192.png" });
+  const country = p.locator("#destinations .country");
+  assert(
+    await country.evaluate(
+      (b) => b.offsetHeight <= 36 && b.scrollWidth <= b.clientWidth + 1,
+    ),
+  );
+  await p.click("#destinations .hideRoute");
+  assert.equal(await country.count(), 0);
+  await p.click("#destinations .showRoute");
+  await country.click();
+  await p.getByRole("button", { name: "Explore China", exact: true }).click();
+  await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const move = async (y) => {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+    await p.waitForTimeout(110);
+  };
+  for (const y of [80, 200, 300, 400, 500]) {
+    await move(y);
+    assert(!(await top.isVisible()));
+  }
+  await move(600);
+  await top.waitFor();
+  await move(0);
+  await top.waitFor({ state: "hidden" });
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await top.waitFor();
   await p.waitForTimeout(1150);
@@ -64,6 +94,11 @@ try {
   await p.getByText("Search across collections", { exact: true }).click();
   console.log(await p.innerText("#fieldDesk .studyCue"));
   await p.locator("#fieldDesk .studyCue button").nth(2).click();
+  await p.evaluate(
+    () => (document.querySelector("#fieldDesk").scrollTop = 380),
+  );
+  await p.waitForTimeout(180);
+  assert(!(await top.isVisible()));
   await p.evaluate(
     () => (document.querySelector("#fieldDesk").scrollTop = 1500),
   );

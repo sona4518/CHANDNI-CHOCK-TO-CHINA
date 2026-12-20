@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.1')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.2')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,7 +158,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.1','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.2','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<103:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -285,7 +285,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.1, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.2, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -306,7 +306,7 @@ page('Will a reminder arrive?',"""1   Connect this device~Open CCTC in a support
 3   If nothing arrives~Confirm the browser and site permissions, the account, internet connection and OS focus settings. Check power restrictions. On iPhone and iPad launch the Home Screen icon. On desktop allow background browser processes where your policy permits.
 4   Know what is separate~The APK and desktop packages use the web session for background push. The research topic digest appears when you open the research desk. For high-stakes deadlines, set a second calendar reminder.
 5   On a shared device~Disable the device subscription before signing out. Protect local notes and exported files. Closing a window can leave an account signed in.""",'Install & share|Web Push|Sign in')
-page('Explore across two countries',"""Choose the destination~Start with China. Use Explore Japan to switch opportunities, artwork, time and currency. Use the return control to go back. If you hide the destination shortcut, restore it in Settings.
+page('Explore across two countries',"""Choose the destination~Find Explore Japan below Find a tool at the bottom of the menu. The switch changes opportunities, artwork, time and currency. Choose Hide to tuck it away and Show Japan to restore it.
 Read the clocks and rates~Compare the city date with New Delhi before converting a deadline. Select 7, 30 or 90 days, enter an amount and check the currency direction. The chart uses dated reference rates. Confirm the final amount with your bank.""",'Open CCTC|Japan','japan','Japan   /   A separate view for the destination you are researching')
 page('Read a notice critically',"""Find the original~Open Updates and switch between recent news and study calls. Refresh once. Follow a relevant item to the university and confirm its academic year, programme, funding, applicant nationality and deadline.
 If a source goes quiet~Check Sources and open the university website directly. Save a manual reminder. A quiet feed can mean a moved page, a blocked fetch or a delay. Khud bhi official notice check karte rahna.""",'Updates|Open CCTC','updates','Campus dispatch   /   Use the source publication date when comparing notices.')
@@ -337,7 +337,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.1 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.2 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -526,7 +526,7 @@ page('Review a draft privately',"""01   Set the brief~Pick your document type. P
 page('Find a potential supervisor',"""01   Choose a topic~Start with a question or a subject. The starting directory covers selected profiles at Tsinghua and the University of Tokyo.
 02   Check identity~Compare names, affiliation and research interests with the official profile before relying on a publication match.
 03   Plan an approach~Save the profile and read a recent paper. Ask the department about intake and supervision before sending any private documents.""",'Supervisors|Crossref','faculty','Supervisor finder    /    A media search leads to department profiles and related literature.')
-page('Set a reading environment',"""01   Watch the colours change~Auto theme starts on. Every two minutes the colour and surface advance together. Use the switch at the foot of the side menu to pause.
+page('Set a reading environment',"""01   Watch the colours change~Auto theme starts on. Every two minutes the colour and surface advance together. Use the switch at the top of the side menu to pause.
 02   Preview and keep~Tap a name to preview it. Tick one colour and one surface. The menu closes when both are confirmed. Turn the switch on again to resume.
 03   Find a tool~Open Tools beside Sanctuary. Each card describes its task. Choose a card or press Escape to return.""",'Open CCTC|Install & share','tools1440','Tools    /    Ten study workspaces in the navigation bar.')
 page('A ten-card practice session',"""01   Pick a direction~Start with meanings, work backwards from an English cue or choose listening. The current destination sets the language.
@@ -629,7 +629,7 @@ field('Carry a reading project forward','Matrix','Matrix    /    Save your resea
 chapter='17    /    Fieldwork'
 urls.update({'Access check':repo+'/actions/workflows/readiness.yml','Source runs':repo+'/actions/workflows/harvest.yml','Action centre':repo+'/blob/main/ACTIONS.md','API guide':'https://help.openalex.org/api/authentication/'})
 page('One question, three searches','''01   Start with the question~How do journalists describe artificial intelligence in China? In Library search for journalism. Start with Exact phrase. Write down the year, outlet and title of one useful result.
-02   Change the vocabulary~Switch to Related terms. Read the alternative terms from the multilingual dictionary. Try artificial intelligence and compare the titles shared by the two lists.
+02   Change the vocabulary~Use Related terms for translations. In All topics, try media + WeChat to require a match from both groups. Review the alternatives displayed below the filters.
 03   Check the boundaries~Chinese text includes a script signal in the title. That alone cannot establish language or nationality. Reset filters before comparing counts.''','Research desk|Monitor','fdLibrary','Library    /    Filters apply within the selected view.')
 page('Follow the evidence','''01   Start at Access~Select a title to visit the original provider. A directory entry tells you where to look. The collection log shows what the app actually retrieved.
 02   Inspect Sources~No matches means the filter retained nothing in this batch. A timeout leaves the question open. Search another source and flag the gap in your notebook.
@@ -686,14 +686,14 @@ page('Seven lanterns to light',"""01   Choose any number~Each trail has ten puzz
 02   Revisit your answers~Try missed puzzles again. A tick locks a correct answer for review. Each trail is separate. Clearing local data, switching browser profiles or reinstalling can reset progress.""",'Open CCTC|Briefing settings','puzzle1440','Puzzle trail    /    Chinese classics and original variations on familiar riddles.')
 page('Choose the right build',"""01   Windows~Check System type in Settings, System, About. Choose x64 for Intel or AMD 64-bit and ARM64 for Windows on Arm. Use the web app on 32-bit systems. The installers are unsigned.
 02   Mobile and Mac~Use the release APK on Android or Safari on iPhone and iPad. Mac users should check About This Mac before choosing an archive. The Mac builds are not notarized.""",'Windows x64|Windows ARM64|Latest release','packages1440','Install & share    /    Links follow the latest public release.')
-page('Back from a long reading list',"""01   Return to the beginning~Scroll down until the gold arrow settles on the left. Select TOP to return to the start of the active list. Your search and loaded results stay in place. Reduce Motion skips the flight.
+page('Back from a long reading list',"""01   Return to the beginning~After about five or six wheel steps, the gold arrow settles on the left. Select TOP to return to the start of the active list. Your search and loaded results stay in place. Reduce Motion skips the flight.
 02   Compare collections~In Research desk, type a topic such as media. Choose Search across collections, then pick a count to read matching books, notices, papers, dossiers or supervisor profiles. Check the original source before citing.""","Open CCTC|Monitor","ascent","Explore    /    The return control sits beside the reading list.","Study practice")
 page('A five-minute study break',"""01   Open Learn~In HSK studio, choose Full screen. Minimize brings you back without losing your current exercise. Pick a level for vocabulary practice.
 02   Visit the Tea house~Match the meaning to one of four Chinese words. Listen to the answer. Review missed words after five questions and try another round.
 03   Build a sentence~In Sentence tiles, listen to the Mandarin phrase. Use the English clue and tap the tiles in spoken order. Undo removes the last tile. Check the sentence to see pinyin.
 04   Set a personal target~Open Deadline studio and enter the official closing date and time. Pick how early you plan to submit. Check off each task to see the next action and export future milestones to your calendar. The official deadline stays fixed.""","Open CCTC|Install & share",cat="Study practice")
 page('Pick up where you left off',"""01   Choose a level~In HSK studio choose Study path and a unit. Preview the cards. Each unit has up to eight entries from the language deck. Tap a word to hear it on a device with a Mandarin voice.
-02   Take a turn~Choose Mixed, Meaning, Listening or Pinyin. Tone marks are optional. Use v for ü. Select Save & return before switching units. Each unit keeps its own place.""","Open CCTC|Install & share","path","Study path    /    Progress is stored for your current profile.","Mandarin practice")
+02   Take a turn~Choose Mixed, Meaning, Listening, Pinyin or Tones. Tones checks the marked syllable in the dictionary. Save & return keeps your place in each unit.""","Open CCTC|Install & share","path","Study path    /    Progress is stored for your current profile.","Mandarin practice")
 page('Read a campus story',"""01   Listen for clues~Choose Campus stories and play the sentence. Read the Chinese text or open Pinyin. Use the question to listen for one detail. Each level group includes two short stories.
 02   Learn from the answer~Read the grammar note. Choose Rebuild sentence to put the pieces in spoken order. Tap a piece to take it back. Use Show pinyin for a clue.""","Open CCTC|Install & share","stories","Campus stories    /    Read, listen and compare your answer with the grammar note.","Mandarin practice")
 page('Four checks before you rely on a result',"""01   Citation checks~In Research desk, open Verification and choose Citation checks. Follow the notice to the publisher. A correction, a withdrawal and an expression of concern have different meanings. A missing warning cannot guarantee the record is clear.

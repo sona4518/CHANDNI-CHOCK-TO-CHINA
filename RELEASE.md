@@ -1,7 +1,9 @@
-# CCTC 1.9.1 · Morning lessons
+# CCTC 1.9.2 · Tones and topics
 
 [Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Choose a device](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install) · [Research briefing](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field/alerts)
 
+- Auto theme moves to the top of the menu. Find a tool and the compact Japan switch sit below Help. TOP appears after about five wheel steps.
+- Choose Tones in HSK Study path to practise the dictionary tone for a marked syllable. In Research desk use All topics to combine multilingual terms with a plus sign.
 - Save a separate round per unit. Practise listening, meaning or pinyin, then rebuild a sentence in each of 14 campus stories.
 - University scans combine same-day evidence. A campus with no readable pages stays in the failure queue.
 - A smaller 1080p stream lets the sunrise join a running intro on slower networks.

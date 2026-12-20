@@ -391,15 +391,18 @@
     body.dataset.place = place;
     body.dataset.finish = pref("finish", "Paper");
     const dest = btn(
-      jp() ? "中国   Explore China →" : "日本   Explore Japan →",
+      jp() ? "Explore China" : "Explore Japan",
       () => switchTo(jp() ? "CN" : "JP"),
       "country",
     );
     const rail = $("routes");
     rail.replaceChildren();
-    if (jp() || !pref("hideJapan")) rail.append(dest);
+    const destinations = $("destinations");
+    destinations.replaceChildren();
+    dest.setAttribute("aria-label", jp() ? "Explore China" : "Explore Japan");
+    if (jp() || !pref("hideJapan")) destinations.append(dest);
     if (!jp() && !pref("hideJapan"))
-      rail.append(
+      destinations.append(
         btn(
           "Hide",
           () => {
@@ -410,7 +413,7 @@
         ),
       );
     if (!jp() && pref("hideJapan"))
-      rail.append(
+      destinations.append(
         btn(
           "Show Japan",
           () => {
@@ -420,6 +423,7 @@
           "showRoute",
         ),
       );
+    destinations.querySelector(".hideRoute")?.setAttribute("aria-label", "Hide Explore Japan");
     for (const [label, fn] of [
       ["Planner", () => planner()],
       ["Matches", matches],

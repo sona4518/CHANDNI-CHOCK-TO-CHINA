@@ -75,6 +75,14 @@ try {
   await p.locator(".lesson").getByText(deck[0][2], { exact: true }).click();
   await click("Continue →");
   assert.match(await p.innerText(".lesson"), /All correct/);
+  await click("Return to study path");
+  await click("Tones");
+  await click("Start practice");
+  await p.locator(".lesson button").filter({ hasText: "Falling" }).click();
+  assert.match(await p.innerText(".lesson"), /Correct/);
+  await click("Continue →");
+  await p.locator(".lesson button").filter({ hasText: "High" }).click();
+  assert.match(await p.innerText(".lesson"), /Review/);
   await click("Campus stories");
   await click("Before class");
   await click("Next story →");
@@ -162,6 +170,15 @@ try {
   await p.locator('[data-section="Funding gaps"]').click();
   assert.match(await panel.innerText(), /1\/5/);
   await p.locator('[data-section="Library"]').click();
+  await p.getByLabel("Search scope", { exact: true }).selectOption("all");
+  await p.fill("#fdSearch", "मीडिया + wechat");
+  await p.waitForTimeout(550);
+  console.log("multilingual", await p.innerText("#fdCount"));
+  assert.match(await p.innerText("#fdCount"), /^[1-9]/);
+  await p.fill("#fdSearch", "media + improbableZZZexample");
+  await p.waitForTimeout(550);
+  assert.match(await p.innerText("#fdCount"), /^0 /);
+  await p.getByRole("button", { name: "Reset filters", exact: true }).click();
   for (const value of ["both", "zh", "checkisbn"]) {
     await p.getByLabel("Record filter", { exact: true }).selectOption(value);
     console.log(value, await p.innerText("#fdCount"));

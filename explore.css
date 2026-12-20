@@ -124,7 +124,7 @@ button:disabled {
   font-size: 13px;
   color: var(--muted);
 }
-#rail #routes .country {
+#rail #destinations .country {
   display: block;
   max-width: 100%;
   background: linear-gradient(108deg, #7e2337, #ad3d54);
@@ -133,10 +133,10 @@ button:disabled {
   border-radius: 10px;
   color: white;
 }
-body[data-place="JP"] #rail #routes .country {
+body[data-place="JP"] #rail #destinations .country {
   background: linear-gradient(108deg, #10413f, #147364);
 }
-#rail #routes :is(.hideRoute, .showRoute) {
+#rail #destinations :is(.hideRoute, .showRoute) {
   min-height: 24px;
   font-size: 12px;
   padding: 4px;
@@ -144,7 +144,7 @@ body[data-place="JP"] #rail #routes .country {
   color: var(--muted);
   border-radius: 8px;
 }
-#rail #routes :is(.hideRoute, .showRoute):hover {
+#rail #destinations :is(.hideRoute, .showRoute):hover {
   background: var(--tint);
 }
 #rail #dock {
@@ -635,7 +635,7 @@ body:not(
   #salute:not([hidden]) {
     margin-bottom: 0;
   }
-  #rail #routes .country {
+  #rail #destinations .country {
     max-width: none;
   }
   #money .convert input {

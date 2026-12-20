@@ -1,3 +1,8 @@
+# CCTC 1.9.2 · Tones and topics
+
+Auto theme leads the rail. The compact Japan and Hide controls follow Find a tool below Help. TOP appears at 550 CSS pixels, then hides below 500. Run tests/ascent.mjs, tests/explore172.mjs and tests/navigation.mjs. HSK Study path has Tones for marked syllables. Research desk supports All topics with plus-separated multilingual concept groups. Use tests/course.mjs for both.
+OpenAlex run 50630955210 added 1,492 records over 24 pages. The snapshot at 2844ebc includes 34,038 article candidates and 2,167 book candidates. Check node coverage.mjs after every data update. These are discovery counts, not independently verified records. Guide v1.9.2 has 103 pages and all 240 QRs decoded. Keep licensed imports private. Leave Resend and physical Android checks for later. No payments or subscriptions. Other prior outstanding items are recorded below.
+
 # CCTC 1.9.1 · Morning lessons
 
 The guide is manual/CCTC-Guide.pdf (103 pages, 240 decoded QR codes, 336 internal and 713 external annotations). Regenerate after capturing tests/course.mjs. The updated HSK studio has separate per-unit and review progress, four practice formats and 14 sentence rebuilds. The existing 10,969 entries form 1,375 units. This is practice material, not an official exam syllabus.

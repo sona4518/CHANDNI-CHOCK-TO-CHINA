@@ -1837,7 +1837,7 @@
         ], surfaces=["Paper","Glass","Liquid crystal","Ink"];
  const rail=$("rail"), controls=el("div"), auto=btn("Auto theme",toggle), panel=el("div");
  controls.id="appearance";auto.id="cycle";auto.setAttribute("role","switch");
- controls.append(auto,panel);rail.append(controls);
+ controls.append(auto,panel);rail.prepend(controls);
  const toast=el("div");toast.id="styleTip";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
  let owner, running, timer, confirmed=new Set(), tip;
  function sync(){
