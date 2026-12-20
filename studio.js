@@ -293,7 +293,7 @@
       ],
     ]) {
       const box = el("div");
-      box.append(el("b", value), el("small", label));
+      box.append(el("b", String(value)), el("small", label));
       metrics.append(box);
     }
     panel.append(el("h3","Application overview"),metrics);
@@ -821,7 +821,9 @@
         change("motion")(!settings.motion),
       ),
     );
+    panel.append(el("h3","Launch and navigation"));
     window.addJourneySettings?.(panel);
+    panel.append(el("h3","Browser alerts"));
     if ("Notification" in window)
       panel.append(
         btn(
@@ -1043,4 +1045,56 @@
   apply();
   tick();
   setInterval(tick, 1000);
+})();
+
+;(() => {
+  const picker = document.getElementById("toolFinder");
+  const search = picker.querySelector("input");
+  const results = picker.querySelector("div");
+  const status = picker.querySelector("p");
+  function populate(){
+    const list = [];
+    function link(title,group,action,keywords=""){
+      if(title && !list.some(x=>x.title===title)) list.push({title,group,action,keywords});
+    }
+    for(const [selector,title,keywords] of [
+      ["#deadlineOpen","Deadline studio","deadlines calendar application"],
+      ["#fdLaunch","Research desk","library papers"],
+      ['[data-rs="monitor"]',"Research Monitor","journals articles papers"],
+      ['[data-rs="themes"]',"Theme Explorer","trends domains"],
+      ["#toolsOpen","Student tools","directory"],
+      ["#getApp","Install and share","download guide pdf"]
+    ]){
+      const target=document.querySelector(selector);
+      if(target && !target.hidden && getComputedStyle(target).display!=="none")
+        link(title,"Explore",()=>target.click(),keywords);
+    }
+    for(const b of document.querySelectorAll("#chooseTools [data-view]")){
+      const title=b.querySelector("span")?.firstChild?.textContent?.trim();
+      link(title,"Student tools",()=>b.click(),b.querySelector("em")?.textContent || "");
+    }
+    for(const b of document.querySelectorAll("#routes button,#dock button")){
+      if(b.closest("[hidden],#appearance") || b.disabled || getComputedStyle(b).display==="none") continue;
+      const title=b.textContent.trim();
+      if(b.classList.contains("country") || !title || /^(Hide|Show|Explore Japan|Explore China)/i.test(title))continue;
+      link(title,"Workspace",()=>b.click(),({Settings:"theme language colour reading",Planner:"deadlines calendar",Dashboard:"applications saved",Notebook:"notes"})[title]);
+    }
+    const words=search.value.trim().toLowerCase().split(/\s+/);
+    results.replaceChildren();
+    for(const item of list){
+      if(!words.every(w=>[item.title,item.group,item.keywords].join(" ").toLowerCase().includes(w)))continue;
+      const b=document.createElement("button");
+      b.textContent=item.title;
+      const tag=document.createElement("small");
+      tag.textContent=item.group+"  ↗";
+      b.append(tag);
+      b.onclick=()=>{picker.close();item.action()};
+      results.append(b);
+    }
+    status.textContent=results.childElementCount ? results.childElementCount+" available · Enter opens the first result" : "No matching tool. Try a shorter name.";
+    results.scrollTop=0;
+  }
+  search.oninput=populate;
+  search.onkeydown=e=>{if(e.key==="Enter" && !e.isComposing){e.preventDefault();results.firstElementChild?.click()}};
+  document.getElementById("findTool").onclick=()=>{search.value="";populate();picker.showModal();search.focus()};
 })();

@@ -953,12 +953,12 @@
       panel.querySelectorAll("select")[1].options,
       (x) => x.value,
     );
-    panel.prepend(
-      palette(choices, (t) => {
-        theme(t);
-        ui.open("Settings");
-      }),
-    );
+    const gallery = el("details", "", "themeGallery");
+    gallery.append(el("summary", "Preview colour themes"), palette(choices, (t) => {
+      theme(t);
+      ui.open("Settings");
+    }));
+    panel.querySelectorAll("select")[1].closest("label").after(gallery);
     panel.append(el("h3", "Personalise your workspace"));
     for (const [key, label] of Object.entries({
       left: "Left-handed controls",

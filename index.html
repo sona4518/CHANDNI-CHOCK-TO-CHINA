@@ -123,6 +123,7 @@
       </div>
       <section id="mast" hidden></section>
       <section id="rail">
+        <button id="findTool" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find a tool</button>
         <section id="routes" aria-label="Student centre"></section>
         <div id="dock" role="group" aria-label="Study tools"></div>
       </section>
@@ -164,6 +165,12 @@
         </p>
       </footer>
     </main>
+    <dialog id="toolFinder" aria-labelledby="finderTitle">
+      <form method="dialog"><button aria-label="Close tool search">×</button></form>
+      <h2 id="finderTitle">Find a tool</h2>
+      <input type="search" autofocus aria-label="Search tools" placeholder="Try deadlines, books or settings">
+      <p role="status"></p><div></div>
+    </dialog>
     <dialog id="studio">
       <button class="close" aria-label="Close">×</button>
       <h2 id="toolTitle"></h2>

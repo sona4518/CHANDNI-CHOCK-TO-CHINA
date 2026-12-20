@@ -248,7 +248,7 @@
         $("#fdTerms"),
       );
     for (const [k, n] of Object.entries(data))
-      $("#fdTabs").children[Object.keys(data).indexOf(k)].setAttribute(
+      $("#fdTabs").querySelector(`[data-section="${k}"]`).setAttribute(
         "aria-pressed",
         String(k === mode),
       );
@@ -1264,15 +1264,25 @@
         ],
       };
       $("#fdTabs").replaceChildren();
-      for (let k of Object.keys(data))
-        button(
-          k,
-          () => {
-            q.value = "";
-            select(k);
-          },
-          $("#fdTabs"),
-        );
+      const sections = {
+        "My research": ["Briefing","Matrix","Private"],
+        "Applications": ["Notices","Deadlines","Dossiers","Cycles","WeChat","Circulars"],
+        "Reading": ["Library","Books","Upcoming","Outlets","Issues","Repository"],
+        "People & places": ["Universities","Supervisors","Profiles","Authors","Topics"],
+        "Verification": ["Changes","Sources","Access"]
+      };
+      const remaining = new Set(Object.keys(data));
+      for(const [group,names] of Object.entries(sections)){
+        const row=el("div","",$("#fdTabs"));
+        row.setAttribute("role","group");
+        row.setAttribute("aria-label",group);
+        el("strong",group,row);
+        for(const k of names){
+          if(!remaining.delete(k)) continue;
+          button(k,()=>{q.value="";select(k)},row).dataset.section=k;
+        }
+      }
+      for(const k of remaining) button(k,()=>{q.value="";select(k)},$("#fdTabs")).dataset.section=k;
       select(mode);
       if (refresh === true || fallback)
         message.textContent = fallback
