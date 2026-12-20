@@ -8,6 +8,9 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - CCTC.swift
+      - path: ../../docs
+        type: folder
+        buildPhase: resources
       - path: ../../manual/CCTC-Guide.pdf
         buildPhase: resources
     settings:
@@ -17,5 +20,5 @@ targets:
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       SWIFT_VERSION: "5.0"
-      MARKETING_VERSION: "1.7.3"
-      CURRENT_PROJECT_VERSION: "10703"
+      MARKETING_VERSION: "1.8.0"
+      CURRENT_PROJECT_VERSION: "10800"

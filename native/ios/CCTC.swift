@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import PDFKit
+import UniformTypeIdentifiers
 
 @main
 struct CCTCApp: App {
@@ -25,7 +26,7 @@ struct StudentHome: View {
                 }.padding().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             Website(failed: $offline, guide: $guide).id(refresh)
-                .frame(height: guide || offline ? 0 : nil)
+                .frame(maxWidth: .infinity, maxHeight: guide || offline ? 0 : .infinity)
                 .accessibilityHidden(guide || offline)
             Divider()
             HStack {
@@ -60,15 +61,38 @@ struct Website: UIViewRepresentable {
     func makeCoordinator() -> Delegate { Delegate(self) }
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
+        cfg.setURLSchemeHandler(context.coordinator, forURLScheme: "cctc")
         cfg.userContentController.addUserScript(WKUserScript(source: "window.cctcIOS=true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: cfg)
         view.navigationDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
-        view.load(URLRequest(url: URL(string:"https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1")!))
+        view.load(URLRequest(url: URL(string:"cctc://study/index.html")!))
         return view
     }
     func updateUIView(_ view: WKWebView, context: Context) {}
-    final class Delegate: NSObject, WKNavigationDelegate {
+    final class Delegate: NSObject, WKNavigationDelegate, WKURLSchemeHandler {
+        func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+            guard let url = task.request.url, url.host == "study",
+                  let path = url.path.removingPercentEncoding,
+                  path == "/" + url.lastPathComponent,
+                  !path.contains(".."), !path.hasPrefix("/."),
+                  let root = Bundle.main.resourceURL else {
+                task.didFailWithError(URLError(.badURL)); return
+            }
+            let file = root.appendingPathComponent("docs").appendingPathComponent(url.lastPathComponent)
+            do {
+                let bytes = try Data(contentsOf: file, options: .mappedIfSafe)
+                let mime = file.pathExtension == "js" ? "application/javascript" :
+                    (UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream")
+                task.didReceive(URLResponse(url: url, mimeType: mime, expectedContentLength: bytes.count, textEncodingName: nil))
+                task.didReceive(bytes)
+                task.didFinish()
+            } catch { task.didFailWithError(error) }
+        }
+        func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            if (error as NSError).code != NSURLErrorCancelled { parent.failed = true }
+        }
         let parent: Website
         init(_ parent: Website) { self.parent = parent }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -77,6 +101,7 @@ struct Website: UIViewRepresentable {
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { parent.failed = true }
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { decisionHandler(.cancel); return }
+            if url.scheme == "cctc", url.host == "study" { decisionHandler(.allow); return }
             if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
             if url.scheme == "https", url.host == "sona4518.github.io", url.path.hasPrefix("/CHANDNI-CHOCK-TO-CHINA/"), action.targetFrame != nil {
                 decisionHandler(.allow); return
