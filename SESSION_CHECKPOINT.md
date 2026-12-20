@@ -1,3 +1,9 @@
+# CCTC 1.8.1 · Ascent
+
+Published 32adcbf on main and v1.8.1. Pages 50610706224, release 50610714466, Windows x64 install/start/uninstall 50611133262 passed. Apple simulator run 50610708051. See D:/Chandni Chock to C Local F/Release-1.8.1.
+Run node tests/ascent.mjs, node tests/dawn.mjs, node tests/wind.mjs and node coverage.mjs. Edge live showed 104/48/48/48 heights at 1280 and 390, working TOP and modal return, Mandarin activities, preparation counter, cross-search. Book watch showed 1669 results and 463 for xin wen. Rebuild with node build.mjs before committing docs. PDF pages 98–99 cover new features. Guide checked 100 pages, 234 QR decodes, 327 internal and 695 external annotations. ORCID required human verification.
+Coverage at release was 373 readable indexes of 655 including 121 partial, 30673 article and 2167 book candidates, 1569 Chinese language book tags, 382 extracted dossiers. Added 47 Wuhan directory links. Independent verification, exhaustive scanning, licensed feeds and live-action hair/cloth footage are outstanding. Sunrise is procedural. Portraits remain mesh animation. Keep Resend and physical Android testing for a guided later session. No payment work.
+
 # CCTC 1.8.0 · Lantern garden
 
 Research briefing readback confirmed two exact follows with Push enabled. Resend and physical Android testing are deferred by the owner. Payments and subscriptions remain off. No private citation exports in public releases.
