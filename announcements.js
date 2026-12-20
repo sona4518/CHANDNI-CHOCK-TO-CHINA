@@ -1,5 +1,5 @@
 (() => {
-  const edition = "1.9.5";
+  const edition = "1.9.6";
   const key = "announcement-" + edition;
   const summary =
     "Before we change the feed, we need your feedback. Read the proposed rules in Announcements. You can now save items and manage your reading history in My Activities, on this device.";
@@ -42,7 +42,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   panel.id = "bulletin";
   panel.setAttribute("aria-labelledby", "newsHeading");
   panel.innerHTML = `<header><button aria-label="Close announcements" type="button">×</button><small>CCTC　 /　 ${edition}</small><h2 id="newsHeading">Announcements</h2></header>
-    <section><p id="newsVoice" role="status"></p><button id="newsReplay">Replay audio</button> <button id="newsRead">Mark as read</button>
+    <section><p id="newsVoice" role="status"></p><button id="newsReplay">Replay audio</button>
     <p class="roadDate">20 December 2026 · Student roadmap</p>
     <p>Feed policy par pehle aapki rai. No new automatic filtering is active.</p>
     <article class="roadCard">
@@ -51,6 +51,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <strong>Original target · 25 December 2026 · On hold for feedback</strong>
     <p>Purani post bhi open ho sakti hai. We will not hide anything just because it is six months old.</p>
     <details id="freshPlan"><summary>Read the proposed rules · Pehle proof, phir faisla</summary>
+    <p><a href="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf" target="_blank" rel="noopener noreferrer">Download the student review · 5-page PDF ↗</a><br>Last page par apni rai likhein. Save a copy and share it yourself. Nothing is submitted automatically.</p>
     <p><b>Safest first step</b> · Keep every entry visible. Add a readable status with evidence before considering optional filters. Nothing will change automatically on 25 December.</p>
     <div id="reviewSteps"></div></details></article>
     <article class="roadCard localPlan">
@@ -128,14 +129,12 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
       ? "New announcements · Listen, then read"
       : "Listen to announcements";
   }
-  function mark() {
-    if (!panel.open || document.hidden || panel.dataset.owner !== trip.who())
-      return;
+  // Opening this edition acknowledges it even when playback stops or fails.
+  function acknowledge() {
     seen.add(trip.who());
     try {
       trip.savePref(key, true);
     } catch {}
-    find("newsRead").hidden = true;
     refresh();
   }
   function times() {
@@ -188,11 +187,10 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     status.textContent = heard
       ? "Audio complete"
       : "You can read the summary below or replay the audio.";
-    find("newsRead").hidden = heard || seen.has(trip.who()) || !!trip.pref(key);
-    if (heard) mark();
   }
   function play() {
     if (active) return;
+    if (!panel.open) acknowledge();
     const player = new Audio("bulletin-195.mp3");
     const run = (active = { player, owner: trip.who() });
     function finish(ok) {
@@ -273,7 +271,6 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     if (!panel.open) stop();
   };
   find("newsReplay").onclick = play;
-  find("newsRead").onclick = mark;
   bar.children[1].onclick = () => show(false);
   bar.children[2].onclick = stop;
   addEventListener("keydown", (e) => {

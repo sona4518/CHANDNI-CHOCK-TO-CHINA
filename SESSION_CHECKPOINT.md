@@ -1,3 +1,7 @@
+# CCTC 1.9.6 · Student review worksheet and corrected embedded guide
+
+Publication and deadline terms on p.118 use embedded Chinese glyphs. Check text extraction in verify.py and run manual/source/student_review.py after check_guides.py. The 5-page worksheet has local fillable fields and no submit endpoint. Confirm 18 files including checksums in the release. News feed automation stays on hold. TOP resets after a return near the top. The green LED and the animated menu treatment clear on the first activation per browser, profile and edition, even if audio fails or stops. Run tests/bulletin.mjs to capture the before and after in the manual.
+
 # CCTC 1.9.5 · My Activities and student review
 
 The 25 December feed cleanup is on hold until student and maintainer feedback and explicit approval. See announcements.js reviewText and guide pp. 117–120. No automatic filtering change. Personal hide applies only to that record version. My Activities uses local files with an explicit browser folder alternative. Keep legacy account data separate. TOP needs 12 downward gestures and distance. Resend and physical Android tests are deferred. Payments remain off.

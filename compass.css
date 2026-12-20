@@ -409,12 +409,6 @@
 }
 @media(prefers-reduced-motion:reduce){#rail button,#toolFinder button,#tabs button,#fieldDesk button{transition:none}}
 
-#rail #routes #announcements {position:relative;gap:7px;min-width:0;font-size:13px;padding-inline:6px}
-#rail #routes #announcements.unheard {color:#fff;background:linear-gradient(110deg,#006157,#17466f,#8a254c,#006157);background-size:300% 100%;animation:bulletinGlow 3.6s ease-in-out infinite alternate}
-#announcements.unheard svg{stroke:#ffe496}
-#announcements.unheard:after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ffe59a;box-shadow:0 0 8px #ffcf69}
-@keyframes bulletinGlow{from{background-position:0% 50%;box-shadow:0 0 0 0 #ef985300}to{background-position:100% 50%;box-shadow:0 0 0 3px #ef985375}}
-@media(prefers-reduced-motion:reduce){#rail #routes #announcements.unheard{animation:none}}
 #bulletinAudio:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;position:fixed;z-index:9999;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#103638;color:white;border-radius:20px;box-shadow:0 12px 40px #00192455;padding:12px 16px;width:max-content;max-width:90vw}
 #bulletinAudio button,#bulletin button {background:#e0f4ef;color:#05403f;border:1px solid #7dbbb3;min-height:42px}
 #bulletin{width:min(92vw,620px);max-height:85dvh;padding:0;overflow:auto;border-radius:24px;line-height:1.55}
@@ -444,23 +438,36 @@
 #bulletin ol{padding-left:24px}
 #bulletin details{scroll-margin-top:134px}
 
-#rail #routes #announcements {
- overflow:hidden;color:white;border-radius:15px;border:1px solid #f7cd81;
- background:linear-gradient(112deg,#033e50,#075c63 45%,#553366);
- box-shadow:inset 0 1px 0 #ffffff55,0 4px 10px #172b4229;
- min-height:46px;font-weight:700;letter-spacing:.01em;isolation:isolate
-}
+/* Only an unseen edition of Announcements uses the illuminated treatment. */
 #rail #routes #announcements.unheard {
- background:linear-gradient(117deg,#063952,#006863 23%,#553375 48%,#982952 71%,#8d351e 86%,#10476b);
- background-size:240% 100%;border-color:#ffd390
+  position:relative; overflow:hidden; isolation:isolate;
+  border:1px solid #ffd390; border-radius:14px;
+  padding-inline:7px 17px; gap:6px; min-width:0; min-height:39px;
+  font-size:13px; font-weight:700; color:#fff;
+  background:linear-gradient(117deg,#063952,#00635d 23%,#553375 48%,#90254f 71%,#80351e 86%,#10476b);
+  background-size:260% 100%;
+  animation:bulletinGlow 4.6s ease-in-out infinite alternate;
 }
-#rail #routes #announcements::before {
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:radial-gradient(ellipse at 80% 120%,#ffa84588,transparent 43%),linear-gradient(155deg,#ffffff31,transparent 36% 77%,#ffffff17 77% 79%,transparent 79%)
+#rail #routes #announcements.unheard::before {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse at 80% 120%,#ffa84566,transparent 43%),linear-gradient(155deg,#ffffff24,transparent 36% 77%,#ffffff15 77% 79%,transparent 79%);
 }
-#rail #routes #announcements svg{color:#ffde92;stroke:#ffde92;filter:drop-shadow(0 1px 3px #30132d);flex-shrink:0}
-#rail #routes #announcements:hover{filter:brightness(1.1);border-color:#fff1a6}
-#rail #routes #announcements:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#rail #routes #announcements.unheard svg {color:#ffde92;stroke:#ffde92;flex-shrink:0}
+#rail #routes #announcements.unheard::after {
+  content:""; position:absolute; top:5px; right:6px; width:8px; height:8px; border-radius:50%;
+  background:#61ffa5; box-shadow:0 0 0 1px #003a2e,0 0 7px 2px #5aff9eaa;
+  animation:bulletinLED 1.65s ease-in-out infinite;
+}
+@keyframes bulletinLED {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.48;transform:scale(.76)}}
+@keyframes bulletinGlow {from{background-position:0% 50%;box-shadow:0 0 0 1px #5ed9c744}to{background-position:100% 50%;box-shadow:0 0 0 3px #ef985375}}
+#rail #routes #announcements.unheard:hover {filter:brightness(1.08)}
+#rail #routes #announcements.unheard:focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:600px){#rail #routes #announcements.unheard{font-size:11px;padding-inline:0;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){
+  #rail #routes #announcements.unheard, #rail #routes #announcements.unheard::after {animation:none}
+}
+body[data-motion="false"] #rail #routes #announcements.unheard,
+body[data-motion="false"] #rail #routes #announcements.unheard::after {animation:none}
 
 #reviewSteps details {border-top:1px solid #ffffff55;padding:4px 0}
 #reviewSteps b{color:#ffdfa4}
@@ -490,3 +497,23 @@
 .actHeadline button.actTrigger{min-height:34px;padding:5px 10px;font-size:13px}
 #activities .actRow button{flex:0 1 auto}
 @media(max-width:500px){#activities header{padding:15px}#activities section{padding:13px}#activities article{padding:12px}#activities .actRow button{flex-grow:1}}
+
+#bulletin #freshPlan a {
+  display: inline-block;
+  max-width: 100%;
+  padding: .65rem .9rem;
+  margin: 0 0 .5rem;
+  color: #093d41;
+  background: #ffe2a4;
+  border: 1px solid #fff2ce;
+  border-radius: .65rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+#bulletin #freshPlan a:hover, #bulletin #freshPlan a:focus-visible {
+  color: #002e33;
+  background: #fff7dd;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

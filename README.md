@@ -2,7 +2,15 @@
 
 [Opening film](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Current illustrated PDF](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) · [Guide production and checks](manual/source/README.md)
 
-## Version 1.4.0
+## Version 1.9.6
+
+[Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Student review and worksheet](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf) · [Quick Start](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf)
+
+Use My Activities below Announcements after sign-in. Save reading history and shortlists in a private folder on this device. Removing a post hides only that version from your own view. Existing account applications remain separate. The proposed feed policy is on hold until community review and approval. TOP waits for twelve separate downward gestures and sufficient distance.
+
+## Release history
+
+### Version 1.4.0
 
 The opening rotates among three original scenes. Each moves through Chinese, Japanese and Hinglish. If the browser pauses the music, tap the scene once. On Explore, three animated bars lead to Research Monitor, Theme Explorer and Deadline studio.
 

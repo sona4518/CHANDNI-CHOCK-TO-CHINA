@@ -20,3 +20,9 @@ for i,p in enumerate(pdf.pages,1):
  qr.append(ids)
 print(counts,len(links),sum(map(len,qr)))
 json.dump(qr,open('qa/illustrated-links.json','w'));json.dump(sorted(links),open('qa/urls.json','w'))
+
+# QR validation does not catch missing Chinese glyphs.
+review_doc = PdfReader('output/pdf/CCTC-Illustrated-Guide.pdf')
+policy_page = review_doc.pages[117].extract_text()
+assert '发布时间' in policy_page and '申请截止时间' in policy_page
+assert all(not any(bad in page.extract_text() for bad in ('\x00', '\ufffd')) for page in review_doc.pages)

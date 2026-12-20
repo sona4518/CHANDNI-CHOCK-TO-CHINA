@@ -23,7 +23,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Chandni Chowk to China.lnk" "$INSTDIR\CCTC.exe"
   CreateShortcut "$DESKTOP\Chandni Chowk to China.lnk" "$INSTDIR\CCTC.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayName" "Chandni Chowk to China"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayVersion" "1.9.5"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayVersion" "1.9.6"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayIcon" "$INSTDIR\CCTC.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

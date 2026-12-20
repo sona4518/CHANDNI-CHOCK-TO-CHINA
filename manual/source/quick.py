@@ -4,7 +4,7 @@ spreads = [
  'Start with one goal. Explore takes you to study opportunities. Tools opens the scholarship finder, document review and research resources.',
  'Tap a blue label or scan a code. The first opens the app. The second shows installation choices for your device.', 'Open CCTC','Install & share'),
 ('News', 'What are students asking for?', 'announcements',
- 'Choose Announcements below Sources. Listen to the short introduction or use Read now. Replay it from the panel at any time.',
+ 'Select Announcements below Sources. The green light and colour clear on your first click. Listen to the introduction or choose Read now.',
  'The feed proposal is on hold for feedback. See pages 117–120 of the full guide. A check can finish without adding new records. The full guide includes the illustrated walkthrough.', 'Full guide','Latest release'),
 ('Funding', 'Can I apply?', 'finder',
  'Choose one degree and one intake. Compare the exact eligibility wording with your citizenship, current qualification and graduation date.',

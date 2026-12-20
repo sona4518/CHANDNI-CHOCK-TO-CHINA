@@ -123,7 +123,7 @@ em{position:absolute;bottom:64px;left:50px;display:block;width:4px;height:22px;o
   function track(box) {
     const y = box.scrollTop;
     const state = progress.get(box) || { steps: 0, y: 0 };
-    if (y <= 1) {
+    if (y <= 1 || (y < 80 && y < state.y && state.steps >= 12)) {
       progress.delete(box);
       return;
     }

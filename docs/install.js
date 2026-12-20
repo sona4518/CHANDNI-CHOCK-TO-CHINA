@@ -143,7 +143,7 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.9.5"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.9.6"), link("GitHub releases", latest));
   const guide = link(
     "Illustrated field guide · PDF, 121 pages",
     "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",

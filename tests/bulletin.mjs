@@ -32,12 +32,31 @@ try {
   );
   const fresh = () => btn.evaluate((x) => x.classList.contains("unheard"));
   assert(await fresh());
-  await p.locator("#rail").screenshot({ path: "qa/rail195.png" });
+  const lights = () => btn.evaluate((x) => {
+    const style=getComputedStyle(x), led=getComputedStyle(x, "::after");
+    return [style.animationName,led.animationName,led.backgroundColor,getComputedStyle(x,"::before").content];
+  });
+  assert.equal((await lights())[2], "rgb(97, 255, 165)");
+  await p.locator("#rail").screenshot({ path: "qa/rail-new196.png" });
+  await btn.screenshot({path:"qa/button-new196.png"});
   await btn.click();
+  assert(!(await fresh()));
+  assert.equal(await btn.getAttribute("aria-label"),"Announcements");
+  assert.deepEqual((await lights()).slice(0,2),["none","none"]);
+  assert.equal((await lights())[3], "none");
   await p.waitForTimeout(900);
   assert(!(await panel.isVisible()));
   await p.click("#bulletinAudio button:last-child");
-  assert(await fresh());
+  assert(!(await fresh()));
+  await p.mouse.move(810,362);
+  await p.waitForTimeout(450);
+  await p.locator("#rail").screenshot({ path: "qa/rail-seen196.png" });
+  await btn.screenshot({path:"qa/button-seen196.png"});
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await btn.waitFor();
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => document.querySelector(".film button")?.click());
+  assert(!(await fresh()));
   await btn.click();
   await p.waitForTimeout(1200);
   assert((await p.isVisible("#bulletinAudio")) && !(await panel.isVisible()));
@@ -104,15 +123,15 @@ try {
   await p.setViewportSize({ width: 390, height: 800 });
   await btn.click();
   await panel.waitFor();
-  assert(await fresh());
+  assert(!(await fresh()));
   assert(await panel.evaluate((x) => x.scrollWidth <= x.clientWidth + 1));
   assert.equal(await p.evaluate(() => window.greeting), "Hello, Maya");
-  await p.click("#newsRead");
+  assert.equal(await p.locator("#newsRead").count(),0);
   assert(!(await fresh()));
   await p.keyboard.press("Escape");
   assert.deepEqual(errors, []);
   console.log(
-    "Profile isolation, offline fallback, explicit read and narrow layout pass",
+    "Profile isolation, offline fallback, first-click reset and narrow layout pass",
   );
 } finally {
   await b.close();
