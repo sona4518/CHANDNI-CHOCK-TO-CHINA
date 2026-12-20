@@ -498,3 +498,33 @@ details {
     padding-top: 20px;
   }
 }
+
+/* Research desk and personal workspace */
+#fieldDesk #dailyDesk,#fieldDesk #deskBackup,#panel[data-view="Settings"]>label,#panel[data-view="Dashboard"] .entry{
+  background:var(--surface);border:1px solid var(--edge);border-radius:18px;
+  padding:14px 18px;margin:12px 0;color:var(--ink)
+}
+#fieldDesk #dailyDesk {border-inline-start:4px solid var(--primary);scroll-margin-top:90px}
+#fieldDesk #dailyDesk summary,#fieldDesk #deskBackup summary{font-size:1.07rem;line-height:1.45}
+#fieldDesk #dailyDesk h4,#panel:is([data-view="Settings"],[data-view="Dashboard"]) h3{
+  font-size:.84rem;letter-spacing:.09em;text-transform:uppercase;margin:22px 0 10px;color:var(--primary)
+}
+#fieldDesk #dailyDesk p{line-height:1.55;color:var(--muted);margin:10px 0}
+#fieldDesk #dailyDesk [role=status]:not(:empty){background:var(--tint);color:var(--ink);padding:12px;border-radius:12px;overflow-wrap:anywhere}
+#fieldDesk #dailyDesk label{background:var(--tint);padding:4px 14px;border-radius:14px}
+#fieldDesk #dailyDesk button,#fieldDesk #fdTabs button,#fieldDesk .deskJump{box-shadow:none;border:1px solid var(--edge);border-radius:20px;padding:8px 14px;min-height:40px;margin:3px}
+#fieldDesk #dailyDesk button[hidden]{display:none}
+#fieldDesk #dailyDesk button:disabled{opacity:.55;cursor:default}
+#fieldDesk #dailyDesk>button:last-of-type:not(:disabled),#fieldDesk #fdTabs button[aria-pressed=true],#fieldDesk .deskJump{
+ background:#075750;color:white;border-color:#075750
+}
+#fieldDesk #fdTabs button[aria-pressed=false]{background:transparent;color:var(--ink);border-color:transparent}
+#fieldDesk #fdTabs button:hover,#fieldDesk #dailyDesk button:hover{outline:2px solid var(--primary)}
+#fieldDesk header{flex-wrap:wrap;gap:6px}
+#fieldDesk #fdHeading{margin-right:auto}
+#panel[data-view="Settings"]>label{display:grid;gap:8px;font-weight:600}
+#panel[data-view="Settings"] select{width:100%;font-weight:400}
+#panel[data-view="Dashboard"] .metrics>div{border-radius:16px;padding:14px 6px;background:var(--tint);color:var(--ink)}
+#panel[data-view="Dashboard"] .metrics b{font:normal clamp(1.6rem,4vw,2.5rem) Georgia,serif}
+#panel[data-view="Dashboard"] .entry{border-inline-start:4px solid var(--primary)}
+@media(max-width:560px){#fieldDesk .deskJump{order:3;width:100%}#fieldDesk #dailyDesk{padding:12px;scroll-margin-top:150px}}

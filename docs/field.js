@@ -17,7 +17,7 @@
   new MutationObserver(visibility).observe(anchor, { attributes: true });
   addEventListener("hashchange", () => {
     visibility();
-    if (location.hash === "#field") open();
+    if (["#field","#field/alerts"].includes(location.hash)) open();
   });
   visibility();
   document.head.insertAdjacentHTML(
@@ -70,7 +70,10 @@
   }
   addEventListener("radar-out", forget);
   addEventListener("cctc-user-changed", () => {
-    if (key !== storageKey()) forget();
+    if (key === storageKey()) return;
+    const resume = dialog.open && account.uid && key.endsWith(":guest");
+    if(resume) dialog.addEventListener("close",()=>open(),{once:true});
+    forget();
   });
   LocalRefs.attach({ dialog, $, button, el, get: () => data, select });
   const save = () => {
@@ -692,12 +695,16 @@
       "Import once into your calendar. Starts tomorrow at 09:00 local time. Change or remove the reminder in Calendar.";
   });
   const opt = el("details", "", settings);
+  opt.id="dailyDesk";
+  settings.id="deskBackup";
+  settings.before(opt);
   el("summary", "Daily research briefing", opt);
   el(
     "p",
-    "Receive a daily match count for followed terms. Saving sends the terms and your choices to your CCTC account. Email goes to your verified address. Push uses devices with news enabled. No private imports or reading notes are included.",
+    "Get a daily count of new matches. Push uses devices with News enabled. Only your keywords and delivery choices are saved to your account.",
     opt,
   );
+  el("h4","01   Delivery",opt);
   const choices = ["Email", "Push"].map((label) => {
     const l = el("label", label + " ", opt);
     const t = el("input", "", l);
@@ -706,6 +713,7 @@
     t.style.cssText="width:22px;height:22px;min-height:0;margin:0;order:-1";
     return t;
   });
+  el("h4","02   Keywords",opt);
   const follows=el("p","",opt);
   const received=el("p","",opt);
   received.setAttribute("role","status");
@@ -838,6 +846,14 @@
       opt,
     ));
 
+  opt.append(received);
+  const jump=button("Briefing settings",()=>{
+    opt.open=true;
+    opt.scrollIntoView({block:"start"});
+    opt.querySelector("summary").focus({preventScroll:true});
+  },$("header"));
+
+  jump.className="deskJump";
   async function open(refresh = false) {
     let fallback = 0;
     if (key !== storageKey()) {
@@ -846,6 +862,7 @@
     }
     const epoch = ++generation;
     if (!dialog.open) dialog.showModal();
+    if(location.hash==="#field/alerts") {opt.open=true; showTerms();}
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";
     try {
@@ -1268,5 +1285,5 @@
     }
   }
   launch.onclick = () => open();
-  if (location.hash === "#field") open();
+  if (["#field","#field/alerts"].includes(location.hash)) open();
 })();

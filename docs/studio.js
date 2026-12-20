@@ -184,6 +184,7 @@
   function open(key, param) {
     const token = ++generation;
     current = key;
+    panel.dataset.view=key;
     panel.replaceChildren();
     status.textContent = "";
     $("toolTitle").textContent = tr(keys.indexOf(key), key);
@@ -295,7 +296,7 @@
       box.append(el("b", value), el("small", label));
       metrics.append(box);
     }
-    panel.append(metrics);
+    panel.append(el("h3","Application overview"),metrics);
     if (!account.name)
       panel.append(
         btn(
@@ -771,6 +772,7 @@
       open("Settings");
     };
     panel.append(
+      el("h3","Language and appearance"),
       select(
         "Language · भाषा · 语言",
         ["English", "हिन्दी", "中文"],

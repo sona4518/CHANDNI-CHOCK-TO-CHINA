@@ -11,7 +11,7 @@ try {
  await p.waitForTimeout(1100);
  await p.click("#fdLaunch");
  await p.locator("#fdTabs button").first().waitFor();
- for(const label of ["Workspace · back up, restore or refresh","Daily research briefing"])await p.getByText(label,{exact:true}).click();
+ for(const label of ["Daily research briefing"])await p.getByText(label,{exact:true}).click();
  await p.getByText("Sign in to save briefing",{exact:true}).click();
  await p.locator("#auth[open]").waitFor();
  await p.keyboard.press("Escape");
@@ -26,7 +26,7 @@ try {
  });
  await p.click("#fdLaunch");
  await p.locator("#fdTabs button").first().waitFor();
- for(const label of ["Workspace · back up, restore or refresh","Daily research briefing"])await p.getByText(label,{exact:true}).click();
+ for(const label of ["Daily research briefing"])await p.getByText(label,{exact:true}).click();
  const details=p.locator('details').filter({has:p.locator('[aria-label="Briefing keyword"]')}).last();
  await details.locator('input[type=checkbox]').last().check();
  for(const term of ["media","journalism"]){
@@ -37,5 +37,16 @@ try {
  await p.evaluate(()=>window.mismatch=true);
  await p.getByRole('button',{name:'Save briefing'}).click();
  assert.match(await details.innerText(),/Could not confirm/);
- console.log("Readback success and mismatch pass");
+ await p.keyboard.press("Escape");
+ await p.evaluate(()=>{ account={};location.hash="#field/alerts"; });
+ await p.locator("#dailyDesk[open]").waitFor();
+ await p.evaluate(()=>{account={uid:"restored",name:"test"};window.dispatchEvent(new Event("cctc-user-changed"))});
+ await p.waitForTimeout(400);
+ await p.locator("#fieldDesk[open] #dailyDesk[open] button:enabled:not([hidden])").first().waitFor();
+ assert.equal(await p.getByText("Save briefing",{exact:true}).isEnabled(),true);
+ assert.doesNotMatch(await details.innerText(),/journalism ×/);
+ await p.setViewportSize({width:390,height:844});
+ assert(await p.locator("#fieldDesk").evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+ console.log("Guest sign-in, readback, mismatch, account switch and mobile width pass");
 }finally{await browser.close();s.kill()}
+
