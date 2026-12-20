@@ -5,7 +5,7 @@ spreads = [
  'Tap a blue label or scan a code. The first opens the app. The second shows installation choices for your device.', 'Open CCTC','Install & share'),
 ('News', 'What are students asking for?', 'announcements',
  'Choose Announcements below Sources. Listen to the short introduction or use Read now. Replay it from the panel at any time.',
- 'The cleaner feed is planned for 25 December 2026. Activities has no confirmed date. A check can finish without adding new records. The full guide includes the illustrated walkthrough.', 'Full guide','Latest release'),
+ 'The feed proposal is on hold for feedback. See pages 117–120 of the full guide. A check can finish without adding new records. The full guide includes the illustrated walkthrough.', 'Full guide','Latest release'),
 ('Funding', 'Can I apply?', 'finder',
  'Choose one degree and one intake. Compare the exact eligibility wording with your citizenship, current qualification and graduation date.',
  'Find the original university call. A publication date is not an application deadline. Check whether the school requires a second application.', 'Scholarships','China notices'),

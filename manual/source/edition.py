@@ -161,7 +161,7 @@ def footer(n):
  txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.4','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<117:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<121:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -272,9 +272,9 @@ toc.append((60,'Research desk and field exercises'))
 toc.append((72,'Finding evidence and protecting your work'))
 toc.append((80,'Research tools and action centre'))
 toc.append((92,'Student tools, puzzles and device choices'))
-toc.extend([(103,'Announcements and student requests'),(106,'Operations, migration and investment')])
+toc.extend([(103,'Announcements and student requests'),(106,'Operations, migration and investment'),(117,'Feed review in Hinglish · Have your say')])
 for i,(a,b) in enumerate(toc):
- y=655-21*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
+ y=655-20*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
 para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
 photo('seasons.png',22,53,556,33,True);footer(n)
 n=top('01    /    From the creator','A desk for the next student')
@@ -705,10 +705,16 @@ urls['Quick guide']=dl+'CCTC-Quick-Start.pdf'
 page('Listen to announcements',"""01   Hear the highlights~Choose Announcements below Sources. A local voice can greet you by first name when available. The short summary then opens the panel. Stop leaves the update unread. Use Read now to skip audio and Mark as read after reading.
 02   Check the schedule~Upcoming checks use your local time. A check may run late or return no new items. Replay audio to hear the introduction again.
 03   On shared computers~The browser remembers this edition separately for guests and each signed-in profile. A new browser or clearing site data can bring the highlight back.""","Quick guide|Latest release","announcements","Announcements    /    Product changes and the next collection times.","Product news")
+# Shared policy copy ensures the bulletin and printed review cannot drift.
+review=Path("announcements.js").read_text(encoding="utf-8").split("const reviewText = `",1)[1].split("`;",1)[0].split("\n\n")
+assert len(review)==4
 from operations import chapters
 urls.update({'Hosting guide':'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages','Database plans':'https://supabase.com/pricing','Cost ledger':repo+'/blob/main/manual/costs.csv'})
 for title,body,keys,shot,cap in chapters:
  page(title,body,keys,shot,cap,'Student roadmap' if shot else 'Operations   /   20 Dec 2026')
+for section in review:
+ title,body=section.split("\n",1)
+ page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -718,7 +724,7 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==117 and len(out)>28
+assert len(doc.pages)==121 and len(out)>28
 
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'

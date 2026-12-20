@@ -1,8 +1,35 @@
 (() => {
-  const edition = "1.9.4";
+  const edition = "1.9.5";
   const key = "announcement-" + edition;
   const summary =
-    "A quick update from C C T C. We plan to move expired listings out of your way by December twenty fifth. A private Activities folder is also on our roadmap. Here’s what students asked for.";
+    "Before we change the feed, we need your feedback. Read the proposed rules in Announcements. You can now save items and manage your reading history in My Activities, on this device.";
+  const reviewText = `01   Pehle kya bachana hai?
+Sabse bada risk~Ek purani post do baar dikhna thoda annoying hai. Lekin ek valid scholarship chhup gayi toh poora saal ja sakta hai. Isliye pehla sawaal hai, “Koi abhi bhi apply kar sakta hai?” Agar jawab clear nahi hai, listing visible rahe.
+Sirf age se faisla kyun nahi?~Maan lijiye March mein notice aaya, application agle February tak open hai. Six-month filter ise hata dega. Kal publish hua notice bhi sirf pichhle batch ka result ho sakta hai. Posting date, closing time aur intake alag cheezein hain.
+Option A   /   Labels first~Sab entries usi order mein rakhein. Verified closed ke liye halka background, readable text, icon aur “Closed for this intake” label dein. Colour akela signal na ho. Risk sabse kam, par scroll abhi bhi lamba rahega.
+Option B   /   Student chooses~All ko default rakhein. “Open + needs checking” aur “Show confirmed closed” optional views dein. Har view par count aur Show all rahe. Student ek tap mein wapas aa sake.
+Option C   /   Archive later~Sirf evidence aur review ke baad confirmed closed cycle ko searchable archive mein rakhne par vichaar karein. Saved links aur old records accessible rahein. Recommendation A first, B by choice. C ko alag approval chahiye. Permanent deletion propose nahi hai.
+
+02   Deadline ka proof kaise milega?
+Step 1   /   Pehle notice samjhein~Original university, department ya scholarship body ka link aur exact line dekhein. Chinese notice mein 发布时间 publication time hai. 申请截止时间 application cut-off hai. Result, event report, correction aur call for applications ko alag samjhein. Ek hi notice mein do tarah ki khabar ho sakti hai.
+Step 2   /   Sahi batch milayein~University, programme, degree, campus, country eligibility, intake, round aur application route match karein. Embassy nomination aur university portal ki dates alag ho sakti hain. Ek route band hai toh doosra automatically band nahi hota.
+Step 3   /   Ghadi bhi check karein~Source ka time zone aur exact cut-off dekhein. Date-only deadline par subah se closed na dikhayein. Hour ya zone unclear hai toh “Check the exact time” dikhayein. Galat midnight assume na karein.
+Step 4   /   Latest correction dekhein~Official extension, reopening, withdrawal aur revised PDF khojein. Same round ke liye naya official correction purani date ko replace kar sakta hai. Conflict, timeout, missing PDF ya translation doubt mein “Needs verification” ke saath visible rakhein.
+Step 5   /   Wajah dikhayein~Confirmed closed tabhi propose karein jab matching route ka cut-off beet chuka ho ya official closure ho, aur latest evidence recheck hua ho. Original quote, link, time zone, last checked aur reviewer ka reason rakhein. Sirf AI score par action na ho.
+
+03   Mushkil cases, seedhe answers
+Rolling admission~“Until seats are filled” mein koi fixed date nahi hai. Official confirmation tak “Rolling · check availability” dikhayein. Deadline na milna closure ka proof nahi hai.
+Old call, new extension~Agar 15 December ki deadline 30 December tak badhi hai toh purani date ke basis par call na chhupayein. Valid extension par updated date aur original history saath rahe. Naye intake ko alag entry mile.
+Same link, different news~Ek hi URL par naya intake ya corrected notice aa sakta hai. Title, content, date, source aur round compare karein. Sirf same URL ya similar words dekh kar merge na karein. Exact copies ko group karne par bhi sources dikhne chahiye.
+News aur research~Awards, interviews, campus news, books, papers aur programme guides ko application expiry rule se na hataayein. News ki original date dikhayein. Correction ya retraction ho toh uska link saath rakhein. Jo mere liye irrelevant hai woh kisi aur ke kaam ka ho sakta hai.
+Meri choice, meri screen~My Activities ka “Mark read & remove” sirf meri chosen entry par lage. Isse source block, public deletion ya automatic ranking change na ho. Agli update aaye toh woh independently visible ho.
+
+04   Galti kaise pakdenge?
+Review first   /   20 December 2026~25 December 2026 pehle implementation ka target tha. Ab students aur maintainers ki rai aur explicit approval se pehle koi automatic filter launch nahi hoga. Yeh proposed test plan hai. Accuracy results abhi available nahi hain.
+Proposed sample~Kam se kam 200 examples par do reviewers independently original notices padhein. China aur Japan, Chinese aur English, rolling calls, extensions, reopened rounds, no-date items, mismatched zones aur broken pages include karein. Disagreement ko unresolved rakhein.
+Shadow check after approval~Pehle candidate decisions ki separate report banayein. Public feed untouched rahe. Har proposed hidden item ka manual evidence check aur purani list se ID-by-ID comparison karein. Missing entries aur galat merges ko bhi count karein.
+Stop rule~Useful ya uncertain item galti se hidden hua toh rollout rok dein. Report mein galat hide hue useful items / total useful items aur galat closed labels / total closed labels, dono counts ke saath dikhayein. Zero errors in a sample future guarantee nahi hai.
+Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post aapke kaam aayi? Source link, intake aur reason team ko dein. Approval ke baad bhi Show all, correction request, decision log aur previous view restore karne ka option pehle test karein.`;
   const schedules = [
     ["Research Monitor", 1, 20],
     ["OpenAlex archive", 3, 45],
@@ -17,16 +44,15 @@
   panel.innerHTML = `<header><button aria-label="Close announcements" type="button">×</button><small>CCTC　 /　 ${edition}</small><h2 id="newsHeading">Announcements</h2></header>
     <section><p id="newsVoice" role="status"></p><button id="newsReplay">Replay audio</button> <button id="newsRead">Mark as read</button>
     <p class="roadDate">20 December 2026 · Student roadmap</p>
-    <p>Yeh hamara plan hai. The changes below are not live yet. Open a section for details.</p>
+    <p>Feed policy par pehle aapki rai. No new automatic filtering is active.</p>
     <article class="roadCard">
-    <small>01　 STUDENT REQUEST　 •　 NEXT UPDATE</small>
+    <small>01　 STUDENT REQUEST　 •　 REVIEW OPEN</small>
     <h3>Open opportunities first</h3>
-    <strong>Implementation deadline · 25 December 2026</strong>
-    <p>Purani deadline, nayi confusion? Students told us that closed calls can bury the ones they can still apply for.</p>
-    <details id="freshPlan"><summary>How the clean-up will work</summary>
-    <p><b>Check the actual deadline.</b> We plan to check the intake, closing time, time zone and official extensions. Posting date aur last date alag hain. Missing or conflicting dates will go to “Needs verification”.</p>
-    <p><b>Keep the feed useful.</b> Expired, withdrawn and superseded calls will move to a searchable archive. Old news and repeated posts will give way to fresh updates. Results, awards and event reports will stay out of open applications.</p>
-    <p><b>Keep the history.</b> An older call that is still open stays visible. An official extension or new intake can bring it back. Saved references will remain available with a status label. Less scrolling, more time to apply.</p></details></article>
+    <strong>Original target · 25 December 2026 · On hold for feedback</strong>
+    <p>Purani post bhi open ho sakti hai. We will not hide anything just because it is six months old.</p>
+    <details id="freshPlan"><summary>Read the proposed rules · Pehle proof, phir faisla</summary>
+    <p><b>Safest first step</b> · Keep every entry visible. Add a readable status with evidence before considering optional filters. Nothing will change automatically on 25 December.</p>
+    <div id="reviewSteps"></div></details></article>
     <article class="roadCard localPlan">
     <small>02　 PRIVATE BY DESIGN　 •　 DATE TO BE CONFIRMED</small>
     <h3>My Activities, on my device</h3>
@@ -68,6 +94,19 @@
     <p><small>Shown in your local time. Checks may start late and may find no new records. Feature release dates will appear here once confirmed.</small></p>
     <details><summary>Read the audio summary</summary><p>${summary}</p></details>
     <p><a href="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest" target="_blank" rel="noopener">Release notes & downloads ↗</a></p></section>`;
+  const steps=panel.querySelector("#reviewSteps");
+  for(const part of reviewText.split("\n\n")){
+    const [title,...rows]=part.split("\n");
+    const group=document.createElement("details");
+    const heading=document.createElement("summary");
+    heading.textContent=title;group.append(heading);
+    for(const row of rows){
+      const [label,body]=row.split("~");
+      const p=document.createElement("p"),b=document.createElement("b");
+      b.textContent=label;p.append(b,document.createElement("br"),body);group.append(p);
+    }
+    steps.append(group);
+  }
   const bar = document.createElement("div");
   bar.id = "bulletinAudio";
   bar.hidden = true;
@@ -154,7 +193,7 @@
   }
   function play() {
     if (active) return;
-    const player = new Audio("bulletin-194.mp3");
+    const player = new Audio("bulletin-195.mp3");
     const run = (active = { player, owner: trip.who() });
     function finish(ok) {
       if (run !== active) return;

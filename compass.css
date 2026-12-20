@@ -461,3 +461,7 @@
 #rail #routes #announcements svg{color:#ffde92;stroke:#ffde92;filter:drop-shadow(0 1px 3px #30132d);flex-shrink:0}
 #rail #routes #announcements:hover{filter:brightness(1.1);border-color:#fff1a6}
 #rail #routes #announcements:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#reviewSteps details {border-top:1px solid #ffffff55;padding:4px 0}
+#reviewSteps b{color:#ffdfa4}
+#reviewSteps summary{font-weight:700}
