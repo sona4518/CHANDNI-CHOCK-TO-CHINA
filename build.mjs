@@ -28,7 +28,7 @@ for (const name of [
   "strokes.json",
   "ARPHICPL.txt",
   "journey.js",
-  "announcements.js", "bulletin-194.mp3", "ascent.js", "lake.mp4", "lake-web.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
+  "activities.js", "announcements.js", "bulletin-195.mp3", "ascent.js", "lake.mp4", "lake-web.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
   "silk.png",
   "sentinel.png",
   "overture.css",

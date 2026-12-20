@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,'qa/decoder172')
 import zxingcpp
 urls=set()
-for title,count in [('Quick-Start',16),('Illustrated-Guide',117)]:
+for title,count in [('Quick-Start',16),('Illustrated-Guide',121)]:
  doc=fitz.open('output/pdf/CCTC-'+title+'.pdf')
  assert len(doc)==len(doc.get_toc())==count
  codes=0
@@ -28,5 +28,5 @@ for title,count in [('Quick-Start',16),('Illustrated-Guide',117)]:
    codes+=1
   for m in re.findall(r'.{0,14}1\.9\.[012].{0,14}',p.get_text()):print('check',i+1,m)
  print(title,count,codes,len(urls))
- assert codes== (32 if count==16 else 268)
+ assert codes== (32 if count==16 else 276)
 Path('qa/urls.json').write_text(json.dumps(sorted(urls)))

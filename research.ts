@@ -289,12 +289,19 @@ function bucket(k: string) {
   }
   f.date = "Custom";
 }
+const localActivities = (window as Window & {activities?: {
+  hidden:(x:Article,kind:string)=>boolean;
+  button:(x:Article,kind:string)=>HTMLButtonElement
+}}).activities;
+window.addEventListener("activities-updated",()=>{
+  if(host.open && root.getElementById("results")) results();
+});
 function results() {
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
   filtered = data.articles.filter(
     (a) =>
-      matches(a, f) &&
+      (page === "library" || !localActivities?.hidden(a,"Research")) && matches(a, f) &&
       (page !== "library" ||
         (book(a) &&
           (f.folder === "All lists" || f.folder === book(a)?.folder))),
@@ -324,6 +331,9 @@ function results() {
         .join("") ||
       "<p>No results here. Clear a filter or widen the dates.</p>"
     }${count < filtered.length ? b("more", "Load more") : ""}`;
+  if(localActivities) $("results").querySelectorAll("article footer").forEach((row,i)=>{
+    if(filtered[i])row.append(localActivities.button(filtered[i],"Research"));
+  });
   updateDesk();
 }
 function filters() {

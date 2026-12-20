@@ -54,13 +54,13 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <p><b>Safest first step</b> · Keep every entry visible. Add a readable status with evidence before considering optional filters. Nothing will change automatically on 25 December.</p>
     <div id="reviewSteps"></div></details></article>
     <article class="roadCard localPlan">
-    <small>02　 PRIVATE BY DESIGN　 •　 DATE TO BE CONFIRMED</small>
+    <small>02　 NOW AVAILABLE　 •　 DEVICE ONLY</small>
     <h3>My Activities, on my device</h3>
-    <p>Sirf yeh post hatani hai? “Mark read &amp; remove” will hide just that item for you. The next update from the same source will still appear.</p>
-    <details id="activityPlan"><summary>See the proposed controls</summary>
+    <p>Sirf yeh post hatani hai? “Mark read &amp; remove” hides just that item for you. The next update from the same source will still appear.</p>
+    <details id="activityPlan"><summary>How to use My Activities</summary>
     <p><b>Shortlist · Save · Mark read · Mark unread · Mark read &amp; remove.</b> Use them on opportunities, news and updates. Find saved items, read history and removed posts in Activities. Undo, restore, search by date or source, and delete individual entries or clear history yourself. No automatic deletion.</p>
-    <p><b>Sign in first.</b> Guests will see “Please sign in or create an account to use Activities.” On first use, create or choose a private folder on this device and grant access. Reconnect it if access expires.</p>
-    <p><b>Aapki history, aapke paas.</b> The plan keeps these activity records and shortlists in your folder, separate by profile. No server copy or cloud database. Choose a folder outside cloud sync. If folder access is unavailable, we will explain the limitation. Other account features stay as they are.</p></details></article>
+    <p><b>Sign in first.</b> Guests see “Please sign in or create an account to use Activities.” On first use, create or choose a private folder on this device and grant access. Reconnect it if access expires.</p>
+    <p><b>Aapki history, aapke paas.</b> CCTC keeps these activity records and shortlists in your folder, separate by profile. No server copy or cloud database. Choose a folder outside cloud sync. If the drive picker is unavailable, choose app-local storage. Clearing site data can erase that folder. Older account applications stay separate. Open My Activities below Announcements to start.</p></details></article>
     <h3>What comes first?</h3>
     <details class="roadList"><summary>10 priorities in order</summary><ol>
     <li>Separate applications from old news</li><li>Show evidence for each scholarship rule</li><li>Check personal eligibility</li><li>Monitor more Chinese sources</li><li>Expand research and books</li><li>Verify supervisors</li><li>Build Literature Review Studio</li><li>Expand HSK Learning World</li><li>Personalise Home and Study Mode</li><li>Add cinematic themes and a journey map</li></ol></details>

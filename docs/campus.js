@@ -35,6 +35,7 @@
     "M12 2Q5 3 5 11L3 17H21L19 11Q19 3 12 2M10 20Q12 23 14 20",
     "M3 7L12 2L21 7L12 12ZM3 12L12 17L21 12M3 17L12 22L21 17",
     "M3 9H7L20 4V20L7 15H3ZM7 9V15L9 21H13L11 17M22 9V15",
+    "M3 6H10L12 8H21V20H3ZM7 13L10 16L16 10",
     "M3 4H21V20H3ZM7 11L11 15L17 8",
   ];
   function icons() {
@@ -142,18 +143,18 @@
       q.placeholder = news
         ? "Search headlines or institutions"
         : "Search your shortlist";
-      const tracked = guides().filter((x) => account.records?.[x.id]);
+      const tracked = guides().filter((x) => applicationStage(x));
       $("stats").replaceChildren(
         ...(news
           ? [
               [feed.items.length, "Headlines"],
               [new Set(feed.items.map((x) => x.org)).size, "Sources"],
-              [pref("clips" + place, []).length, "Saved"],
+              [feed.items.filter(x=>activities.stateFor(x,"News")?.saved || pref("clips"+place,[]).some(y=>y.url===x.url)).length,"Saved"],
             ]
           : [
               [tracked.length, "Tracked"],
               ...["Applying", "Submitted", "Accepted"].map((s) => [
-                tracked.filter((x) => account.records[x.id] === s).length,
+                tracked.filter((x) => applicationStage(x) === s).length,
                 s,
               ]),
             ]
@@ -174,11 +175,11 @@
   });
   function exportList() {
     let data = guides()
-      .filter((x) => account.records?.[x.id])
+      .filter((x) => applicationStage(x))
       .map((x) =>
         [
           x.title,
-          account.records[x.id],
+          applicationStage(x),
           x.org,
           x.date || "Dates not listed",
           x.url,
@@ -243,8 +244,8 @@
   let lastIssue;
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
-      saved = pref(key, []),
-      stamp = JSON.stringify([place, who(), savedOnly, source, q.value, saved]);
+      saved = [...feed.items.filter(x=>activities.stateFor(x,"News")?.saved),...pref(key, []).filter(y=>!feed.items.some(x=>x.url===y.url&&activities.stateFor(x,"News")?.saved))],
+      stamp = JSON.stringify([activities.revision,place, who(), savedOnly, source, q.value, saved]);
     if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
       cards.append(...lastIssue.nodes);
       return;
@@ -271,7 +272,7 @@
               .includes(q.value.toLowerCase().trim()),
           )
         : items
-    ).filter((x) => !source || source === x.org);
+    ).filter((x) => (savedOnly || !activities.hidden(x,"News")) && (!source || source === x.org));
     const actions = row(
       org,
       btn(
@@ -299,22 +300,18 @@
     cards.append(actions, list);
     lastIssue = { feed: feed.items, stamp, nodes: [actions, list] };
     for (const x of data) {
-      const a = el("article"),
-        star = saved.some((y) => y.url === x.url);
+      const a = el("article");
       a.append(
         news(x),
-        btn(star ? "★ Saved" : "☆ Save", () => {
-          savePref(
-            key,
-            star ? saved.filter((y) => y.url !== x.url) : [x, ...saved],
-          );
-          render();
-        }),
+        activities.button(x,"News"),
         btn("Make a note", () =>
           ui.open("Notebook", { title: x.title.slice(0, 120), body: x.url }),
         ),
       );
       if (window.speechSynthesis) a.append(btn("Listen", () => speak(x.title)));
+      if(savedOnly&&pref(key,[]).some(y=>y.url===x.url))a.append(btn("Remove legacy bookmark",()=>{
+        savePref(key,pref(key,[]).filter(y=>y.url!==x.url));render();
+      }));
       list.append(a);
     }
     if (!data.length)

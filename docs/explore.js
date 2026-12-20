@@ -229,17 +229,17 @@
     country = place;
   const rule =
     /scholar|application|admission|exchange|programme|program\b|fellowship|enrol|tuition|internship|summer school|research grant|call for|registration|deadline|opportunit|apply|training|workshop|招生|申请|奨学金|奖学金|募集/i;
-  let lastHeadlines, lastLens;
+  let lastHeadlines, lastLens, lastRevision;
   function headlines() {
-    if (lastHeadlines === feed.items && country === place && lastLens === lens)
+    if (lastRevision===activities.revision && lastHeadlines === feed.items && country === place && lastLens === lens)
       return;
-    lastHeadlines = feed.items;
+    lastRevision=activities.revision;lastHeadlines = feed.items;
     if (country !== place) {
       country = place;
       lens = "Recent";
     }
     lastLens = lens;
-    let data = feed.items;
+    let data = feed.items.filter(x=>!activities.hidden(x,"News"));
     const focused = data.filter((x) => rule.test(x.title));
     const bar = $("newsLens");
     bar.replaceChildren(
@@ -253,7 +253,10 @@
       }),
     );
     if (lens !== "Recent") data = focused;
-    $("news").replaceChildren(...data.slice(0, 4).map(news));
+    $("news").replaceChildren(...data.slice(0, 4).map(x=>{
+      const row=el("div","","actHeadline");
+      row.append(news(x),activities.button(x,"News"));return row;
+    }));
     if (lens !== "Recent" && !data.length)
       $("news").append(
         el(

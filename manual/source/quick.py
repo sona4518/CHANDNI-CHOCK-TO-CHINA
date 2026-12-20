@@ -11,7 +11,7 @@ spreads = [
  'Find the original university call. A publication date is not an application deadline. Check whether the school requires a second application.', 'Scholarships','China notices'),
 ('Application', 'From draft to submission', 'schedule1360',
  'Open Deadline studio. Enter the official date and hour, leave a buffer and work backwards. Request references before perfecting your essay.',
- 'Use Document review on a copy without personal identifiers. Keep the submission receipt and record your progress in My applications.', 'Draft check','Applications'),
+ 'Use Document review on a copy without personal identifiers. For local shortlists, sign in and connect a private folder in My Activities.', 'Draft check','Applications'),
 ('Research', 'Build a reading list', 'feed',
  'In Research Monitor, find one recent paper about your question. Record its method and sample. Then look for a second paper that tests a different population.',
  'Use Theme Explorer to narrow your topic. Open the source and verify author, date and publication before citing it.', 'Monitor','Themes'),

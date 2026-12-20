@@ -202,6 +202,8 @@
     "Quotation and page",
     "Notes",
   ];
+  const canFile=x=>mode!=="Private" && x.title && /^https:\/\//i.test(x.url);
+  addEventListener("activities-updated",()=>{if(dialog.open && data?.[mode])draw()});
   function draw() {
     let needle = q.value.trim().toLowerCase();
     let match = (x, t) =>
@@ -223,7 +225,7 @@
     const fits = lens.query(needle);
     shown = data[mode].filter(
       (x) =>
-        fits(x) &&
+        (!canFile(x)||!activities.hidden(x,"Research")) && fits(x) &&
         (mode !== "Briefing" ||
           !terms.length ||
           terms.some((t) => match(x, t))),
@@ -285,6 +287,7 @@
           .join(" · "),
         card,
       );
+      if(canFile(x))card.append(activities.button(x,"Research"));
       if(x.isbn?.length){
         const bad=x.isbn.filter(code=>!CCTCLens.validISBN(code))
         if(bad.length)el("strong","Check ISBN transcription with the publisher · "+bad.join(", "),card)

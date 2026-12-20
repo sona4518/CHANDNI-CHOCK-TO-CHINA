@@ -733,7 +733,11 @@
         });
         known.add(a.url);
       }
-    const pinned = new Set(get("awards", []));
+    const legacy = new Set(get("awards", []));
+    const pinned = new Set();
+    const onActivities=()=>{if(valid(id))render();else removeEventListener("activities-updated",onActivities)};
+    addEventListener("activities-updated",onActivities);
+    dialog.addEventListener("close",()=>removeEventListener("activities-updated",onActivities),{once:true});
     const state = () => ({
       level: val("cpLevel"),
       subject: val("cpField"),
@@ -742,7 +746,9 @@
     let matches = [];
     function render() {
       const { level, subject, award } = state();
-      matches = source
+      pinned.clear();
+      for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.add(a.url);
+      matches = source.filter(a=>!activities.hidden(a,"Opportunity"))
         .filter(
           (a) =>
             a.cat === "Scholarship" ||
@@ -791,22 +797,23 @@
               '" aria-pressed="' +
               pinned.has(a.url) +
               '">' +
-              (pinned.has(a.url) ? "Remove from shortlist" : "Shortlist") +
+              (legacy.has(a.url) ? "Remove legacy pin" : pinned.has(a.url) ? "Remove from shortlist" : "Shortlist") +
               '</button></div></article>',
           )
           .join("") +
         (!matches.length
           ? "<p>Check Sources for calls outside the current list.</p>"
           : "");
+      $("cpHits").querySelectorAll("article .cp-row").forEach((row,i)=>row.append(activities.button(matches[i].a,"Opportunity")));
     }
     $("cpHits").onclick = (e) => {
 
       if (e.target.dataset.pin == null) return;
-      const x = matches[+e.target.dataset.pin].a.url;
-      if (pinned.has(x)) pinned.delete(x);
-      else pinned.add(x);
-      save("awards", [...pinned]);
-      render();
+      const a=matches[+e.target.dataset.pin].a;
+      if(legacy.has(a.url)){
+        legacy.delete(a.url);save("awards",[...legacy]);render();return;
+      }
+      if(pinned.has(a.url))activities.unshort(a);else activities.shortlist(a);
     };
     for (const id of ["cpLevel", "cpField", "cpFunding"])
       $(id).oninput = render;

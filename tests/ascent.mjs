@@ -59,10 +59,23 @@ try {
     await move(y);
     assert(!(await top.isVisible()));
   }
-  await move(600);
+  await move(1500);
+  assert(!(await top.isVisible()));
+  await move(0);
+  const scrollSteps = async (count, dy) => {
+    for (let i = 1; i <= count; i++) {
+      await p.mouse.wheel(0, dy);
+      await p.waitForTimeout(185);
+      if (i < 12)
+        assert(!(await top.isVisible()), "early TOP after " + i + " gestures");
+    }
+  };
+  await p.mouse.move(700, 510);
+  await scrollSteps(12, 120);
   await top.waitFor();
   await move(0);
   await top.waitFor({ state: "hidden" });
+  await scrollSteps(12, 120);
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await top.waitFor();
   await p.waitForTimeout(1150);
@@ -102,6 +115,11 @@ try {
   await p.evaluate(
     () => (document.querySelector("#fieldDesk").scrollTop = 1500),
   );
+  assert(!(await top.isVisible()));
+  await p.evaluate(() => (document.querySelector("#fieldDesk").scrollTop = 0));
+  await p.waitForTimeout(200);
+  await p.mouse.move(610, 525);
+  await scrollSteps(12, 65);
   await top.waitFor();
   await p.emulateMedia({ reducedMotion: "reduce" });
   await top.click();

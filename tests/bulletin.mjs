@@ -32,7 +32,7 @@ try {
   );
   const fresh = () => btn.evaluate((x) => x.classList.contains("unheard"));
   assert(await fresh());
-  await p.locator("#rail").screenshot({ path: "qa/rail194.png" });
+  await p.locator("#rail").screenshot({ path: "qa/rail195.png" });
   await btn.click();
   await p.waitForTimeout(900);
   assert(!(await panel.isVisible()));
@@ -51,9 +51,11 @@ try {
       await panel.locator(".roadList").nth(i).locator("li").count(),
       n,
     );
+  assert.equal(await panel.locator("#reviewSteps details").count(),4);
+  assert.match(await panel.textContent(),/Shadow check after approval/);
   await panel.screenshot({ path: "qa/guide-announcements.png" });
   for (const id of ["freshPlan", "activityPlan"]) {
-    await panel.locator("#" + id + " summary").click();
+    await panel.locator("#" + id + " > summary").click();
     const card = panel.locator("article:has(#" + id + ")");
     await card.evaluate((el) => {
       el.closest("dialog").scrollTop +=
@@ -63,7 +65,7 @@ try {
         6;
     });
     await panel.screenshot({ path: "qa/guide-" + id + ".png" });
-    await panel.locator("#" + id + " summary").click();
+    await panel.locator("#" + id + " > summary").click();
   }
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });
@@ -98,7 +100,7 @@ try {
     dispatchEvent(new Event("cctc-user-changed"));
   });
   assert(await fresh());
-  await p.route("**/bulletin-194.mp3", (r) => r.abort());
+  await p.route("**/bulletin-195.mp3", (r) => r.abort());
   await p.setViewportSize({ width: 390, height: 800 });
   await btn.click();
   await panel.waitFor();

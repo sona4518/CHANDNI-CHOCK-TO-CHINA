@@ -437,7 +437,10 @@
     const bulletin = action("Announcements", () => window.cctcBulletin.play());
     bulletin.id="announcements";
     bulletin.setAttribute("aria-haspopup","dialog");
-    rail.append(bulletin);
+    const historyButton=action("My Activities",()=>activities.open());
+    historyButton.id="activityOpen";
+    historyButton.setAttribute("aria-haspopup","dialog");
+    rail.append(bulletin,historyButton);
     window.cctcBulletin.refresh();
     if (account.editor) rail.append(action("Review", () => board(true)));
     ui.tick();

@@ -6,11 +6,17 @@
     "position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;background:transparent;border:0;overflow:hidden;pointer-events:none;z-index:2147483646";
   const root = host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>
-button{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:18px;pointer-events:auto;cursor:pointer;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 40% 15%,#148981,#053341 72%);border:2px solid #ffdd92;box-shadow:0 7px 22px #001c31aa,inset 0 0 0 4px #062d37,inset 0 0 0 5px #ffe9a755;color:#fff2c3;font:700 11px system-ui;letter-spacing:.15em;touch-action:manipulation}
-button:hover,button:focus-visible{outline:3px solid #ffa640;outline-offset:4px}
-svg{display:block;width:36px;margin:auto}
-i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%,#a9ffef88 24%,#117d9666 25%,transparent 32%),repeating-conic-gradient(from 10deg,#ffe69a55 0deg,transparent .4deg 9deg);mask-image:radial-gradient(circle,transparent 9%,black 25%,transparent 55%);opacity:0}
-</style><i></i><button type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 40 30" aria-hidden="true"><path fill="#ffbd65" d="M1 22 20 2 39 22 20 14Z"/><path fill="currentColor" d="M8 28 20 16 32 28 20 23Z"/></svg>TOP</button>`;
+button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));pointer-events:auto;cursor:pointer;width:66px;height:70px;border-radius:34px 34px 19px 19px;background:radial-gradient(ellipse at 24% 0%,#21827b,#063945 68%,#052432);border:1px solid #f4ce8e;box-shadow:0 8px 22px #012b3c52,inset 0 0 0 4px #043641,inset 0 0 0 5px #ebcd8a69;color:#ffe8bb;font:650 10px system-ui;letter-spacing:.18em;touch-action:manipulation;isolation:isolate;overflow:hidden}
+button:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 28%,#ffefc544 45%,transparent 65%);transform:translateX(-105%);z-index:-1}
+@media(prefers-reduced-motion:no-preference){button:hover:before{transform:translateX(105%);transition:transform .65s}}
+button:focus-visible{outline:3px solid #f1a844;outline-offset:4px}
+svg{display:block;width:42px;margin:0 auto 1px}
+i{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 8% 105%,#ffe6a599,transparent 45%),linear-gradient(175deg,transparent 28%,#52ddd427 55%,#fff6c859 61%,transparent 64%);mask-image:linear-gradient(90deg,#000,transparent 95%)}
+em{position:absolute;bottom:64px;left:50px;display:block;width:4px;height:22px;opacity:0;border-radius:100% 0;background:linear-gradient(#fff8c5,#ffaf5366);box-shadow:0 0 10px #fbb35069}
+</style><i></i><button type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 48 35" aria-hidden="true"><circle cx="24" cy="13" r="9" fill="#ffce82"/><path d="M1 13 21 20 24 9 27 20 47 13 29 25 24 31 19 25Z" fill="#fff1ce" stroke="#104457" stroke-width="1.3"/><path d="M4 30Q15 26 22 33M44 30Q33 26 26 33" fill="none" stroke="#a7e3d4"/></svg>TOP</button>`;
+  const sparks = Array.from({ length: 18 }, () =>
+    root.appendChild(document.createElement("em")),
+  );
   const button = root.querySelector("button"),
     fx = root.querySelector("i"),
     doc = document.scrollingElement;
@@ -24,23 +30,114 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
   }
   for (const k of ["pointerdown", "keydown", "touchend"])
     window.addEventListener(k, unlock, { once: true, capture: true });
+  const calm = () =>
+    reduced.matches || document.body.dataset.motion === "false";
   function sound(base) {
-    if (audio?.state !== "running" || reduced.matches) return;
+    if (
+      audio?.state !== "running" ||
+      calm() ||
+      window.studioUI?.settings?.returnSound === false ||
+      document.querySelector("#bulletinAudio:not([hidden])")
+    )
+      return;
     try {
-      [1, 1.5, 2, 3].forEach((n, i) => {
-        let o = audio.createOscillator(),
+      // Soft struck bronze and a delayed fifth. No upward oscillator sweep.
+      const level = base === 220 ? 0.024 : 0.041;
+      for (const [ratio, volume, offset, decay] of [
+        [1, 1, 0, 0.99],
+        [2.007, 0.36, 0, 0.66],
+        [3.02, 0.1, 0, 0.44],
+        [1.498, 0.44, 0.095, 1.05],
+        [2.996, 0.09, 0.15, 0.76],
+        [1, 0.09, 0.24, 1.1],
+      ]) {
+        const o = audio.createOscillator(),
           g = audio.createGain(),
-          t = audio.currentTime + i * 0.061;
-        o.frequency.setValueAtTime(base * n * 0.72, t);
-        o.frequency.exponentialRampToValueAtTime(base * n, t + 0.15);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.075 / n, t + 0.035);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+          t = audio.currentTime + offset;
+        o.frequency.value = base * ratio;
+        g.gain.setValueAtTime(0.00001, t);
+        g.gain.linearRampToValueAtTime(level * volume, t + 0.022);
+        g.gain.exponentialRampToValueAtTime(0.00001, t + decay);
         o.connect(g).connect(audio.destination);
         o.start(t);
-        o.stop(t + 0.75);
-      });
+        o.stop(t + decay + 0.01);
+      }
     } catch {}
+  }
+  // One input gesture can produce dozens of compositor scroll events.
+  const progress = new WeakMap();
+  let token = 0,
+    lastWheel = -Infinity,
+    inputAt = -Infinity,
+    inputPath = [],
+    touchY;
+  function begin(e) {
+    if (flight) return;
+    inputPath = e.composedPath();
+    inputAt = performance.now();
+    token++;
+  }
+  function listen(name, cb) {
+    window.addEventListener(name, cb, { passive: true, capture: true });
+  }
+  listen("wheel", (e) => {
+    if (e.ctrlKey || e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY) return;
+    const now = performance.now();
+    // Small, closely spaced pixel deltas belong to the same touchpad flick.
+    if (
+      now - lastWheel > 165 ||
+      (now - lastWheel > 70 && (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 90))
+    )
+      begin(e);
+    lastWheel = now;
+  });
+  listen("touchstart", (e) => {
+    touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  });
+  listen("touchmove", (e) => {
+    if (
+      touchY != null &&
+      e.touches.length === 1 &&
+      touchY - e.touches[0].clientY > 9
+    ) {
+      begin(e);
+      touchY = null;
+    }
+  });
+  listen("keydown", (e) => {
+    if (
+      !e.repeat &&
+      !e.shiftKey &&
+      ["ArrowDown", "PageDown", " "].includes(e.key)
+    )
+      begin(e);
+  });
+  listen("pointerdown", (e) => {
+    if (
+      e.pointerType === "mouse" &&
+      (e.clientX >= document.documentElement.clientWidth ||
+        e.offsetX >= e.target.clientWidth)
+    )
+      begin(e);
+  });
+  function track(box) {
+    const y = box.scrollTop;
+    const state = progress.get(box) || { steps: 0, y: 0 };
+    if (y <= 1) {
+      progress.delete(box);
+      return;
+    }
+    if (
+      y > state.y &&
+      state.token !== token &&
+      performance.now() - inputAt < 450 &&
+      (box === doc || inputPath.includes(box))
+    ) {
+      state.steps++;
+      state.token = token;
+    }
+    state.y = y;
+    progress.set(box, state);
   }
   const parents = new Map(),
     watched = new WeakSet();
@@ -57,6 +154,7 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
           flight
         )
           return;
+        track(box);
         const owner =
           box.closest("dialog") ||
           box.getRootNode().host?.closest("dialog") ||
@@ -103,14 +201,17 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
     if (owner === document.body && target?.closest("dialog[open]"))
       owner = target.closest("dialog");
     for (const d of parents.keys())
-      if (!d.isConnected || d.matches("dialog:not([open])")) parents.delete(d);
+      if (!d.isConnected || d.matches("dialog:not([open])")) {
+        progress.delete(parents.get(d));
+        parents.delete(d);
+      }
     let box = parents.get(owner);
     if (!box?.getClientRects().length || box.scrollTop < 1)
       box = owner === document.body ? doc : owner;
     if (
-      // Five typical wheel steps. Count distance so trackpad micro-events cannot trigger it.
-      box.scrollTop < 550 &&
-      !(box === target && box.scrollTop >= 500)
+      (progress.get(box)?.steps || 0) < 12 ||
+      box.scrollTop <
+        (box === target ? 80 : Math.min(400, box.clientHeight * 0.72))
     ) {
       target = null;
       host.remove();
@@ -120,17 +221,17 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
     target = box;
     owner.append(host);
     host.showPopover?.();
-    if (reduced.matches) return;
+    if (calm()) return;
     sound(220);
     const center = "translate(calc(50vw - 52px),-48px)";
     button.animate(
       [
-        center + " scale(1.95)",
-        center + " scale(.76)",
-        center + " scale(1.24)",
+        center + " scale(1.38)",
+        center + " scale(.95)",
+        "translate(calc(34vw - 40px), -68px) scale(1.1)",
         "translate(0) scale(1)",
-      ].map((transform) => ({ transform })),
-      { duration: 930, easing: "ease-in-out" },
+      ].map((transform, i) => ({ transform, opacity: i === 0 ? 0 : 1 })),
+      { duration: 960, easing: "cubic-bezier(.24,.7,.24,1)" },
     );
   }
   for (const k of [
@@ -172,6 +273,9 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       box.scrollTo({ top: 0, behavior: "instant" });
+      progress.delete(box);
+      for (const leaf of sparks)
+        leaf.getAnimations().forEach((a) => a.cancel());
       flight = false;
       host.style.pointerEvents = "none";
       button.getAnimations().forEach((a) => a.cancel());
@@ -190,15 +294,15 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
     };
     let raf,
       timer = setTimeout(finish, 3650);
-    if (reduced.matches) return finish();
+    if (calm()) return finish();
     unlock();
-    sound(110);
+    sound(146.83);
     button.animate(
       [
         { transform: "scale(1)" },
-        { transform: "scale(.72)" },
-        { transform: "scale(1.65) rotate(12deg)" },
-        { transform: "translateY(-94px) scale(.05)", opacity: 0 },
+        { transform: "scale(.91)" },
+        { transform: "scale(1.21) translateY(-10px)" },
+        { transform: "translateY(-86px) scale(.48)", opacity: 0 },
       ],
       { duration: 600, fill: "forwards" },
     );
@@ -208,15 +312,47 @@ i{position:absolute;inset:-50%;background:radial-gradient(circle,transparent 21%
       if (!box.isConnected || document.hidden) return finish();
       if (elapsed >= 1600 && !burst) {
         burst = true;
-        sound(294);
+        sound(293.66);
         fx.animate(
           [
-            { transform: "scale(.1)", opacity: 0 },
-            { transform: "scale(.85) rotate(7deg)", opacity: 0.85 },
-            { transform: "scale(2.4) rotate(14deg)", opacity: 0 },
+            { transform: "translateY(65%)", opacity: 0 },
+            { transform: "translateY(0)", opacity: 0.78 },
+            { transform: "translateY(-85%)", opacity: 0 },
           ],
-          1050,
+          { duration: 1200, easing: "ease-out" },
         );
+        sparks.forEach((leaf, i) => {
+          const x = 7 + ((i * 31) % 72),
+            y = 46 + ((i * 17) % 58);
+          leaf.animate(
+            [
+              { transform: "scale(.3)", opacity: 0 },
+              {
+                transform:
+                  "translate(" +
+                  x * 0.42 +
+                  "vw,-" +
+                  y * 0.28 +
+                  "vh) rotate(42deg)",
+                opacity: 0.85,
+              },
+              {
+                transform:
+                  "translate(" +
+                  x +
+                  "vw,-" +
+                  y +
+                  "vh) rotate(155deg) scale(.45)",
+                opacity: 0,
+              },
+            ],
+            {
+              duration: 880 + i * 21,
+              delay: (i % 6) * 30,
+              easing: "cubic-bezier(.2,.53,.5,1)",
+            },
+          );
+        });
       }
       if (elapsed >= 1870) {
         const p = Math.min(1, (elapsed - 1870) / 1250);

@@ -178,6 +178,9 @@ function link(t, url) {
 function opts(n, items) {
   n.replaceChildren(...items.map((t) => new Option(t, t)));
 }
+function applicationStage(x) {
+  return account.records?.[x.id] || (activities.stateFor(x,"Opportunity")?.short ? "Shortlisted" : "");
+}
 function news(x) {
   let a = link(x.title, x.url);
   a.className = "news";
@@ -291,9 +294,10 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     results.sort((a, b) => a.title.localeCompare(b.title));
   let total=0;
   for (const x of results) {
-    const stage = account.records?.[x.id],
+    const stage = applicationStage(x),
       status = x.notice ? "Source notices" : !x.date ? "Programme guides" : x.date < day ? "Closed" : "Open";
     if (
+      (!tracking && activities.hidden(x,"Opportunity")) ||
       !matches(x) ||
       (tracking && !stage) ||
       ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
@@ -308,6 +312,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
       place,
       stage,
       day,
+      activities.revision,
       window.enhanceGuide !== undefined,
     ]);
     const cached = cardCache.get(x);
@@ -352,18 +357,28 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     );
     if (stage) {
       let select = el("select");
-      opts(select, [...stages, "Remove"]);
+      opts(select, [...stages.filter(t=>t!=="Shortlisted"||stage==="Shortlisted"), "Remove"]);
       select.value = stage;
       select.ariaLabel = "Application stage for " + x.title;
-      select.onchange = () =>
+      select.onchange = () => {
+        if (select.value === "Shortlisted" || (select.value==="Remove" && !account.records?.[x.id])) {
+          select.value=stage;
+          if (account.records?.[x.id]) {
+            activities.open(activities.item(x,"Opportunity"));
+          } else activities.unshort(x);
+          return;
+        }
+        if (!account.records?.[x.id] && !confirm("Save this application stage to your account? Your activity history stays local.")) {select.value=stage;return}
         save(x.id, select.value === "Remove" ? "" : select.value, select);
+      };
       bottom.append(select);
     } else
       bottom.append(
         btn("＋ Shortlist", (e) =>
-          account.name ? save(x.id, "Shortlisted", e.target) : showAuth(),
+          activities.shortlist(x),
         ),
       );
+    bottom.append(activities.button(x,"Opportunity"));
     if (!tracking) window.enhanceGuide?.(card, x, day);
     if (tracking) window.prepare?.(card, x);
     if (!tracking) cardCache.set(x, { key, node: card });
@@ -573,7 +588,7 @@ async function loadPosts() {
 function alerts() {
   const deadlines = guides().filter(
     (x) =>
-      ["Shortlisted", "Applying"].includes(account.records?.[x.id]) &&
+      ["Shortlisted", "Applying"].includes(applicationStage(x)) &&
       x.date &&
       x.date >= today() &&
       Date.parse(x.date) - Date.parse(today()) <= 14 * 86400000,

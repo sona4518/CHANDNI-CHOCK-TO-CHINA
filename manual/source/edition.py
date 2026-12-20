@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.4')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.5')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,7 +158,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.4','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.5','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<121:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -202,6 +202,10 @@ def framedpic(fn,x,y,w,h):
   local(xx,yy,r,.55);corner(0,0,0,C);c.restoreState()
 def page(title,body,keys='Open CCTC|Install & share',pic='',caption='',cat=None):
  n=top(cat or chapter,title);y=680
+ if cat and cat.startswith("Review only"):
+  box(38,648,524,29,ink,7)
+  txt(49,658,"STUDENT REVIEW   /   20 DEC 2026        •        NO NEW AUTOMATIC FILTER","B",10,white)
+  y=634
  if pic:
   pics=pic.split('|');w=524/len(pics);h=280 if len(pics)==1 else 328
   for i,a in enumerate(pics):
@@ -286,7 +290,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.4, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.5, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -313,7 +317,7 @@ page('Read a notice critically',"""Find the original~Open Updates and switch bet
 If a source goes quiet~Check Sources and open the university website directly. Save a manual reminder. A quiet feed can mean a moved page, a blocked fetch or a delay. Khud bhi official notice check karte rahna.""",'Updates|Open CCTC','updates','Campus dispatch   /   Use the source publication date when comparing notices.')
 page('From shortlist to submission',"""Step 1    Narrow the list~Search by university, field or programme. Use the category and availability filters. Programme guides can help you prepare even if a call has closed. Open Details and record the original URL.
 Step 2    Compare like with like~Use Compare for your top choices. Record tuition, funding duration, accommodation, language score, referee requirements and travel separately. Treat missing costs as unknown. Budget for the gap between arrival and the first payment.
-Step 3    Build a checklist~Shortlist a programme and open My applications. Use Planner for tasks and Notebook for questions. Give each item a date, owner and proof of completion. Check whether references must arrive before you submit.
+Step 3    Build a checklist~Sign in, connect a folder in My Activities, shortlist a programme and open My applications. Use Planner for tasks and Notebook for questions. Give each item a date, owner and proof of completion. Check whether references must arrive before you submit.
 Step 4    Submit at the institution~Open the official portal and complete its submission. Save the acknowledgement and application number securely. Updating CCTC progress records your own work. The institution must issue the receipt.
 Step 5    Follow up~Set a reminder ahead of the decision date. Recheck your email and the portal. After a status change, update the next task so your dashboard reflects the work still needed.""",'Applications|Open CCTC|Updates')
 page('A quieter study session',"""Make a twenty-minute plan~On Dashboard review active tasks. Use Matches and Atlas to find one candidate city. Open the language tool for a short vocabulary review, then start Focus. Try five minutes of reading, ten of writing and five to record the next action.
@@ -338,7 +342,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.4 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.5 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -687,7 +691,7 @@ page('Seven lanterns to light',"""01   Choose any number~Each trail has ten puzz
 02   Revisit your answers~Try missed puzzles again. A tick locks a correct answer for review. Each trail is separate. Clearing local data, switching browser profiles or reinstalling can reset progress.""",'Open CCTC|Briefing settings','puzzle1440','Puzzle trail    /    Chinese classics and original variations on familiar riddles.')
 page('Choose the right build',"""01   Windows~Check System type in Settings, System, About. Choose x64 for Intel or AMD 64-bit and ARM64 for Windows on Arm. Use the web app on 32-bit systems. The installers are unsigned.
 02   Mobile and Mac~Use the release APK on Android or Safari on iPhone and iPad. Mac users should check About This Mac before choosing an archive. The Mac builds are not notarized.""",'Windows x64|Windows ARM64|Latest release','packages1440','Install & share    /    Links follow the latest public release.')
-page('Back from a long reading list',"""01   Return to the beginning~After about five or six wheel steps, the gold arrow settles on the left. Select TOP to return to the start of the active list. Your search and loaded results stay in place. Reduce Motion skips the flight.
+page('Back from a long reading list',"""01   Return to the beginning~After 12 downward scroll gestures in a long list, a crane settles at the left. Mute its chime in Settings. Select TOP to return to the start of the active list. Your search and loaded results stay in place. Reduce Motion skips the flight.
 02   Compare collections~In Research desk, type a topic such as media. Choose Search across collections, then pick a count to read matching books, notices, papers, dossiers or supervisor profiles. Check the original source before citing.""","Open CCTC|Monitor","ascent","Explore    /    The return control sits beside the reading list.","Study practice")
 page('A five-minute study break',"""01   Open Learn~In HSK studio, choose Full screen. Minimize brings you back without losing your current exercise. Pick a level for vocabulary practice.
 02   Visit the Tea house~Match the meaning to one of four Chinese words. Listen to the answer. Review missed words after five questions and try another round.
@@ -729,7 +733,7 @@ assert len(doc.pages)==121 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.9.4')
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.5')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -740,7 +744,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.9.4','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.5','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

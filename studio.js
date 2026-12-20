@@ -276,9 +276,9 @@
   };
   const all = guides;
   function dashboard() {
-    const items = all().filter((x) => account.records?.[x.id]);
+    const items = all().filter((x) => applicationStage(x));
     const active = items.filter((x) =>
-      ["Applying", "Shortlisted"].includes(account.records[x.id]),
+      ["Applying", "Shortlisted"].includes(applicationStage(x)),
     );
     const due = active
       .filter((x) => x.date >= today())
@@ -289,7 +289,7 @@
       ["In progress", active.length],
       [
         "Submitted",
-        items.filter((x) => account.records[x.id] === "Submitted").length,
+        items.filter((x) => applicationStage(x) === "Submitted").length,
       ],
     ]) {
       const box = el("div");
@@ -821,7 +821,8 @@
         change("motion")(!settings.motion),
       ),
     );
-    panel.append(el("h3","Launch and navigation"));
+    panel.append(el("h3","Launch and navigation"),
+      btn(settings.returnSound===false?"Enable TOP chime":"Mute TOP chime",()=>change("returnSound")(settings.returnSound===false)));
     window.addJourneySettings?.(panel);
     panel.append(el("h3","Browser alerts"));
     if ("Notification" in window)

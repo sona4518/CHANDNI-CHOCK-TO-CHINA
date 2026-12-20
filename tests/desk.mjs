@@ -88,7 +88,7 @@ try {
         }
         if (tab === "Library") {
           await p.fill("#fdSearch", "2025年中国的传播学研究");
-          await p.locator("#fdRows button").first().click();
+          await p.locator("#fdRows").getByRole("button",{name:"Save to matrix",exact:true}).first().click();
         }
         if (tab === "Matrix") {
           await p.locator("#fdRows textarea").first().fill("Test");

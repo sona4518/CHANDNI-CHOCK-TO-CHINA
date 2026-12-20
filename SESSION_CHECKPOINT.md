@@ -1,3 +1,9 @@
+# CCTC 1.9.5 · My Activities and student review
+
+The 25 December feed cleanup is on hold until student and maintainer feedback and explicit approval. See announcements.js reviewText and guide pp. 117–120. No automatic filtering change. Personal hide applies only to that record version. My Activities uses local files with an explicit browser folder alternative. Keep legacy account data separate. TOP needs 12 downward gestures and distance. Resend and physical Android tests are deferred. Payments remain off.
+
+Local tests passed for desktop Edge with mock accounts, OPFS and a simulated folder picker, the 12-gesture threshold, announcements, offline use and navigation. The updated desk test targets the matrix action by name in Chromium, Firefox and WebKit. Native OS picker and real account flows still need hands-on checks. Both guide files passed QR decoding. Check GitHub releases, Pages and Windows workflow status before relying on published binaries.
+
 # CCTC 1.9.4 · Student roadmap · 20 December 2026
 
 Bulletin only. The feed change has a 25 December 2026 implementation deadline and remains pending. Local Activities is an undated proposal. Do not change user history without a separate rollout. The local spoken greeting requires a display name and installed local speech voice. Do not speak account email or send names to a remote voice provider. Tests use a synthetic profile. Main guide pages 103–116 cover announcements, migration and costs. No verified billing statements. The owner reports INR 0. No purchases, payment work, Resend or physical Android tests.

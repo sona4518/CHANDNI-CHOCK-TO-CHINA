@@ -461,3 +461,32 @@
 #rail #routes #announcements svg{color:#ffde92;stroke:#ffde92;filter:drop-shadow(0 1px 3px #30132d);flex-shrink:0}
 #rail #routes #announcements:hover{filter:brightness(1.1);border-color:#fff1a6}
 #rail #routes #announcements:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+#reviewSteps details {border-top:1px solid #ffffff55;padding:4px 0}
+#reviewSteps b{color:#ffdfa4}
+#reviewSteps summary{font-weight:700}
+
+#activities{padding:0;width:min(710px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px;line-height:1.55;overflow-wrap:anywhere}
+#activities::backdrop{background:#031724ae;backdrop-filter:blur(6px)}
+#activities header{display:block;position:sticky;top:0;z-index:2;padding:23px;background:linear-gradient(100deg,#10313cf5,#0e343888),url(jade.png) center 50%/cover}
+#activities header small{color:#ffe3a7;letter-spacing:.11em;font-size:11px;font-weight:700}
+#activities h2{margin:3px 0;color:white;font:normal clamp(24px,5vw,35px) Georgia,serif}
+#activities header button{float:right;color:#123c40;background:#f1fff7;border:1px solid white;border-radius:50%;min-width:44px;font-size:22px}
+#activities section{padding:clamp(16px,4vw,26px)}
+#activities :is(button,input),button.actTrigger{min-height:42px;border-radius:14px;padding:8px 13px;font-size:14px;white-space:normal}
+#activities :is(details,.actRow){margin:12px 0}
+#activities summary{cursor:pointer;font-weight:650}
+#activities .actRow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#activities input{min-width:0;flex:1 1 165px}
+#activities article{padding:16px;margin:12px 0;border-radius:18px;border:1px solid #829f9a75;background:linear-gradient(140deg,#81ccbe22,transparent)}
+#activities article h3{margin:5px 0;font:normal 21px/1.25 Georgia,serif}
+#activities article p{margin:6px 0;font-weight:600}
+#activities button[aria-pressed=true],#activities button.solid{background:#075b53;color:white;border:1px solid #42b1a0}
+#activities button.actDelete{margin:6px;color:#96293b;background:#ffe9e0}
+#activities .actStatus{background:#e1f7ed;color:#114736;padding:12px;border-radius:12px}
+#activities .actStatus button{background:white;color:#123b3c}
+#activities button:focus-visible,#activities summary:focus-visible{outline:3px solid #e3713e;outline-offset:3px}
+.actHeadline{padding:4px 0 8px;border-bottom:1px solid #88aaa94f}
+.actHeadline button.actTrigger{min-height:34px;padding:5px 10px;font-size:13px}
+#activities .actRow button{flex:0 1 auto}
+@media(max-width:500px){#activities header{padding:15px}#activities section{padding:13px}#activities article{padding:12px}#activities .actRow button{flex-grow:1}}
