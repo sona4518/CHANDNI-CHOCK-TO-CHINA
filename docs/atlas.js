@@ -174,14 +174,14 @@ const japanSources = [
   "Kyoto University",
   "Waseda University",
 ];
-window.filterCountry = () => {
-  const items = rawFeed.items.filter(
+window.publicHeadlines = () => rawFeed.items.filter(
     (x) =>
-      inPlace(x) &&
       /^https:\/\/(?:www\.isd\.pku\.edu\.cn|www\.schwarzmanscholars\.org|yenchingacademy\.pku\.edu\.cn|(?:iczu|www)\.zju\.edu\.cn|iso\.fudan\.edu\.cn|www\.(?:studyinjapan\.go\.jp|u-tokyo\.ac\.jp|kyoto-u\.ac\.jp|waseda\.jp))\//.test(
         x.url,
       ),
   );
+window.filterCountry = () => {
+  const items=publicHeadlines().filter(inPlace);
   feed = {
     items,
     checks: Object.fromEntries(

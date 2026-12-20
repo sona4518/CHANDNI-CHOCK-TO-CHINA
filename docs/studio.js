@@ -114,7 +114,7 @@
     $("welcome").textContent =
       place === "JP" ? tr(10, "STUDY IN JAPAN") : "CHANDNI CHOWK TO CHINA";
     if (tab === "Explore")
-      $("q").placeholder = tr(11, "University, programme or keyword");
+      $("q").placeholder = tr(11, "Search across CCTC");
     $("title").textContent = tr(
       tab === "Explore" ? 14 : tab === "Updates" ? 7 : 8,
       tab === "Explore" ? "Opportunities" : tab,
@@ -309,17 +309,12 @@
         ),
       );
     panel.append(el("h3", "Upcoming deadlines"));
-    const deadlines = due.length
-      ? due
-      : all()
-          .filter((x) => x.date >= today())
-          .sort((a, b) => a.date.localeCompare(b.date))
-          .slice(0, 4);
+    const deadlines=due;
     if (!due.length)
       panel.append(
         el(
           "p",
-          "No active personal deadlines. Here are the next dates in Explore.",
+          "Shortlist an opportunity to track its deadline here.",
         ),
       );
     for (const x of deadlines) {
@@ -338,28 +333,7 @@
       );
       panel.append(line);
     }
-    panel.append(
-      el("h3", "My study interests"),
-      select("Show me", categories, settings.interest || categories[0], (v) => {
-        settings.interest = v;
-        put("prefs", settings);
-        dashboardMatches();
-      }),
-      el("div"),
-    );
-    function dashboardMatches() {
-      const results = all().filter(
-        (x) =>
-          x.cat === (settings.interest || categories[0]) &&
-          (!x.date || x.date >= today()),
-      );
-      panel.lastChild.replaceChildren(
-        ...results.map((x) => link(x.org + " · " + x.title, x.url)),
-      );
-      if (!results.length)
-        panel.lastChild.append(el("p", "No matching listing yet."));
-    }
-    dashboardMatches();
+
     panel.append(
       el("h3", "Application checklist"),
       el(
@@ -823,7 +797,7 @@
     );
     panel.append(el("h3","Launch and navigation"),
       btn(settings.returnSound===false?"Enable TOP chime":"Mute TOP chime",()=>change("returnSound")(settings.returnSound===false)));
-    window.addJourneySettings?.(panel);
+    window.hub?.settings(panel); window.addJourneySettings?.(panel);
     panel.append(el("h3","Browser alerts"));
     if ("Notification" in window)
       panel.append(
@@ -1059,6 +1033,7 @@
       if(title && !list.some(x=>x.title===title)) list.push({title,group,action,keywords});
     }
     for(const [selector,title,keywords] of [
+      ["#awardsOpen","Scholarship Opportunities","funding bursaries grants admissions"],
       ["#deadlineOpen","Deadline studio","deadlines calendar application"],
       ["#fdLaunch","Research desk","library papers"],
       ['[data-rs="monitor"]',"Research Monitor","journals articles papers"],
@@ -1071,6 +1046,7 @@
         link(title,"Explore",()=>target.click(),keywords);
     }
     for(const b of document.querySelectorAll("#chooseTools [data-view]")){
+      if(getComputedStyle(b).display==="none")continue;
       const title=b.querySelector("span")?.firstChild?.textContent?.trim();
       link(title,"Student tools",()=>b.click(),b.querySelector("em")?.textContent || "");
     }

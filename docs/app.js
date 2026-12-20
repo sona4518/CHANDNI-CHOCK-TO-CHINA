@@ -135,18 +135,35 @@ let place = "CN",
   rawFeed = { items: [], checks: {} };
 const inPlace = (x) => (x.country || "CN") === place;
 let notices=[],limitCards=10, lastSearch="";
-const guides = () =>
-  [...posts.filter((x) => x.published), ...listings,...notices].filter(inPlace);
+const originals=(country=place)=>[...posts.filter(x=>x.published),...listings,...notices].filter(x=>(x.country||"CN")===country);
+let catalogCache;
+function catalogueFor(country){
+  if(country===place)return guides();
+  const items=publicHeadlines().filter(x=>(x.country||"CN")===country);
+  return Catalog.unique([...originals(country),...fundingNews(items)]);
+}
+function fundingNews(items){
+  return items.filter(a=>/scholarship|funding|fellowship|奨学金|奖学金|奖助|资助/i.test(a.title))
+    .map(a=>CCTCEditions.opportunity({...a,type:"Funding",posted:a.date}));
+}
+function guides(){
+  if(!catalogCache||catalogCache.place!==place||catalogCache.posts!==posts||catalogCache.notices!==notices||catalogCache.feed!==feed){
+    const extra=fundingNews(feed.items);
+    catalogCache={place,posts,notices,feed,rows:Catalog.unique([...originals(),...extra])};
+  }
+  return catalogCache.rows.slice();
+}
 const calendarDays = Object.fromEntries(
   ["Asia/Tokyo", "Asia/Shanghai"].map((zone) => [
     zone,
     new Intl.DateTimeFormat("sv-SE", { timeZone: zone }),
   ]),
 );
-const today = () =>
-  calendarDays[place === "JP" ? "Asia/Tokyo" : "Asia/Shanghai"].format(
+const campusDay = country =>
+  calendarDays[country === "JP" ? "Asia/Tokyo" : "Asia/Shanghai"].format(
     new Date(),
   );
+const today=()=>campusDay(place);
 const shortDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   day: "numeric",
@@ -188,9 +205,10 @@ function news(x) {
   return a;
 }
 function navigate(next) {
+  window.hub?.leave();
   window.routeChange?.(next);
   tab = next;
-  filter = "All";
+  filter = next==="Explore"?"Open":"All";
   $("q").value = "";
   opts($("category"), ["All categories", ...categories]);
   $("category").hidden = tab === "Updates";
@@ -222,7 +240,8 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   window.dispatchEvent(new Event("radar-render"));
   renderAlerts();
   $("admin").hidden = !account.editor;
-  const query = $("q").value.toLowerCase().trim(),
+  window.hub?.sync();
+  const query = tab==="Explore"?"":$("q").value.toLowerCase().trim(),
     matches = (x) =>
       !query || Object.values(x).join(" ").toLowerCase().includes(query);
   const tracking = tab === "My applications",
@@ -237,7 +256,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   }
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   expanded.hidden=more.hidden=true;
-  const search=JSON.stringify([tab,place,filter,query,$("category").value,$("order").value]);
+  const search=JSON.stringify([tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
   if (updates || tracking) cards.replaceChildren();
@@ -281,7 +300,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     );
     return;
   }
-  const results = guides(),
+  const results = tracking ? [...new Map([...originals(),...guides()].map(x=>[x.id,x])).values()] : guides(),
     day = today(),
     batch = [];
   if ($("order").selectedIndex === 1)
@@ -304,9 +323,9 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   let total=0;
   for (const x of results) {
     const stage = applicationStage(x),
-      status = x.notice ? "Source notices" : !x.date ? "Programme guides" : x.date < day ? "Closed" : "Open";
+      status = Catalog.status(x,day);
     if (
-      (!tracking && activities.hidden(x,"Opportunity")) ||
+      (!tracking && (activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
       !matches(x) ||
       (tracking && !stage) ||
       ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
@@ -320,6 +339,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
       window.studioUI?.settings.lang,
       place,
       stage,
+      status,
       day,
       activities.revision,
       window.enhanceGuide !== undefined,
@@ -336,7 +356,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     const card = el("article"),
       top = el("div", "", "row"),
       bottom = el("div", "", "actions");
-    const date = x.date
+    const date = x.deadlineAt && /T.*(Z|[+-]\\d\\d:\\d\\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)) ? (status==="Closed"?"Closed ":"Due ")+new Date(x.deadlineAt).toLocaleString()+" · your time" : ["Closed","Open"].includes(status)
       ? (status === "Closed" ? "Closed " : "Due ") +
         fmt(x.date) +
         (place === "JP" ? " · Tokyo" : " · Beijing")
@@ -359,6 +379,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
           el("p", x.more),
           link("Official source", x.url),
         );
+        for(const u of x.alternates||[])if(/^https:\/\//i.test(u))$("body").append(link("Additional source",u));
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
         window.planFrom?.(x);
@@ -415,9 +436,9 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
         "p",
         tracking
           ? "No applications in this view. Shortlist a programme from Explore."
-          : "No matching listings yet. Try another category or search.",
+          : filter==="Open"?"No confirmed open deadlines match. Check programme guides and undated notices.":"No matching listings yet. Try another category or search.",
       ),
-      btn("Show all opportunities", () => navigate("Explore"), "solid"),
+      btn("Show all opportunities", () => window.hub.open("All"), "solid"),
     );
 }
 async function request(action, data = {}) {
@@ -534,25 +555,42 @@ document
   .forEach((n) => (n.onclick = () => navigate(n.dataset.tab)));
 $("q").oninput = render;
 $("category").onchange = render;
-async function refresh() {
-  try {
-    let r = await fetch(
-      window.cctcNative || location.hostname === "sona4518.github.io"
-        ? "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json"
-        : "updates.json",
-      { cache: "no-store" },
-    ).catch(() => fetch("updates.json"));
-    if (!r.ok) r = await fetch("updates.json");
-    if (!r.ok) throw Error();
-    const data = await r.json();
-    rawFeed = {...data,items:CCTCEditions.ordered(CCTCEditions.merge(rawFeed.items,data.items))};
-    CCTCView.index(loadNotices.rows,rawFeed.items);
-    window.filterCountry?.();
-    if (!window.filterCountry) feed = { items: [], checks: {} };
-    render();
-  } catch {
-    $("checks").textContent =
-      "Updates unavailable. Open via Start Radar.cmd or try again later.";
+let updating=false, updateState="Checking sources…";
+async function refresh(){
+  if(updating)return;
+  updating=true;
+  $("refresh").disabled=true;
+  $("refresh").textContent="Checking…";
+  const live=window.cctcNative||location.hostname==="sona4518.github.io";
+  const urls=live?["https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json","updates.json"]:["updates.json"];
+  try{
+    for(const url of urls){
+      try{
+        const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(18000)});
+        if(!r.ok)throw Error();
+        const data=await r.json();
+        if(!Array.isArray(data.items)||!data.items.length||!data.checks||!data.items.every(x=>x?.title&&/^https:\/\//i.test(x.url)))throw Error();
+        if(!Object.values(data.checks).some(t=>Number.isFinite(Date.parse(t))))throw Error("Invalid refresh date");
+        const checks={...rawFeed.checks};
+        const newest=times=>Math.max(...Object.values(times).map(Date.parse).filter(Number.isFinite));
+        const older=newest(data.checks)<newest(checks);
+        for(const [name,time] of Object.entries(data.checks)){
+          if(Number.isFinite(Date.parse(time))&&(!checks[name]||Date.parse(time)>Date.parse(checks[name])))checks[name]=time;
+        }
+        if(!Object.keys(checks).length)throw Error();
+        rawFeed={...data,checks,failed:older?rawFeed.failed:Array.isArray(data.failed)?data.failed:[],items:CCTCEditions.ordered(CCTCEditions.merge(data.items,rawFeed.items))};
+        updateState=older?"Older response · keeping newer results":url!==urls[0]||r.headers.get("X-CCTC-Cache")?"Live refresh failed · stored copy":"";
+        CCTCView.index(loadNotices.rows,rawFeed.items);
+        window.filterCountry?.();
+        render();
+        dispatchEvent(new Event("catalog-ready"));
+        return;
+      }catch(e){console.warn("Feed refresh",e.message)}
+    }
+    updateState="Refresh failed · last available results";
+  }finally{
+    updating=false;$("refresh").disabled=false;$("refresh").textContent="Refresh ↻";
+    window.hub?.health();
   }
 }
 let posts = [],
@@ -577,7 +615,9 @@ request("me")
   })
   .catch((e) => ($("message").textContent = e.message));
 refresh();
-setInterval(refresh, 900000);
+setInterval(()=>{refresh();loadNotices()},900000);
+addEventListener("online",refresh);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();render()}});
 
 async function loadPosts() {
   if (!window.radarStore) return;
@@ -594,6 +634,7 @@ async function loadPosts() {
     if (JSON.stringify(posts) === JSON.stringify(nextPosts)) return;
     posts = nextPosts;
     render();
+    dispatchEvent(new Event("catalog-ready"));
   } catch (e) {
     $("message").textContent = "Unable to refresh listings. " + e.message;
   }
@@ -788,6 +829,7 @@ async function loadNotices(){
   // Keep the previous public snapshot if any provider is late or only partly available.
   loadNotices.rows=CCTCEditions.merge(loadNotices.rows, rows);
   notices=CCTCEditions.ordered(loadNotices.rows).map(CCTCEditions.opportunity);
+  dispatchEvent(new Event("catalog-ready"));
   CCTCView.index(loadNotices.rows,rawFeed.items);
   if(groups.some(r=>r.status==="rejected"))$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
   render();

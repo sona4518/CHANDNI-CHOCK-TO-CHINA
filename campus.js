@@ -1157,7 +1157,7 @@
             btn("View in Explore", () => {
               host.close();
               navigate("Explore");
-              $("q").value = x.title;
+              window.hub.open("All",x.title);
               render();
               $("cards").scrollIntoView();
             }),

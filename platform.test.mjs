@@ -64,7 +64,7 @@ try {
       );
       await p.goto(root);
       const click = (selector) => p.locator(selector).first().click();
-      await p.waitForSelector("#cards article");
+      await p.waitForSelector("#awardsOpen");
       if (
         name === "Edge" &&
         fs.existsSync("qa/node_modules/darkreader/darkreader.js")
@@ -76,6 +76,7 @@ try {
       }
       await click("#dayView");
       await p.waitForSelector("#painting");
+      if(await p.isVisible("#rateToggle")&&!await p.isVisible("#money"))await p.click("#rateToggle");
       await p.waitForSelector("#money svg");
       await p.waitForTimeout(400);
       assert.equal(
@@ -109,6 +110,7 @@ try {
           .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
       );
       await click(".installer .close");
+      await click("#awardsOpen");
       await click("#tabs button:nth-child(2)");
       await click("#tabs button:first-child");
       await click("#cards .actions button");

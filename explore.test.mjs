@@ -58,7 +58,8 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
     await p.waitForSelector("#salute img");
     await p.waitForSelector("#admin");
     await p.waitForSelector(".country");
-    await p.waitForSelector("#money svg");
+    if(await p.isVisible("#rateToggle")&&!await p.isVisible("#money"))await p.click("#rateToggle");
+      await p.waitForSelector("#money svg");
     await p.waitForFunction(
       () => document.querySelector("#painting")?.naturalWidth > 0,
     );
@@ -126,6 +127,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   }
   await p.click("#newsLens button:last-child");
   assert.match(await p.innerText("#news"), /headline keywords/);
+  await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   await p.locator(".pin").nth(0).click();
   await p.locator(".pin").nth(1).click();
   await p.click("#compareStrip button");
@@ -154,13 +156,13 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   assert.equal(await p.innerText("#welcome"), "STUDY IN JAPAN");
   assert(await p.isHidden("#compareStrip"));
   await p.click(".country");
-  await p.waitForSelector("#compareStrip");
+  await p.click("#awardsOpen");await p.waitForSelector("#compareStrip");
   await p.evaluate(() => {
     localStorage.setItem("trip:sample:hideJapan", "true");
     localStorage.setItem("trip:sample:lite", "true");
   });
   await p.goto(url + "?view=day&dest=CN");
-  await ready();
+  await ready();await p.click("#awardsOpen");
   await p.click("#compareStrip button");
   assert.equal(await p.locator(".compareGrid section").count(),2);
   await p.keyboard.press("Escape");

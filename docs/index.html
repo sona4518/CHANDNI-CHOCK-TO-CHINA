@@ -18,7 +18,7 @@
     <script defer src="vault.js"></script>
     <script defer src="evidence-view.js"></script>
     <script defer src="activities.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="catalog.js"></script><script defer src="app.js"></script>
     <script defer src="studio.js"></script>
     <link rel="apple-touch-icon" href="cctc-192.png" />
     <link rel="stylesheet" href="journey.css" />
@@ -39,7 +39,7 @@
     <script defer src="explore.js"></script>
     <script defer src="install.js"></script>
     <link rel="stylesheet" href="compass.css" />
-    <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="gallery.css" /><link rel="stylesheet" href="hub.css" />
     <script defer src="compass.js"></script>
     <script defer src="lantern.js"></script>
   </head>
@@ -122,11 +122,12 @@
         <section id="money"></section>
       </section>
       <div id="researchLaunch">
+        <button id="awardsOpen"><small>01　·　奖学金</small><strong>Scholarship Opportunities</strong><span>Browse funding and admissions　↗</span></button>
         <button data-rs="monitor">
-          <small>01　·　研究动态</small><strong>Research Monitor</strong
+          <small>02　·　研究动态</small><strong>Research Monitor</strong
           ><span>Journal directory & daily feed　↗</span></button
         ><button data-rs="themes">
-          <small>02　·　主题探索</small><strong>Theme Explorer</strong
+          <small>03　·　主题探索</small><strong>Theme Explorer</strong
           ><span>18 domains & trends　↗</span>
         </button>
       </div>
@@ -161,7 +162,7 @@
             <h2>Latest updates</h2>
             <button id="refresh">Refresh ↻</button>
           </div>
-          <div id="newsLens"></div>
+          <p id="syncHealth" role="status"></p><div id="newsLens"></div>
           <div id="news"></div>
           <button class="link" data-tab="Updates">View all updates →</button>
           <div id="checks"></div>
@@ -281,5 +282,5 @@
       <div id="body"></div>
     </dialog>
     <script defer src="launch.js"></script>
-  <script defer src="library.js"></script><script defer src="lens.js"></script><script defer src="field.js"></script><script defer src="ascent.js"></script></body>
+  <script defer src="library.js"></script><script defer src="lens.js"></script><script defer src="field.js"></script><script defer src="ascent.js"></script><script defer src="hub.js"></script></body>
 </html>

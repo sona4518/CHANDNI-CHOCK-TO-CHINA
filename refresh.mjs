@@ -13,12 +13,14 @@ let checks = { ...old.checks },
   items = new Map(old.items.map((x) => [editions.key({...x,country:x.country||"CN"}), x]));
 const now = new Date(),
   day = 86400000;
-async function scan(...args) {
+const scan=(...args)=>retry(()=>readSource(...args));
+async function retry(read) {
   try {
-    return await readSource(...args);
+    return await read();
   } catch (error) {
-    if (error.cause?.code === "ETIMEDOUT" || error.name === "TimeoutError") {
-      return readSource(...args);
+    if (error.name==="TimeoutError"||["ETIMEDOUT","ECONNRESET","UND_ERR_CONNECT_TIMEOUT","EAI_AGAIN"].includes(error.cause?.code)||/ 5\d\d$/.test(error.message)) {
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      return read();
     }
     throw error;
   }
@@ -90,7 +92,7 @@ const results = await Promise.allSettled([
     "h5, h4, h3",
     '[class*="published"]',
   ),
-  ...sources.map((x) => extra(x, items, checks)),
+  ...sources.map((x) => retry(()=>extra(x, items, checks))),
 ]);
 const names = [
   "Yenching Academy",

@@ -52,8 +52,9 @@ try {
   await click('#panel button:has-text("Stop music")');
   await close();
   await click("#tool5");
-  await click("summary");
+  await click("#studio summary");
   await close();
+  await click("#awardsOpen");
   await click(".actions button");
   const download = page.waitForEvent("download");
   await click('button:has-text("Add to calendar")');

@@ -234,10 +234,7 @@
       "cpLabel",
       "CCTC   /   " +
         (country === "JP" ? "JAPAN" : "CHINA") +
-        "     ·     " +
-        String(idx + 1).padStart(2, "0") +
-        "   /   " +
-        pages.length,
+        "     ·     " + (document.body.hasAttribute("data-minimal") ? (page==="books"?"02":"01")+" / 2" : String(idx + 1).padStart(2, "0")+" / "+pages.length),
     );
     for (const button of dialog.querySelectorAll("[data-view]"))
       button.setAttribute("aria-pressed", String(page === button.dataset.view));
@@ -669,12 +666,7 @@
   }
 
   async function funding(id) {
-    let extra = [];
-    if (country === "CN") {
-      const doc = await discoveryCatalogue().catch(() => null);
-      if (!valid(id)) return;
-      extra = (doc?.notices || []).filter(a => a.type === "Funding");
-    }
+
     const profile = trip.matchProfile() || {},
       p = get("preferences", {
         level: profile.level,
@@ -688,37 +680,21 @@
         ["Any", "Undergraduate", "Master", "PhD", "Research"],
         p.level,
       ) +
-      input("cpField", "Subject or keyword", p.subject || "") +
+      input("cpField","Research interests",p.subject||"") +
+      input("cpNation","Nationality",p.nation||"") +
+      input("cpEligibility","Other criteria (e.g. HSK 5)",p.criteria||"") +
       select(
         "cpFunding",
         "Award preference",
-        ["Any funding", "Full funding", "Tuition support", "Living allowance"],
+        ["Any funding", ...Object.keys(Catalog.awards)],
         p.award,
       ) +
-      '</div><p>Ranked by explicit mentions. Missing criteria need an official check. Undated guides may have closed.</p><div class="cp-row">' +
+      '</div><p>Ranked by wording, not confirmed eligibility. Verify nationality restrictions and deadlines. Missing criteria need an official check. Undated guides may have closed.</p><div class="cp-row">' +
       btn("cpPin", "Save search", true) +
       btn("cpMatches", "Export shortlist") +
       '<span role="status" id="cpSaved"></span></div><div id="cpHits"></div>';
-    const degree = {
-      Undergraduate: /本科|学士|undergrad|bachelor/i,
-      Master: /硕士|研究生|master|graduate studies/i,
-      PhD: /博士|ph\.?d|doctoral|doctorate/i,
-      Research: /研究|访学|research|visiting/i,
-    };
-    const awards = {
-      "Full funding": /full(y)? (fund|scholarship)|full ride|全额/i,
-      "Tuition support": /tuition|fee waiver|学费/i,
-      "Living allowance": /allowance|stipend|living costs|生活费/i,
-    };
-    const source = [...guides()];
+    const degree=Catalog.levels,awards=Catalog.awards;
     const pinKey=a=>a.editionKey||CCTCEditions.key(a);
-    const known = new Set(source.map(pinKey));
-    for (const a of [...extra, ...feed.items]){
-      if(known.has(pinKey(a)) || !/scholarship|funding|fellowship|奨学金|奖学金|奖助|资助/i.test(a.title))continue;
-      const row=CCTCEditions.opportunity(a);
-      source.push({...row,cat:"Notice",desc:a.date?"Posted "+a.date+". Confirm the application window.":row.desc});
-      known.add(pinKey(a));
-    }
     const legacy = new Set(get("awards", []));
     const pinned = new Map();
     const onActivities=()=>{if(valid(id))render();else removeEventListener("activities-updated",onActivities)};
@@ -726,18 +702,19 @@
     dialog.addEventListener("close",()=>removeEventListener("activities-updated",onActivities),{once:true});
     const state = () => ({
       level: val("cpLevel"),
-      subject: val("cpField"),
+      subject:val("cpField"),nation:val("cpNation"),criteria:val("cpEligibility"),
       award: val("cpFunding"),
     });
     let matches = [];
     function render() {
-      const { level, subject, award } = state();
+      const {level,subject,award,nation,criteria}=state();
+      const source=guides();
       pinned.clear();
       for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.set(pinKey(a),a);
-      matches = source.filter(a=>!activities.hidden(a,"Opportunity"))
+      matches=source.filter(a=>Catalog.status(a,today())!=="Closed"&&!activities.hidden(a,"Opportunity"))
         .filter(
           (a) =>
-            a.cat === "Scholarship" ||
+            a.cat === "Scholarship" || a.cat==="Research funding" ||
             /scholarship|funding|fellowship|奨学金|奖学金|奖助|资助/i.test(
               a.title + " " + a.desc,
             ),
@@ -752,7 +729,7 @@
             (degree[level].test(corpus) ? passed : unknown).push(level);
           if (awards[award])
             (awards[award].test(corpus) ? passed : unknown).push(award);
-          for (const w of words(subject))
+          for(const w of [...words(subject),...[nation,criteria].filter(Boolean).map(t=>t.toLowerCase())])
             (corpus.includes(w) ? passed : unknown).push(w);
           return { a, passed, unknown };
         })
@@ -801,7 +778,10 @@
       }
       if(pinned.has(pinKey(a)))activities.unshort(a);else activities.shortlist(a);
     };
-    for (const id of ["cpLevel", "cpField", "cpFunding"])
+    const updateHits=()=>{if(valid(id))render()};
+    addEventListener("catalog-ready",updateHits);
+    dialog.addEventListener("close",()=>removeEventListener("catalog-ready",updateHits),{once:true});
+    for(const id of ["cpLevel","cpField","cpFunding","cpNation","cpEligibility"])
       $(id).oninput = render;
     $("cpPin").onclick = () => {
       if (save("preferences", state())) note("cpSaved", "Saved on this device");
@@ -1831,9 +1811,10 @@
         ], surfaces=["Paper","Glass","Liquid crystal","Ink"];
  const rail=$("rail"), controls=el("div"), auto=btn("Auto theme",toggle), panel=el("div");
  controls.id="appearance";auto.id="cycle";auto.setAttribute("role","switch");
- controls.append(auto,panel);rail.prepend(controls);
+ const manual=btn("Colour & surface",()=>{if(!panel.hidden){panel.hidden=toast.hidden=true;return}openChoices()});
+ controls.append(auto,manual,panel);rail.prepend(controls);
  const toast=el("div");toast.id="styleTip";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
- let owner, running, timer, confirmed=new Set(), tip;
+ let owner,running,timer,tip;
  function sync(){
    if(owner===trip.who())return;
    owner=trip.who(); running=trip.pref("rotateStyle",true);
@@ -1849,7 +1830,7 @@
    trip.savePref("finish",f);
  }
  function schedule(){
-   clearInterval(timer);auto.setAttribute("aria-checked",String(running));
+   manual.hidden=running;clearInterval(timer);auto.setAttribute("aria-checked",String(running));
    if(running)timer=setInterval(()=>{
      const b=document.body.dataset;
      preview(themes[(themes.indexOf(b.theme)+1)%themes.length],surfaces[(surfaces.indexOf(b.finish)+1)%surfaces.length]);
@@ -1857,9 +1838,13 @@
  }
  function toggle(){
    running=!running;trip.savePref("rotateStyle",running);schedule();
-   panel.hidden=running;toast.hidden=running;confirmed.clear();clearTimeout(tip);
+   panel.hidden=running;toast.hidden=running;clearTimeout(tip);
    if(running)return;
-   toast.textContent="Auto theme is off. Preview a colour theme and surface, then tick one of each to keep them.";
+   openChoices();
+ }
+ function openChoices(){
+   panel.hidden=toast.hidden=false;
+   toast.textContent="Choose a colour or surface. Your other setting stays the same.";
    tip=setTimeout(()=>toast.hidden=true,9000);
    panel.replaceChildren();
    for(const [label,values,key] of [["Colour theme",themes,"theme"],["Surface",surfaces,"finish"]]){
@@ -1867,23 +1852,22 @@
      for(const value of values){
        const choose=()=>{const b=document.body.dataset;
          preview(key==="theme"?value:b.theme,key==="finish"?value:b.finish);
-         for(const item of group.children)item.classList.toggle("selected",item===row);
-         confirmed.delete(key);
-         for(const tick of group.querySelectorAll("[aria-pressed]"))tick.setAttribute("aria-pressed","false");
+         trip.savePref("fixedStyle",[b.theme,b.finish]);
+         panel.hidden=toast.hidden=true;auto.focus();
        };
-       const row=el("div"), tick=btn("✓",()=>{
-         choose();confirmed.add(key);tick.setAttribute("aria-pressed","true");
-         if(confirmed.size===2){
-           const b=document.body.dataset;trip.savePref("fixedStyle",[b.theme,b.finish]);
-           panel.hidden=toast.hidden=true;auto.focus();
-         }
-       });
-       tick.setAttribute("aria-label","Keep "+value);tick.setAttribute("aria-pressed","false");
+       const row=el("div"),tick=btn("✓",choose);
+       tick.setAttribute("aria-label","Keep "+value);tick.setAttribute("aria-pressed",String(document.body.dataset[key]===value));
        row.classList.toggle("selected",document.body.dataset[key]===value);
        row.append(btn(value,choose),tick);group.append(row);
      }
    }
    controls.scrollIntoView({block:"nearest"});
  }
+ document.addEventListener("pointerdown",e=>{
+   if(!panel.hidden&&!controls.contains(e.target))panel.hidden=toast.hidden=true;
+ });
+ controls.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&!panel.hidden){panel.hidden=toast.hidden=true;manual.focus()}
+ });
  sync();window.addEventListener("cctc-user-changed",sync);
 })();

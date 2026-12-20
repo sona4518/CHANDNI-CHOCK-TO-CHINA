@@ -1,20 +1,26 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-20T20:12:31.958Z",
-    "Peking University": "2026-12-20T20:12:31.958Z",
-    "Yenching Academy": "2026-12-20T20:12:31.958Z",
-    "Study in Japan": "2026-12-20T20:12:35.712Z",
-    "University of Tokyo": "2026-12-20T20:12:35.901Z",
-    "Waseda University": "2026-12-20T20:12:36.404Z",
-    "Zhejiang University": "2026-12-20T08:06:55.945Z",
-    "Kyoto University": "2026-12-20T20:12:35.788Z",
-    "Zhejiang Admissions": "2026-12-20T20:12:34.686Z",
-    "Fudan International": "2026-12-20T20:12:36.545Z"
+    "Schwarzman Scholars": "2026-12-20T21:41:11.221Z",
+    "Peking University": "2026-12-20T21:41:11.221Z",
+    "Yenching Academy": "2026-12-20T21:41:11.221Z",
+    "Study in Japan": "2026-12-20T21:41:12.065Z",
+    "University of Tokyo": "2026-12-20T21:41:12.057Z",
+    "Waseda University": "2026-12-20T21:41:13.136Z",
+    "Zhejiang University": "2026-12-20T21:41:12.152Z",
+    "Kyoto University": "2026-12-20T21:41:12.350Z",
+    "Zhejiang Admissions": "2026-12-20T21:41:12.094Z",
+    "Fudan International": "2026-12-20T21:41:12.105Z"
   },
-  "failed": [
-    "Zhejiang University"
-  ],
+  "failed": [],
   "items": [
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Humanity of Writing Teachers and the Age of AI: Themes, Takeaways, and Open Questions from... Online",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0109_00079.html",
+      "date": "2026-12-21",
+      "discovered": "2026-12-20T21:41:11.221Z"
+    },
     {
       "org": "University of Tokyo",
       "country": "JP",
@@ -46,6 +52,14 @@
       "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-18",
       "date": "2026-12-18",
       "discovered": "2026-12-18T08:12:19.598Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "—September 5, 2027 Special Exhibition “Siebold 1826: The Court Journey to Edo and the Natural History Specime... Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0301_00043.html",
+      "date": "2026-12-18",
+      "discovered": "2026-12-20T21:41:11.221Z"
     },
     {
       "org": "Waseda University",
@@ -240,6 +254,14 @@
       "discovered": "2026-12-20T20:12:31.958Z"
     },
     {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Statement on the Outcome of the Review for Universities for International Research Excellence",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00071.html",
+      "date": "2026-12-10",
+      "discovered": "2026-12-20T21:41:11.221Z"
+    },
+    {
       "country": "CN",
       "org": "Yenching Academy",
       "title": "My China Story | May Huang",
@@ -336,6 +358,14 @@
       "discovered": "2026-12-20T18:20:35.214Z"
     },
     {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "—March 28, 2027 Special Exhibition Commemorating the 150th Anniversary of The University of Tokyo “Dynamic... Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0301_00038.html",
+      "date": "2026-11-13",
+      "discovered": "2026-12-20T21:41:11.221Z"
+    },
+    {
       "org": "Yenching Academy",
       "title": "Dong Qiang | “A Stolen Glance at the Green Hills”: Zhu Xi Studies and Global Governance",
       "date": "2026-11-10",
@@ -390,6 +420,14 @@
       "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00067.html",
       "date": "2026-09-29",
       "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Professor Yuko Fujigaki named UTokyo president-elect",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/articles/z1304_00067.html",
+      "date": "2026-09-28",
+      "discovered": "2026-12-20T21:41:11.221Z"
     },
     {
       "org": "Fudan International",
@@ -502,6 +540,22 @@
       "date": "2025-01-15",
       "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-announces-tenth-class-150-exceptional-scholars-from-38-countries-to-join-prestigious-network-of-1300-young-global-leaders-record-high-applications-indicate-growing-interest-in/",
       "discovered": "2026-12-20T20:12:31.958Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Engaging with the world",
+      "url": "https://www.zju.edu.cn/english/2024/0623/c19556a2938374/page.psp",
+      "date": "2024-06-23",
+      "discovered": "2026-12-20T21:41:11.221Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Creating a sustainable future",
+      "url": "https://www.zju.edu.cn/english/2024/0623/c19556a2938373/page.psp",
+      "date": "2024-06-23",
+      "discovered": "2026-12-20T21:41:11.221Z"
     },
     {
       "country": "CN",
@@ -1174,6 +1228,14 @@
       "date": "2018-09-13",
       "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman-scholars-names-dr-xue-lan-dean-of-college/",
       "discovered": "2026-12-20T20:12:31.958Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Leading through Innovation",
+      "url": "https://www.zju.edu.cn/english/2018/0516/c19556a2240800/page.psp",
+      "date": "2018-05-16",
+      "discovered": "2026-12-20T21:41:11.221Z"
     },
     {
       "country": "CN",

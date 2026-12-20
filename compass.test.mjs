@@ -62,16 +62,16 @@ try {
         console.log(width, key);
       };
       await p.goto(base + "?dest=" + dest, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("#cards article");
+      await p.waitForSelector("#awardsOpen");
       const bars = await p
         .locator("#researchLaunch button,#deadlineOpen")
         .evaluateAll((a) =>
           a.map((b) => [b.offsetWidth, b.offsetHeight, b.offsetTop]),
         );
       console.log("Bar sizes", bars);
-      assert.equal(bars.length, 3);
+      assert.equal(bars.length, 4);
       assert.equal(new Set(bars.map((x) => x[0])).size, 1);
-      assert.ok(bars[0][1] > bars[1][1] && bars[1][1] === bars[2][1]);
+      assert.ok(bars.slice(0,3).every(x=>x[1]>=(width<=760?94:116)) && bars[2][1]>bars[3][1]);
       await p
         .locator("#researchLaunch")
         .evaluate((e) => e.scrollIntoView({ block: "center" }));

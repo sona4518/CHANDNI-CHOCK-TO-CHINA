@@ -433,7 +433,11 @@
       ["Alerts & install", delivery],
       ["Sources", sources],
     ])
-      rail.append(action(label, fn));
+      {
+        const item=action(label,fn);
+        if(["Planner","Matches","Alerts & install","Sources"].includes(label))item.classList.add("fullOnly");
+        rail.append(item);
+      }
     const bulletin = action("Announcements", () => window.cctcBulletin.play());
     bulletin.id="announcements";
     bulletin.setAttribute("aria-haspopup","dialog");

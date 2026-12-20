@@ -1,0 +1,38 @@
+body[data-minimal] :is(#learn,#garden,#routes .fullOnly,#tool1,#tool2,#tool3,#fdLaunch,#deadlineOpen),
+body[data-minimal] :is(#chooseTools,#compass) button[data-view]:not([data-view=funding],[data-view=books]),
+body[data-minimal] button[data-view]:is([data-view=draft],[data-view=faculty],[data-view=academy],[data-view=papers],[data-view=stories],[data-view=health],[data-view=notices],[data-view=cnki]),
+body:not([data-browse]) :is(#backHome,#advancedAwards,#awardHint),
+body[data-space=explore]:not([data-browse]) .layout>:is(section,#goMore),
+body[data-browse] :is(#researchLaunch,#deadlineOpen,#fdLaunch),
+#rail #minimalSwitch[hidden],#appearance button[hidden]{display:none!important}
+body[data-space=explore]:not([data-browse]) .layout>aside{grid-column:1/-1;width:100%;max-width:none}
+#rail #minimalSwitch{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 7px;gap:5px;width:100%;grid-column:1/-1;background:#31888318;border-radius:12px;margin-bottom:8px}
+#minimalSwitch:after{content:"";width:34px;height:20px;flex:none;border-radius:20px;background:radial-gradient(circle at 10px center,white 6px,transparent 7px),#647876}
+#minimalSwitch[aria-checked=true]:after{background:radial-gradient(circle at 24px center,white 6px,transparent 7px),#08735f}
+body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]){
+display:flex!important;flex-flow:column;align-items:flex-start;justify-content:center;gap:5px;min-height:116px!important;margin:0!important;padding:14px clamp(16px,3vw,34px)!important;border-radius:18px}
+#researchLaunch #awardsOpen:before{background:linear-gradient(90deg,#082b31f7,#08363897 52%,#39190d24),url(jade.png) center 48%/cover}
+#researchLaunch button[data-rs=monitor]:before{background:linear-gradient(90deg,#041f2ff7,#0525399c 52%,#0525351a),url(seasons.png) 0% 15%/200% auto}
+body #researchLaunch :is(#awardsOpen,button[data-rs]) small{display:block;position:static}
+body #researchLaunch :is(#awardsOpen,button[data-rs]) strong{padding:0!important;font:normal clamp(23px,2.2vw,34px)/1.1 Georgia,serif!important;text-shadow:0 2px 8px #0008}
+body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child{display:block!important;text-align:left;white-space:normal;font-size:13px!important}
+#advancedAwards,#searchResults details{border:1px solid var(--edge);padding:14px;border-radius:14px;margin-block:10px}
+#advancedAwards>div{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end;margin-top:12px}
+#advancedAwards :is(input,select){display:block;width:100%;min-width:0}
+#advancedAwards label{min-width:0;font-size:14px}
+#backHome{scroll-margin-top:95px}
+#awardHint,#syncHealth,.syncNote{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#searchResults{width:min(760px,94vw);max-height:85dvh;overflow:auto;overflow-wrap:anywhere}
+#searchResults summary,#advancedAwards summary{cursor:pointer;font-weight:700}
+#searchResults details :is(button,a){display:block;text-align:left;white-space:normal;width:100%;padding:12px 0;border-bottom:1px solid var(--edge)}
+#searchResults>button{float:right;position:sticky;top:0}
+
+#rateToggle{display:none}
+@media(max-width:760px){
+  body[data-space=explore] #vista #rateToggle{display:block;min-height:36px;padding:5px 12px;font-size:13px;justify-self:end}
+  body[data-space=explore]:not([data-rate-expanded]) #vista #money{display:none!important}
+  body[data-space=explore] #vista{gap:4px}
+  body[data-space=explore] #vista .hero{min-height:180px!important;height:auto!important;padding:16px}
+  body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]){min-height:94px!important;gap:4px;padding:12px 16px!important}
+  body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) strong{font-size:clamp(18px,5.3vw,24px)!important}
+}

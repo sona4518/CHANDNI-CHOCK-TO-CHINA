@@ -55,7 +55,7 @@
       .map(k=>({field:k,label:dimensions[k],before:f[k]??"",after:g[k]??""}));
   }
   function opportunity(x){
-    return {...x,id:"notice-"+short(key(x)),editionKey:key(x),notice:true,country:x.country||"CN",date:"",
+    return {...x,id:"notice-"+short(key(x)),editionKey:key(x),notice:true,country:x.country||"CN",date:/^\d{4}-\d\d-\d\d$/.test(x.deadline)?x.deadline:"",
       cat:x.type==="Funding"?"Scholarship":"University admission",
       desc:(x.posted?"Published "+x.posted+" · ":"")+((Array.isArray(x.signals)?x.signals.join(" · "):x.signals)||x.desc||"Check the intake year and eligibility on the original page."),
       more:x.more||"This notice may be archived. Confirm deadlines and funding directly with the institution."};

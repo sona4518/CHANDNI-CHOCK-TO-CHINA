@@ -57,6 +57,7 @@ try {
   await has("Please sign in");
   await close();
   await sign("test-activity-one");
+  await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   const base = await p.locator("#cards h3").allTextContents();
   assert.equal(base.length, 10);
   await quick();
@@ -81,7 +82,7 @@ try {
   await p.evaluate(() => navigate("My applications"));
   await p.waitForTimeout(200);
   assert.equal(await row.locator("h3").innerText(), base[0]);
-  await p.evaluate(() => navigate("Explore"));
+  await p.evaluate(() => navigate("Explore"));await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   await quick();
   await click("Mark read & remove");
   await has("Removed only");
@@ -147,7 +148,7 @@ try {
   await p.evaluate(()=>{
     window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle("Mock-drive",{create:true});
   });
-  await p.evaluate(()=>navigate("Explore"));
+  await p.evaluate(()=>navigate("Explore"));await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   await quick();
   await click("Choose or create folder");
   await has("Folder connected");

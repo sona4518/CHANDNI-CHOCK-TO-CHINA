@@ -13,6 +13,7 @@ try{
  await p.waitForTimeout(1300);
  await p.evaluate(()=> document.querySelector(".film button")?.click());
  await p.waitForTimeout(1600);
+ await p.click("#awardsOpen");await p.click("#tabs button:first-child");
  await p.mouse.move(615,355);
  const top=p.getByRole("button",{name:"Back to top",exact:true});
  await p.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});

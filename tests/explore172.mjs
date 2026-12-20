@@ -19,6 +19,7 @@ try{
  await p.waitForTimeout(1100);
  console.log(width,await p.evaluate(()=>[document.body.scrollWidth,document.querySelector('#goMore').textContent,document.querySelector('#cycle')?.outerHTML]));
  await p.screenshot({path:'qa/new'+width+'.png'});
+ await p.click("#awardsOpen");await p.click("#tabs button:first-child");
  assert.equal(await p.locator('#cards article').count(),10);
  await p.click('#toolsOpen');
  await p.locator('#chooseTools').screenshot({path:'qa/guide-tools'+width+'.png'});
@@ -30,7 +31,7 @@ try{
  await p.evaluate(()=>{window.clocks[120000]();});
  assert.notEqual(await p.getAttribute('body','data-theme'),before);
  assert(!await p.isVisible('#lantern'));
- await p.click('#cycle');await p.click('[aria-label="Keep Ice"]');await p.click('[aria-label="Keep Glass"]');
+ await p.click('#cycle');await p.click('[aria-label="Keep Ice"]');await p.getByText('Colour & surface',{exact:true}).click();await p.click('[aria-label="Keep Glass"]');
  assert.equal(await p.getAttribute('body','data-theme'),'Ice');
  await p.reload();await p.waitForTimeout(800);
  assert.equal(await p.getAttribute('#cycle','aria-checked'),'false');

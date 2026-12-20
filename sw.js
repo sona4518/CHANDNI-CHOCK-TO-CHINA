@@ -1,7 +1,7 @@
-const version = "cctc-v197-notices";
+const version = "cctc-v198-hub";
 const files = [
   "./",
-  "index.html",
+  "index.html", "hub.js","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",
@@ -119,13 +119,20 @@ self.addEventListener("fetch", (event) => {
       )
         return cached;
 
+      const fallback=()=>{
+        if(!cached)return Response.error();
+        if(!url.pathname.endsWith("/updates.json"))return cached;
+        const headers=new Headers(cached.headers);
+        headers.set("X-CCTC-Cache","1");
+        return new Response(cached.body,{headers});
+      };
       const network = fetch(r)
         .then(async (res) => {
           if (/\/(discovery|field|updates|portals|bulletins)\.json$/.test(url.pathname)){
-            if(!res.ok)return cached||res;
+            if(!res.ok)return cached?fallback():res;
             const body=await res.clone().json().catch(()=>null);
             const rows=Array.isArray(body)?body.flatMap(x=>x.notices||[]):body?.notices||body?.notes||body?.items;
-            if(!Array.isArray(rows)||!rows.length||rows.some(x=>!x?.title||!(x.url||x.id)))return cached||Response.error();
+            if(!Array.isArray(rows)||!rows.length||rows.some(x=>!x?.title||!(x.url||x.id)))return fallback();
           }
           if (res.ok) {
             if (r.mode !== "navigate" || !new URL(r.url).search)
@@ -133,9 +140,9 @@ self.addEventListener("fetch", (event) => {
           }
           return res.status >= 500 && cached ? cached : res;
         })
-        .catch(() => cached || Response.error());
+        .catch(fallback);
 
-      if (!cached) return network;
+      if (!cached || url.pathname.endsWith("/updates.json")) return network;
       return Promise.race([
         network,
         new Promise((resolve) => setTimeout(() => resolve(cached), 2200)),

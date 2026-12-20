@@ -111,6 +111,7 @@
     attributeFilter: ["data-lite", "data-theme", "data-place"],
   });
   function go() {
+    if(tab==="Explore"&&window.hub)return hub.search();
     const found = $("cards").querySelector("article") || $("cards");
     found.tabIndex = -1;
     found.focus({ preventScroll: true });
@@ -118,7 +119,7 @@
   }
   $("goSearch").onclick = go;
   $("q").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.isComposing) go();
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); go(); }
   });
   document.addEventListener("keydown", (e) => {
     if (
@@ -277,6 +278,7 @@
     sync();
     if (tab !== "Explore") return;
     headlines();
+    if(window.hub){$("goSearch").textContent="↵";return}
     const count = $("cards").querySelectorAll("article").length;
     $("goSearch").textContent = $("q").value.trim() ? count + " ↵" : "↵";
   }

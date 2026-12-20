@@ -36,7 +36,7 @@ try {
   const rail = p.locator("#rail");
   assert.deepEqual(
     await rail.evaluate((e) => Array.from(e.children, (b) => b.id)),
-    ["appearance", "routes", "dock", "findTool", "destinations"],
+    ["appearance", "minimalSwitch", "routes", "dock", "findTool", "destinations"],
   );
   await rail.screenshot({ path: "qa/rail192.png" });
   const country = p.locator("#destinations .country");
@@ -50,6 +50,7 @@ try {
   await p.click("#destinations .showRoute");
   await country.click();
   await p.getByRole("button", { name: "Explore China", exact: true }).click();
+  await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   const move = async (y) => {
     await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
@@ -94,7 +95,7 @@ try {
   await p.getByText("Undo", { exact: true }).click();
   await p.getByText("↙ Minimize").click();
   await p.keyboard.press("Escape");
-  await p.click("#deadlineOpen");
+  await p.click("#backHome");await p.click("#deadlineOpen");
   await p.fill("#deskDate", "2031-04-01");
   await p.fill("#deskTime", "12:00");
   await p.selectOption("#deskLead", "5");

@@ -57,6 +57,7 @@ try {
   await has("Please sign in");
   await close();
   await sign("test-activity-one");
+  await p.click("#awardsOpen");await p.click("#tabs button:first-child");
   const versions=await p.evaluate(async()=>{
     const original=fetch;
     const old={url:"https://example.edu.cn/a",title:"Scholarship test",org:"Archive sample",posted:"2019-01-01",country:"CN",type:"Funding",deadline:"2026-01-20"};
@@ -64,7 +65,7 @@ try {
     window.fetch=async(url,...args)=>/^(discovery|field|portals)\.json$/.test(url)?new Response(JSON.stringify(url==="portals.json"?[{notices:rows}]:{notices:rows})):original(url,...args);
     try{await loadNotices()}finally{window.fetch=original}
     const result=notices.filter(x=>x.title===old.title);
-    $("q").value=old.title;render();
+    hub.open("All",old.title);
     return [result.length,new Set(result.map(x=>activities.item(x,"Opportunity").key)).size];
   });
   assert.deepEqual(versions,[5,5]);

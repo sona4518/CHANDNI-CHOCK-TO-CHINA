@@ -24,6 +24,7 @@ try {
   await page.goto(url);
   await page.waitForSelector(".news");
   await page.locator(".country").click();
+  await page.click("#awardsOpen");await page.click("#tabs button:first-child");
   await page.getByText("MEXT Scholarships", { exact: true }).first().waitFor();
   assert.equal(
     await page
@@ -68,6 +69,7 @@ try {
   );
   await page.context().setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
+  await page.click("#awardsOpen");await page.click("#tabs button:first-child");
   await page.waitForSelector("#cards article");
   await click("Mandarin");
   await close();
