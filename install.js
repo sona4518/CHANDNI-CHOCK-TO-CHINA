@@ -129,18 +129,27 @@
   );
   share.append(details, qr);
   const foot = el("div", "", "installFoot");
-  if (/Windows/.test(ua)) {
-    const setup = link("Download Windows Setup · x64",latest + "/download/CCTC-Setup-x64.exe");
-    setup.style.cssText="display:inline-block;background:#075958;color:white;border-radius:12px;font-weight:650;padding:13px 18px;margin:10px 0";
-    foot.append(setup,el("p","Desktop installer · Unsigned build. Google sign-in and web push use your browser."));
+  const shelf=el("section","","deviceShelf");
+  shelf.append(el("h3","Choose your device"));
+  for(const [name,files,desc] of [
+    ["Windows",[["Intel / AMD · x64","CCTC-Setup-x64.exe"],["ARM64","CCTC-Setup-arm64.exe"]],"Check Settings → System → About → System type. Unsigned installers. For 32-bit systems use the website."],
+    ["Android",[["Android APK","CCTC-Android.apk"]],"Install the release APK, or use Chrome for the web app."],
+    ["iPhone & iPad",[["Open web app",""]],"Open in Safari → Share → Add to Home Screen. No App Store build yet."],
+    ["Mac",[["Apple silicon","CCTC-Mac-arm64.zip"],["Intel","CCTC-Mac-x64.zip"]],"Check About This Mac. These builds are not notarized."],
+    ["Other devices",[["Open in browser",""]],"Use the web version on Linux and other supported browsers."]
+  ]){
+    const card=el("article");
+    card.append(el("strong",name),el("p",desc));
+    for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
+    shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.7.3"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.8.0"), link("GitHub releases", latest));
   const guide = link(
-    "Illustrated field guide · PDF, 92 pages",
+    "Illustrated field guide · PDF, 98 pages",
     "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
   );
   if (window.cctcNative) {
-    guide.textContent = "Save the 92-page guide · offline PDF ↓";
+    guide.textContent = "Save the 98-page guide · offline PDF ↓";
     guide.href = "CCTC-Illustrated-Guide.pdf";
     guide.target = "_blank";
     if (location.hostname === "appassets.androidplatform.net")
@@ -153,7 +162,7 @@
       };
   }
   guide.classList.add("guideEdition");
-  dialog.append(close, head, offerBox, help, share, guide, foot);
+  dialog.append(close, head, shelf, offerBox, help, share, guide, foot);
   document.body.append(dialog);
   function update() {
     const active = done || running();

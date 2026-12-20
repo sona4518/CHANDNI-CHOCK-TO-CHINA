@@ -1,0 +1,378 @@
+/* Painted routes across the student desk */
+#chooseTools {
+  width: min(1040px, 96vw);
+  max-height: 92dvh;
+  padding: clamp(15px, 3vw, 32px);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+}
+#studentTools #toolsHeading {
+  font:
+    normal clamp(30px, 3.4vw, 44px) / 1.15 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+#studentTools > p {
+  color: var(--muted);
+  margin: 8px 0 24px;
+}
+#studentTools > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+#studentTools .toolsClose {
+  min-height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  justify-content: center;
+  font-size: 22px;
+}
+:is(#studentTools, #compass) [data-view],
+#compass {
+  --art: url(jade.png);
+  --hue: #072e36;
+  --pos: 45%;
+}
+:is(#studentTools [data-view], #compass)[data-view="draft"] {
+  --art: url(seasons.png);
+  --pos: 28%;
+  --hue: #462837;
+}
+:is(#studentTools [data-view], #compass)[data-view="faculty"] {
+  --art: url(fuji.png);
+  --hue: #201e45;
+  --pos: 29%;
+}
+:is(#studentTools [data-view], #compass)[data-view="academy"] {
+  --art: url(jade.png);
+  --hue: #623025;
+  --pos: 12%;
+}
+:is(#studentTools [data-view], #compass)[data-view="papers"] {
+  --art: url(seasons.png);
+  --hue: #113947;
+  --pos: 83%;
+}
+:is(#studentTools [data-view], #compass)[data-view="stories"] {
+  --art: url(fuji.png);
+  --hue: #572948;
+  --pos: 67%;
+}
+:is(#studentTools [data-view], #compass)[data-view="health"] {
+  --art: url(jade.png);
+  --hue: #183637;
+  --pos: 76%;
+}
+:is(#studentTools [data-view], #compass)[data-view="books"] {
+  --art: url(seasons.png);
+  --hue: #502624;
+  --pos: 49%;
+}
+:is(#studentTools [data-view], #compass)[data-view="notices"] {
+  --art: url(fuji.png);
+  --hue: #27354c;
+  --pos: 90%;
+}
+:is(#studentTools [data-view], #compass)[data-view="cnki"] {
+  --art: url(jade.png);
+  --hue: #10343b;
+  --pos: 39%;
+}
+#chooseTools #studentTools button[data-view],
+#compass[data-view] .cp-head {
+  background:
+    linear-gradient(100deg, var(--hue), transparent 130%),
+    var(--art) center var(--pos) / cover;
+  color: #fff;
+  isolation: isolate;
+  position: relative;
+}
+#chooseTools #studentTools button[data-view] {
+  align-items: flex-start;
+  min-height: 150px;
+  overflow: hidden;
+  gap: 14px;
+  border: 0;
+  border-radius: 19px;
+  padding: 23px 18% 20px 18px;
+  box-shadow: 0 5px 12px #1024301a;
+  transition:
+    transform 0.32s,
+    box-shadow 0.32s;
+}
+#studentTools [data-view]:after {
+  content: "↗";
+  position: absolute;
+  top: 18px;
+  right: 17px;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  width: 32px;
+  line-height: 32px;
+  text-align: center;
+  background: #11283155;
+}
+#chooseTools #studentTools button small {
+  background: transparent;
+  color: #ffe2af;
+  font-size: 12px;
+  border: 1px solid #f4dba893;
+  border-radius: 7px;
+  min-width: 32px;
+  height: 36px;
+  letter-spacing: 0.08em;
+}
+#studentTools button[data-view] span {
+  font:
+    normal clamp(21px, 2vw, 27px) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 5px #061924;
+}
+#studentTools button[data-view] em {
+  display: block;
+  font: 400 15px/1.42 system-ui;
+  color: #fff;
+  opacity: 1;
+  letter-spacing: 0;
+  margin-top: 10px;
+}
+#compass .toolReturn {
+  color: white;
+  background: #001f2b88;
+  border: 1px solid #ffffff6b;
+  margin: 0 12px 10px 0;
+  border-radius: 24px;
+}
+#compass .toolGuide {
+  background: var(--tint);
+  color: var(--ink);
+  padding: 12px clamp(16px, 3vw, 38px);
+}
+#compass .toolGuide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#compass .toolGuide p {
+  max-width: 66ch;
+  margin: 8px 0;
+}
+#compass .cp-tabs button {
+  border-radius: 16px;
+  min-height: 44px;
+}
+#compass #cpMain :is(article, section),
+#deadlineStudio #deskPlan > div,
+dialog[aria-label="CCTC research desk"] #results article {
+  border-radius: 18px;
+  box-shadow: 0 5px 18px #132e380c;
+  border: 1px solid var(--edge);
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--surface);
+  color: var(--ink);
+}
+#compass #cpMain :is(h3, h4) {
+  text-wrap: balance;
+}
+#compass
+  #cpMain
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select),
+#deadlineStudio :is(input:not([type="checkbox"]), select) {
+  border-radius: 12px;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--edge);
+}
+#compass #cpMain button,
+#deadlineStudio #deskFile {
+  border-radius: 13px;
+  min-height: 42px;
+}
+#deskClock:not(:empty),
+#cpMain [role="status"]:not(:empty) {
+  background: var(--tint);
+  color: var(--ink);
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+dialog[aria-label="CCTC research desk"] nav button[aria-pressed="true"] {
+  background: #095950;
+  color: white;
+  border-radius: 20px;
+}
+#lantern {
+  width: min(530px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 22px 22px;
+  background: var(--surface);
+  border: none;
+  border-radius: 24px;
+  color: var(--ink);
+  box-shadow: 0 24px 90px #071b2980;
+}
+#lantern::backdrop,
+#chooseTools::backdrop {
+  background: #061a29b8;
+  backdrop-filter: blur(7px);
+}
+#lantern header {
+  position: relative;
+  inset: auto;
+  display: block;
+  margin: 0 -22px 18px;
+  padding: 24px 22px;
+  background:
+    linear-gradient(100deg, #092835, #15344440),
+    url(jade.png) center 40% / cover;
+  color: white;
+}
+#lantern header button {
+  float: right;
+  color: white;
+  background: #08182699;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  font-size: 20px;
+}
+#lantern h2 {
+  font:
+    normal clamp(25px, 4vw, 34px) / 1.14 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  margin: 8px 0 0;
+  color: white;
+}
+#lantern small {
+  color: inherit;
+}
+#lantern header small {
+  letter-spacing: 0.12em;
+  color: #ffe6b8;
+}
+#lantern p {
+  line-height: 1.5;
+}
+#lantern button {
+  min-height: 44px;
+  min-width: 44px;
+  margin: 3px 0;
+  padding: 9px 12px;
+}
+#lantern .lanternPlay,
+#lantern nav button,
+#lantern label {
+  background: var(--tint);
+  color: var(--ink);
+  border-radius: 13px;
+}
+#lantern nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+#lantern nav button {
+  padding: 3px;
+  min-width: 0;
+  font-size: 15px;
+}
+#lantern nav button[aria-pressed="true"] {
+  background: #09564f;
+  color: white;
+}
+#lantern fieldset {
+  border: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+#lantern legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+#lantern label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+#lantern input:is([type="checkbox"], [type="radio"]) {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+}
+#lantern input[type="number"] {
+  width: 100%;
+}
+.deviceShelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.deviceShelf h3 {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.deviceShelf article {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+.deviceShelf article p {
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.deviceShelf article a {
+  display: inline-block;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 8px 12px 8px 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #chooseTools #studentTools button[data-view]:hover {
+    transform: perspective(850px) rotateX(4deg) rotateY(-3deg) translateY(-4px);
+    box-shadow: 0 16px 27px #051c3533;
+  }
+  #chooseTools #studentTools button[data-view]:active {
+    transform: scale(0.985);
+  }
+  #compass #cpMain button:hover,
+  .deviceShelf a:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 690px) {
+  #chooseTools #studentTools > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #chooseTools #studentTools button[data-view] {
+    min-height: 130px;
+    padding: 18px 50px 18px 12px;
+    gap: 9px;
+  }
+  #studentTools [data-view]:after {
+    right: 9px;
+  }
+  #compass .cp-head small {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #chooseTools #studentTools button[data-view] {
+    transition: none;
+  }
+}

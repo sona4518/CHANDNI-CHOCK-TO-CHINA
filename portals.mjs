@@ -29,6 +29,7 @@ if(process.argv.includes("--retry-failed")){
   // Retry only failed reads from this UTC day. Do not skip a new day.
   done = new Set([...previous.values()].filter(x=>x.date===today && x.read>0).map(x=>x.ror));
 }
+const retry = process.argv.includes("--retry-failed");
 const remaining = schools
   .filter((x) => !done.has(x.ror))
   .sort(
@@ -63,11 +64,17 @@ async function worker() {
       const queue = [
           new URL(s.url),
           ...(old?.links || [])
-            .filter((x) => x.rank === 1 && allow(new URL(x.url), domain))
-            .slice(0, 2)
+            .filter((x) => {
+              try { return (retry || x.rank === 1) && allow(new URL(x.url), domain); }
+              catch { return false; }
+            })
+            .sort((a,b)=>a.rank-b.rank)
+            .slice(0, retry ? 3 : 2)
             .map((x) => new URL(x.url)),
         ],
         seen = new Set();
+      // On retry prioritise known official admissions pages over a failed homepage.
+      if (retry && queue.length>1) queue.push(queue.shift());
       while (queue.length && seen.size < 4) {
         const u = queue.shift();
         if (seen.has(u.href)) continue;
@@ -156,6 +163,6 @@ async function worker() {
     }
   }
 }
-await Promise.all(Array.from({ length: 21 }, worker));
+await Promise.all(Array.from({ length: retry ? 10 : 21 }, worker));
 flush();
 console.log("checked", completed);

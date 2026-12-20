@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.7.3')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.8.0')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,10 +158,10 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.7.3','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.8.0','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<92:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<98:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -263,7 +263,7 @@ def plate(end=False):
   txt(47,210,'A NOTE FOR YOUR NEXT VISIT','B',11,C[2]);txt(46,164,'Keep the source.','G',37,white)
   txt(46,121,'Pass it on.','I',37,white);qr(home,410,86,133)
   txt(48,91,'Share the public app. Keep personal login links private.','S',12,white)
-  linklabel(53,53,'Open CCTC',home,s=12);linklabel(167,53,'Contents','p2',s=12,internal=True);linklabel(276,53,'Latest release',urls['Latest release'],s=12);linklabel(429,53,'Previous','p87',s=12,internal=True);txt(541,54,'88','H',11,white)
+  linklabel(53,53,'Open CCTC',home,s=12);linklabel(167,53,'Contents','p2',s=12,internal=True);linklabel(276,53,'Latest release',urls['Latest release'],s=12);linklabel(429,53,'Previous','p97',s=12,internal=True);txt(541,54,'98','H',11,white)
  c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 mark('Chandni Chowk to China');plate()
 n=top('00    /    Navigation','Choose your route')
@@ -271,8 +271,9 @@ toc=[(3,'A letter from Shubham Kumar'),(4,'Start here and share the app'),(5,'Wi
 toc.append((60,'Research desk and field exercises'))
 toc.append((72,'Finding evidence and protecting your work'))
 toc.append((80,'Research tools and action centre'))
+toc.append((92,'Student tools, puzzles and device choices'))
 for i,(a,b) in enumerate(toc):
- y=655-26*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
+ y=655-24*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
 para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
 photo('seasons.png',22,53,556,33,True);footer(n)
 n=top('01    /    From the creator','A desk for the next student')
@@ -284,7 +285,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.7.3, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.8.0, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -336,7 +337,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.7.3 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.8.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -646,7 +647,7 @@ page('Private reading room','''01   Export permitted citations~Download a small 
 02   Check one record~Select Private import, your file and encoding. Press Read file. Compare the Chinese title, year and first author. Try GB18030 for older exports.
 03   Leave the desk clean~Clear private records. Remove any downloaded copy from shared computers. The notebook and public sources remain separate.''','Research desk|Privacy','fdPrivate','Private    /    Test the format with a small sample.')
 page('A delivery rehearsal','''01   Register this device~Sign in. Open Alerts & install, select news and save device alerts. Allow notifications. If blocked, review the site permission in your browser.
-02   Set one clear interest~Follow a term. Open Workspace and Daily research briefing. Choose Read preferences, enable push and save. Confirm the saved preference after reopening.
+02   Set one clear interest~Follow a term. Open Research desk and choose Briefing settings. Choose Read preferences, enable push and save. Confirm the saved preference after reopening.
 03   Understand the clock~The scheduler checks yesterday in UTC. A matching day produces a count. An empty day is quiet. Test with the app closed. Record the device, time and any duplicate receipt.
 04   Stop or troubleshoot~Clear both channels and save. Email requires a separate verified sender. Until it is configured, use Daily calendar check.''','Action centre|Sign in|Research desk')
 page('Restart a collection','''01   Confirm the starting point~Fetch main, read SESSION_CHECKPOINT.md and inspect local changes. Keep unrelated edits. Record the release tag before promoting changes.
@@ -662,15 +663,29 @@ page('Find the next ten',"""01   Start with a question~Choose a destination. Sea
 page('Check sign-in and delivery',"""01   Sign in once~Open the website in a regular browser window. Choose Continue with Google. After returning, open Account and check your email and Google linked. Reopen the same browser profile to check the session.
 02   Register this browser~In Alerts & install choose News and Planner reminders. Save device alerts, allow notifications and use Send server test. Repeat after signing out or changing devices.
 03   Separate the channels~An Edge test confirmed a planner reminder with CCTC closed and Edge running. This does not verify research email or delivery on every phone. For research, follow a term and enable the daily briefing separately.
-04   Choose a package~Web sessions can display an installation reminder every five minutes. System alerts need permission. Use Install & share for available packages. Keep the release checksum beside each download.""",'Sign in|Install & share|Latest release')
+04   Choose a package~Signed-in web sessions can display an installation reminder every five minutes. System alerts need permission. Use Install & share for available packages. Keep the release checksum beside each download.""",'Sign in|Install & share|Latest release')
 page('From a notice to an application',"""01   Open Dossiers~In Research desk, select Dossiers. Search for the institution in Chinese or English. The record shows when the clauses were extracted. A missing field means the collector could not identify the wording.
 02   Verify the original~Open the source. Compare the intake year, language test, age limit, nationality and exact time zone. Check the nomination deadline separately from the final university deadline.
 03   Follow public WeChat links~The WeChat view groups links cited by institutions. Each item links back to the referring notice. Check the author and date of the actual post and look for subsequent corrections.
 04   Find a supervisor~Supervisors includes profiles from the Communication University of China journalism school. Distinguish doctoral and master’s supervision. Verify the present intake directly. ORCID bylines in Profiles are research leads.""",'Research desk|Supervisors|China notices')
 page('Verify the result',"""01   Read publication notices~Open Changes in Research desk. CCTC compares available identifiers to the Crossref Retraction Watch database. Read the publisher notice. An expression of concern is different from a retraction. A missing warning is no guarantee.
-02   Confirm daily delivery~Open Workspace and Daily research briefing. Enter a term and select Add keyword. Enable Push and choose Save briefing. The app reads the saved keywords back from the server. Check the displayed list and repeat after changing your follows.
+02   Confirm daily delivery~Open Research desk and choose Briefing settings. Enter a term and select Add keyword. Enable Push and choose Save briefing. The app reads the saved keywords back from the server. Check the displayed list and repeat after changing your follows.
 03   Check the device~Allow News in Alerts & install on each browser. A successful research notification was received on Windows. Email needs a separate verified sender. Do not share credentials.
 04   Apple devices~Use Safari and Add to Home Screen for the public app. The separate iOS and iPadOS build with offline PDF reader is under development. It is not distributed on the App Store.""",'Research desk|Install & share|Latest release')
+chapter='19    /    A personal workspace'
+urls.update({'Windows ARM64':dl+'CCTC-Setup-arm64.exe','Briefing settings':home+'#field/alerts'})
+page('A desk for ten tasks',"""01   Choose a starting point~Open Tools next to Sanctuary. Each painted panel shows the task and what it can help you decide. Scroll to see all ten.
+02   Keep your bearings~Choose All tools to return to the gallery. Find a tool in the main menu also opens individual tools by name. Try Book watch or Supervisor finder.""",'Open CCTC|Research desk','tools1440','Student tools    /    The first rows of the gallery on a wide screen.')
+page('Read the small print',"""01   Test a single requirement~Choose a degree and funding preference. A match is a lead. Read the original call for exclusions and deadlines before you write.
+02   Use the field tip~Expand the strip below each title. In Document review, use the tip to prepare a checklist. Omit passport numbers and personal identifiers.""",'Open CCTC|China notices','funding1440','Scholarship finder    /    The field tip changes with your task.')
+page('Practise in both directions',"""01   Keep a short list~Choose Language academy. Start with a word you would use to ask a university about its application process.
+02   Test yourself~Cover the translation. Say the phrase, then check it. Reverse the direction for a second attempt and revisit the words you missed tomorrow.""",'Open CCTC|Monitor','academy1440','Language academy    /    Learn a term in context before moving to the next.')
+page('A choice at the gate',"""01   Signed out~After two minutes, sign in, create an account or try Lantern garden. Later closes the current prompt and restarts the timer.
+02   Signed in on the web~Every five minutes, choose a download or play Moon gate. Browser shortcuts count as web use. A dedicated app skips the download prompt. Only a browser with notification permission can send a system alert.""",'Sign in|Install & share','prompt1440','Lantern garden    /    You can continue without creating an account.')
+page('Seven lanterns to light',"""01   Choose any number~Each trail has ten puzzles. Solve seven to silence that reminder. Enter an exact number or choose the correct answer. For multi-select, correctly classify at least four out of five options.
+02   Revisit your answers~Try missed puzzles again. A tick locks a correct answer for review. Each trail is separate. Clearing local data, switching browser profiles or reinstalling can reset progress.""",'Open CCTC|Briefing settings','puzzle1440','Puzzle trail    /    Chinese classics and original variations on familiar riddles.')
+page('Choose the right build',"""01   Windows~Check System type in Settings, System, About. Choose x64 for Intel or AMD 64-bit and ARM64 for Windows on Arm. Use the web app on 32-bit systems. The installers are unsigned.
+02   Mobile and Mac~Use the release APK on Android or Safari on iPhone and iPad. Mac users should check About This Mac before choosing an archive. The Mac builds are not notarized.""",'Windows x64|Windows ARM64|Latest release','packages1440','Install & share    /    Links follow the latest public release.')
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -680,4 +695,4 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==92 and len(out)>28
+assert len(doc.pages)==98 and len(out)>28

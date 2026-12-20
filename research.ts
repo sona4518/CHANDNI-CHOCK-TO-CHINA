@@ -431,11 +431,21 @@ const pages: Record<string, string> = {
 function render() {
   const view = page === "monitor" || page === "themes" || page === "library";
   const last = data.logs[0];
-  root.innerHTML = `<style>${css}</style><main><nav>${Object.keys(pages)
+  root.innerHTML = `<style>${css}
+main[data-section="themes"] header{background:linear-gradient(95deg,#191632f5,#32153588),url(fuji.png) center 42%/cover}
+main[data-section="library"] header,main[data-section="digest"] header{background:linear-gradient(100deg,#052f31ef,#09383a85),url(seasons.png) center 75%/cover}
+main nav button{border-radius:22px;min-height:44px}
+main article,main .filter{border-radius:20px;box-shadow:0 7px 22px #142b390d}
+main #results article{border-inline-start:4px solid var(--primary);overflow-wrap:anywhere}
+main .grid button{border-radius:16px;min-height:82px;padding:16px;border:1px solid var(--edge)}
+main .grid button small{letter-spacing:.07em}
+main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-height:1.5}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){main .grid button{transition:transform .2s,box-shadow .2s}main .grid button:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px);box-shadow:0 12px 26px #132f4624}}
+</style><main data-section="${page}"><nav>${Object.keys(pages)
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p></header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     results();
     if (page === "themes") $("trends").innerHTML = trends();

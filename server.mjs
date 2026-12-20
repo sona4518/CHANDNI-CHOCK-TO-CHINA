@@ -72,7 +72,7 @@ createServer(async (req, res) => {
           "sentinel.png",
           "overture.css",
           "desk.js",
-          "compass.js",
+          "compass.js", "gallery.css", "lantern.js",
           "compass.css",
           "desk.css",
           "journey.css",

@@ -27,9 +27,9 @@ try{
  await p.click('#goMore');await p.click('#goMore');
  assert.equal(await p.locator('#extended article').count(),10);
  const before=await p.getAttribute('body','data-theme');
- await p.evaluate(()=>{window.clocks[120000]();window.clocks[300000]()});
+ await p.evaluate(()=>{window.clocks[120000]();});
  assert.notEqual(await p.getAttribute('body','data-theme'),before);
- assert(await p.isVisible('#installHint'));await p.click('#installHint button:last-child');
+ assert(!await p.isVisible('#lantern'));
  await p.click('#cycle');await p.click('[aria-label="Keep Ice"]');await p.click('[aria-label="Keep Glass"]');
  assert.equal(await p.getAttribute('body','data-theme'),'Ice');
  await p.reload();await p.waitForTimeout(800);

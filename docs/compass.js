@@ -94,7 +94,7 @@
   const chooser=document.createElement("dialog");
   chooser.id="chooseTools";
   chooser.setAttribute("aria-labelledby","toolsHeading");
-  menu.innerHTML='<button class="toolsClose" aria-label="Close">×</button><h2 id="toolsHeading">Student tools</h2><div>'+pages.map(([id,title,detail],i)=>
+  menu.innerHTML='<button class="toolsClose" aria-label="Close">×</button><h2 id="toolsHeading">Student tools</h2><p>Choose a task. Each tool includes a field tip to get you started.</p><div>'+pages.map(([id,title,detail],i)=>
     '<button data-view="'+id+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+html(title)+'<em>'+html(detail)+'</em></span></button>').join("")+'</div>';
   chooser.append(menu);
   document.body.append(chooser);
@@ -103,6 +103,25 @@
     '<div class="cp-head"><button id="cpClose" aria-label="Close student tools">×</button><small id="cpLabel"></small><h2 id="cpTitle"></h2><p id="cpLead"></p></div><div class="cp-tabs">' +
     nav() +
     '</div><div id="cpMain"></div><footer id="cpBottom">Your plans and notes stay in this browser. Export them before switching devices.</footer>';
+  const guidance=[
+    ["Start with a deal-breaker","Check nationality, degree level and intake year first. A perfect essay cannot move an age limit."],
+    ["Read like a reviewer","List every required document and word limit. Compare the draft paragraph by paragraph. Leave passport numbers out."],
+    ["Write a specific first line","Pick a recent paper and identify one question it leaves open. Confirm current supervision on the department page."],
+    ["Try the reverse direction","Say the answer before revealing it, then explain it back in your own language. Your future self likes short reviews."],
+    ["Build an argument","For each source, record one claim, the evidence behind it and a limitation. Compare two findings that disagree."],
+    ["Date the advice","Ask which campus and intake the writer attended. A useful anecdote can be a terrible deadline."],
+    ["A quiet page is not a closed call","When an update is missing, check the latest notice on the university site and note the date you visited."],
+    ["Check the edition","Compare ISBN, format, publisher and publication date. A new cover is not always a new book."],
+    ["Two dates to look for","发布日期 is the publication date. 截止日期 is the deadline. Check the time zone and any extension notice."],
+    ["Follow the original title","Search a Chinese journal title with its issue number. Compare authors, pages and DOI before citing."]
+  ];
+  const guide=document.createElement("details");guide.className="toolGuide";
+  guide.append(document.createElement("summary"),document.createElement("p"));
+  dialog.querySelector(".cp-head").after(guide);
+  const previous=document.createElement("button");
+  previous.textContent="← All tools";previous.className="toolReturn";
+  previous.onclick=()=>{dialog.close();chooser.showModal();menu.querySelector('[data-view="'+active+'"]')?.focus()};
+  dialog.querySelector(".cp-head").insertBefore(previous,dialog.querySelector("#cpLabel"));
   document.body.append(dialog);
   const $ = (id) => dialog.querySelector("#" + id);
   const panel = $("cpMain");
@@ -208,6 +227,9 @@
     const [, title, lead] = pages[idx];
     note("cpTitle", title);
     note("cpLead", lead);
+    guide.open=false;
+    guide.firstElementChild.textContent="Field tip  ·  "+guidance[idx][0];
+    guide.lastElementChild.textContent=guidance[idx][1];
     note(
       "cpLabel",
       "CCTC   /   " +
@@ -1853,15 +1875,4 @@
    controls.scrollIntoView({block:"nearest"});
  }
  sync();window.addEventListener("cctc-user-changed",sync);
- if(window.cctcNative||window.cctcIOS)return;
- const hint=el("div");hint.id="installHint";hint.hidden=true;hint.setAttribute("role","status");
- const message="For a better experience, continue in the app.";
- hint.append(el("span",message),btn("Install & share",()=>{hint.hidden=true;window.showInstall()}),btn("Dismiss",()=>hint.hidden=true));
- document.body.append(hint);
- setInterval(()=>{
-   if(document.hidden||document.querySelector("dialog[open]")||window.cctcNative)return;
-   hint.hidden=false;setTimeout(()=>hint.hidden=true,18000);
-   if(window.Notification?.permission==="granted"&&navigator.serviceWorker)
-     navigator.serviceWorker.getRegistration().then(reg=>reg?.showNotification("CCTC",{body:message,tag:"cctc-install",icon:"cctc-192.png",silent:true,data:{url:"./#install"}})).catch(()=>{});
- },300000);
 })();

@@ -1,11 +1,11 @@
-# CCTC 1.7.3
+# CCTC 1.8.0 · Lantern garden
 
-[Explore](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Research desk](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field)
+[Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Choose a device](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install) · [Research briefing](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field/alerts)
 
-* Research desk now has Dossiers and WeChat views. Check the source before relying on a date or award.
-* The daily briefing checks saved keywords against a separate server read. Web push and Google login require a browser session.
-* A second university pass retries failed indexes. Metadata now includes more Chinese book searches and Communication University of China directory links. Directories cannot confirm a vacancy.
-* Crossref Retraction Watch DOI matching complements publisher notices. It cannot rule out missing corrections.
-* Download the illustrated guide (92 pages) or the matching installer below. Verify downloads with SHA256SUMS.txt. Windows Setup is unsigned. Mac builds are not notarized. iPhone and iPad users should continue with Safari. The Apple simulator build is for development only.
+- Ten illustrated Student tools with field tips, a searchable tool finder and grouped research views.
+- Two independent puzzle trails for sign-in and installation reminders. Solve seven on a trail to silence its reminder locally. Progress stays in this browser profile or app.
+- New Windows ARM64 package alongside Intel/AMD x64. Check System type before downloading. Windows installers are unsigned. Mac packages are ad-hoc signed and not notarized.
+- Android APK for direct installation. Use Safari on iPhone and iPad. The iOS simulator build is for development only.
+- Download the illustrated 98-page PDF or open it through Install & share. Verify file digests with SHA256SUMS.txt.
+- Web push and Google login depend on browser support. Email briefing delivery is deferred. Academic matches require checking the original publication or call.
 
-Payments and subscriptions remain off.

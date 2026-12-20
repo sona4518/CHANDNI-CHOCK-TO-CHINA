@@ -1,7 +1,7 @@
 Unicode True
 !include "MUI2.nsh"
 Name "Chandni Chowk to China"
-OutFile "../dist/CCTC-Setup-x64.exe"
+OutFile "../dist/CCTC-Setup-${ARCH}.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\CCTC"
 SetCompressor /FINAL zlib
@@ -18,12 +18,12 @@ SetCompressor /FINAL zlib
 Section
   SetShellVarContext current
   SetOutPath "$INSTDIR"
-  File /r "../out/CCTC-win32-x64/*"
+  File /r "../out/CCTC-win32-${ARCH}/*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Chandni Chowk to China.lnk" "$INSTDIR\CCTC.exe"
   CreateShortcut "$DESKTOP\Chandni Chowk to China.lnk" "$INSTDIR\CCTC.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayName" "Chandni Chowk to China"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayVersion" "1.7.3"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayVersion" "1.8.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "DisplayIcon" "$INSTDIR\CCTC.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CCTC" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

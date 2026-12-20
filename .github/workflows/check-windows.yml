@@ -14,7 +14,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v1.7.3' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || 'v1.8.0' }}
         run: |
           $ErrorActionPreference='Stop'
           if($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$'){throw "Invalid release"}

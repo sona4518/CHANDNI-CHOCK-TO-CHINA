@@ -33,7 +33,7 @@ for (const name of [
   "sentinel.png",
   "overture.css",
   "desk.js",
-  "compass.js",
+  "compass.js", "lantern.js", "gallery.css",
   "compass.css",
   "desk.css",
   "journey.css",

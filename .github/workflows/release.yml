@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [android, win32, arm64, x64]
+        target: [android, win32, winarm, arm64, x64]
     runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-15' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
           STORE: ${{ secrets.CCTC_KEYSTORE }}
           PASS: ${{ secrets.CCTC_KEYPASS }}
         run: bash native/android.sh
-      - if: matrix.target == 'win32'
+      - if: matrix.target == 'win32' || matrix.target == 'winarm'
         run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine nsis
       - if: matrix.target != 'android'
         run: bash native/desktop.sh ${{ matrix.target }}

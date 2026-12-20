@@ -1,3 +1,10 @@
+# CCTC 1.8.0 · Lantern garden
+
+Research briefing readback confirmed two exact follows with Push enabled. Resend and physical Android testing are deferred by the owner. Payments and subscriptions remain off. No private citation exports in public releases.
+Run tests/lantern.mjs, tests/scenes.mjs, tests/navigation.mjs, tests/briefing173.mjs, tests/desk.mjs, tests/offline.mjs and tests/explore172.mjs. With CCTC_PREVIEW=1 the Lantern test captures guide screenshots. Regenerate with manual/source/edition.py, then run manual/source/verify.py and decode every QR. This edition has 98 pages and 230 QR codes.
+Apple simulator run 50602856934 showed home on iPhone and iPad after bundling docs. Physical tests, developer signing and store distribution remain separate. Check release assets, Windows x64 smoke test, Apple simulator previews and live Pages after tagging.
+Coverage varies by scan. At build time 343/655 indexes read including 127 partial, 29057 article candidates, 809 book candidates including 246 Chinese language tags, 366 extracted dossiers. See node coverage.mjs. Never label these as editorially verified. New retry prioritises remembered official pages. Retain licensed imports locally.
+
 # CCTC 1.7.3
 
 The owner deferred Resend and physical Android testing. Remind them later, one step at a time. Do not request keys or passwords in chat. No payment, billing or subscriptions. Keep licensed imports private. No public store submission.

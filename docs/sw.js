@@ -1,4 +1,4 @@
-const version = "cctc-v173-navigation4";
+const version = "cctc-v180-lantern";
 const files = [
   "./",
   "index.html",
@@ -30,7 +30,7 @@ const files = [
   "sentinel.png",
   "overture.css",
   "desk.js",
-  "compass.js",
+  "compass.js", "lantern.js", "gallery.css",
   "compass.css",
   "desk.css",
   "style.css",

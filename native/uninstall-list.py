@@ -1,5 +1,6 @@
 from pathlib import Path
-root = Path("out/CCTC-win32-x64")
+import sys
+root = Path("out/CCTC-win32-" + sys.argv[1])
 assert (root / "CCTC.exe").is_file()
 rows = []
 for p in sorted(root.rglob("*"),key=lambda p:-len(p.parts)):

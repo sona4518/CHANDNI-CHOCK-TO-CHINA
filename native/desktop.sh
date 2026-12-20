@@ -4,14 +4,16 @@ cp native/main.cjs native/package.json shell/
 cp -r docs shell/site
 cp manual/CCTC-Guide.pdf shell/CCTC-Illustrated-Guide.pdf
 npm install --ignore-scripts --prefix tools @electron/packager@20.3.1
-if [ "$1" = win32 ]; then
+if [ "$1" = win32 ] || [ "$1" = winarm ]; then
+  arch=x64
+  if [ "$1" = winarm ]; then arch=arm64; fi
   convert docs/cctc-512.png -define icon:auto-resize=256,128,64,48,32,16 app.ico
-  tools/node_modules/.bin/electron-packager shell CCTC --electron-version=45.8.2 --platform=win32 --arch=x64 --icon=app.ico --out=out --no-prune --asar
-  test -s out/CCTC-win32-x64/CCTC.exe
-  python3 native/uninstall-list.py
-  makensis native/setup.nsi
-  test -s dist/CCTC-Setup-x64.exe
-  (cd out && zip -qr ../dist/CCTC-Windows-x64.zip CCTC-win32-x64)
+  tools/node_modules/.bin/electron-packager shell CCTC --electron-version=45.8.2 --platform=win32 --arch="$arch" --icon=app.ico --out=out --no-prune --asar
+  test -s out/CCTC-win32-$arch/CCTC.exe
+  python3 native/uninstall-list.py "$arch"
+  makensis -DARCH="$arch" native/setup.nsi
+  test -s dist/CCTC-Setup-$arch.exe
+  (cd out && zip -qr ../dist/CCTC-Windows-$arch.zip CCTC-win32-$arch)
 else
   mkdir icon.iconset
   for i in 16 32 128 256 512;do

@@ -1,20 +1,20 @@
 Windows x64 desktop installation
 Download CCTC-Setup-x64.exe from the release. Close CCTC, verify the SHA256SUMS entry and run Setup. The per-user installer creates Start menu and desktop entries. Remove it through Windows Settings > Apps > Installed apps. Unsigned build. The ZIP is a portable alternative. Google login and push use the browser.
 
-# CCTC 1.7.3
+# CCTC 1.8.0
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 
 [Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
-Choose Tools beside Sanctuary for the ten student tools. Use the 92-page illustrated guide for a walkthrough.
+Choose Tools beside Sanctuary for the ten student tools. Use the 98-page illustrated guide for a walkthrough.
 
 Search English and original Chinese records, build reading lists, export citation drafts and explore 18 overlapping domains. The journal directory reports coverage gaps. The updated welcome note introduces the creator.
 
 [Install the web app on iPhone, iPad, Android, Windows or Mac](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#install)
 
 - **Android** · CCTC-Android.apk is signed for direct distribution. Use Android 8 or later and an up-to-date Android System WebView.
-- **Windows** · Extract CCTC-Windows-x64.zip and open CCTC.exe inside its folder. Keep the other files beside it.
+- **Windows** · Check Settings → System → About. Run CCTC-Setup-x64.exe for Intel/AMD or CCTC-Setup-arm64.exe for Windows on Arm. Use the website for 32-bit. For a portable copy, extract the corresponding ZIP, for example CCTC-Windows-x64.zip and open CCTC.exe inside its folder. Keep the other files beside it.
 - **Mac** · Choose arm64 for Apple silicon or x64 for Intel. Extract the ZIP. The app has a local signature only.
 - **iPhone and iPad** · Open the install link in Safari and add CCTC to your Home Screen.
 
