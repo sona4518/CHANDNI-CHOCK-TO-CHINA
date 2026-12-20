@@ -17,7 +17,7 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.6')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.7')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -160,7 +160,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.6','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.7','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<121:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -302,7 +302,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.6, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.7, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -354,7 +354,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.6 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.7 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -720,7 +720,7 @@ page('Four checks before you rely on a result',"""01   Citation checks~In Resear
 urls['Quick guide']=dl+'CCTC-Quick-Start.pdf'
 page('Listen to announcements',"""01   Hear the highlights~Select Announcements below Sources. The green light and colour clear on the first click, even if you stop the audio. The panel opens after the summary or when you choose Read now.
 02   Check the schedule~Check times are local. A check can run late or find nothing new. Replay audio repeats the briefing.
-03   On shared computers~This browser remembers each edition separately for guests and signed-in profiles. Clearing site data resets the light.""","Quick guide|Latest release","announcements","Announcements    /    Product changes and the next collection times.","Product news")
+03   On shared computers~Guests keep viewed IDs in the browser. Signed-in profiles can sync those IDs. Reading files stay on the device. New announcements can appear between app releases.""","Quick guide|Latest release","announcements","Announcements    /    Product changes and the next collection times.","Product news")
 # Shared policy copy ensures the bulletin and printed review cannot drift.
 review=Path("announcements.js").read_text(encoding="utf-8").split("const reviewText = `",1)[1].split("`;",1)[0].split("\n\n")
 assert len(review)==4
@@ -745,7 +745,7 @@ assert len(doc.pages)==121 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.9.6')
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.7')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -756,7 +756,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.9.6','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.7','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

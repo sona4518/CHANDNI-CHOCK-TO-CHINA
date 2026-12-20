@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 // Combine attempts on the same UTC day without promoting an old page to a new read.
 export function combineAttempts(previous, current) {
   const old =
@@ -18,14 +19,7 @@ export function combineAttempts(previous, current) {
       (x.read && x.state === "Partial" && !x.failedPages?.length),
   );
   if (!item.unknownFailures) delete item.unknownFailures;
-  const notices = new Map();
-  for (const row of [...(old.notices || []), ...(current.notices || [])]) {
-    const prior = notices.get(row.url);
-    const newer = prior && prior.last > row.last ? prior : row;
-    const seen = [row.seen, prior?.seen].filter(Boolean).sort()[0];
-    notices.set(row.url, { ...newer, ...(seen && { seen }) });
-  }
-  item.notices = [...notices.values()];
+  item.notices = editions.merge(old.notices,current.notices);
   const cause =
     current.sectionFailure ||
     (current.state &&

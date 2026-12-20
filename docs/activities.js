@@ -64,6 +64,10 @@
       x.content,
       x.revision,
     ];
+    const extra = CCTCEditions.facts(x);
+    for(const name of ["title","org","date","updated_at","updated","posted","desc","description","summary","more","content","revision"])delete extra[name];
+    if(x.editionKey)fields.push(x.editionKey);
+    else if(Object.keys(extra).length)fields.push(JSON.stringify(extra));
     return {
       key: JSON.stringify(fields.map((v) => String(v ?? ""))),
       kind,
@@ -149,7 +153,7 @@
     if (!s.owner) return;
     ready(s)
       .catch(() => {
-        s.warning = "Folder unavailable. Reconnect to read your file.";
+        s.warning = "Folder locked or unavailable. Enter a passphrase if encrypted, then reconnect.";
       })
       .finally(() => {
         if (s !== session) return;
@@ -167,7 +171,11 @@
       if (err.name === "NotFoundError" && !s.existing) return blank();
       throw err;
     }
-    const parsed = JSON.parse(await (await handle.getFile()).text());
+    const result=await ActivityVault.unpack(await (await handle.getFile()).text(),s.file,s.access,s.unlock);
+    s.access=result.access;
+    return validate(s,result.db);
+  }
+  function validate(s,parsed){
     if (
       parsed.version !== 1 ||
       parsed.profile !== s.file ||
@@ -196,9 +204,12 @@
     s.byKey = new Map(db.entries.map((e) => [e.key, e]));
     update();
   }
-  async function connect(s, dir, privateFolder, save = true) {
+  async function connect(s, dir, privateFolder, save = true, unlock="") {
     assertOwner(s);
-    const db = await read({ ...s, existing: false }, dir);
+    const candidate={...s,existing:false,unlock,access:dir===s.dir?s.access:null};
+    const db=await read(candidate,dir);
+    assertOwner(s);
+    s.access=candidate.access;
     assertOwner(s);
     s.dir = dir;
     s.link = { handle: dir, privateFolder };
@@ -216,6 +227,9 @@
     const s = session;
     if (s.busy) return;
     s.busy = true;
+    const input=body.querySelector("#unlockActivity");
+    const unlock=input?.value||"";
+    if(input) input.value="";
     try {
       let dir;
       if (type === "pick")
@@ -238,7 +252,7 @@
       await connect(
         s,
         dir,
-        type === "private" || (type === "again" && s.link.privateFolder),
+        type === "private" || (type === "again" && s.link.privateFolder),true,unlock,
       );
       paint("Folder connected. Choose an action to save it here.");
     } catch (e) {
@@ -246,7 +260,7 @@
         report(
           e.name === "AbortError"
             ? "No folder selected."
-            : "Could not open this folder. Check access and file format. No file was replaced.",
+            : "Could not open this folder. Check access, file or passphrase. No file was replaced.",
         );
     } finally {
       s.busy = false;
@@ -320,21 +334,7 @@
           db.history.unshift({ key: i.key, action, at });
         }
       }
-      db.profile = s.file;
-      const f = await dir.getFileHandle(s.file, { create: !s.existing });
-      assertOwner(s);
-      const stream = await f.createWritable();
-      try {
-        await stream.write(JSON.stringify(db));
-        assertOwner(s);
-        await stream.close();
-      } catch (e) {
-        await stream.abort().catch(() => {});
-        throw e;
-      }
-      assertOwner(s);
-      s.existing = true;
-      apply(s, db);
+      await persist(s,db,s.access);
     };
     try {
       if (navigator.locks) await navigator.locks.request(s.file, write);
@@ -363,6 +363,81 @@
     } finally {
       s.busy = false;
     }
+  }
+  async function persist(s,db,key){
+      assertOwner(s);
+      const dir=s.dir;
+      db.profile = s.file;
+      const text=await ActivityVault.seal(db,key);
+      assertOwner(s);
+      const f = await dir.getFileHandle(s.file, { create: !s.existing });
+      assertOwner(s);
+      const stream = await f.createWritable();
+      try {
+        await stream.write(text);
+        assertOwner(s);
+        await stream.close();
+      } catch (e) {
+        await stream.abort().catch(() => {});
+        throw e;
+      }
+      assertOwner(s);
+      s.existing = true;
+      s.access=key;
+      apply(s,db);
+  }
+  function passBox(label,id){
+    const input=el("input");
+    input.type="password";input.id=id;input.placeholder=label;
+    input.autocomplete="off";input.setAttribute("aria-label",label);
+    return input;
+  }
+  function protect(s,storage){
+    const code=passBox("New passphrase · 12 or more characters","activitySecret");
+    const confirmCode=passBox("Repeat new passphrase","activityConfirm");
+    const file=el("input");file.type="file";file.accept=".json";file.ariaLabel="Local backup file";
+    const backupCode=passBox("Backup passphrase if encrypted","backupSecret");
+    const action=async work=>{
+      if(s.busy)return;
+      s.busy=true;
+      const run=async()=>{assertOwner(s);const db=await read(s,s.dir);assertOwner(s);await work(db)};
+      try{if(navigator.locks)await navigator.locks.request(s.file,run);else await run()}
+      catch{if(session===s)report("Could not finish. Check your profile, file access and passphrase. Keep the original backup.")}
+      finally{s.busy=false;code.value=confirmCode.value=backupCode.value=""}
+    };
+    const backup=async db=>{
+      if(!db.profile)throw Error("Empty");
+      const text=await ActivityVault.seal(db,s.access);
+      assertOwner(s);
+      const link=el("a");link.download="CCTC-backup-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
+      link.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    };
+    storage.append(el("h3",s.access?"Encrypted on this device":"Protect this file"),
+      el("p","Use a long, unique passphrase. Keep it safe. It cannot be reset. Older copies stay as they were. Closing this tab or signing out locks the file."),
+      code,confirmCode,btn(s.access?"Change passphrase":"Enable encryption",()=>action(async db=>{
+        if(code.value.length<12||code.value!==confirmCode.value)return report("Enter the same passphrase twice, at least 12 characters.");
+        const key=await ActivityVault.create(code.value);
+        await persist(s,db,key);
+        paint("Encrypted. Use this passphrase when you reconnect.");
+      })));
+    if(s.access)storage.append(btn("Lock now",()=>{
+      if(s.busy)return;
+      s.access=null;s.dir=null;s.db=null;s.byKey.clear();current=null;update();
+      paint("Locked. Enter your passphrase and reconnect.");
+    }));
+    storage.append(el("h3","Backup and recovery"),
+      el("p","Download to a private folder. Restore replaces this profile’s current history after confirmation. Use a new empty folder to recover a damaged file. The backup keeps its own protection."),
+      btn("Download backup",()=>action(async db=>{if(!db.profile)return report("Save a record first.");await backup(db)})),file,backupCode,
+      btn("Restore backup",()=>action(async db=>{
+        const selected=file.files[0];if(!selected)return report("Select a local backup first.");
+        const value=await ActivityVault.unpack(await selected.text(),s.file,null,backupCode.value);
+        const restored=validate(s,value.db);
+        assertOwner(s);
+        if(!confirm("Restore "+restored.entries.length+" entries and "+restored.history.length+" actions? This replaces your current local history. Save a backup first."))return;
+        await persist(s,restored,s.access||value.access);
+        paint("Restored this profile’s local history.");
+      })));
   }
   function controls(i) {
     const entry = state(i) || {},
@@ -442,9 +517,10 @@
         el("h3", "Connect a folder on this device"),
         el(
           "p",
-          "Choose or create a private folder outside OneDrive, iCloud or other sync services. Each profile uses its own readable JSON file. Anyone with file access can read it. CCTC does not upload your activity history.",
+          "Choose or create a private folder outside OneDrive, iCloud or other sync services. Each profile uses a separate file. Use Manage this folder to encrypt it. CCTC does not upload your activity history.",
         ),
       );
+      body.append(passBox("Passphrase for an encrypted file only","unlockActivity"));
       if (s.link)
         body.append(
           btn(
@@ -524,6 +600,7 @@
       }),
       btn("Clear history", () => change(null, "clear"), "actDelete"),
     );
+    protect(s,storage);
     body.append(storage);
     const tabsBar = el("div", "", "actRow"),
       q = el("input"),

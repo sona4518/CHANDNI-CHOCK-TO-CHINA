@@ -1,0 +1,20 @@
+{
+  "release": "1.9.7",
+  "items": [
+    {
+      "id": "notice-ledger-1",
+      "title": "One link, several calls",
+      "body": "Same link par naya intake, deadline ya wording aaye toh dono records dekhein. Open Details to compare the available versions. We removed old collection limits, including the 185-day Finder rule. A missing date still needs a source check."
+    },
+    {
+      "id": "folder-protection-1",
+      "title": "Your reading file, your choice",
+      "body": "My Activities → Manage this folder mein encryption aur backup milenge. Keep your passphrase safe. There is no server copy to restore it from."
+    },
+    {
+      "id": "feed-review-1",
+      "title": "25 December 2026 · Review before filtering",
+      "body": "Purani post ka matlab closed nahi hai. The proposal below is open for feedback. Automatic removal stays off."
+    }
+  ]
+}

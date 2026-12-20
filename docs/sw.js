@@ -1,4 +1,4 @@
-const version = "cctc-v196-review";
+const version = "cctc-v197-notices";
 const files = [
   "./",
   "index.html",
@@ -25,7 +25,7 @@ const files = [
   "garden.js",
   "rates.json",
   "journey.js",
-  "activities.js", "announcements.js", "bulletin-195.mp3", "ascent.js", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
+  "editions.js", "evidence-view.js", "vault.js", "bulletins.json", "activities.js", "announcements.js", "bulletin-195.mp3", "ascent.js", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
   "silk.png",
   "sentinel.png",
   "overture.css",
@@ -121,6 +121,12 @@ self.addEventListener("fetch", (event) => {
 
       const network = fetch(r)
         .then(async (res) => {
+          if (/\/(discovery|field|updates|portals|bulletins)\.json$/.test(url.pathname)){
+            if(!res.ok)return cached||res;
+            const body=await res.clone().json().catch(()=>null);
+            const rows=Array.isArray(body)?body.flatMap(x=>x.notices||[]):body?.notices||body?.notes||body?.items;
+            if(!Array.isArray(rows)||!rows.length||rows.some(x=>!x?.title||!(x.url||x.id)))return cached||Response.error();
+          }
           if (res.ok) {
             if (r.mode !== "navigate" || !new URL(r.url).search)
               await cache.put(url.href, res.clone()).catch(() => {});

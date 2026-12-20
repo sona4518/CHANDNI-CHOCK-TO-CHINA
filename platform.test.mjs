@@ -80,7 +80,7 @@ try {
       await p.waitForTimeout(400);
       assert.equal(
         await p
-          .locator("header")
+          .locator("body > header")
           .evaluate((h) => getComputedStyle(h).backgroundColor),
         "rgb(255, 255, 255)",
       );

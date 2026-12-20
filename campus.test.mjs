@@ -66,7 +66,13 @@ try {
   await p.click("#journey .close");
   await click("Updates");
   assert(!(await p.isVisible(".hero")));
-  await p.click(".dispatch article button");
+  await p.evaluate(()=>{account={name:"campus@example.test",records:{}};render()});
+  await p.click(".dispatch article .actTrigger");
+  await click("Use app-local folder");
+  await p.locator("#activities").getByText("Folder connected",{exact:false}).first().waitFor();
+  await p.locator("#activities").getByRole("button",{name:"Save",exact:true}).click();
+  await p.locator("#activities").getByText("Updated in this folder",{exact:false}).waitFor();
+  await click("Close My Activities");
   await click("Saved headlines");
   assert.equal(await p.locator(".dispatch article").count(), 1);
   await click("Show latest");

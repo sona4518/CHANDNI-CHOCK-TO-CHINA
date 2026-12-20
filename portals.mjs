@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 import { combineAttempts } from "./campus-results.mjs";
 import { load } from "cheerio";
 import fs from "node:fs";
@@ -60,9 +61,7 @@ async function worker() {
       date: today,
       last: old?.last,
       links: [],
-      notices: (old?.notices || []).filter(
-        (a) => Date.parse(today) - Date.parse(a.last) < 120 * 86400000,
-      ),
+      notices: (old?.notices || []).map(x=>({...x})),
       history: (old?.history || []).filter((x) => x.date !== today).slice(-29),
     };
     try {
@@ -127,7 +126,7 @@ async function worker() {
             )
           )
             continue;
-          const prior = item.notices.find((x) => x.url === a.url);
+          const prior = item.notices.find((x) => editions.key(x) === editions.key(a));
           if (prior) prior.last = today;
           else item.notices.push({ ...a, last: today, seen: today });
         }

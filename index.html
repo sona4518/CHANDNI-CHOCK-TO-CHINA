@@ -14,6 +14,9 @@
     <meta name="theme-color" content="#123b3c" />
     <script defer src="config.js"></script>
     <script defer src="cloud.bundle.js"></script>
+    <script defer src="editions.js"></script>
+    <script defer src="vault.js"></script>
+    <script defer src="evidence-view.js"></script>
     <script defer src="activities.js"></script>
     <script defer src="app.js"></script>
     <script defer src="studio.js"></script>
@@ -147,6 +150,8 @@
             </select>
             <select id="category" aria-label="Category"></select>
           </div>
+          <button id="resumeSpot" hidden type="button">Continue where I left off ↑</button>
+          <details id="sourceWatches" hidden></details>
           <div id="tabs"></div>
           <div id="compareStrip" hidden></div>
           <div id="cards" aria-live="polite"></div>

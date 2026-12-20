@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 import fs from "node:fs";
 import { load } from "cheerio";
 import { parseIndex, coalesce, crossBook } from "./discovery.mjs";
@@ -7,29 +8,23 @@ const day = new Date().toISOString().slice(0, 10),
   path = "field.json",
   old = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path)) : {};
 let checks = [],
-  notes = new Map((old.notes || []).map((x) => [x.url, x])),
+  notes = new Map((old.notes || []).map((x) => [editions.key(x), x])),
   papers = new Map((old.papers || []).map((x) => [x.url, x])),
   books = [];
 let tasks = [],
   pause = (n) => new Promise((resolve) => setTimeout(resolve, n));
 export function finalize(out) {
-  out.notes = out.notes.filter(
-    (x) =>
-      !/代表团|活动成功|宣传大使|故事素材|安全管理|课程建设|运动训练专业|优师计划|强基计划|评审结果|获奖名单|ceremony|alumni visit/i.test(
-        x.title,
-      ),
-  );
   for (const x of out.notes) {
     if (!x.quote) continue;
     const m = x.quote.match(/(20\d\d)年\s*(\d{1,2})月\s*(\d{1,2})日/);
     if ((x.quote.match(/20\d\d/g) || []).length !== 1) {
-      delete x.quote;
+      delete x.candidate;
       continue;
     }
     const date = m
       ? Date.UTC(+m[1], +m[2] - 1, +m[3])
       : Date.parse(x.quote.match(/[a-z]{3,9} \d{1,2},? 20\d\d/i)?.[0] + " UTC");
-    if (Number.isFinite(date))
+    if (Number.isFinite(date) && (!m || (new Date(date).getUTCMonth()===+m[2]-1 && new Date(date).getUTCDate()===+m[3])))
       x.candidate = new Date(date).toISOString().slice(0, 10);
   }
 }
@@ -78,18 +73,17 @@ for (const h of sites) {
     run(url, "Admissions", (s) => {
       let { items } = parseIndex(s, url, h);
       for (let x of items)
-        notes.set(x.url, {
+        notes.set(editions.key(x), {
           ...x,
-          seen: notes.get(x.url)?.seen || day,
+          seen: notes.get(editions.key(x))?.seen || day,
           last: day,
         });
       return items.length;
     }),
   );
 }
-const leads = [
-  ...new Map([...d.notices, ...notes.values()].map((x) => [x.url, x])).values(),
-];
+// One live page fetch per address. Never assign today’s evidence to earlier intakes.
+const leads = [...new Map(editions.ordered([...d.notices,...notes.values()]).reverse().map(x=>[x.url,x])).values()];
 for (let x of leads.filter(
   (x) =>
     !x.url.endsWith(".pdf") && /^https:\/\/[\w.-]+\.edu\.cn\//i.test(x.url),
@@ -102,8 +96,8 @@ for (let x of leads.filter(
       let hit = t.match(
         /(?:截止日期|申请截止时间|报名截止|截止至|申请截至|deadline(?: for applications)?|apply by)[^。；\n]{0,48}?(20\d{2}[年./-]\s*\d{1,2}[月./-]\s*\d{1,2}日?|\w{3,9} \d{1,2},? 20\d\d|\d{1,2} \w{3,9} 20\d\d)/i,
       );
-      let prior = notes.get(x.url);
-      notes.set(x.url, {
+      let prior = notes.get(editions.key(x));
+      const detail = {
         ...x,
         seen: prior?.seen || x.seen || day,
         checked: day,
@@ -115,7 +109,13 @@ for (let x of leads.filter(
             ) || [],
           ),
         ].slice(0, 14),
-      });
+      };
+      delete detail.candidate;
+      finalize({notes:[detail]});
+      const token=editions.key(detail);
+      detail.seen=notes.get(token)?.seen||day;
+      detail.last=day;
+      notes.set(token,detail);
       return hit ? 1 : 0;
     }),
   );
@@ -222,9 +222,7 @@ let out = {
   day,
   checks,
   history,
-  notes: [...notes.values()].filter(
-    (x) => Date.parse(day) - Date.parse(x.last || x.seen) < 120 * 86400000,
-  ),
+  notes: [...notes.values()],
   papers: [...papers.values()],
   books: coalesce([
     ...d.books,
@@ -232,7 +230,7 @@ let out = {
     ...(old.books || []),
   ]),
 };
-finalize(out);
+out.notes = editions.ordered(editions.merge(old.notes,out.notes));
 fs.writeFileSync(path, JSON.stringify(out));
 console.log(
   history.at(-1),

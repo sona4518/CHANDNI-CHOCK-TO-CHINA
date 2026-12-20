@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 import { load } from "cheerio";
 export const sources = [
   [
@@ -79,19 +80,19 @@ export async function extra([org, base, country, selector], items, checks) {
       /student numbers?|admission list|name list/i.test(title) ||
       !title ||
       !Number.isFinite(time) ||
-      time > Date.now() + 86400000 ||
-      Date.now() - time > 365 * 86400000
+      time > Date.now() + 86400000
     )
       continue;
     url.hash = "";
-    items.set(url.href, {
+    const article = {
       org,
       country,
       title,
       url: url.href,
       date: new Date(time).toISOString().slice(0, 10),
-    });
-    if (++n >= 12) break;
+    };
+    items.set(editions.key(article),article);
+    n++;
   }
   if (!n) throw Error(org + " yielded no recent notices");
   checks[org] = new Date().toISOString();

@@ -673,12 +673,7 @@
     if (country === "CN") {
       const doc = await discoveryCatalogue().catch(() => null);
       if (!valid(id)) return;
-      extra = (doc?.notices || []).filter(
-        (a) =>
-          a.type === "Funding" &&
-          (!a.posted ||
-            Date.parse(today()) - Date.parse(a.posted) < 185 * 86400000),
-      );
+      extra = (doc?.notices || []).filter(a => a.type === "Funding");
     }
     const profile = trip.matchProfile() || {},
       p = get("preferences", {
@@ -715,26 +710,17 @@
       "Tuition support": /tuition|fee waiver|学费/i,
       "Living allowance": /allowance|stipend|living costs|生活费/i,
     };
-    const source = guides().filter((x) => !x.date || x.date >= today());
-    const known = new Set(source.map((x) => x.url));
-    for (const a of [...extra, ...feed.items])
-      if (
-        !known.has(a.url) &&
-        /scholarship|funding|fellowship|奨学金|奖学金|奖助|资助/i.test(a.title)
-      ) {
-        source.push({
-          ...a,
-          id: a.url,
-          date: null,
-          cat: "Notice",
-          desc:
-            (a.posted ? "Posted " + a.posted + ". " : "") +
-            "Confirm the application window in this announcement.",
-        });
-        known.add(a.url);
-      }
+    const source = [...guides()];
+    const pinKey=a=>a.editionKey||CCTCEditions.key(a);
+    const known = new Set(source.map(pinKey));
+    for (const a of [...extra, ...feed.items]){
+      if(known.has(pinKey(a)) || !/scholarship|funding|fellowship|奨学金|奖学金|奖助|资助/i.test(a.title))continue;
+      const row=CCTCEditions.opportunity(a);
+      source.push({...row,cat:"Notice",desc:a.date?"Posted "+a.date+". Confirm the application window.":row.desc});
+      known.add(pinKey(a));
+    }
     const legacy = new Set(get("awards", []));
-    const pinned = new Set();
+    const pinned = new Map();
     const onActivities=()=>{if(valid(id))render();else removeEventListener("activities-updated",onActivities)};
     addEventListener("activities-updated",onActivities);
     dialog.addEventListener("close",()=>removeEventListener("activities-updated",onActivities),{once:true});
@@ -747,7 +733,7 @@
     function render() {
       const { level, subject, award } = state();
       pinned.clear();
-      for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.add(a.url);
+      for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.set(pinKey(a),a);
       matches = source.filter(a=>!activities.hidden(a,"Opportunity"))
         .filter(
           (a) =>
@@ -781,7 +767,7 @@
               "<article><small>" +
               html(a.org) +
               " · " +
-              html(a.date || "Verify dates") +
+              html(a.date ? (a.date<today()?"Past listed date · check for changes · ":"")+a.date : a.posted?"Posted "+a.posted+" · Verify dates":"Verify dates") +
               "</small><h3>" +
               html(a.title) +
               "</h3><p>" +
@@ -795,9 +781,9 @@
               '<button data-pin="' +
               i +
               '" aria-pressed="' +
-              pinned.has(a.url) +
+              pinned.has(pinKey(a)) +
               '">' +
-              (legacy.has(a.url) ? "Remove legacy pin" : pinned.has(a.url) ? "Remove from shortlist" : "Shortlist") +
+              (legacy.has(a.url) ? "Remove legacy pin" : pinned.has(pinKey(a)) ? "Remove from shortlist" : "Shortlist") +
               '</button></div></article>',
           )
           .join("") +
@@ -813,7 +799,7 @@
       if(legacy.has(a.url)){
         legacy.delete(a.url);save("awards",[...legacy]);render();return;
       }
-      if(pinned.has(a.url))activities.unshort(a);else activities.shortlist(a);
+      if(pinned.has(pinKey(a)))activities.unshort(a);else activities.shortlist(a);
     };
     for (const id of ["cpLevel", "cpField", "cpFunding"])
       $(id).oninput = render;
@@ -823,9 +809,10 @@
     $("cpMatches").onclick = () => {
       if (!pinned.size) return note("cpSaved", "Shortlist a lead first.");
       download(
-        [...pinned]
-          .map((u) => {
-            const m = matches.find((x) => x.a.url === u);
+        [...pinned.values()]
+          .map((row) => {
+            const u=row.url;
+            const m = matches.find((x) => x.a === row);
             return m
               ? [
                   m.a.title,

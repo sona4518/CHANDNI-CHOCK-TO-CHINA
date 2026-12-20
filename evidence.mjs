@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 import fs from "node:fs";
 import { load } from "cheerio";
 import { spawnSync } from "node:child_process";
@@ -9,6 +10,7 @@ const d = read("discovery"),
   portals = read("portals");
 const old = fs.existsSync(out + ".json") ? read(out) : {},
   day = new Date().toISOString().slice(0, 10);
+const history = old.history||{};
 const dossiers = old.dossiers || {},
   changes = old.changes || [],
   pdfs = new Map(
@@ -22,7 +24,7 @@ const dossiers = old.dossiers || {},
   checks = [];
 const entries = [
   ...new Map(
-    [...d.notices, ...f.notes, ...portals.flatMap((p) => p.notices)].map(
+    [...d.notices, ...f.notes, ...portals.flatMap((p) => p.notices)].sort((a,b)=>String(a.posted||a.seen||"").localeCompare(String(b.posted||b.seen||""))).map(
       (x) => [x.url, x],
     ),
   ).values(),
@@ -41,7 +43,7 @@ function flush() {
       day,
       dossiers,
       checks,
-      changes: changes.slice(0, 800),
+      changes, history,
       circulars: [...pdfs.values()],
       watch: old.watch,
       corrections: [...corrections.values()],
@@ -164,8 +166,11 @@ async function worker() {
               " · Now " +
               values.Deadline,
           });
+        const edition=editions.key(x);
+        if(before&&(before.edition!==edition||JSON.stringify(before.values)!==JSON.stringify(values)))
+          (history[x.url]??=[]).push(before);
         dossiers[x.url] = {
-          day,
+          edition,day,
           values,
           links: [...$('a[href^="https://mp.weixin.qq.com/s"]')]
             .slice(0, 3)

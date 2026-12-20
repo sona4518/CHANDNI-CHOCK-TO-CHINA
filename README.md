@@ -2,7 +2,9 @@
 
 [Opening film](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Current illustrated PDF](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) · [Guide production and checks](manual/source/README.md)
 
-## Version 1.9.6
+## Version 1.9.7
+
+See the [retention audit](manual/NOTICE-AUDIT.md) and [operator guide](manual/RECOVERY.md). Finder no longer has an age gate. Repeat scans retain distinct editions. Go to Details for evidence, institution follows and corrections. Use Manage this folder in My Activities for encryption, backups and local recovery.
 
 [Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Student review and worksheet](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf) · [Quick Start](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf)
 

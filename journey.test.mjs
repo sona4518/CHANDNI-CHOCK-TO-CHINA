@@ -1,11 +1,11 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
-const url = process.argv[2] || "http://127.0.0.1:4187/";
+const url = process.argv[2] || "http://127.0.0.1:4842/";
 const server = process.argv[2]
   ? null
   : spawn(process.execPath, ["server.mjs"], {
-      env: { ...process.env, RADAR_DB: ":memory:" },
+      env: { ...process.env, PORT: 4842, RADAR_DB: ":memory:" },
     });
 let b;
 try {
@@ -50,7 +50,7 @@ try {
   await click("● Kyoto");
   await close();
   await page.locator(".country").click();
-  await click("Hide");
+  await click("Hide Explore Japan");
   assert.equal(await page.locator(".country").count(), 0);
   await page.click("#tool4");
   await page.getByLabel("Show Japan switch").check();
@@ -95,7 +95,7 @@ window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {da
     assert(await p.isVisible("#journey"));
     await p.getByText("Save profile").click();
     await p.waitForSelector(".warn:not(:empty)");
-    await p.locator("input[type=file]").setInputFiles("cctc-120.png");
+    await p.getByLabel("Profile image").setInputFiles("cctc-120.png");
     await p.waitForSelector("#journey img");
     await p.getByText("Save profile").click();
     await p.getByText("A note from the creator →").click();

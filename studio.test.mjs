@@ -1,11 +1,11 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-const url = process.argv[2] || "http://127.0.0.1:4187/";
+const url = process.argv[2] || "http://127.0.0.1:4841/";
 const server = process.argv[2]
   ? null
   : spawn(process.execPath, ["server.mjs"], {
-      env: { ...process.env, RADAR_DB: ":memory:" },
+      env: { ...process.env, PORT: 4841, RADAR_DB: ":memory:" },
     });
 let browser;
 try {

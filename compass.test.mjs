@@ -71,7 +71,7 @@ try {
       console.log("Bar sizes", bars);
       assert.equal(bars.length, 3);
       assert.equal(new Set(bars.map((x) => x[0])).size, 1);
-      assert.ok(bars[0][1] > bars[1][1] && bars[1][1] > bars[2][1]);
+      assert.ok(bars[0][1] > bars[1][1] && bars[1][1] === bars[2][1]);
       await p
         .locator("#researchLaunch")
         .evaluate((e) => e.scrollIntoView({ block: "center" }));

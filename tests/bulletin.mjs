@@ -63,6 +63,8 @@ try {
   await panel.waitFor({ timeout: 37000 });
   assert.match(await p.innerText("#newsVoice"), /Audio complete/);
   assert(!(await fresh()));
+  await p.waitForFunction(()=>document.querySelectorAll("#bulletinBoard b").length>=3,{},{timeout:9000});
+  assert.match(await panel.textContent(),/185-day/);
   assert.equal(await panel.locator("time").count(), 4);
   assert.match(await panel.innerText(), /25 December 2026/);
   for (const [i, n] of [10, 9, 12].entries())

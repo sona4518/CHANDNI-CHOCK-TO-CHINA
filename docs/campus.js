@@ -149,7 +149,7 @@
           ? [
               [feed.items.length, "Headlines"],
               [new Set(feed.items.map((x) => x.org)).size, "Sources"],
-              [feed.items.filter(x=>activities.stateFor(x,"News")?.saved || pref("clips"+place,[]).some(y=>y.url===x.url)).length,"Saved"],
+              [feed.items.filter(x=>activities.stateFor(x,"News")?.saved || pref("clips"+place,[]).some(y=>CCTCEditions.key(y)===CCTCEditions.key(x))).length,"Saved"],
             ]
           : [
               [tracked.length, "Tracked"],
@@ -244,7 +244,7 @@
   let lastIssue;
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
-      saved = [...feed.items.filter(x=>activities.stateFor(x,"News")?.saved),...pref(key, []).filter(y=>!feed.items.some(x=>x.url===y.url&&activities.stateFor(x,"News")?.saved))],
+      saved = [...feed.items.filter(x=>activities.stateFor(x,"News")?.saved),...pref(key, []).filter(y=>!feed.items.some(x=>CCTCEditions.key(x)===CCTCEditions.key(y)&&activities.stateFor(x,"News")?.saved))],
       stamp = JSON.stringify([activities.revision,place, who(), savedOnly, source, q.value, saved]);
     if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
       cards.append(...lastIssue.nodes);
@@ -304,13 +304,18 @@
       a.append(
         news(x),
         activities.button(x,"News"),
+        btn("Source details",()=>{
+          $("body").replaceChildren(el("h2",x.title),link("Official source",x.url));
+          CCTCView.append($("body"),x);
+          $("detail").showModal();
+        }),
         btn("Make a note", () =>
           ui.open("Notebook", { title: x.title.slice(0, 120), body: x.url }),
         ),
       );
       if (window.speechSynthesis) a.append(btn("Listen", () => speak(x.title)));
       if(savedOnly&&pref(key,[]).some(y=>y.url===x.url))a.append(btn("Remove legacy bookmark",()=>{
-        savePref(key,pref(key,[]).filter(y=>y.url!==x.url));render();
+        savePref(key,pref(key,[]).filter(y=>CCTCEditions.key(y)!==CCTCEditions.key(x)));render();
       }));
       list.append(a);
     }

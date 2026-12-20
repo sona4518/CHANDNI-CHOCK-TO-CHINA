@@ -67,7 +67,7 @@ createServer(async (req, res) => {
           "strokes.json",
           "ARPHICPL.txt",
           "journey.js",
-          "activities.js", "announcements.js", "bulletin-195.mp3", "ascent.js", "lake.mp4", "lake-web.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
+          "editions.js", "evidence-view.js", "vault.js", "bulletins.json", "activities.js", "announcements.js", "bulletin-195.mp3", "ascent.js", "lake.mp4", "lake-web.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
           "silk.png",
           "sentinel.png",
           "overture.css",

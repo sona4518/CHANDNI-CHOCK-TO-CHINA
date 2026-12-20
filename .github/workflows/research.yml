@@ -25,6 +25,7 @@ jobs:
       - run: node --test discovery.test.mjs
       - if: github.event_name != 'push'
         run: node discovery.mjs && node ol-backfill.mjs discovery.json && node field.mjs && node archive.mjs
+      - run: node --test editions.test.mjs && node notice-audit.mjs --check
       - run: node sync-db.mjs
         env:
           CCTC_RESEARCH_SYNC: ${{ secrets.CCTC_RESEARCH_SYNC }}

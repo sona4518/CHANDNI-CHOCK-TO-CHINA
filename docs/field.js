@@ -1145,15 +1145,22 @@
             (gaps.length ? " · Check volume/issue " + gaps.join(", ") : ""),
         });
       }
-      const notices = unique([
+      const rowsByEdition = CCTCEditions.merge([
         ...d.notices,
         ...portals.flatMap((p) => p.notices || []),
         ...f.notes,
-      ]).map((x) => ({
+      ]);
+      const dossierFor=x=>{
+        const latest=updates.dossiers[x.url];
+        if(latest?.edition===CCTCEditions.key(x))return latest;
+        if(latest&&!latest.edition&&rowsByEdition.filter(a=>a.url===x.url).length===1)return latest;
+        return updates.history?.[x.url]?.findLast(v=>v.edition===CCTCEditions.key(x));
+      };
+      const notices=rowsByEdition.map((x) => ({
         ...x,
-        date: x.posted,
-        evidence: updates.dossiers[x.url],
-        links: updates.dossiers[x.url]?.links,
+        editionKey: CCTCEditions.key(x), date: x.posted,
+        evidence: dossierFor(x),
+        links: dossierFor(x)?.links,
         info: [
           x.type,
           x.candidate
@@ -1234,7 +1241,7 @@
           )
           .sort((a, b) => b.seen.localeCompare(a.seen)),
         Notices: notices,
-        WeChat: unique(notices.flatMap(n=>(n.links||[]).filter(a=>a.url?.startsWith("https://mp.weixin.qq.com/s")).map(a=>({
+        WeChat: CCTCEditions.merge(notices.flatMap(n=>(n.links||[]).filter(a=>a.url?.startsWith("https://mp.weixin.qq.com/s")).map(a=>({
           url:a.url,title:n.title,org:n.org,date:n.posted,
           info:"Linked by the institution. The heading and date describe the referring notice. Check the post for changes.",
           links:[{label:"University notice",url:n.url}]

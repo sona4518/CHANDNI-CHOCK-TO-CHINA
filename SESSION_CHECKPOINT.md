@@ -1,3 +1,9 @@
+# CCTC 1.9.7 · Retention review, source comparisons and private recovery
+
+No automatic closure, age filter or archive rollout before review. The public snapshot guard runs on the three notice workflows. See manual/NOTICE-AUDIT.md and manual/RECOVERY.md. Regenerate all three manuals after running tests/bulletin.mjs and tests/activities.mjs. Local recovery candidates and response files do not belong in the public repository.
+
+Run tests/retention.mjs for same-source edits, encrypted backups and simulated profile sync. Only a student's own signed-in desktop picker can confirm access to their chosen directory. Check live after release. Physical mouse and touchpad comparisons, real multi-device sync and third-party data access need separate evidence. No Windows signing certificate is available. Do not buy one. Keep Resend and physical Android testing deferred and leave billing disabled.
+
 # CCTC 1.9.6 · Student review worksheet and corrected embedded guide
 
 Publication and deadline terms on p.118 use embedded Chinese glyphs. Check text extraction in verify.py and run manual/source/student_review.py after check_guides.py. The 5-page worksheet has local fillable fields and no submit endpoint. Confirm 18 files including checksums in the release. News feed automation stays on hold. TOP resets after a return near the top. The green LED and the animated menu treatment clear on the first activation per browser, profile and edition, even if audio fails or stops. Run tests/bulletin.mjs to capture the before and after in the manual.

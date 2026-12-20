@@ -292,6 +292,15 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     );
   if ($("order").selectedIndex === 2)
     results.sort((a, b) => a.title.localeCompare(b.title));
+  // Preserve account records made before per-edition IDs without guessing their intake.
+  if(tracking){
+    const legacy=new Map();
+    for(const x of notices.filter(inPlace)){
+      const id="notice-"+Array.from(x.url).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+      if(account.records?.[id]&&!legacy.has(id))legacy.set(id,{id,url:x.url,country:x.country,org:x.org,cat:"University admission",title:"Earlier application · "+x.org,notice:true,desc:"Saved by source link. Check the correct intake before transferring a stage.",more:"Earlier versions did not record which round you chose."});
+    }
+    results.push(...legacy.values());
+  }
   let total=0;
   for (const x of results) {
     const stage = applicationStage(x),
@@ -351,10 +360,12 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
           link("Official source", x.url),
         );
         window.radarExtras?.(x);
+        CCTCView.append($("body"),x);
         window.planFrom?.(x);
         $("detail").showModal();
       }),
     );
+    if(x.notice) CCTCView.summary(card,x,bottom);
     if (stage) {
       let select = el("select");
       opts(select, [...stages.filter(t=>t!=="Shortlisted"||stage==="Shortlisted"), "Remove"]);
@@ -534,7 +545,8 @@ async function refresh() {
     if (!r.ok) r = await fetch("updates.json");
     if (!r.ok) throw Error();
     const data = await r.json();
-    rawFeed = data;
+    rawFeed = {...data,items:CCTCEditions.ordered(CCTCEditions.merge(rawFeed.items,data.items))};
+    CCTCView.index(loadNotices.rows,rawFeed.items);
     window.filterCountry?.();
     if (!window.filterCountry) feed = { items: [], checks: {} };
     render();
@@ -547,6 +559,7 @@ let posts = [],
   editing = null;
 $("refresh").onclick = () => {
   refresh();
+  loadNotices();
   loadPosts();
 };
 loadPosts();
@@ -607,7 +620,7 @@ function alerts() {
         date: x.updated_at.slice(0, 10),
         key: x.id + x.updated_at,
       })),
-    ...feed.items.map((x) => ({ ...x, key: x.url + x.date })),
+    ...feed.items.map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
   ];
 }
 function seen() {
@@ -762,24 +775,20 @@ form.onsubmit = async (e) => {
 };
 
 async function loadNotices(){
-  const seen=new Set([...posts,...listings].map(x=>x.url));
   const groups=await Promise.allSettled(["discovery","field","portals"].map(async name=>{
-    const r=await fetch(name+".json");
-    if(!r.ok)throw Error(name);
-    const d=await r.json();
-    return name==="portals"?d.flatMap(x=>x.notices||[]):d.notes||d.notices;
+    const response=await fetch(name+".json");
+    if(!response.ok)throw Error(name);
+    const data=await response.json();
+    const rows=name==="portals"?data.flatMap(x=>x.notices||[]):data.notes||data.notices;
+    if(!Array.isArray(rows)||!rows.length)throw Error(name);
+    return rows;
   }));
-  const rows=groups.flatMap(r=>r.status==="fulfilled"?r.value:[]);
-  notices=rows.filter(x=>{
-    if(!x?.title||!/^https:\/\//i.test(x.url)||seen.has(x.url))return false;
-    seen.add(x.url);return true;
-  }).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).map(x=>({
-    id:"notice-"+Array.from(x.url).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),
-    title:x.title,org:x.org,url:x.url,notice:true,country:"CN",date:"",
-    cat:x.type==="Funding"?"Scholarship":"University admission",
-    desc:(x.posted?"Published "+x.posted+" · ":"")+ (x.signals?.join(" · ")||"Check the intake year and eligibility on the original page."),
-    more:"This notice may be archived. Confirm deadlines and funding directly with the institution."
-  }));
+  const rows=groups.flatMap(r=>r.status==="fulfilled"?r.value:[])
+    .filter(x=>x?.title&&/^https:\/\//i.test(x.url));
+  // Keep the previous public snapshot if any provider is late or only partly available.
+  loadNotices.rows=CCTCEditions.merge(loadNotices.rows, rows);
+  notices=CCTCEditions.ordered(loadNotices.rows).map(CCTCEditions.opportunity);
+  CCTCView.index(loadNotices.rows,rawFeed.items);
   if(groups.some(r=>r.status==="rejected"))$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
   render();
 }

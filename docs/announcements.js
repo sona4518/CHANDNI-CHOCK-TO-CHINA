@@ -1,11 +1,13 @@
 (() => {
-  const edition = "1.9.6";
-  const key = "announcement-" + edition;
+  const edition = "1.9.7";
+  // IDs change with editorial content, independently of the app release.
+  let ids=["notice-ledger-1","folder-protection-1","feed-review-1"];
+  const key=id=>"announcement-seen-"+id;
   const summary =
     "Before we change the feed, we need your feedback. Read the proposed rules in Announcements. You can now save items and manage your reading history in My Activities, on this device.";
   const reviewText = `01   Pehle kya bachana hai?
 Sabse bada risk~Ek purani post do baar dikhna thoda annoying hai. Lekin ek valid scholarship chhup gayi toh poora saal ja sakta hai. Isliye pehla sawaal hai, “Koi abhi bhi apply kar sakta hai?” Agar jawab clear nahi hai, listing visible rahe.
-Sirf age se faisla kyun nahi?~Maan lijiye March mein notice aaya, application agle February tak open hai. Six-month filter ise hata dega. Kal publish hua notice bhi sirf pichhle batch ka result ho sakta hai. Posting date, closing time aur intake alag cheezein hain.
+Sirf age se faisla kyun nahi?~March ka notice February tak open ho sakta hai. Finder ka 185-day rule aur collection ke 120, 365 aur 370 din ke limits hata diye. Purani news ki cap bhi hati. Publish date, intake aur deadline alag hain.
 Option A   /   Labels first~Sab entries usi order mein rakhein. Verified closed ke liye halka background, readable text, icon aur “Closed for this intake” label dein. Colour akela signal na ho. Risk sabse kam, par scroll abhi bhi lamba rahega.
 Option B   /   Student chooses~All ko default rakhein. “Open + needs checking” aur “Show confirmed closed” optional views dein. Har view par count aur Show all rahe. Student ek tap mein wapas aa sake.
 Option C   /   Archive later~Sirf evidence aur review ke baad confirmed closed cycle ko searchable archive mein rakhne par vichaar karein. Saved links aur old records accessible rahein. Recommendation A first, B by choice. C ko alag approval chahiye. Permanent deletion propose nahi hai.
@@ -43,6 +45,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   panel.setAttribute("aria-labelledby", "newsHeading");
   panel.innerHTML = `<header><button aria-label="Close announcements" type="button">×</button><small>CCTC　 /　 ${edition}</small><h2 id="newsHeading">Announcements</h2></header>
     <section><p id="newsVoice" role="status"></p><button id="newsReplay">Replay audio</button>
+    <aside id="bulletinBoard" class="roadCard"></aside>
     <p class="roadDate">20 December 2026 · Student roadmap</p>
     <p>Feed policy par pehle aapki rai. No new automatic filtering is active.</p>
     <article class="roadCard">
@@ -53,6 +56,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <details id="freshPlan"><summary>Read the proposed rules · Pehle proof, phir faisla</summary>
     <p><a href="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf" target="_blank" rel="noopener noreferrer">Download the student review · 5-page PDF ↗</a><br>Last page par apni rai likhein. Save a copy and share it yourself. Nothing is submitted automatically.</p>
     <p><b>Safest first step</b> · Keep every entry visible. Add a readable status with evidence before considering optional filters. Nothing will change automatically on 25 December.</p>
+    <p><b>What changed now</b> · Pehle Finder mein 185 din ki limit thi. Collection mein 120, 365 ya 370 din, year aur count limits bhi mili. Inhe hataya hai. Old records ka comparison alag se hua hai. Missing record ko bina source check ke open nahi batayenge.</p>
     <div id="reviewSteps"></div></details></article>
     <article class="roadCard localPlan">
     <small>02　 NOW AVAILABLE　 •　 DEVICE ONLY</small>
@@ -61,7 +65,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <details id="activityPlan"><summary>How to use My Activities</summary>
     <p><b>Shortlist · Save · Mark read · Mark unread · Mark read &amp; remove.</b> Use them on opportunities, news and updates. Find saved items, read history and removed posts in Activities. Undo, restore, search by date or source, and delete individual entries or clear history yourself. No automatic deletion.</p>
     <p><b>Sign in first.</b> Guests see “Please sign in or create an account to use Activities.” On first use, create or choose a private folder on this device and grant access. Reconnect it if access expires.</p>
-    <p><b>Aapki history, aapke paas.</b> CCTC keeps these activity records and shortlists in your folder, separate by profile. No server copy or cloud database. Choose a folder outside cloud sync. If the drive picker is unavailable, choose app-local storage. Clearing site data can erase that folder. Older account applications stay separate. Open My Activities below Announcements to start.</p></details></article>
+    <p><b>Aapki history, aapke paas.</b> CCTC keeps these activity records and shortlists in your folder, separate by profile. No server copy or cloud database. Choose a folder outside cloud sync. If the drive picker is unavailable, choose app-local storage. Clearing site data can erase that folder. Use Manage this folder for encryption and backups. Keep your passphrase safe. Older account applications stay separate. Open My Activities below Announcements to start.</p></details></article>
     <h3>What comes first?</h3>
     <details class="roadList"><summary>10 priorities in order</summary><ol>
     <li>Separate applications from old news</li><li>Show evidence for each scholarship rule</li><li>Check personal eligibility</li><li>Monitor more Chinese sources</li><li>Expand research and books</li><li>Verify supervisors</li><li>Build Literature Review Studio</li><li>Expand HSK Learning World</li><li>Personalise Home and Study Mode</li><li>Add cinematic themes and a journey map</li></ol></details>
@@ -89,8 +93,8 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <li><b>HSK Learning World.</b> Tone Theatre, Character Garden, stroke and pinyin games, campus stories, a café, Beijing directions, scholarship interviews, professor meetings, Listening Cinema, Mistake Museum, daily challenges, memory reviews and mock exams.</li>
     <li><b>Weekly digest.</b> Funding, admissions, papers, books, conferences, university and supervisor profiles, a research topic, Mandarin challenge and deadlines. Kiske liye hai? Agla step kya hai?</li>
     <li><b>Weekly audit.</b> Flag duplicates, mislabels, old deadlines, incorrect dates and translations, broken sources, name collisions, retractions, missing issues and unreachable portals.</li></ol></details>
-    <details class="roadList"><summary>Progress and remaining checks</summary><p><b>Available now.</b> Spoken updates, local read status, the 16-page quick guide, illustrated manual, desktop installers, tone practice and combined topic search.</p>
-    <p><b>Still open.</b> Cross-device bulletin status, reliable access to two Chinese source pages, licensed CNKI, Wanfang and CQVIP feeds, independent record checks, full 3D character motion, physical iPhone and Mac tests and app store publishing.</p><p><b>Later.</b> Resend email setup and Android device checks. Payments and subscriptions stay off.</p></details>
+    <details class="roadList"><summary>Progress and remaining checks</summary><p><b>Available now.</b> Spoken updates, viewed announcement IDs synced for signed-in accounts, the 16-page quick guide, illustrated manual, desktop installers, tone practice and combined topic search.</p>
+    <p><b>Still open.</b> Live account sync checks, reliable access to two Chinese source pages, licensed CNKI, Wanfang and CQVIP feeds, independent record checks, full 3D character motion, physical iPhone and Mac tests and app store publishing.</p><p><b>Later.</b> Resend email setup and Android device checks. Payments and subscriptions stay off.</p></details>
     <h3>Running now · scheduled checks</h3><div id="newsTimes"></div>
     <p><small>Shown in your local time. Checks may start late and may find no new records. Feature release dates will appear here once confirmed.</small></p>
     <details><summary>Read the audio summary</summary><p>${summary}</p></details>
@@ -119,7 +123,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   function refresh() {
     const btn = find("announcements");
     if (!btn) return;
-    const fresh = !(seen.has(trip.who()) || trip.pref(key));
+    const fresh = ids.some(id=>!hasSeen(id));
     btn.classList.toggle("unheard", fresh);
     btn.setAttribute(
       "aria-label",
@@ -129,13 +133,52 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
       ? "New announcements · Listen, then read"
       : "Listen to announcements";
   }
-  // Opening this edition acknowledges it even when playback stops or fails.
-  function acknowledge() {
-    seen.add(trip.who());
-    try {
-      trip.savePref(key, true);
-    } catch {}
-    refresh();
+  const hasSeen=id=>seen.has(trip.who()+"|"+id)||!!trip.pref(key(id));
+  function remember(id){
+    seen.add(trip.who()+"|"+id);
+    try{trip.savePref(key(id),true)}catch{}
+  }
+  let queue=Promise.resolve(),owner="",checked=0;
+  const validId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(x);
+  function sync(force=false){
+    const uid=trip.who(),auth=window.cctcDB?.auth;
+    if(!auth?.getUser||!account.uid||account.uid!==uid||uid==="guest"){owner="";return}
+    if(!force&&owner===uid&&Date.now()-checked<60000)return;
+    owner=uid;checked=Date.now();
+    queue=queue.then(async()=>{
+      if(uid!==trip.who())return;
+      const {data,error}=await auth.getUser();
+      if(error||data?.user?.id!==uid||trip.who()!==uid)return;
+      const remote=data.user.user_metadata?.cctcReadBulletins;
+      const known=new Set(Array.isArray(remote)?remote.filter(validId):[]);
+      for(const id of known)remember(id);
+      refresh();
+      const pending=ids.filter(id=>hasSeen(id)&&!known.has(id));
+      if(!pending.length||uid!==trip.who())return;
+      const result=await auth.updateUser({data:{cctcReadBulletins:[...known,...pending].slice(-250)}});
+      if(result.error)throw result.error;
+    }).catch(()=>{checked=0});
+  }
+  function acknowledge(){
+    ids.forEach(remember);refresh();sync(true);
+  }
+  async function loadBoard(){
+    try{
+      const url=window.cctcNative?"https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/bulletins.json":"bulletins.json";
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok)return;
+      const data=await res.json();
+      const items=data.items?.filter(x=>validId(x?.id)&&typeof x.title==="string"&&typeof x.body==="string");
+      if(!items?.length)return;
+      ids=items.map(x=>x.id);
+      const board=find("bulletinBoard");
+      board.replaceChildren();
+      if(/^\d+\.\d+\.\d+$/.test(data.release)&&data.release.localeCompare(edition,undefined,{numeric:true})>0){
+        board.append(link("Update available · "+data.release,"https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest"));
+      }
+      for(const item of items)board.append(el("b",item.title),el("p",item.body));
+      if(panel.open)acknowledge();else refresh();
+    }catch{/* Keep the bundled review available offline. */}
   }
   function times() {
     const now = new Date();
@@ -280,8 +323,15 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   addEventListener("cctc-user-changed", () => {
     if (active && active.owner !== trip.who()) stop();
     if (panel.open && panel.dataset.owner !== trip.who()) panel.close();
-    refresh();
+    refresh();sync();
   });
   window.cctcBulletin = { play, refresh };
-  if (window.trip) refresh();
+  addEventListener("online",()=>{loadBoard();sync(true)});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync(true);loadBoard()}});
+  function init(){
+    if(window.trip){refresh();sync();loadBoard()}
+  }
+  if(window.trip)init();
+  else addEventListener("DOMContentLoaded",init,{once:true});
+  setInterval(()=>{if(!document.hidden){sync();loadBoard()}},300000);
 })();

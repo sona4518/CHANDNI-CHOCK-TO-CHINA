@@ -1,3 +1,4 @@
+import editions from "./editions.js";
 // Public metadata only. No proxy login, CAPTCHA solving, paywall handling or full text storage.
 import { load } from "cheerio";
 import fs from "node:fs";
@@ -80,20 +81,19 @@ export function parseIndex(html, url, org) {
     const printed =
       extractDate(around.length < 380 ? around : title) ||
       extractDate(u.pathname);
-    if (printed && (printed > today || now - Date.parse(printed) > 370 * day))
-      continue;
     const year = title.match(/20\d{2}/g)?.map(Number);
-    if (year && Math.max(...year) < now.getUTCFullYear()) continue;
+
     if (!printed && !year && (!award.test(title) || title.length < 10))
       continue;
-    found.set(u.href, {
+    const notice = {
       title,
       url: u.href,
       org,
       posted: printed || null,
       type: award.test(title) ? "Funding" : "Admissions",
       lang: /[\u3400-\u9fff]/.test(title) ? "中文" : "Other",
-    });
+    };
+    found.set(editions.key(notice),notice);
   }
   return {
     items: [...found.values()],
@@ -616,26 +616,8 @@ async function run() {
     while (tasks.length) await tasks.shift()();
   };
   await Promise.all([providers(), ...Array.from({ length: 7 }, work)]);
-  const merge = (records, old) => {
-    let map = new Map();
-    for (let v of old)
-      if (now - Date.parse(v.last) < 120 * day) map.set(v.url, v);
-    for (let v of records)
-      map.set(v.url, {
-        ...v,
-        seen: map.get(v.url)?.seen || today,
-        last: today,
-      });
-    const seen = new Set();
-    return [...map.values()]
-      .sort((a, b) => (b.posted || b.seen).localeCompare(a.posted || a.seen))
-      .filter((v) => {
-        const k = v.org + key(v.title);
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
-  };
+  const merge = (records, old) => editions.ordered(editions.merge(old,
+    records.map(v=>({...v,seen:today,last:today}))));
   let entries = coalesce([
     ...books.map((b) => ({ ...b, seen: today })),
     ...prior.books,
@@ -645,7 +627,7 @@ async function run() {
     updated: today,
     notices: merge(
       notices,
-      prior.notices.filter((a) => !irrelevant.test(a.title)),
+      prior.notices,
     ),
     toc: merge(toc, prior.toc || []),
     books: entries,
