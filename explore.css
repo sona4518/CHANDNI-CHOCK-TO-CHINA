@@ -1178,3 +1178,23 @@ body[data-space="explore"] #deadlineOpen {
 .founder small {
   color: var(--muted);
 }
+/* Compact Explore launchers and study surfaces */
+body[data-space="explore"] #researchLaunch{gap:10px;margin:0 0 10px}
+body[data-space="explore"] :is(#researchLaunch button[data-rs],#fdLaunch,#deadlineOpen){
+box-sizing:border-box!important;width:100%!important;min-height:48px!important;height:auto!important;margin:0 0 10px!important;padding:6px clamp(16px,2.6vw,32px)!important;border-radius:14px!important;align-items:center;justify-content:space-between;flex-direction:row;gap:8px;flex-wrap:nowrap}
+body[data-space="explore"] #researchLaunch button[data-rs]{margin:0!important}
+body[data-space="explore"] #researchLaunch button[data-rs=monitor]{min-height:104px!important}
+#researchLaunch button[data-rs=themes] small{display:none}
+body[data-space="explore"] :is(#researchLaunch button[data-rs=themes] strong,#fdLaunch strong,#deadlineOpen span:first-child){padding:0!important;margin:0!important;font:normal clamp(19px,1.7vw,24px)/1.2 Georgia,serif!important}
+body[data-space="explore"] :is(#researchLaunch button,#fdLaunch,#deadlineOpen) span:last-child{font:600 14px/1.2 system-ui!important;text-shadow:0 1px 5px #000}
+@media(max-width:780px){
+body[data-space="explore"] :is(#researchLaunch button,#fdLaunch,#deadlineOpen) span:last-child{display:none!important}
+body[data-space="explore"] :is(#researchLaunch button,#fdLaunch,#deadlineOpen){text-align:left}
+}
+dialog.lab.labWide{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;box-sizing:border-box;overflow:auto}
+dialog.lab.labWide .inner{width:100%;max-width:1200px;margin:auto;box-sizing:border-box}
+dialog.lab .labSize{position:sticky;top:6px;z-index:4;margin:0 0 12px;background:#075958;color:white;padding:10px 16px;border-radius:24px}
+dialog .studyCue{padding:16px;margin:12px 0;border-inline-start:4px solid #d79f51;background:linear-gradient(110deg,#13888017,#b9943414);border-radius:14px;line-height:1.55;overflow-wrap:anywhere}
+.studyCue:empty{display:none}
+.studyCue progress{accent-color:#178878;width:110px;vertical-align:middle}
+.studyCue button:disabled{cursor:default;opacity:.66}

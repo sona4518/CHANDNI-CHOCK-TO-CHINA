@@ -351,6 +351,60 @@
       );
       const scale = gl.getUniformLocation(program, "scale"),
         travel = new Float32Array(count);
+      // Solve distances in camera space on the existing portrait surface.
+      // Pin the face and roots. Shear links prevent folds from inverting.
+      const rest = pos.slice(),
+        movable = new Float32Array(count),
+        links = [];
+      for (const p of nodes) movable[p.n] = Math.min(1, (p.a + p.b) / 8);
+      for (let n = 0; n < count; n++) {
+        const i = n % stride,
+          j = Math.floor(n / stride);
+        for (const [di, dj] of [
+          [1, 0],
+          [0, 1],
+          [1, 1],
+          [-1, 1],
+          [2, 0],
+          [0, 2],
+        ]) {
+          if (i + di < 0 || i + di > cols || j + dj > rows) continue;
+          const m = n + di + stride * dj,
+            w = movable[n] + movable[m];
+          if (!w) continue;
+          const a = n * 3,
+            b = m * 3;
+          const length = Math.hypot(
+            rest[a] - rest[b],
+            rest[a + 1] - rest[b + 1],
+          );
+          links.push({
+            a,
+            b,
+            length,
+            u: movable[n] / w,
+            v: movable[m] / w,
+            stiffness:
+              Math.max(Math.abs(di), dj) === 2 ? 0.12 : di && dj ? 0.28 : 0.65,
+          });
+        }
+      }
+      function constrain() {
+        for (let pass = 0; pass < 3; pass++)
+          for (const { a, b, length, u, v, stiffness } of links) {
+            const x = pos[b] - pos[a],
+              y = pos[b + 1] - pos[a + 1],
+              z = pos[b + 2] - pos[a + 2];
+            const dist = Math.sqrt(x * x + y * y + z * z) || 1;
+            const correction = (1 - length / dist) * stiffness;
+            pos[a] += x * correction * u;
+            pos[a + 1] += y * correction * u;
+            pos[a + 2] += z * correction * u;
+            pos[b] -= x * correction * v;
+            pos[b + 1] -= y * correction * v;
+            pos[b + 2] -= z * correction * v;
+          }
+      }
       let start = performance.now(),
         last = 0;
       canvas.addEventListener("webglcontextlost", () => {
@@ -410,6 +464,7 @@
           pos[k + 1] = p.y + p.b * (0.75 * p.u + 0.16 * p.v);
           pos[k + 2] = p.c * p.u;
         }
+        constrain();
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
         gl.drawElements(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0);
         canvas.style.visibility = "visible";
@@ -480,7 +535,13 @@
       }
     }
     document.body.append(film);
-    if (scene !== "dawn" && !short) wind(film, scene);
+    if (!short && scene === "dawn") {
+      try {
+        window.paintDawn(film);
+      } catch (e) {
+        console.warn("Using painted sunrise", e);
+      }
+    } else if (!short) wind(film, scene);
     document.documentElement.style.overflow = "hidden";
     const skip = film.querySelector("button");
     film.tabIndex = -1;

@@ -649,6 +649,7 @@ async function run() {
     ),
     toc: merge(toc, prior.toc || []),
     books: entries,
+    archive: prior.archive || {},
     checks: checks.sort((a, b) => a.name.localeCompare(b.name, "zh")),
   };
   if (!checks.some((x) => x.count)) throw Error("No source returned matches");

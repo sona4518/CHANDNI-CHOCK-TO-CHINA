@@ -498,7 +498,28 @@
     Topics:
       "Select a subject to see connected articles, researchers and books.",
   };
+  const across=document.createElement("div")
+  across.className="studyCue"
+  q.before(across)
+  const searchAll=button("Search across collections",()=>{
+    const term=q.value.trim().toLowerCase()
+    across.replaceChildren(searchAll)
+    if(!term||!data){across.append(" Enter your search below once the catalogue loads.");q.focus();return}
+    const matches=lens.query(term)
+    for(const k of ["Library","Books","Notices","Dossiers","Supervisors"]){
+      if(!data[k]) continue
+      const n=data[k].filter(matches).length
+      const jump=button(k+" · "+n,()=>{
+        mode=k;limit=25;$("#fdHint").textContent=hints[k]||"Search this collection."
+        draw();$("#fdCount").scrollIntoView({block:"center"})
+      },across)
+      jump.disabled=!n
+    }
+  },across)
+  function resetAcross(){across.replaceChildren(searchAll)}
+  dialog.addEventListener("input",resetAcross)
   function select(k) {
+    resetAcross()
     lens.reset();
     mode = k;
     limit = 25;

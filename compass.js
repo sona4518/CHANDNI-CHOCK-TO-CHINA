@@ -397,6 +397,18 @@
           : a.curated
             ? "Selected paper"
             : "Table of contents";
+    const subjects = [
+      ["新闻","新聞","xin wen","xinwen","journalism"],
+      ["传媒","傳媒","chuan mei","chuanmei","mass media"],
+      ["媒体","媒體","mei ti","meiti","media"],
+      ["传播","傳播","chuan bo","chuanbo","communication"],
+      ["电视","電視","dian shi","dianshi","television"],
+      ["广播","廣播","guang bo","guangbo","broadcasting"],
+      ["报纸","報紙","bao zhi","baozhi","newspapers"],
+      ["舆论","輿論","yu lun","yulun","public opinion"],
+      ["中国","中國","zhong guo","zhongguo","china"]
+    ];
+    const bookIndex = new Map();
     const data = isBooks ? d.books : isCN ? d.notices : d.toc;
     const initial = get("query-" + kind, "");
     const cats = isBooks
@@ -499,8 +511,13 @@
           .join(" ")
           .normalize("NFKC")
           .toLowerCase();
+        if(isBooks && !bookIndex.has(a)){
+          const title=a.title.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+          const expanded=subjects.filter(group=>group.some(t=>title.includes(t))).flat();
+          bookIndex.set(a,[blob,title,...expanded].join(" "));
+        }
         return (
-          q.every((w) => blob.includes(w)) &&
+          q.every((w) => (bookIndex.get(a)||blob).includes(w)) &&
           (!$("libType") ||
             val("libType") === cats[0] ||
             classify(a) === val("libType")) &&

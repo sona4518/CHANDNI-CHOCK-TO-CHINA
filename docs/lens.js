@@ -439,5 +439,337 @@ window.CCTCLens = (() => {
     "date": "2026-12-20"
   }
 ]);
+  // https://journal.whu.edu.cn/intro/faculty/page/1
+  faculty.push(...[
+  {
+    "title": "单波 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/shanb",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 新闻学、跨文化传播学 · 中西新闻比较、 跨文化传播理论研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "强月新 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/qiangyx",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 新闻学 · 新闻传播实务 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "程明 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/chengm",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 广告与媒介经济、传播学 · 广告与媒介经济理论、 广告与媒介经营管理研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "姚曦 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/yaox",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 广告与媒介经济、传播学 · 广告与媒介经济理论研究、 广告与媒介产业发展研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张卓 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhangz",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 视听传播研究、媒介发展研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "周茂君 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhoumj",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 广告与媒介经济、传播学 · 广告与媒介经营研究、 广告与媒介产业发展研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "纪莉 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/jil",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学、跨文化传播研究 · 传播理论、国际传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "傅才武 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/fucw",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学、数字传媒 · 媒介文化、数字传媒理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陈波 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/chenb",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学、数字传媒 · 媒介文化、数字传媒理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "谢湖伟 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xiehw",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 网络传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘娜 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/liuna",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 视听传播研究、媒介发展 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘金波 编审",
+    "url": "https://journal.whu.edu.cn/intro/faculty/liujinb",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 传播理论、广告传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "洪杰文 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/hongjw",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 数字传媒、传播学 · 数字媒介技术及其应用、网络传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "肖珺 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xiaoj",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 跨文化传播学、传播学 · 跨文化传播理论、网络传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "廖秉宜 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/liaoby",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 广告与媒介经济、传播学 · 广告与媒介经济理论研究、 广告与媒介产业发展研究 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "杨嫚 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/yangm",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 网络传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "吴世文 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/wusw",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王琼 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/wangq",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 视听传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王敏 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/wangm",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 新闻学 · 传播伦理与法规、马克思主义新闻观、 国际传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "董庆兴 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/dongqx",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 智能与计算传播、健康传播、国际传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "彭雷霆 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/penglt",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陈庚 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/chengeng",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "蔡武进 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/caiwj",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "肖波 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xiaob",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "钟晟 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhongs",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 文化产业、文化旅游、中国文化史 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "韩晗 教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/hanh",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 遗产传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "李小曼 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/lixm",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 广告传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "司景新 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/sijx",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 新闻业务 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王松茂 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/wangsm",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 媒介经营管理 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "周丽玲 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhoull",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 广告传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "林婕 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/linj",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 新闻史论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "徐同谦 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xutq",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 媒介经营管理 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王朝阳 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/wangcy",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学、数字传媒 · 网络传播、数字媒介技术及其应用 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "周呈思 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhousc",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 政治传播、新闻生产 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张雪霖 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhangxl",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 网络传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "关天如 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/guantr",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "曹皓 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/caoh",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 中西新闻比较 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "欧阳敏 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/ouym",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "谢天 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xiet",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 跨文化传播、新媒体传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "慕文龙 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/muwl",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 跨文化营销传播、媒介心理 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "周琪 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/zhouq",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "博导、硕导 · 传播学 · 数字人文、人工智媒、信息说服 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "郝永华 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/haoyh",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 新闻传播基础理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "罗晨 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/luoc",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 数字新闻行为、健康传播 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "肖劲草 副编审",
+    "url": "https://journal.whu.edu.cn/intro/faculty/xiaojc",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 传播理论 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陈凯宁 副教授",
+    "url": "https://journal.whu.edu.cn/intro/faculty/chenkn",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 视听传播理论与实务、媒介技术与社会 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘子琨 特聘副研究员",
+    "url": "https://journal.whu.edu.cn/intro/faculty/liuzk",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 新闻学 · 健康传播、智能传播、文化社会学 · Confirm intake.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "柯小俊 特聘副研究员",
+    "url": "https://journal.whu.edu.cn/intro/faculty/kexj",
+    "org": "Wuhan University · School of Journalism and Communication",
+    "info": "硕导 · 传播学 · 文化研究、技术政治与传播 · Confirm intake.",
+    "date": "2026-12-20"
+  }
+]);
   return { create, faculty };
 })();

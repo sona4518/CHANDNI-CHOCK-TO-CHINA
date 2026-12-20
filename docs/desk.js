@@ -68,7 +68,8 @@
       <div class="deskColumns"><label>Closing date<input id="deskDate" type="date" min="2000-01-01" max="2100-12-31" required></label><label>Closing time in ${city}<input id="deskTime" type="time" required></label></div>
       <p>Use the hour in the notice, converted to ${city} time. Check the campus, funding round and time zone first.</p>
       <div id="deskClock" role="status"></div>
-      <div id="deskPlan"></div>
+      <label>My submission target<select id="deskLead"><option value="1">1 day early</option><option value="2">2 days early</option><option value="3">3 days early</option><option value="5">5 days early</option></select></label>
+      <div class="studyCue" id="deskCue" role="status"></div><div id="deskPlan"></div>
       <button type="button" class="solid" id="deskFile" disabled>Export future dates (.ics) ↓</button>
       <button type="button" id="deskReset">Reset this plan</button>
       <p>Saved in this browser. Import the file into your calendar. If the deadline changes, replace old events manually.</p></div>`;
@@ -83,6 +84,45 @@
       course.add(new Option(x.title + " · " + x.org, String(i))),
     );
     let selected, record, id;
+    const lead = byId("deskLead"),
+      cue = byId("deskCue");
+    const timeline = () =>
+      stages.map(([d, label]) => [d === 2 ? Number(lead.value) : d, label, d]);
+    lead.onchange = () => {
+      record.lead = lead.value;
+      save();
+      draw();
+    };
+    function advise(at) {
+      const open = timeline()
+        .slice(0, -1)
+        .filter(([, , id]) => !record.done.includes(id));
+      const behind = open.filter(
+        ([n]) => at - n * 86400000 <= Date.now(),
+      ).length;
+      const meter = document.createElement("progress");
+      meter.max = 4;
+      meter.value = 4 - open.length;
+      meter.ariaLabel = "Preparation progress";
+      cue.replaceChildren(
+        meter,
+        document.createTextNode(
+          " " +
+            meter.value +
+            "/4 prepared · " +
+            (at <= Date.now()
+              ? "Closed. Check the next intake."
+              : !open.length
+                ? "Keep your receipt and check the portal for updates."
+                : (behind ? behind + " due now · " : "Next · ") +
+                  open[0][1] +
+                  " · Personal target in " +
+                  city +
+                  " · " +
+                  fmt(zone, at - Number(lead.value) * 86400000)),
+        ),
+      );
+    }
     function save() {
       if (owner !== trip.who() || region !== place) {
         dialog.close();
@@ -95,6 +135,7 @@
       selected = course.value === "" ? null : choices[Number(course.value)];
       id = "item:" + String(selected?.id ?? "manual");
       record = plans[id] || { date: selected?.date || "", time: "", done: [] };
+      lead.value = record.lead || "2";
       date.value = record.date;
       time.value = record.time;
       const info = byId("deskInfo");
@@ -118,6 +159,7 @@
     function draw() {
       const at = cutoff();
       plan.replaceChildren();
+      cue.replaceChildren();
       file.disabled = !(at > Date.now());
       if (!Number.isFinite(at)) {
         clock.textContent = "Enter a date and time to see all three clocks.";
@@ -135,8 +177,9 @@
         " · " +
         fmt(local, at);
       if (file.disabled) clock.textContent += "\nThis deadline has passed.";
-      stages.forEach(([days, label]) => {
-        const atStage = at - days * 86400000;
+      advise(at);
+      timeline().forEach(([offset, label, days]) => {
+        const atStage = at - offset * 86400000;
         const item = document.createElement("label"),
           check = document.createElement("input"),
           info = document.createElement("span"),
@@ -148,6 +191,7 @@
             ? [...record.done, days]
             : record.done.filter((x) => x !== days);
           save();
+          advise(at);
         };
         description.textContent =
           (atStage <= Date.now() ? "Past · " : "") +
@@ -169,7 +213,7 @@
         "PRODID:-//CCTC//Deadline studio//EN",
         "CALSCALE:GREGORIAN",
       ];
-      for (const [days, label] of stages) {
+      for (const [days, label] of timeline()) {
         const when = at - days * 86400000;
         if (when <= now) continue;
         const uid =
@@ -212,7 +256,12 @@
       select();
     };
     time.onchange = date.onchange = () => {
-      record = { date: date.value, time: time.value, done: record.done };
+      record = {
+        date: date.value,
+        time: time.value,
+        lead: lead.value,
+        done: record.done,
+      };
       save();
       draw();
     };

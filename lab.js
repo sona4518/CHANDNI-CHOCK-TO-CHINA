@@ -88,7 +88,13 @@
       el("h1", jp ? "JLPT studio" : "HSK studio"),
       stats,
     );
-    content.append(top, actions, page);
+    const expand = btn("⛶ Full screen", () => {
+      const wide = modal.classList.toggle("labWide");
+      expand.textContent = wide ? "↙ Minimize" : "⛶ Full screen";
+      expand.setAttribute("aria-pressed", String(wide));
+    });
+    expand.classList.add("labSize");
+    content.append(expand, top, actions, page);
     modal.addEventListener("close", () => clear());
     page.textContent = "Opening your word library…";
     try {
@@ -155,6 +161,7 @@
         picker,
         ...[
           "Review",
+          ...(!jp ? ["Tea house", "Sentence tiles"] : []),
           "Dictionary",
           "Battle",
           ...(jp ? ["Kana"] : []),
@@ -164,7 +171,9 @@
         ].map((k) => btn(k, () => show(k), view === k ? "solid" : "")),
       );
       page.replaceChildren();
-      if (view === "Review") review();
+      if (view === "Tea house" || view === "Sentence tiles")
+        arcade(view === "Sentence tiles");
+      else if (view === "Review") review();
       else if (view === "Dictionary") dictionary();
       else if (view === "Progress") progress();
       else if (view === "Ink")
@@ -172,6 +181,139 @@
           if (view === "Ink") page.append(el("p", e.message));
         });
       else quiz();
+    }
+    function arcade(tiles) {
+      const phrases = [
+        ["我 想 喝 茶", "I want to drink tea.", "Wǒ xiǎng hē chá."],
+        ["你 在 哪儿 学习", "Where do you study?", "Nǐ zài nǎr xuéxí?"],
+        [
+          "今天 天气 很 好",
+          "The weather is nice today.",
+          "Jīntiān tiānqì hěn hǎo.",
+        ],
+        ["我 没有 时间", "I have no time.", "Wǒ méiyǒu shíjiān."],
+        [
+          "请 给 我 一杯 水",
+          "Please give me a glass of water.",
+          "Qǐng gěi wǒ yì bēi shuǐ.",
+        ],
+        ["他 比 我 高", "He is taller than me.", "Tā bǐ wǒ gāo."],
+        [
+          "我 已经 吃过 饭 了",
+          "I have already eaten.",
+          "Wǒ yǐjīng chīguo fàn le.",
+        ],
+        ["她 正在 看 书", "She is reading a book.", "Tā zhèngzài kàn shū."],
+        ["这 是 谁 的 书", "Whose book is this?", "Zhè shì shéi de shū?"],
+        [
+          "我们 明天 一起 去 吧",
+          "Let's go together tomorrow.",
+          "Wǒmen míngtiān yìqǐ qù ba.",
+        ],
+      ];
+      const items = shuffle(tiles ? phrases : deck.filter((x) => x[2])).slice(
+        0,
+        5,
+      );
+      let index = 0,
+        score = 0;
+      const missed = [];
+      function round() {
+        page.replaceChildren();
+        const card = el("div", "", "studyCue");
+        page.append(card);
+        if (index === items.length) {
+          card.append(
+            el(
+              "h2",
+              score +
+                " / " +
+                items.length +
+                (missed.length ? " · A refill?" : " · Tea master!"),
+            ),
+            ...missed.map((t) => el("p", t)),
+            btn("New round", () => arcade(tiles)),
+          );
+          if (!missed.length) campus.celebrate?.(modal);
+          return;
+        }
+        const w = items[index],
+          answer = w[0].replaceAll(" ", "");
+        const feedback = el("p"),
+          choices = row(),
+          line = el("h2");
+        feedback.setAttribute("role", "status");
+        card.append(
+          el(
+            "small",
+            (tiles ? "Everyday Mandarin" : "Tea house · " + levelName(level)) +
+              " · " +
+              (index + 1) +
+              " / 5",
+          ),
+          el("h2", tiles ? w[1] : w[2]),
+          line,
+          choices,
+          feedback,
+        );
+        const listen = btn("Listen", () => speak(answer, lang));
+        const finish = (ok) => {
+          if (!tiles) grade(w, ok);
+          const text = answer + " · " + w[tiles ? 2 : 1];
+          if (ok) score++;
+          else missed.push(w[tiles ? 1 : 2] + " — " + text);
+          choices.replaceChildren();
+          feedback.textContent =
+            (ok ? "Correct! " : "Another cup of practice · ") + text;
+          const next = btn(
+            index === 4 ? "See results" : "Next →",
+            () => {
+              index++;
+              round();
+            },
+            "solid",
+          );
+          choices.append(listen, next);
+          next.focus();
+        };
+        if (!tiles) {
+          const other = shuffle(
+            deck.filter((x) => x[0] !== answer && x[2] !== w[2]),
+          ).slice(0, 3);
+          for (const x of shuffle([w, ...other]))
+            choices.append(btn(x[0], () => finish(x === w)));
+        } else {
+          const picked = [];
+          const check = btn(
+            "Check sentence",
+            () => finish(line.textContent === answer),
+            "solid",
+          );
+          const updateLine = () => {
+            line.textContent = picked.map((b) => b.textContent).join("");
+            check.disabled = picked.length !== parts.length;
+          };
+          const parts = shuffle(w[0].split(" "));
+          for (const part of parts) {
+            const tile = btn(part, () => {
+              picked.push(tile);
+              tile.disabled = true;
+              updateLine();
+            });
+            choices.append(tile);
+          }
+          choices.append(
+            btn("Undo", () => {
+              if (picked.length) picked.pop().disabled = false;
+              updateLine();
+            }),
+            listen,
+            check,
+          );
+          updateLine();
+        }
+      }
+      round();
     }
     function review() {
       let due = deck.filter((x) => record.cards[x[0]]?.due <= day()),
