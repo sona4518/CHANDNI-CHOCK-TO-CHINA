@@ -19,7 +19,7 @@ try {
     content: fs
       .readFileSync("dawn.js", "utf8")
       .replace("1600 /", "1920 /")
-      .replace("const start = performance.now();", "const start = 0;")
+      .replace("const start = epoch ?? performance.now();", "const start = 0;")
       .replace("requestAnimationFrame(frame);", "window.paintAt=frame;")
       .replace(
         "antialias: false",
@@ -76,6 +76,27 @@ try {
   out.stdin.end();
   if ((await finished)[0]) throw Error("ffmpeg failed");
   fs.copyFileSync("qa/lake-temp.mp4", "lake.mp4");
+  execFileSync(ff, [
+    "-v",
+    "error",
+    "-y",
+    "-i",
+    "lake.mp4",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "24",
+    "-preset",
+    "fast",
+    "-threads",
+    "4",
+    "-g",
+    "48",
+    "-movflags",
+    "+faststart",
+    "lake-web.mp4",
+  ]);
 } finally {
   await browser.close();
 }

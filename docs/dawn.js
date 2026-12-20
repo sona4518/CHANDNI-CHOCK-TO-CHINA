@@ -1,5 +1,5 @@
 // A moving camera above a mountain lake. No external textures or network requests.
-window.paintDawn = function (film) {
+window.paintDawn = function (film, epoch) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", {
     alpha: false,
@@ -142,10 +142,10 @@ window.paintDawn = function (film) {
   const holder = film.querySelector(".dawn");
   holder.append(canvas);
   gl.enable(gl.DEPTH_TEST);
-  const start = performance.now();
+  const start = epoch ?? performance.now();
   let last = -100;
   function frame(now) {
-    if (!film.isConnected || gl.isContextLost()) {
+    if (!canvas.isConnected || gl.isContextLost()) {
       canvas.remove();
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
@@ -177,5 +177,5 @@ window.paintDawn = function (film) {
     gl.uniform1f(layer, 2);
     gl.drawArrays(gl.TRIANGLES, lake, 6);
   }
-  frame(start);
+  frame(epoch == null ? start : performance.now());
 };

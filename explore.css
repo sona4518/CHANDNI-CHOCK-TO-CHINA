@@ -1198,3 +1198,52 @@ dialog .studyCue{padding:16px;margin:12px 0;border-inline-start:4px solid #d79f5
 .studyCue:empty{display:none}
 .studyCue progress{accent-color:#178878;width:110px;vertical-align:middle}
 .studyCue button:disabled{cursor:default;opacity:.66}
+
+dialog.lab .labToolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  z-index:6;
+  top:0;
+  padding-block:6px;
+  background:var(--surface);
+  border-bottom:1px solid var(--edge);
+  margin-bottom:12px;
+}
+dialog.lab .labToolbar :is(.labSize,button.close) {
+  margin:0;
+  float:none;
+  position:static;
+  min-height:44px;
+}
+dialog.lab .labToolbar button.close {min-width:44px}
+dialog.lab {scroll-padding-block:76px 84px;}
+dialog.lab .rebuildAction {
+  display:block;
+  min-height:44px;
+  width:min(100%,22rem);
+  margin:12px auto;
+  background:var(--surface);
+  border:1px solid var(--edge);
+  color:var(--ink);
+}
+dialog.lab .rebuildAction:hover {border-color:var(--primary)}
+
+dialog.lab .lesson .storyTabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+dialog.lab .storyTabs button {
+  min-height:46px;
+  padding:9px 7px;
+  line-height:1.4;
+  border:1px solid transparent;
+}
+dialog.lab .labToolbar::before {
+  content:"";
+  background:var(--surface);
+  position:absolute;
+  inset:-36px 0 100%;
+}

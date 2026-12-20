@@ -475,6 +475,99 @@
     pic.src = scene + ".png";
   }
 
+  // Both renderers follow the same timeline, including when a network stalls.
+  function startLake(film) {
+    const epoch = performance.now();
+    const holder = film.querySelector(".dawn");
+    const elapsed = () => (performance.now() - epoch) / 1000;
+    const active = () =>
+      film.isConnected && !film.classList.contains("dissolving");
+    function draw() {
+      if (!active() || holder.querySelector("canvas")) return;
+      try {
+        window.paintDawn(film, epoch);
+      } catch (e) {
+        console.warn("Using painted sunrise", e);
+      }
+      film.dataset.camera = holder.querySelector("canvas") ? "live" : "still";
+    }
+    if (
+      film.clientWidth < film.clientHeight ||
+      navigator.connection?.saveData ||
+      navigator.onLine === false
+    ) {
+      draw();
+      return;
+    }
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .35s";
+    holder.append(video);
+    let failed = false,
+      delayed,
+      fade,
+      timeout;
+    function release() {
+      clearTimeout(delayed);
+      clearTimeout(fade);
+      clearTimeout(timeout);
+      video.onplaying = video.onerror = video.onwaiting = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.remove();
+    }
+    function fallback() {
+      if (failed || !active()) return;
+      failed = true;
+      release();
+      draw();
+    }
+    function buffer() {
+      clearTimeout(delayed);
+      delayed = setTimeout(() => {
+        if (!active() || failed) return;
+        clearTimeout(fade);
+        draw();
+        if (holder.querySelector("canvas")) video.style.opacity = "0";
+      }, 360);
+    }
+    video.onerror = fallback;
+    video.onwaiting = buffer;
+    let lastSeek = -10;
+    video.onplaying = () => {
+      if (!active() || failed) return;
+      const t = elapsed();
+      if (
+        t > lastSeek + 1.5 &&
+        Math.abs(video.currentTime - t) > 0.45 &&
+        video.seekable.length &&
+        video.seekable.end(video.seekable.length - 1) > t
+      ) {
+        lastSeek = t;
+        video.currentTime = t;
+        return;
+      }
+      clearTimeout(delayed);
+      clearTimeout(timeout);
+      clearTimeout(fade);
+      video.style.opacity = "1";
+      film.dataset.camera = "film";
+      fade = setTimeout(() => holder.querySelector("canvas")?.remove(), 400);
+    };
+    buffer();
+    timeout = setTimeout(fallback, 9500);
+    const packed =
+      ["file:", "capacitor:"].includes(location.protocol) ||
+      ["cctc.invalid", "appassets.androidplatform.net"].includes(
+        location.hostname,
+      );
+    video.src = packed ? "lake.mp4" : "lake-web.mp4";
+    video.play().catch(fallback);
+    return release;
+  }
   window.cctcOpening = function (japan) {
     if (document.querySelector(".film")) return;
     const short = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -535,42 +628,10 @@
       }
     }
     document.body.append(film);
+    let stopLake;
     if (!short && scene === "dawn") {
       try {
-        // The 24 fps offline render avoids shader stalls on slower graphics cards.
-        // Portrait screens keep the native vertical camera. The movie has no baked-in titles.
-        const holder = film.querySelector(".dawn");
-        if (
-          film.clientWidth < film.clientHeight ||
-          navigator.connection?.saveData
-        )
-          window.paintDawn(film);
-        else {
-          const video = document.createElement("video");
-          video.muted = true;
-          video.playsInline = true;
-          video.style.cssText =
-            "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s";
-          holder.append(video);
-          const fallback = () => {
-            if (!video.isConnected) return;
-            video.remove();
-            video.pause();
-            video.removeAttribute("src");
-            video.load();
-            if (!film.classList.contains("dissolving")) window.paintDawn(film);
-          };
-          video.onerror = fallback;
-          video.onplaying = () => {
-            video.style.opacity = "1";
-            film.dataset.camera = "film";
-          };
-          video.src = "lake.mp4";
-          video.play().catch(fallback);
-          setTimeout(() => {
-            if (video.readyState < 2) fallback();
-          }, 1700);
-        }
+        stopLake = startLake(film);
       } catch (e) {
         console.warn("Using painted sunrise", e);
       }
@@ -596,12 +657,7 @@
       if (early || short) film.style.transitionDuration = "260ms";
       setTimeout(
         () => {
-          const movie = film.querySelector("video");
-          if (movie) {
-            movie.pause();
-            movie.removeAttribute("src");
-            movie.load();
-          }
+          stopLake?.();
           film.remove();
           document.documentElement.style.overflow = scroll;
           if (origin?.isConnected && document.activeElement === document.body)

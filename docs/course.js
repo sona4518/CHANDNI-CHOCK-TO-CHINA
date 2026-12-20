@@ -18,6 +18,13 @@ window.studyPath = function ({
     review: [],
     checks: {},
   });
+  path.rounds ??= {};
+  // Carry unfinished 1.9.0 work into the per-unit history, including a separate retry.
+  if (path.round) {
+    path.rounds[path.round.retry ? "retry" : path.round.unit] = path.round;
+    delete path.round;
+  }
+  path.focus ??= "Mixed";
   const lessons = [
     [
       "Tea before class",
@@ -188,11 +195,134 @@ window.studyPath = function ({
     bar.value = n;
     bar.ariaLabel = "Progress";
   }
+  // Phrase boundaries are authored for the Mandarin recording. Keep punctuation in the transcript.
+  const phrases = [
+    "上课|以前|我|想|先喝|一杯茶",
+    "图书馆门口|有|一只猫|它|不看书|只睡觉",
+    "我|住在|三楼|他|住在|五楼",
+    "我们|先去|食堂|吃饭|再去|操场|跑步",
+    "虽然|下雨了|但是|比赛|没有|取消",
+    "请|在|星期五|下午三点|以前|提交|申请",
+    "为了|不打扰|别人|她|把手机|调成了|静音模式",
+    "如果|你|明天上午|有空|就来|办公室|讨论一下|论文吧",
+    "参加调查的人|大多是|大学生|因此|结果|未必|能代表|所有居民",
+    "与其|转发|未经证实的|消息|不如|先核实|来源",
+    "即使|两项研究的|结论|相似|也不能|忽略|研究方法上的|差异",
+    "这段引语|一旦|脱离|原来的语境|就容易|引起|误解",
+    "数据|表明|两者|存在|相关性|却|不足以|证明|因果关系",
+    "之所以|建议|重写摘要|是因为|核心发现|被|过多的|背景介绍|掩盖了",
+  ];
+  function assemble(index) {
+    const [name, zh, py, , , , tip] = lessons[index];
+    start(
+      "Rebuild the sentence",
+      name + " · Match the exact wording you hear.",
+    );
+    const controls = add("div", "", page, "tripRow");
+    action("Listen again", () => listen(zh), controls, "solid");
+    const hint = add("details", "");
+    add("summary", "Show pinyin", hint);
+    add("p", py, hint);
+    const phrase = phrases[index].split("|");
+    const slots = phrase.slice();
+    for (let i = slots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [slots[i], slots[j]] = [slots[j], slots[i]];
+    }
+    if (slots.join("") === phrase.join("")) slots.push(slots.shift());
+    const used = [];
+    const tray = add("div", "", page, "sentenceTray tripRow");
+    tray.lang = "zh-CN";
+    const bank = add("div", "", page, "phraseBank tripRow");
+    bank.lang = "zh-CN";
+    const msg = add("p", "");
+    msg.role = "status";
+    const footer = add("div", "", page, "tripRow");
+    const undo = action(
+      "Undo",
+      () => {
+        used.pop();
+        update();
+      },
+      footer,
+    );
+    const reset = action(
+      "Clear",
+      () => {
+        used.length = 0;
+        update();
+      },
+      footer,
+    );
+    const check = action(
+      "Check sentence",
+      () => {
+        const answer = used.map((i) => slots[i]);
+        const at = answer.findIndex((x, i) => x !== phrase[i]);
+        if (at >= 0) {
+          msg.textContent =
+            "Listen from part " +
+            (at + 1) +
+            ". Tap a piece above to return it to the tray.";
+          return;
+        }
+        path.built ??= {};
+        path.built[index] = true;
+        save();
+        tray.replaceChildren();
+        bank.remove();
+        add("strong", zh, tray);
+        msg.textContent = "✓ Sentence complete · " + tip;
+        footer.replaceChildren();
+        action("Back to story", () => story(index), footer, "solid").focus();
+      },
+      footer,
+      "solid",
+    );
+    action("Back to story", () => story(index), footer);
+    const tiles = slots.map((word, i) =>
+      action(
+        word,
+        () => {
+          if (used.includes(i)) return;
+          used.push(i);
+          update();
+          (tiles.find((x) => !x.disabled) || check).focus({
+            preventScroll: true,
+          });
+        },
+        bank,
+      ),
+    );
+    function update() {
+      undo.disabled = reset.disabled = !used.length;
+      check.disabled = used.length !== phrase.length;
+      tray.replaceChildren();
+      if (!used.length)
+        add("span", "Tap the pieces in spoken order.", tray).lang = "en";
+      used.forEach((i, pos) =>
+        action(
+          slots[i],
+          () => {
+            used.splice(pos, 1);
+            update();
+            tiles[i].focus({ preventScroll: true });
+          },
+          tray,
+        ).setAttribute("aria-label", "Remove " + slots[i]),
+      );
+      tiles.forEach((x, i) => (x.disabled = used.includes(i)));
+      msg.textContent = used.length + " of " + phrase.length + " pieces placed";
+    }
+    update();
+    listen(zh);
+  }
+
   function story(index) {
     const first = 2 * (Number(level) - 1),
       [name, zh, py, question, answers, right, tip] = lessons[index];
     start(name, "Campus stories · " + (index - first + 1) + " of 2");
-    const chooser = add("div", "", page, "tripRow");
+    const chooser = add("div", "", page, "tripRow storyTabs");
     for (let i = first; i < first + 2; i++)
       action(
         (path.checks[i] ? "✓ " : "") + lessons[i][0],
@@ -200,6 +330,12 @@ window.studyPath = function ({
         chooser,
         i === index ? "solid" : "",
       );
+    action(
+      (path.built?.[index] ? "✓ " : "") + "Rebuild sentence",
+      () => assemble(index),
+      page,
+      "rebuildAction",
+    );
     const line = add("h2", zh);
     line.lang = "zh-CN";
     action("Listen", () => listen(zh));
@@ -274,7 +410,7 @@ window.studyPath = function ({
       (path.unit + 1) * lessonSize,
     );
     const keys = new Set(set.map((w) => w[0]));
-    const active = path.round;
+    const active = path.rounds[path.unit];
     if (
       active?.unit === path.unit &&
       (active.retry || active.words.every((x) => keys.has(x)))
@@ -285,17 +421,44 @@ window.studyPath = function ({
         controls,
         "solid",
       );
-    action("Start practice", () => begin(set, false), controls, "solid");
+    if (!active || !active.words.every((x) => keys.has(x)))
+      action("Start practice", () => begin(set, false), controls, "solid");
+    if (path.rounds.retry)
+      action("Resume missed", () => play(path.rounds.retry), controls);
     const missed = deck.filter((w) => path.review.includes(w[0]));
-    if (missed.length)
+    if (missed.length && !path.rounds.retry)
       action(
         "Retry missed · " + missed.length,
         () => begin(missed.slice(0, 8), true),
         controls,
       );
+    const group = add("div", "", page, "tripRow pathChoices");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Practice format for new rounds");
+    add("span", "New rounds", group);
+    for (const label of ["Mixed", "Meaning", "Listening", "Pinyin"]) {
+      const btn = action(
+        label,
+        () => {
+          path.focus = label;
+          save();
+          for (const b of group.querySelectorAll("button")) {
+            b.setAttribute("aria-pressed", String(b === btn));
+            b.classList.toggle("solid", b === btn);
+          }
+        },
+        group,
+        label === path.focus ? "solid" : "",
+      );
+      btn.setAttribute("aria-pressed", String(label === path.focus));
+    }
     add(
       "p",
-      "Preview each word. Practise meaning, sound and spelling. Get every word right to complete the unit.",
+      active
+        ? "Resume your saved round · " +
+            (active.focus || "Mixed") +
+            ". You can switch units without losing your place."
+        : "Tap a word to hear it. Answer every word correctly in one round to complete this unit.",
     );
     const list = add("div", "", page, "studyCards");
     for (const w of set) {
@@ -312,22 +475,22 @@ window.studyPath = function ({
       words: words.map((x) => x[0]),
       index: 0,
       miss: [],
-      mode: 0,
+      focus: path.focus,
     };
-    path.round = round;
+    path.rounds[retry ? "retry" : path.unit] = round;
     save();
     play(round);
   }
   function play(r) {
     const words = r.words.map((id) => deck.find((x) => x[0] === id));
     if (words.some((x) => !x)) {
-      delete path.round;
+      delete path.rounds[r.retry ? "retry" : r.unit];
       save();
       home();
       return;
     }
     if (r.index >= words.length) {
-      delete path.round;
+      delete path.rounds[r.retry ? "retry" : r.unit];
       if (!r.retry && !r.miss.length) {
         path.done[r.unit] = true;
         path.unit = Math.min(total - 1, r.unit + 1);
@@ -348,7 +511,9 @@ window.studyPath = function ({
       return;
     }
     const w = words[r.index],
-      mode = (r.unit + r.index) % 3;
+      mode =
+        { Meaning: 0, Listening: 1, Pinyin: 2 }[r.focus] ??
+        (r.unit + r.index) % 3;
     start(
       ["Choose the meaning", "Listen and find the word", "Type the pinyin"][
         mode

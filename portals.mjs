@@ -1,3 +1,4 @@
+import { combineAttempts } from "./campus-results.mjs";
 import { load } from "cheerio";
 import fs from "node:fs";
 const allow = (url, domain) =>
@@ -177,27 +178,7 @@ async function worker() {
       if (item.links.length < 20 && !item.links.some((x) => x.url === link.url))
         item.links.push(link);
     }
-    // Keep same-day successful reads while another region retries failures.
-    if (retry && old?.date === today && old.read) {
-      item.readPages = [
-        ...new Set([...(old.readPages || []), ...item.readPages]),
-      ];
-      item.read = Math.max(old.read, item.readPages.length);
-      item.failedPages = [
-        ...new Set([...(old.failedPages || []), ...item.failedPages]),
-      ].filter((u) => !item.readPages.includes(u));
-      if (item.failedPages.length || (!old.readPages && old.sectionFailure)) {
-        item.state = "Partial";
-        item.sectionFailure ||= old.sectionFailure;
-      } else {
-        delete item.sectionFailure;
-        item.state = item.notices.some((x) => x.last === today)
-          ? "Matched"
-          : "No match";
-      }
-    }
-    item.history.push({ date: today, state: item.state });
-    previous.set(s.ror, item);
+    previous.set(s.ror, combineAttempts(old, item));
     done.add(s.ror);
     if (++completed % 40 === 0) {
       flush();

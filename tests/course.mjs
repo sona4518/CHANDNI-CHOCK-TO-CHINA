@@ -43,6 +43,14 @@ try {
   await p.keyboard.press("Escape");
   await p.evaluate(() => window.openLab());
   await click("Study path");
+  const unit = p.getByLabel("Choose unit", { exact: true });
+  await unit.selectOption("1");
+  await click("Pinyin");
+  await click("Start practice");
+  await p.locator(".lesson input").fill(deck[8][1]);
+  await click("Check");
+  await click("Save & return");
+  await unit.selectOption("0");
   await click("Resume · 1 answered");
   for (let i = 1; i < 8; i++) {
     if (i % 3 === 2) {
@@ -57,6 +65,12 @@ try {
   }
   assert.match(await p.innerText(".lesson"), /7 \/ 8/);
   await click("Return to study path");
+  await unit.selectOption("1");
+  await click("Resume · 1 answered");
+  assert.match(await p.innerText(".lesson"), /Type the pinyin/);
+  await click("Save & return");
+  await unit.selectOption("0");
+  await click("Mixed");
   await click("Retry missed · 1");
   await p.locator(".lesson").getByText(deck[0][2], { exact: true }).click();
   await click("Continue →");
@@ -67,6 +81,23 @@ try {
   await click("Sleeps");
   await p.waitForTimeout(1250);
   await p.screenshot({ path: "qa/guide-stories.png" });
+  await click("Rebuild sentence");
+  const pieces = p.locator(".phraseBank button");
+  await pieces.first().click();
+  await click("Undo");
+  assert.equal(
+    await p.locator(".phraseBank button:enabled").count(),
+    await pieces.count(),
+  );
+  await pieces.first().click();
+  await p.locator(".sentenceTray button").first().click();
+  for (const word of ["图书馆门口", "有", "一只猫", "它", "不看书", "只睡觉"])
+    await p.locator(".phraseBank").getByText(word, { exact: true }).click();
+  await click("Check sentence");
+  assert.match(await p.innerText(".lesson"), /Sentence complete/);
+  await click("Back to story");
+  await click("✓ Rebuild sentence");
+  await click("Back to story");
   await p.setViewportSize({ width: 390, height: 800 });
   for (let i = 0; i < 7; i++) {
     await p
@@ -81,6 +112,38 @@ try {
       .evaluate((x) => x.scrollWidth - x.clientWidth);
     assert(overflow < 3, "overflow " + overflow);
     await click("Campus stories");
+    const rebuild = p
+      .locator(".lesson button")
+      .filter({ hasText: "Rebuild sentence" });
+    for (let k = 0; k < 2; k++) {
+      if (k === 1) await p.locator(".lesson .tripRow button").nth(1).click();
+      const source = await p.locator(".lesson h2[lang]").textContent();
+      try {
+        await rebuild.click({ timeout: 8000 });
+      } catch (e) {
+        await p.screenshot({ path: "qa/stuck191.png" });
+        console.log(
+          await rebuild.evaluate((x) => [
+            x.getBoundingClientRect().toJSON(),
+            x.closest("dialog").scrollTop,
+            document
+              .getAnimations()
+              .slice(0, 6)
+              .map((a) => a.animationName),
+          ]),
+        );
+        throw e;
+      }
+      const bank = await pieces.allTextContents();
+      const chars = (str) => [...str.replace(/[，。]/g, "")].sort().join("");
+      assert.equal(chars(bank.join("")), chars(source));
+      assert(
+        await p
+          .locator("dialog.lab")
+          .evaluate((x) => x.scrollWidth <= x.clientWidth + 2),
+      );
+      await click("Back to story");
+    }
   }
   await p.keyboard.press("Escape");
   await p.setViewportSize({ width: 1280, height: 790 });

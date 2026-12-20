@@ -439,7 +439,8 @@ await Promise.all([
     const complete = new Set(
       checks.filter((x) => x.source === "Semantic Scholar").map((x) => x.q),
     );
-    for (const q of retryOnly ? topics : current)
+    // A retry drains the saved queue. Only the scheduled run adds fresh topics.
+      for (const q of retryOnly ? [] : current)
       if (!complete.has(q)) pending.add(q);
     for (const q of old.checks
       .filter((x) => x.source === "Semantic Scholar" && x.failed)

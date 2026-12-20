@@ -1173,3 +1173,26 @@ body:not([data-space="explore"]) #salute {
 .lesson .studyCards strong{font-size:1.65rem}
 .lesson .tripRow button,.lesson .tripRow input,.lesson .tripRow form{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .lesson details summary{cursor:pointer;padding:10px}
+
+/* Mandarin sentence practice */
+.lesson .sentenceTray {
+  min-height: 5rem;
+  align-items: center;
+  padding: 1rem;
+  font-size: 1.12rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(125deg, #18ab9121, #cb892b1c);
+  border: 1px solid #46a69480;
+  margin-block: 1rem;
+}
+.lesson .sentenceTray strong { font-size:1.42rem; line-height:1.6; }
+.lesson .sentenceTray button, .lesson .phraseBank button {
+  font-size: 1.17rem;
+  min-height: 48px;
+  box-shadow: 0 3px 0 #26857340;
+  border-radius: .85rem;
+}
+.lesson .phraseBank button:disabled { opacity:.42; box-shadow:none; }
+.lesson .pathChoices { margin-top: .85rem; align-items:center; }
+.lesson .pathChoices button { padding: .5rem .86rem; }
+.lesson .pathChoices span { font-weight: 650; margin-right: .5rem; }

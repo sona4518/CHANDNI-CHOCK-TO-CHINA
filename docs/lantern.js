@@ -332,7 +332,10 @@
     };
     action("Back to CCTC", () => modal.close());
   }
-  modal.onclose = reset;
+  // Anchor the next interval to dismissal, even if a second dialog immediately opens.
+  new MutationObserver(() => {
+    if (!modal.open) reset();
+  }).observe(modal, {attributes: true, attributeFilter: ["open"]});
   reset();
   addEventListener("cctc-user-changed", () => {
     if (modal.open && current !== kind()) modal.close();

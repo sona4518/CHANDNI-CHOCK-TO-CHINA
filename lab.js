@@ -94,7 +94,9 @@
       expand.setAttribute("aria-pressed", String(wide));
     });
     expand.classList.add("labSize");
-    content.append(expand, top, actions, page);
+    const toolbar = el("div", "", "labToolbar");
+    toolbar.append(expand, modal.querySelector(".close"));
+    content.append(toolbar, top, actions, page);
     modal.addEventListener("close", () => clear());
     page.textContent = "Opening your word library…";
     try {

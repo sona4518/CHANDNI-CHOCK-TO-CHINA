@@ -1,3 +1,13 @@
+# CCTC 1.9.1 · Morning lessons
+
+The guide is manual/CCTC-Guide.pdf (103 pages, 240 decoded QR codes, 336 internal and 713 external annotations). Regenerate after capturing tests/course.mjs. The updated HSK studio has separate per-unit and review progress, four practice formats and 14 sentence rebuilds. The existing 10,969 entries form 1,375 units. This is practice material, not an official exam syllabus.
+The web player uses lake-web.mp4 with a timed live fallback. Native packages retain lake.mp4. Standalone titles and music are in manual/CCTC-Sunrise.mp4. The two portrait scenes are still mesh-animated photos. No live hair or fabric footage was created. Do not substitute duplicate overlays.
+Run node coverage.mjs, node --test campus-results.test.mjs acquire.test.mjs scholar.test.mjs discovery.test.mjs, node tests/course.mjs, node tests/lake-loading.mjs, node tests/dawn.mjs and node build.mjs. Same-day campus receipts now survive regional retries. In the Dec 20 snapshot, 243 indexes had no observed error, 212 partial reads, 200 unreadable. 32,548 article and 2,167 book candidates, 1,569 Chinese book tags, 426 extracted dossiers. Pending Semantic Scholar queue drained. These are discovery counts. Independent review, further campus coverage, licensed databases and physical platform testing remain open. Keep CNKI, Wanfang and CQVIP imports private. Owner deferred Resend and physical Android checks. No payments or subscriptions.
+
+# CCTC 1.9.0
+
+Published 0060b6c, release run 50621026398, Pages 50621020297, Windows x64 install 50621315654, Apple simulators 50621021761. All 16 local assets matched GitHub digests in D:/Chandni Chock to C Local F/Release-1.9.0.
+
 # CCTC 1.8.1 · Ascent
 
 Published 32adcbf on main and v1.8.1. Pages 50610706224, release 50610714466, Windows x64 install/start/uninstall 50611133262 passed. Apple simulator run 50610708051. See D:/Chandni Chock to C Local F/Release-1.8.1.

@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.0')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.1')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,7 +158,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.0','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.1','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<103:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -285,7 +285,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.0, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.1, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -337,7 +337,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.1 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -693,11 +693,11 @@ page('A five-minute study break',"""01   Open Learn~In HSK studio, choose Full s
 03   Build a sentence~In Sentence tiles, listen to the Mandarin phrase. Use the English clue and tap the tiles in spoken order. Undo removes the last tile. Check the sentence to see pinyin.
 04   Set a personal target~Open Deadline studio and enter the official closing date and time. Pick how early you plan to submit. Check off each task to see the next action and export future milestones to your calendar. The official deadline stays fixed.""","Open CCTC|Install & share",cat="Study practice")
 page('Pick up where you left off',"""01   Choose a level~In HSK studio choose Study path and a unit. Preview the cards. Each unit has up to eight entries from the language deck. Tap a word to hear it on a device with a Mandarin voice.
-02   Take a turn~Choose a meaning, recognise a spoken word or type pinyin. Tone marks are optional. Use v for the vowel written as u with two dots. Select Save & return to keep your place.""","Open CCTC|Install & share","path","Study path    /    Progress is stored for your current profile.","Mandarin practice")
+02   Take a turn~Choose Mixed, Meaning, Listening or Pinyin. Tone marks are optional. Use v for ü. Select Save & return before switching units. Each unit keeps its own place.""","Open CCTC|Install & share","path","Study path    /    Progress is stored for your current profile.","Mandarin practice")
 page('Read a campus story',"""01   Listen for clues~Choose Campus stories and play the sentence. Read the Chinese text or open Pinyin. Use the question to listen for one detail. Each level group includes two short stories.
-02   Learn from the answer~A correct answer reveals a grammar note. Read it aloud and try the next story. These are practice activities. Check official exam materials for your test.""","Open CCTC|Install & share","stories","Campus stories    /    Read, listen and compare your answer with the grammar note.","Mandarin practice")
-page('Three checks before you rely on a result',"""01   Citation checks~In Research desk, open Verification and choose Citation checks. Follow the notice to the publisher. A correction, a withdrawal and an expression of concern have different meanings. A missing warning cannot guarantee the record is clear.
-02   Campus gaps~Open an institution to check the original admissions page. A partial read means that some sections could not be checked. Look for the intake year on the page itself.
+02   Learn from the answer~Read the grammar note. Choose Rebuild sentence to put the pieces in spoken order. Tap a piece to take it back. Use Show pinyin for a clue.""","Open CCTC|Install & share","stories","Campus stories    /    Read, listen and compare your answer with the grammar note.","Mandarin practice")
+page('Four checks before you rely on a result',"""01   Citation checks~In Research desk, open Verification and choose Citation checks. Follow the notice to the publisher. A correction, a withdrawal and an expression of concern have different meanings. A missing warning cannot guarantee the record is clear.
+02   Campus gaps~Open an institution to check the original admissions page. A partial read means that at least one page opened but some sections could not be checked. Look for the intake year on the page itself.
 03   Funding gaps~Open My source check in a dossier. Tick a field after reading the official call for your intake. Progress stays on this device. If the extracted wording changes, check that field again.
 04   Supervisors~Read the linked school directory and profile together. The listed role alone cannot establish whether someone is accepting students this year.""","Open CCTC|Monitor",cat="Research practice")
 mark('Share the public app');plate(True)

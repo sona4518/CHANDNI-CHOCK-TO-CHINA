@@ -827,7 +827,8 @@
     for (let t of choices) t.checked = false;
     opt.open = false;
   }
-  dialog.addEventListener("close", clearPreferences);
+  // The native close event can arrive after a hash change reopens the dialog.
+  dialog.addEventListener("close", () => { if (!dialog.open) clearPreferences(); });
   async function preference(write) {
     if (!window.cctcDB || !account.uid) {
       received.textContent = "Please sign in first.";
@@ -928,7 +929,10 @@
       key = storageKey();
     }
     const epoch = ++generation;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      clearPreferences();
+      dialog.showModal();
+    }
     if(location.hash==="#field/alerts") {opt.open=true; showTerms();}
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";

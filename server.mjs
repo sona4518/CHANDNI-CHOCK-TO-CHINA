@@ -67,7 +67,7 @@ createServer(async (req, res) => {
           "strokes.json",
           "ARPHICPL.txt",
           "journey.js",
-          "ascent.js", "lake.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
+          "ascent.js", "lake.mp4", "lake-web.mp4", "faculty-checks.json", "course.js", "dawn.js", "overture.js",
           "silk.png",
           "sentinel.png",
           "overture.css",
@@ -98,6 +98,24 @@ createServer(async (req, res) => {
         ].includes(file)
       )
         return send(404, {});
+      if (file.endsWith(".mp4")) {
+        const body = readFileSync(file);
+        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+        res.setHeader("Content-Type", "video/mp4");
+        res.setHeader("Accept-Ranges", "bytes");
+        if (range && (range[1] || range[2])) {
+          const first = range[1] ? Number(range[1]) : Math.max(0,body.length - Number(range[2]));
+          const last = range[1] && range[2] ? Math.min(Number(range[2]),body.length-1) : body.length-1;
+          if (first>last) {
+            res.writeHead(416,{"Content-Range":"bytes */"+body.length});
+            return res.end();
+          }
+          res.writeHead(206,{"Content-Range":"bytes "+first+"-"+last+"/"+body.length,"Content-Length":last-first+1});
+          return res.end(body.subarray(first,last+1));
+        }
+        res.setHeader("Content-Length",body.length);
+        return res.end(body);
+      }
       res.setHeader(
         "Content-Type",
         {
@@ -107,7 +125,7 @@ createServer(async (req, res) => {
           js: "text/javascript",
           json: "application/json",
           svg: "image/svg+xml",
-          mp4:"video/mp4", png: "image/png",
+          png: "image/png",
           jpeg: "image/jpeg",
           webmanifest: "application/manifest+json",
         }[file.split(".").pop()] + "; charset=utf-8",
