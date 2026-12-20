@@ -1,12 +1,12 @@
 window.CCTCLens = (() => {
   const lex = [
-    "journalism|新闻学|新聞學|पत्रकारिता",
+    "journalism|xin wen|xinwen|新闻|新聞|新闻学|新聞學|पत्रकारिता",
     "scholarship|奖学金|獎學金|छात्रवृत्ति",
     "journalist|记者|記者|पत्रकार",
     "new media|新媒体|新媒體",
     "social media|社交媒体|社交媒體|सोशल मीडिया",
-    "media|媒体|媒體|传媒|मीडिया",
-    "communication|传播|傳播|संचार",
+    "media|mei ti|meiti|chuan mei|chuanmei|媒体|媒體|传媒|मीडिया",
+    "communication|chuan bo|chuanbo|传播|傳播|संचार",
     "weibo|微博",
     "wechat|微信",
     "public opinion|舆论|輿論|जनमत",
@@ -18,13 +18,25 @@ window.CCTCLens = (() => {
     "artificial intelligence|人工智能|कृत्रिम बुद्धिमत्ता",
     "censorship|审查|審查",
     "propaganda|宣传|宣傳",
-    "television|电视|電視",
+    "television|dian shi|电视|電視",
+    "newspaper|bao zhi|报纸|報紙|समाचार पत्र",
+    "broadcasting|guang bo|广播|廣播|प्रसारण",
+    "press freedom|新闻自由|新聞自由|प्रेस की स्वतंत्रता",
+    "digital platforms|数字平台|數字平台",
+    "international communication|国际传播|國際傳播",
   ].map((s) => s.split("|"));
+  // Bibliographic check digits validate transcription only. Confirm the edition with the publisher.
+  function validISBN(code){
+    const digits=String(code).toUpperCase().replace(/[-\s]/g,"")
+    if(/^[0-9]{9}[0-9X]$/.test(digits))
+      return [...digits].reduce((sum,x,i)=>sum+(x==="X"?10:Number(x))*(10-i),0)%11===0
+    return /^97[89][0-9]{10}$/.test(digits)&&[...digits].reduce((sum,x,i)=>sum+Number(x)*(i%2?3:1),0)%10===0
+  }
   function create(input, draw) {
     const bar = document.createElement("div");
     bar.id = "fdLens";
     bar.innerHTML =
-      '<select aria-label="Search scope"><option value="">Exact phrase</option><option value="related">Related terms · 中 / हिन्दी / EN</option></select><select aria-label="Record filter"><option value="">All records</option><option value="cn">Chinese text</option><option value="doi">With DOI</option><option value="review">Publisher update</option><option value="isbn">With ISBN</option></select><input aria-label="Publication year" type="number" min="1500" max="2100" placeholder="Year" style="width:6em"><button type="button">Reset filters</button><small style="display:block" role="status"></small>';
+      '<select aria-label="Search scope"><option value="">Exact phrase</option><option value="related">Related terms · 中 / हिन्दी / EN</option></select><select aria-label="Record filter"><option value="">All records</option><option value="cn">Chinese text</option><option value="doi">With DOI</option><option value="review">Publisher update</option><option value="isbn">With ISBN</option><option value="checkisbn">ISBN to check</option><option value="both">China + media in title</option><option value="zh">Chinese language tag</option></select><input aria-label="Publication year" type="number" min="1500" max="2100" placeholder="Year" style="width:6em"><button type="button">Reset filters</button><small style="display:block" role="status"></small>';
     input.before(bar);
     const [scope, filter, year, clear, label] = bar.children;
     function reset() {
@@ -61,6 +73,16 @@ window.CCTCLens = (() => {
           case "review":
             if (!x.target && !x.flagged) return false;
             break;
+          case "checkisbn":
+            if(!x.isbn?.some(code=>!validISBN(code)))return false
+            break
+          case "zh":
+            if(!/^(zh(?:[-_].*)?|zho|chi)$/i.test(x.lang||""))return false
+            break
+          case "both":
+            if(!/\b(china|chinese|beijing|shanghai|wechat|weibo|douyin|xiaohongshu|hong kong|zhong guo)\b|中国|中國|微信|微博|抖音|北京|香港/i.test(x.title)||
+               !/\b(media|journalis[mts]*|news|press|newspapers?|communication|television|broadcasting|censorship|propaganda|public opinion|digital platforms?|xin wen|chuan bo|mei ti|chuan mei)\b|新闻|新聞|媒体|媒體|传媒|傳媒|传播|傳播|电视|電視|舆论|輿論/i.test(x.title))return false
+            break
           case "isbn":
             if (!x.isbn?.length) return false;
             break;
@@ -771,5 +793,5 @@ window.CCTCLens = (() => {
     "date": "2026-12-20"
   }
 ]);
-  return { create, faculty };
+  return { create, faculty, validISBN };
 })();

@@ -25,9 +25,13 @@ let done = new Set(
     ? JSON.parse(fs.readFileSync(progress))
     : [],
 );
-if(process.argv.includes("--retry-failed")){
+if (process.argv.includes("--retry-failed")) {
   // Retry only failed reads from this UTC day. Do not skip a new day.
-  done = new Set([...previous.values()].filter(x=>x.date===today && x.read>0).map(x=>x.ror));
+  done = new Set(
+    [...previous.values()]
+      .filter((x) => x.date === today && x.read > 0 && x.state !== "Partial")
+      .map((x) => x.ror),
+  );
 }
 const retry = process.argv.includes("--retry-failed");
 const remaining = schools
@@ -65,17 +69,30 @@ async function worker() {
           new URL(s.url),
           ...(old?.links || [])
             .filter((x) => {
-              try { return (retry || x.rank === 1) && allow(new URL(x.url), domain); }
-              catch { return false; }
+              try {
+                return (retry || x.rank === 1) && allow(new URL(x.url), domain);
+              } catch {
+                return false;
+              }
             })
-            .sort((a,b)=>a.rank-b.rank)
-            .slice(0, retry ? 3 : 2)
+            .sort((a, b) => a.rank - b.rank)
+            .slice(0, retry ? 6 : 3)
             .map((x) => new URL(x.url)),
         ],
         seen = new Set();
       // On retry prioritise known official admissions pages over a failed homepage.
-      if (retry && queue.length>1) queue.push(queue.shift());
-      while (queue.length && seen.size < 4) {
+      if (retry && queue.length > 1) queue.push(queue.shift());
+      if (retry && old?.failedPages) {
+        for (const page of old.failedPages.slice(0, 3)) {
+          try {
+            const u = new URL(page);
+            if (allow(u, domain)) queue.unshift(u);
+          } catch {}
+        }
+      }
+      item.failedPages = [];
+      item.readPages = [];
+      while (queue.length && seen.size < (retry ? 7 : 4)) {
         const u = queue.shift();
         if (seen.has(u.href)) continue;
         seen.add(u.href);
@@ -83,6 +100,7 @@ async function worker() {
         try {
           doc = await request(u, domain);
         } catch (e) {
+          item.failedPages.push(u.href);
           if (!queue.length && !item.read) throw e;
           item.sectionFailure = e.cause?.code || e.message;
           continue;
@@ -90,11 +108,13 @@ async function worker() {
         const { url, text } = doc,
           $ = load(text);
         if ($("a[href]").length < 3) {
+          item.failedPages.push(u.href);
           if (!item.read && !queue.length) throw Error("No public index");
           item.sectionFailure = "No public index";
           continue;
         }
-        item.read = (item.read || 0) + 1;
+        item.readPages.push(u.href);
+        item.read = item.readPages.length;
         item.last = today;
         for (let a of parseIndex(text, url.href, s.zh || s.org).items) {
           if (
@@ -153,7 +173,29 @@ async function worker() {
     } catch (e) {
       item.state = String(e.cause?.code || e.message).slice(0, 65);
     }
-    if (!item.links.length && old?.links) item.links = old.links;
+    for (const link of old?.links || []) {
+      if (item.links.length < 20 && !item.links.some((x) => x.url === link.url))
+        item.links.push(link);
+    }
+    // Keep same-day successful reads while another region retries failures.
+    if (retry && old?.date === today && old.read) {
+      item.readPages = [
+        ...new Set([...(old.readPages || []), ...item.readPages]),
+      ];
+      item.read = Math.max(old.read, item.readPages.length);
+      item.failedPages = [
+        ...new Set([...(old.failedPages || []), ...item.failedPages]),
+      ].filter((u) => !item.readPages.includes(u));
+      if (item.failedPages.length || (!old.readPages && old.sectionFailure)) {
+        item.state = "Partial";
+        item.sectionFailure ||= old.sectionFailure;
+      } else {
+        delete item.sectionFailure;
+        item.state = item.notices.some((x) => x.last === today)
+          ? "Matched"
+          : "No match";
+      }
+    }
     item.history.push({ date: today, state: item.state });
     previous.set(s.ror, item);
     done.add(s.ror);

@@ -27,7 +27,7 @@ try {
   await p.goto((process.argv[2] || "http://127.0.0.1:4293/") + "?intro=1", {
     waitUntil: "domcontentloaded",
   });
-  await p.waitForSelector(".dawn canvas", { timeout: 6500 });
+  await p.waitForSelector(".film[data-camera=film] video", { timeout: 6500 });
   await p.waitForTimeout(2700);
   const a = await p.screenshot({ path: "qa/dawn-first.png" });
   await p.waitForTimeout(8100);

@@ -8,7 +8,11 @@ const history = process.argv.includes("--history"),
   since = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10),
   file = "supplement.json",
   old = read(file),
-  checks = [],
+  retryOnly = process.argv.includes("--retry-semantic"),
+  checks = retryOnly
+    ? old.checks.filter((x) => x.source !== "Semantic Scholar" || !x.failed)
+    : [],
+  pending = new Set(old.pendingSemantic || []),
   records = old.records || [],
   books = old.books || [],
   additional = old.additional || [],
@@ -37,7 +41,15 @@ function save() {
   const r = unique(records),
     b = coalesce(books),
     a = unique(additional);
-  write(file, { day, checks, windows, records: r, books: b, additional: a });
+  write(file, {
+    day,
+    pendingSemantic: [...pending],
+    checks,
+    windows,
+    records: r,
+    books: b,
+    additional: a,
+  });
   console.log(
     checks.length,
     "checks",
@@ -106,6 +118,35 @@ async function run(source, q, url, parse, headers = {}, xml = false) {
   }
 }
 const doiUrl = (d) => (doi(d) ? "https://doi.org/" + doi(d) : "");
+async function semantic(q) {
+  const term = '"' + q + '"';
+  return run(
+    "Semantic Scholar",
+    q,
+    params("https://api.semanticscholar.org/graph/v1/paper/search/bulk", {
+      query: term,
+      fields:
+        "title,authors,publicationDate,venue,year,externalIds,publicationTypes,isOpenAccess",
+    }),
+    (d) =>
+      d.data.map((x) => ({
+        title: x.title,
+        org: x.venue,
+        authors: names(x.authors),
+        date: x.publicationDate || String(x.year),
+        url:
+          doiUrl(x.externalIds?.DOI) ||
+          "https://www.semanticscholar.org/paper/" + x.paperId,
+        kind: x.publicationTypes?.includes("JournalArticle")
+          ? "article"
+          : "Research lead",
+        open: x.isOpenAccess,
+      })),
+    process.env.SEMANTIC_SCHOLAR_API_KEY
+      ? { "x-api-key": process.env.SEMANTIC_SCHOLAR_API_KEY }
+      : {},
+  );
+}
 async function openServices(q) {
   const term = '"' + q + '"';
   await run(
@@ -144,32 +185,6 @@ async function openServices(q) {
         kind: x.types?.resourceTypeGeneral || "Dataset",
         lang: x.language,
       })),
-  );
-  await run(
-    "Semantic Scholar",
-    q,
-    params("https://api.semanticscholar.org/graph/v1/paper/search/bulk", {
-      query: term,
-      fields:
-        "title,authors,publicationDate,venue,year,externalIds,publicationTypes,isOpenAccess",
-    }),
-    (d) =>
-      d.data.map((x) => ({
-        title: x.title,
-        org: x.venue,
-        authors: names(x.authors),
-        date: x.publicationDate || String(x.year),
-        url:
-          doiUrl(x.externalIds?.DOI) ||
-          "https://www.semanticscholar.org/paper/" + x.paperId,
-        kind: x.publicationTypes?.includes("JournalArticle")
-          ? "article"
-          : "Research lead",
-        open: x.isOpenAccess,
-      })),
-    process.env.SEMANTIC_SCHOLAR_API_KEY
-      ? { "x-api-key": process.env.SEMANTIC_SCHOLAR_API_KEY }
-      : {},
   );
   await run(
     "DOAJ",
@@ -398,7 +413,7 @@ async function crossref() {
   }
 }
 await Promise.all([
-  crossref(),
+  retryOnly ? null : crossref(),
   (async () => {
     const topics = [
       "Weibo",
@@ -418,13 +433,36 @@ await Promise.all([
       "中国电视",
       "中国新闻史",
     ];
-    for (let q of topics.filter(
+    const current = topics.filter(
       (q, i) => history || i % 4 === Math.floor(Date.now() / 864e5) % 4,
-    )) {
-      await openServices(q);
-      save();
-      await wait(3400);
-    }
+    );
+    const complete = new Set(
+      checks.filter((x) => x.source === "Semantic Scholar").map((x) => x.q),
+    );
+    for (const q of retryOnly ? topics : current)
+      if (!complete.has(q)) pending.add(q);
+    for (const q of old.checks
+      .filter((x) => x.source === "Semantic Scholar" && x.failed)
+      .map((x) => x.q))
+      pending.add(q);
+    await Promise.all([
+      (async () => {
+        for (const q of [...pending]) {
+          if (stopped.has("Semantic Scholar")) break;
+          if (await semantic(q)) pending.delete(q);
+          save();
+          await wait(4200);
+        }
+      })(),
+      (async () => {
+        if (retryOnly) return;
+        for (const q of current) {
+          await openServices(q);
+          save();
+          await wait(3400);
+        }
+      })(),
+    ]);
   })(),
 ]);
 save();

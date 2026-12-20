@@ -285,6 +285,10 @@
           .join(" · "),
         card,
       );
+      if(x.isbn?.length){
+        const bad=x.isbn.filter(code=>!CCTCLens.validISBN(code))
+        if(bad.length)el("strong","Check ISBN transcription with the publisher · "+bad.join(", "),card)
+      }
       if (x.candidate && x.candidate >= new Date().toISOString().slice(0, 10)) {
         button(
           "Add a check to calendar",
@@ -330,6 +334,48 @@
           el("strong", label, block);
           el("p", text, block);
         }
+      }
+      if(x.evidence && /^https:\/\//.test(x.url) && ["Dossiers","Funding gaps"].includes(mode)){
+        const block=el("details","",card),summary=el("summary","My source check",block)
+        el("p","Open the official notice first. Tick only what you confirmed for this intake. Saved in this browser profile.",block)
+        const owner=key, name=owner+":review:"+x.url
+        const labels=["Deadline","Eligibility","Funding","Documents","Language"]
+        const status=el("small","",block)
+        status.role="status"
+        const controls=[]
+        let saved={}
+        try{ saved=JSON.parse(localStorage.getItem(name)||"{}")||{} }catch{}
+        const update=()=>{
+          const n=controls.filter(x=>x.checked).length
+          summary.textContent="My source check · "+n+"/5"
+        }
+        for(const label of labels){
+          const clause=x.evidence.values?.[label]||""
+          const container=el("div","",block)
+          const tick=el("input","",container)
+          tick.type="checkbox";tick.ariaLabel="I checked "+label
+          tick.style.cssText="width:21px;height:21px;min-height:0;vertical-align:middle;accent-color:#087561"
+          controls.push(tick)
+          const caption=el("span","",container)
+          const drawLabel=()=>{
+            const prior=saved[label]
+            tick.checked=!!prior && prior.clause===clause
+            caption.textContent=label+(tick.checked?" · checked "+prior.day:prior?" · wording changed, check again":clause?"":" · check the full notice")
+          }
+          drawLabel()
+          tick.onchange=()=>{
+            if(owner!==storageKey()){dialog.close();return}
+            const previous=saved[label]
+            if(tick.checked)saved[label]={clause,day:new Date().toISOString().slice(0,10)}
+            else delete saved[label]
+            try{
+              localStorage.setItem(name,JSON.stringify(saved))
+              status.textContent="Saved on this device"
+            }catch{saved[label]=previous;status.textContent="Storage unavailable. This change was not saved."}
+            drawLabel();update()
+          }
+        }
+        update()
       }
       if (mode === "Topics") {
         const links = data.Library.filter((y) =>
@@ -887,7 +933,7 @@
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";
     try {
-      let [d, r, f, alex, portals, shelf, updates, other, access] =
+      let [d, r, f, alex, portals, shelf, updates, other, access, facultyChecks] =
         await Promise.all(
           [
             "discovery",
@@ -898,7 +944,7 @@
             "shelf",
             "updates16",
             "supplement",
-            "access",
+            "access", "faculty-checks",
           ]
             .map(async (n) => {
               try {
@@ -1115,15 +1161,21 @@
           .join(" · "),
       }));
       const library = unique([...articles, ...books, ...d.toc, ...f.papers]);
-      const warning = new Map(updates.corrections.map((c) => [c.target, c]));
+      const warning = new Map()
+      for (const c of updates.corrections){
+        const id=c.target?.trim().toLowerCase()
+        if(!id)continue
+        if(!warning.has(id))warning.set(id,[])
+        warning.get(id).push(c)
+      }
       for (const x of library) {
         const c = warning.get(
           (x.doi || x.url?.replace("https://doi.org/", "") || "").toLowerCase(),
         );
         if (c) {
           x.flagged = true;
-          x.info = c.org + " · " + (x.info || "");
-          x.links = [{ label: "Read publisher notice", url: c.url }];
+          x.info = [...new Set(c.map(n=>n.org))].join(" · ") + " · " + (x.info || "");
+          x.links = [...(x.links||[]),...c.map(n=>({ label: "Read publisher notice · "+n.org, url: n.url }))];
         }
       }
       const university = portals.map((p) => ({
@@ -1134,11 +1186,13 @@
         info: [
           p.last ? "Last readable " + p.last : "No successful check",
           p.sectionFailure,
+          p.readPages?.length ? p.readPages.length+" individual pages read" : "",
+          p.failedPages?.length ? p.failedPages.length+" unresolved pages" : "",
           p.links.map((x) => x.label).join(" · "),
         ]
           .filter(Boolean)
           .join(" · "),
-        links: [{ label: "ROR", url: p.ror }, ...p.links],
+        links: [{ label: "ROR", url: p.ror }, ...p.links,...(p.failedPages||[]).map((url,i)=>({url,label:"Check unresolved page "+(i+1)}))],
       }));
       const venues = [...outlets.values()]
         .map((o) => ({
@@ -1158,6 +1212,11 @@
           " matching works · " +
           p.works.slice(0, 2).join(" / "),
       }));
+      Object.assign(hints,{
+        "Citation checks":"Library records with a linked correction, concern or withdrawal. Read the notice before citing. "+(updates.watch?"Retraction Watch last checked "+updates.watch.checked+" across "+updates.watch.identifiers+" source identifiers.":""),
+        "Campus gaps":"Some pages could not be read. Check the university links directly. A failed check does not mean that applications are closed.",
+        "Funding gaps":"These notices lack an extracted funding amount or closing date. Check the source before planning. An empty field does not imply zero funding."
+      })
       data = {
         Briefing: [...notices, ...library]
           .filter(
@@ -1187,7 +1246,7 @@
               " · based on a past notice",
           })),
         Library: library,
-        Supervisors: CCTCLens.faculty,
+        Supervisors: unique([...CCTCLens.faculty, ...facultyChecks]),
         Access: access.map(([title, path, org, info]) => ({
           title,
           url: "https://" + path,
@@ -1202,6 +1261,9 @@
         Outlets: venues,
         Profiles: profiles,
         Changes: [...updates.corrections, ...updates.changes],
+        "Citation checks": library.filter(x=>x.flagged),
+        "Campus gaps": university.filter(x=>!["Matched","No match"].includes(x.org)),
+        "Funding gaps": notices.filter(x=>x.evidence && (!x.evidence.values?.Funding||!x.evidence.values?.Deadline)).map(x=>({...x,info:"Confirm "+["Funding","Deadline","Eligibility","Documents","Language"].filter(k=>!x.evidence.values?.[k]).join(", ")+" on the institution page. "+x.info})),
         Circulars: updates.circulars,
         Private: [],
         Books: books,
@@ -1290,7 +1352,7 @@
         "Applications": ["Notices","Deadlines","Dossiers","Cycles","WeChat","Circulars"],
         "Reading": ["Library","Books","Upcoming","Outlets","Issues","Repository"],
         "People & places": ["Universities","Supervisors","Profiles","Authors","Topics"],
-        "Verification": ["Changes","Sources","Access"]
+        "Verification": ["Citation checks","Campus gaps","Funding gaps","Changes","Sources","Access"]
       };
       const remaining = new Set(Object.keys(data));
       for(const [group,names] of Object.entries(sections)){

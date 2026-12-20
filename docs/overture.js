@@ -537,7 +537,40 @@
     document.body.append(film);
     if (!short && scene === "dawn") {
       try {
-        window.paintDawn(film);
+        // The 24 fps offline render avoids shader stalls on slower graphics cards.
+        // Portrait screens keep the native vertical camera. The movie has no baked-in titles.
+        const holder = film.querySelector(".dawn");
+        if (
+          film.clientWidth < film.clientHeight ||
+          navigator.connection?.saveData
+        )
+          window.paintDawn(film);
+        else {
+          const video = document.createElement("video");
+          video.muted = true;
+          video.playsInline = true;
+          video.style.cssText =
+            "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s";
+          holder.append(video);
+          const fallback = () => {
+            if (!video.isConnected) return;
+            video.remove();
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+            if (!film.classList.contains("dissolving")) window.paintDawn(film);
+          };
+          video.onerror = fallback;
+          video.onplaying = () => {
+            video.style.opacity = "1";
+            film.dataset.camera = "film";
+          };
+          video.src = "lake.mp4";
+          video.play().catch(fallback);
+          setTimeout(() => {
+            if (video.readyState < 2) fallback();
+          }, 1700);
+        }
       } catch (e) {
         console.warn("Using painted sunrise", e);
       }
@@ -563,6 +596,12 @@
       if (early || short) film.style.transitionDuration = "260ms";
       setTimeout(
         () => {
+          const movie = film.querySelector("video");
+          if (movie) {
+            movie.pause();
+            movie.removeAttribute("src");
+            movie.load();
+          }
           film.remove();
           document.documentElement.style.overflow = scroll;
           if (origin?.isConnected && document.activeElement === document.body)

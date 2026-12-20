@@ -161,7 +161,9 @@
         picker,
         ...[
           "Review",
-          ...(!jp ? ["Tea house", "Sentence tiles"] : []),
+          ...(!jp
+            ? ["Study path", "Campus stories", "Tea house", "Sentence tiles"]
+            : []),
           "Dictionary",
           "Battle",
           ...(jp ? ["Kana"] : []),
@@ -171,7 +173,18 @@
         ].map((k) => btn(k, () => show(k), view === k ? "solid" : "")),
       );
       page.replaceChildren();
-      if (view === "Tea house" || view === "Sentence tiles")
+      if (view === "Study path" || view === "Campus stories") {
+        window.studyPath({
+          page,
+          record,
+          deck,
+          level,
+          save,
+          grade,
+          listen: (word) => speak(word, lang),
+          stories: view === "Campus stories",
+        });
+      } else if (view === "Tea house" || view === "Sentence tiles")
         arcade(view === "Sentence tiles");
       else if (view === "Review") review();
       else if (view === "Dictionary") dictionary();
