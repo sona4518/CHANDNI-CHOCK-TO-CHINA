@@ -1,0 +1,21 @@
+name: CCTC
+options:
+  bundleIdPrefix: org.cctc
+targets:
+  CCTC:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - CCTC.swift
+      - path: ../../manual/CCTC-Guide.pdf
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cctc.study
+      TARGETED_DEVICE_FAMILY: "1,2"
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      SWIFT_VERSION: "5.0"
+      MARKETING_VERSION: "1.7.3"
+      CURRENT_PROJECT_VERSION: "10703"
