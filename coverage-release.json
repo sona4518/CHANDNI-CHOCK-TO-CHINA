@@ -1,29 +1,29 @@
 {
-  "day": "2026-12-19",
+  "day": "2026-12-20",
   "openAlex": {
-    "items": 23357,
-    "pages": 18,
+    "items": 24944,
+    "pages": 56,
     "beyondFirst": 0,
     "failures": 0
   },
   "institutions": 655,
-  "readable": 404,
-  "partial": 136,
-  "completeOrNoMatch": 268,
+  "readable": 426,
+  "partial": 143,
+  "completeOrNoMatch": 283,
   "articles": {
-    "rows": 31605,
-    "distinctCandidates": 26351,
-    "chineseLanguageTag": 15998,
-    "doi": 12256
+    "rows": 33161,
+    "distinctCandidates": 27700,
+    "chineseLanguageTag": 16823,
+    "doi": 12721
   },
   "books": {
-    "rows": 1393,
-    "distinctCandidates": 761,
-    "chineseLanguageTag": 199,
-    "doi": 387
+    "rows": 1560,
+    "distinctCandidates": 809,
+    "chineseLanguageTag": 246,
+    "doi": 391
   },
-  "dossiers": 271,
-  "updates": 23,
+  "dossiers": 359,
+  "updates": 29,
   "providers": [
     "Europe PMC",
     "DataCite",

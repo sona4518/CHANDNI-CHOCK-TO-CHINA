@@ -29,7 +29,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim
       - run: node shelf.mjs
       - run: node portals.mjs
+      - name: Retry unreadable university indexes
+        run: node portals.mjs --retry-failed
       - run: node evidence.mjs
+      - name: Match Crossref Retraction Watch records
+        run: python reconcile.py || echo "::warning::Retraction Watch sync failed. Check last successful snapshot."
       - run: node offices.mjs
       - name: Summarize findings
         run: |

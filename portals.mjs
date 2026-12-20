@@ -25,6 +25,10 @@ let done = new Set(
     ? JSON.parse(fs.readFileSync(progress))
     : [],
 );
+if(process.argv.includes("--retry-failed")){
+  // Retry only failed reads from this UTC day. Do not skip a new day.
+  done = new Set([...previous.values()].filter(x=>x.date===today && x.read>0).map(x=>x.ror));
+}
 const remaining = schools
   .filter((x) => !done.has(x.ror))
   .sort(

@@ -128,5 +128,316 @@ window.CCTCLens = (() => {
       : "https://sjc.pku.edu.cn/info/1045/8659.htm",
     date: "2026-12-19",
   }));
+  // School of Journalism directories at xinwenxueyuan.cuc.edu.cn/7495/ and /7649/
+  faculty.push(...[
+  {
+    "title": "艾红红 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182557/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "曹培鑫 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182525/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陈作平 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182563/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "方毅华 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182570/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "韩运荣 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182527/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "金梦玉 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182618/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘昶 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182595/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "李煜 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182559/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "郎劲松 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182561/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陆佳怡 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182560/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "牛慧清 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182567/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "沈浩 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182645/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "隋岩 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182518/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "吴水平（吴风）教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182587/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王灿发 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182617/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王锡苓 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182648/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张丽 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182585/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张彩 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182584/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张晓红 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182581/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Doctoral supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "仇筠茜 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0610/c7649a182802/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "崔蕴芳 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182651/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "成文胜 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182583/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "曾兴 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182523/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "陈锐 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182532/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "丰纯高 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182568/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘坚 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182634/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘年辉 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182591/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘自雄 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182556/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "刘萍 讲师",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0610/c7649a182801/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "李建刚 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182593/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "柳帆 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182597/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "罗琳 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182647/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "倪桓 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182531/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "涂晓华 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182642/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王军 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182528/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "王建华 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182644/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "肖明 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182646/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "于忠广 副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182616/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "闫永栋 副研究员",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182619/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张志华 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182524/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "张晓辉 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7649a182526/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "詹骞 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182643/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "邹欣 教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7649a182635/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "​罗哲宇  副教授",
+    "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0610/c7649a182803/page.htm",
+    "org": "Communication University of China · School of Journalism",
+    "info": "Master’s supervisor directory · Confirm current role and intake with the school.",
+    "date": "2026-12-20"
+  }
+]);
   return { create, faculty };
 })();

@@ -28,7 +28,7 @@ try {
       await p.waitForSelector("#fdTabs button");
       for (const tab of [
         "Briefing",
-        "Universities","Access","Supervisors","Repository",
+        "Dossiers","WeChat","Universities","Access","Supervisors","Repository",
         "Outlets",
         "Profiles",
         "Changes",

@@ -117,7 +117,9 @@ if (token)
   }
 let tasks = [];
 if (process.env.CCTC_BOOKS_ONLY === "1") {
-  for (const term of ["中国新闻史","中国传媒","中国广播电视","中国舆论","中国网络传播","中国国际传播","中国报业","中国出版史","中国新媒体","中国传播学","中国新闻传播","中国影视","中国社交媒体","微博","微信","抖音","China press history","Chinese journalism history","Chinese television","Chinese political communication","Chinese public opinion","Chinese digital culture","China platform governance","China global media","China media policy","Chinese social media","China propaganda","Chinese internet censorship","China broadcasting","China soft power","China public diplomacy"]) if(!terms.includes(term))terms.push(term);
+  const bookQueries = [
+    "新闻", "新聞", "传播学", "傳播學", "廣播", "广播", "媒介", "报刊", "報紙", "報業", "传媒产业", "传媒经济", "新闻采访", "新闻评论", "新闻写作", "新闻编辑", "新闻理论", "新闻伦理", "新闻教育", "新闻摄影", "新闻报道", "电视新闻", "广播新闻", "新闻事业", "新闻传播史", "新闻改革", "中国新闻年鉴", "媒体融合", "网络舆情", "网络舆论", "政治传播", "大众传播", "跨文化传播", "文化传播", "网络传播", "新媒体传播", "国际新闻", "对外传播", "国家形象传播", "影视传播", "数字出版", "出版史", "电视艺术", "电视节目", "短视频", "舆论引导", "广告传播", "传播理论", "传播研究", "中国报刊", "中国广播", "中国电影史", "中国纪录片", "人民日报", "新华社", "新闻自由", "报纸", "新闻记者", "新闻业务", "记者研究", "媒介素养", "融媒体", "互联网传播", "中国传媒大学", "香港新闻", "台湾新闻", "中国新闻史","中国传媒","中国广播电视","中国舆论","中国网络传播","中国国际传播","中国报业","中国出版史","中国新媒体","中国传播学","中国新闻传播","中国影视","中国社交媒体","微博","微信","抖音","China press history","Chinese journalism history","Chinese television","Chinese political communication","Chinese public opinion","Chinese digital culture","China platform governance","China global media","China media policy","Chinese social media","China propaganda","Chinese internet censorship","China broadcasting","China soft power","China public diplomacy"];
+  for(const term of bookQueries) if(!terms.includes(term))terms.push(term);
 }
 const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
 for (let i = 0; i < terms.length; i++)
@@ -231,7 +233,7 @@ while (!stopped && tasks.length && checks.length < cap) {
           !/^https:\/\//.test(link) ||
           title.length < 5 ||
           title.length > 320 ||
-          !journal.test(title) ||
+          !(journal.test(title) || (book && /媒介|報業|报纸|報紙|广播|廣播|媒体融合|电视节目|人民日報|人民日报|新华社|中国电影史|中国纪录片/.test(title))) ||
           (!zh && !geo.test(title)) ||
           /vaccine|depression|patients?|nursing|surgery|clinical|medical|diabetes|addiction|mental health|medicine|clinical|psychosis|retracted|withdrawn|护理|临床|患者|治疗|医院|糖尿病|高血压|健康教育|医学教育|手术|病例/i.test(
             org + " " + title,

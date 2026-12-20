@@ -64,6 +64,7 @@
     q.value = "";
     rows.replaceChildren();
     $("#fdTerms").replaceChildren();
+    showTerms();
     $("#fdTabs").replaceChildren();
     dialog.close();
   }
@@ -231,6 +232,7 @@
       Math.min(limit, shown.length) +
       " shown. Check citation drafts against originals.";
     $("#fdTerms").replaceChildren();
+    showTerms();
     $("#fdWatch").hidden = mode === "Private";
     for (const t of terms)
       button(
@@ -462,6 +464,8 @@
       "University directory from ROR. Partial means at least one section failed. A readable page does not prove that applications are open.",
     Outlets:
       "Public metadata grouped by outlet. Chinese records are counted by article language. Check ISSN and peer review before submitting.",
+    WeChat: "Public references from university notices. Private feeds and subscriber-only posts are outside this index.",
+    Dossiers: "Extracted clauses are leads. Always confirm the application year, deadline and funding on the official notice.",
     Profiles:
       "ORCID identifiers from OpenAlex bylines. Verify current role and supervision on the institutional page.",
     Private:
@@ -700,16 +704,44 @@
     t.type = "checkbox";
     return t;
   });
+  const follows=el("p","",opt);
+  const received=el("p","",opt);
+  received.setAttribute("role","status");
+  function showTerms(){
+    follows.textContent="Selected on this device · "+(terms.slice(0,25).join(", ")||"No followed searches yet")+
+      (terms.length>25?" · Only the first 25 will be sent.":"");
+  }
+  const addTerm=el("input","",opt);
+  addTerm.placeholder="Add a keyword, e.g. journalism";
+  addTerm.setAttribute("aria-label","Briefing keyword");
+  function addKeyword(){
+    const value=addTerm.value.trim().toLowerCase();
+    if(!value)return;
+    if(!terms.includes(value)){
+      if(terms.length>=25){received.textContent="Remove a follow before adding another.";return}
+      terms.push(value);save();draw();
+    }
+    addTerm.value="";showTerms();
+  }
+  button("Add keyword",addKeyword,opt);
+  addTerm.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addKeyword()}};
+  opt.ontoggle=()=>{if(opt.open)showTerms()};
   function clearPreferences() {
+    received.textContent=follows.textContent=addTerm.value="";
     for (let t of choices) t.checked = false;
     opt.open = false;
   }
   dialog.addEventListener("close", clearPreferences);
   async function preference(write) {
     if (!window.cctcDB || !account.uid) {
-      message.textContent = "Please sign in first.";
+      received.textContent = "Please sign in first.";
       return;
     }
+    if(write && addTerm.value.trim()) {
+      addKeyword();
+      if(addTerm.value.trim()) return;
+    }
+    received.textContent=write?"Checking saved preferences…":"Reading server preferences…";
     const scope = storageKey(),
       owner = account.uid;
     const { data: ready, error } = await window.cctcDB
@@ -725,12 +757,12 @@
         !ready ||
         !(Date.parse(ready.last_run) > Date.now() - 36 * 3600000))
     ) {
-      message.textContent =
+      received.textContent =
         "Delivery service unavailable. Use Daily calendar check for now.";
       return;
     }
     if (write && enabled && !terms.length) {
-      message.textContent = "Follow at least one search before subscribing.";
+      received.textContent = "Follow at least one search before subscribing.";
       return;
     }
     if (
@@ -739,10 +771,11 @@
       ((choices[0].checked && !ready.email_ready) ||
         (choices[1].checked && !ready.push_ready))
     ) {
-      message.textContent = "That channel is unavailable.";
+      received.textContent = "That channel is unavailable.";
       return;
     }
     const t = window.cctcDB.from("desk_preferences");
+    const expected={email:choices[0].checked,push:choices[1].checked,terms:terms.slice(0,25)};
     const result = await (write
       ? enabled
         ? t.upsert({
@@ -752,22 +785,24 @@
             push: choices[1].checked,
           })
         : t.delete().eq("owner", owner)
-      : t.select("email,push").eq("owner", owner).maybeSingle());
+      : t.select("email,push,terms").eq("owner", owner).maybeSingle());
     if (scope !== storageKey() || !dialog.open) return;
     if (result.error) {
-      message.textContent =
+      received.textContent =
         "Delivery service unavailable. Check with the administrator.";
       return;
     }
-    if (!write) {
-      choices[0].checked = !!result.data?.email;
-      choices[1].checked = !!result.data?.push;
+    const check = write ? await window.cctcDB.from("desk_preferences").select("email,push,terms").eq("owner",owner).maybeSingle() : result;
+    if(scope!==storageKey()||!dialog.open)return;
+    const row=check.data;
+    if(check.error || (write && (enabled ? !row || row.push!==expected.push ||
+        row.email!==expected.email || JSON.stringify(row.terms)!==JSON.stringify(expected.terms) : !!row))){
+      received.textContent="Could not confirm your changes. Read preferences and check the server list.";
+      return;
     }
-    message.textContent = write
-      ? enabled
-        ? "Saved the first 25 follows. Save again after changing terms."
-        : "Daily delivery switched off."
-      : "Preferences loaded.";
+    choices[0].checked=!!row?.email;
+    choices[1].checked=!!row?.push;
+    received.textContent=row ? (write?"Saved and checked":"On server")+" · "+row.terms.length+" keywords · "+row.terms.join(", ") : "Daily delivery switched off.";
   }
   for (const [label, v] of [
     ["Read preferences", false],
@@ -777,7 +812,7 @@
       label,
       () =>
         preference(v).catch(
-          () => (message.textContent = "Service unavailable."),
+          () => (received.textContent = "Service unavailable."),
         ),
       opt,
     );
@@ -1027,6 +1062,7 @@
           (x.doi || x.url?.replace("https://doi.org/", "") || "").toLowerCase(),
         );
         if (c) {
+          x.flagged = true;
           x.info = c.org + " · " + (x.info || "");
           x.links = [{ label: "Read publisher notice", url: c.url }];
         }
@@ -1073,6 +1109,15 @@
           )
           .sort((a, b) => b.seen.localeCompare(a.seen)),
         Notices: notices,
+        WeChat: unique(notices.flatMap(n=>(n.links||[]).filter(a=>a.url?.startsWith("https://mp.weixin.qq.com/s")).map(a=>({
+          url:a.url,title:n.title,org:n.org,date:n.posted,
+          info:"Linked by the institution. The heading and date describe the referring notice. Check the post for changes.",
+          links:[{label:"University notice",url:n.url}]
+        })))),
+        Dossiers: notices.filter(n=>n.evidence).map(n=>{
+          const missing=["Deadline","Eligibility","Documents","Funding","Language"].filter(k=>!n.evidence.values?.[k]);
+          return {...n,info:"Extracted "+n.evidence.day+" · "+(missing.length?"Check manually: "+missing.join(", "):"All five fields found. Confirm the wording.")+" · "+n.info};
+        }),
         Cycles: notices
           .filter((x) => x.posted)
           .map((x) => ({

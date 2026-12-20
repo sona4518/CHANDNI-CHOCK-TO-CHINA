@@ -1,8 +1,16 @@
+# CCTC 1.7.3
+
+The owner deferred Resend and physical Android testing. Remind them later, one step at a time. Do not request keys or passwords in chat. No payment, billing or subscriptions. Keep licensed imports private. No public store submission.
+
+The media research push was received on Windows. The old UI reported a save but only one term was stored. New UI reads back exact terms. Run tests/briefing173.mjs, tests/desk.mjs, tests/offline.mjs. Check Apple simulator workflow and preserve previews before claiming device validation.
+
+Data: use node coverage.mjs for a fresh count. 426 university indexes readable over multiple passes on different days, 143 only partial. Weekly book backfill, 359 extracted dossiers, 57 official directory rows, 7 distinct linked WeChat posts. Directory entries are not confirmed openings. Run python reconcile.py after evidence.mjs for Crossref Retraction Watch. First run checked 13,604 identifiers and returned two retractions and one expression of concern. Check original notices before citing. No full manual verification. Remaining hardware and signing, full cinematic video, licensed data and commercial distribution still require work.
+
 # CCTC 1.7.2
 
 Start with git status, origin/main and coverage-release.json. Run node build.mjs before testing. Check the release job, latest asset digests and Pages separately. Source and docs are both tracked.
 
-Two authenticated article runs collected 48 and 36 pages. The subsequent book-only runs collected 60 and 18 pages. Last-run checks in catalogue.json describe only the most recent batch. Sunday OpenAlex runs include books. A local retry of 510 failed institutions recovered 259 readable indexes. Partial reads do not prove complete coverage. Recheck failures before application deadlines. Windows Edge web Google sign-in and planner push were confirmed by the owner. Research briefing receipt and email sender, independent supervisor and dossier verification, licensed data, hardware, cinematic video, store signing and distribution remain separate checks. No billing.
+Two authenticated article runs collected 48 and 36 pages. The subsequent book-only runs collected 60 and 18 pages. Last-run checks in catalogue.json describe only the most recent batch. Sunday OpenAlex runs include books. A local retry of 510 failed institutions recovered 259 readable indexes. Partial reads do not prove complete coverage. Recheck failures before application deadlines. Windows Edge web Google sign-in and planner push were confirmed by the owner. Research email sender, independent supervisor and dossier verification, licensed data, hardware, cinematic video, store signing and distribution remain separate checks. No billing.
 
 Use tests/explore172.mjs for responsive navigation, pagination and appearance. The release uses manual/CCTC-Guide.pdf. Compare each decoded QR to its annotation and check latest assets. Never commit private credentials or institutional exports.
 

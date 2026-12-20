@@ -1,11 +1,11 @@
-# CCTC 1.7.2
+# CCTC 1.7.3
 
-[Open Explore](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) or choose an installer below. The 90-page guide links to the latest stable assets. The web archive is CCTC-web.zip.
+[Explore](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Research desk](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#field)
 
-* Open Tools next to Sanctuary for ten student workspaces. The living costs tool has been removed.
-* Read ten results at a time. From result 21 the list uses both columns. Source notices can be historical and need independent checks.
-* Themes and surfaces advance every two minutes by default. Turn off Auto theme and tick one of each to keep them. Browser users see a five-minute install reminder while active.
-* 404 of 655 university sites returned readable indexes across two passes. This is a partial scan. Article and book totals in coverage-release.json are discovery candidates.
-* Windows Setup is unsigned. Keep device safeguards enabled. Use the browser for Google sign-in and web push. On iPhone and iPad use Safari and Add to Home Screen.
+* Research desk now has Dossiers and WeChat views. Check the source before relying on a date or award.
+* The daily briefing checks saved keywords against a separate server read. Web push and Google login require a browser session.
+* A second university pass retries failed indexes. Metadata now includes more Chinese book searches and Communication University of China directory links. Directories cannot confirm a vacancy.
+* Crossref Retraction Watch DOI matching complements publisher notices. It cannot rule out missing corrections.
+* Download the illustrated guide (92 pages) or the matching installer below. Verify downloads with SHA256SUMS.txt. Windows Setup is unsigned. Mac builds are not notarized. iPhone and iPad users should continue with Safari. The Apple simulator build is for development only.
 
-No billing or subscriptions. Private academic imports stay on the device.
+Payments and subscriptions remain off.

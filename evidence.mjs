@@ -43,6 +43,7 @@ function flush() {
       checks,
       changes: changes.slice(0, 800),
       circulars: [...pdfs.values()],
+      watch: old.watch,
       corrections: [...corrections.values()],
     }),
   );

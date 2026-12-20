@@ -1853,7 +1853,7 @@
    controls.scrollIntoView({block:"nearest"});
  }
  sync();window.addEventListener("cctc-user-changed",sync);
- if(window.cctcNative)return;
+ if(window.cctcNative||window.cctcIOS)return;
  const hint=el("div");hint.id="installHint";hint.hidden=true;hint.setAttribute("role","status");
  const message="For a better experience, continue in the app.";
  hint.append(el("span",message),btn("Install & share",()=>{hint.hidden=true;window.showInstall()}),btn("Dismiss",()=>hint.hidden=true));
