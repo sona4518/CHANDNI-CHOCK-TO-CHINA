@@ -1,17 +1,19 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-20T08:06:43.680Z",
-    "Peking University": "2026-12-20T08:06:43.680Z",
-    "Yenching Academy": "2026-12-20T08:06:43.680Z",
-    "Study in Japan": "2026-12-20T08:06:45.068Z",
-    "University of Tokyo": "2026-12-20T08:06:44.820Z",
-    "Waseda University": "2026-12-20T08:06:45.433Z",
+    "Schwarzman Scholars": "2026-12-20T18:20:35.214Z",
+    "Peking University": "2026-12-20T18:20:35.214Z",
+    "Yenching Academy": "2026-12-20T18:20:35.214Z",
+    "Study in Japan": "2026-12-20T18:20:39.555Z",
+    "University of Tokyo": "2026-12-20T18:20:39.667Z",
+    "Waseda University": "2026-12-20T18:20:40.073Z",
     "Zhejiang University": "2026-12-20T08:06:55.945Z",
-    "Kyoto University": "2026-12-20T08:06:45.525Z",
-    "Zhejiang Admissions": "2026-12-20T08:06:45.486Z",
-    "Fudan International": "2026-12-20T08:06:45.331Z"
+    "Kyoto University": "2026-12-20T18:20:39.828Z",
+    "Zhejiang Admissions": "2026-12-20T18:20:38.442Z",
+    "Fudan International": "2026-12-20T18:20:40.474Z"
   },
-  "failed": [],
+  "failed": [
+    "Zhejiang University"
+  ],
   "items": [
     {
       "org": "University of Tokyo",
@@ -284,6 +286,14 @@
       "url": "https://yenchingacademy.pku.edu.cn/info/1039/5773.htm",
       "country": "CN",
       "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "—March 28, 2027 Special Exhibition Commemorating the 150th Anniversary of The University of Tokyo “Dynamic... Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0301_00038.html",
+      "date": "2026-11-14",
+      "discovered": "2026-12-20T18:20:35.214Z"
     },
     {
       "org": "Yenching Academy",
