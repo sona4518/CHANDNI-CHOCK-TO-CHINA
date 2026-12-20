@@ -1,4 +1,4 @@
-const version = "cctc-v198-hub";
+const version = "cctc-v198-hub2";
 const files = [
   "./",
   "index.html", "hub.js","catalog.js","global-search.js","hub.css",

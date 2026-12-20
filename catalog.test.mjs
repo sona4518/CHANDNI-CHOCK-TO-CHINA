@@ -27,3 +27,13 @@ test("Filter intersections and theme taxonomy",()=>{
  const topics=fs.readFileSync("scholar.ts","utf8").split("export const topics = ")[1].split(";")[0];
  assert.deepEqual(Catalog.topics,JSON.parse(topics.replace(/,\s*\]/,"]")));
 });
+test("Overlapping collectors enrich one notice while retaining revisions and saved keys",()=>{
+ const base={title:"MOFCOM Scholarship",org:"Example University",url:"https://a.edu/call",type:"Funding"};
+ const a=editions.opportunity(base);
+ const b=editions.opportunity({...base,posted:"2026-11-01",signals:["Master"],quote:"Apply by June",candidate:"2027-06-01"});
+ const c=editions.opportunity({...base,posted:"2026-12-01",quote:"Extended",candidate:"2027-07-01"});
+ assert.equal(Catalog.unique([a,b,c]).length,2);
+ assert.equal(Catalog.unique([a,b])[0].id,b.id);
+ assert.equal(Catalog.unique([a,b],x=>Number(x.id===a.id))[0].id,a.id);
+ assert.equal(Catalog.unique([a,{...a,quote:"Extended"}]).length,2);
+});

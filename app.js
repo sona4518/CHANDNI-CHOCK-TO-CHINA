@@ -147,9 +147,10 @@ function fundingNews(items){
     .map(a=>CCTCEditions.opportunity({...a,type:"Funding",posted:a.date}));
 }
 function guides(){
-  if(!catalogCache||catalogCache.place!==place||catalogCache.posts!==posts||catalogCache.notices!==notices||catalogCache.feed!==feed){
+  if(!catalogCache||catalogCache.place!==place||catalogCache.posts!==posts||catalogCache.notices!==notices||catalogCache.feed!==feed||catalogCache.revision!==activities.revision||catalogCache.owner!==account){
     const extra=fundingNews(feed.items);
-    catalogCache={place,posts,notices,feed,rows:Catalog.unique([...originals(),...extra])};
+    catalogCache={place,posts,notices,feed,revision:activities.revision,owner:account,
+      rows:Catalog.unique([...originals(),...extra],x=>activities.stateFor(x,"Opportunity")?2:account.records?.[x.id]?1:0)};
   }
   return catalogCache.rows.slice();
 }

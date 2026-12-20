@@ -11,23 +11,38 @@ const Catalog=(()=>{
   function identity(x){
     const title=clean(x.title).replace(/\b(applications? (are )?(now )?open|apply now|call for applications|for|the|of)\b/g," ").replace(/\s+/g," ").trim();
     const org=clean(x.org);
-    const cycle=x.date||x.deadline||x.intake||title.match(/20\d\d/)?.[0]||x.posted;
-    // Keep uncertain editions separate. Never merge a correction into a different round.
-    if(!org||!cycle||title.length<12)return x.editionKey||JSON.stringify([x.url,title,org,x.date,x.id]);
-    return JSON.stringify([x.country||"CN",org,title,cycle,x.intake,x.deadlineAt,x.round,x.level,
-      x.date||x.deadline?null:x.posted,x.editionId,x.contentHash,x.campus,x.department,x.degree,x.programme||x.program,
-      x.route,x.batch,x.academicIntake,x.admissionRound,x.applicationRound,x.revision,x.version,x.funding,x.eligibility]);
+    const cycle=x.date||x.deadline||x.intake||title.match(/20\d\d/)?.[0];
+    if(!org||!title)return x.editionKey||JSON.stringify([x.url,title,org,x.date,x.id]);
+    // For undated notices require an exact title or a common URL. Keep different intakes, terms and corrections.
+    const source=!cycle&&(!x.notice||title.length<8)?x.url:"";
+    return JSON.stringify([x.country||"CN",org,cycle?title:clean(x.title),cycle,source,x.intake,x.deadlineAt,x.round,x.level,
+      x.editionId,x.contentHash,x.campus,x.department,x.degree,x.programme||x.program,x.cycle,x.year,
+      x.route,x.batch,x.academicIntake,x.admissionRound,x.applicationRound,x.revision,x.version,x.funding,x.eligibility,
+      x.applicationDeadline,x.updated_at,x.revised,x.status,x.stipend,x.language,x.sourceQuote,x.content,x.body]);
   }
-  function unique(rows){
-    const result=new Map();
+  function unique(rows,priority=()=>0){
+    const buckets=new Map(),groups=[];
     for(const x of rows){
-      const k=identity(x), prev=result.get(k);
-      if(!prev)result.set(k,x);
-      else if(prev.url!==x.url && !prev.alternates?.includes(x.url))
-        result.set(k,{...prev,alternates:[...(prev.alternates||[]),x.url]});
-      else if(prev.url===x.url && prev.editionKey!==x.editionKey)result.set(x.editionKey,x);
+      const k=identity(x);
+      if(!buckets.has(k))buckets.set(k,[]);
+      const bucket=buckets.get(k);
+      // Some collectors add extracted evidence to an otherwise identical listing.
+      // Missing evidence can enrich an entry, conflicting evidence defines another edition.
+      const group=bucket.find(g=>g.every(y=>
+        (!x.posted||!y.posted||x.posted===y.posted)&&
+        (!x.candidate||!y.candidate||x.candidate===y.candidate)&&
+        (x.quote===y.quote||((!x.quote||!y.quote)&&!!(x.candidate||y.candidate)))&&
+        (x.url!==y.url||x.notice||x.id===y.id||x.desc===y.desc)));
+      if(group)group.push(x);
+      else {const newGroup=[x];bucket.push(newGroup);groups.push(newGroup)}
     }
-    return [...result.values()];
+    return groups.map(group=>{
+      if(group.length===1)return group[0];
+      const score=x=>100*priority(x)+Number(!!x.posted)+2*Number(!!x.signals?.length)+4*Number(!!x.quote);
+      const best=group.reduce((a,b)=>score(b)>score(a)?b:a);
+      const alternates=[...new Set(group.map(x=>x.url).filter(url=>url&&url!==best.url))];
+      return {...best,alternates};
+    });
   }
   function filter(x,options){
     const text=[x.title,x.desc,x.more,x.org,x.level,x.funding].join(" ");
