@@ -143,13 +143,13 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.9.2"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.9.3"), link("GitHub releases", latest));
   const guide = link(
-    "Illustrated field guide · PDF, 103 pages",
+    "Illustrated field guide · PDF, 104 pages",
     "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
   );
   if (window.cctcNative) {
-    guide.textContent = "Save the 103-page guide · offline PDF ↓";
+    guide.textContent = "Save the 104-page guide · offline PDF ↓";
     guide.href = "CCTC-Illustrated-Guide.pdf";
     guide.target = "_blank";
     if (location.hostname === "appassets.androidplatform.net")
@@ -162,7 +162,9 @@
       };
   }
   guide.classList.add("guideEdition");
-  dialog.append(close, head, shelf, offerBox, help, share, guide, foot);
+  const quick = link("Quick start · PDF, 16 pages","https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf");
+  quick.classList.add("guideEdition");
+  dialog.append(close, head, shelf, offerBox, help, share, quick, guide, foot);
   document.body.append(dialog);
   function update() {
     const active = done || running();

@@ -16,7 +16,7 @@ for f,t in zip('SBIHG',['segoeui','segoeuib','georgiai','georgiab','georgia']):
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.2')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.3')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -158,10 +158,10 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.2','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.3','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<103:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<104:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -285,7 +285,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.2, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.3, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -337,7 +337,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.2 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.3 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -478,7 +478,7 @@ page('From a cut-off to a calendar',"""01   Find the official hour~On Explore, c
 03   Work backwards~Request references, collect records, review and submit early. Check off the steps locally. Export future dates into a calendar that accepts ICS, then set its reminders. Replace old events if a date changes.""",'Open CCTC|Japan','schedule1360','Deadline studio    /    Example dates for practice. Confirm the hour with the institution.')
 page('Three papers, one question',"""01   Build a small set~In Research Monitor choose Compare paper on up to three results. Move to Theme Explorer to add another paper from a domain. Use Remove to free a slot. The set is temporary.
 02   Check the overlap~Review the journal, author list, date and available abstracts. A shared topic describes catalogue tags. Read the originals to compare methods, findings and limitations.
-03   Leave with evidence~Download a reading brief with source links and prompts, or export the selected BibTeX entries. In Theme Explorer, select a date below the timeline to investigate that period. Clear filters to widen the search again.""",'Monitor|Themes','study1360','Reading set    /    Compare metadata, then follow the source before citing it.')
+03   Leave with evidence~Download a reading brief with source links and prompts, or export the selected BibTeX entries. In Theme Explorer, select a date below the timeline to investigate that period. Clear filters to widen the search again.""",'Monitor|Themes','paper','Paper details    /    Compare metadata, then follow the source before citing it.')
 # Frames are captured from the same code the reader launches.
 def filmstrip(plate_no,title,asset,lines):
  n=top('12   /   Opening films     '+plate_no,title)
@@ -537,7 +537,7 @@ page('Build an evidence notebook',"""01   Start a collection~Search the local in
 03   Export your notes~Compare findings and save a CSV before clearing browser storage or switching devices. Verify every reference against the paper.""",'Workspace|Monitor','workspace','Research workspace    /    A note links a reading question to a paper and a research theme.')
 page('Ask someone who has been there',"""01   Sign in first~The experience feed uses the community account. Choose the country of study. Empty results are possible in a small community.
 02   Understand the badge~A verified alumni profile identifies a contributor. Verify dates, costs and admissions rules independently.
-03   Share carefully~Ask one specific question. Omit identity documents, private email, payment details and application numbers. Report suspicious requests.""",'Experiences|Sign in','stories','Student experiences    /    The signed-out screen shows where to start without exposing private posts.')
+03   Share carefully~Ask one specific question. Omit identity documents, private email, payment details and application numbers. Report suspicious requests.""",'Experiences|Sign in','experiences','Student experiences    /    The signed-out screen shows where to start without exposing private posts.')
 page('Tell a quiet source from a failure',"""01   Look for gaps~Start with Check first. Compare the last successful check with the most recent publication in the local list.
 02   Check by hand~Read the institution or journal page. Record a personal review separately from an automated check.
 03   Follow up~Export the log. If an official page changes layout, review its parsing rule. Check the publisher and notice directories for their own collection status.""",'Reliability|Workflows','sources','Source reliability    /    Check first groups sources with missing or uncertain coverage.')
@@ -700,6 +700,10 @@ page('Four checks before you rely on a result',"""01   Citation checks~In Resear
 02   Campus gaps~Open an institution to check the original admissions page. A partial read means that at least one page opened but some sections could not be checked. Look for the intake year on the page itself.
 03   Funding gaps~Open My source check in a dossier. Tick a field after reading the official call for your intake. Progress stays on this device. If the extracted wording changes, check that field again.
 04   Supervisors~Read the linked school directory and profile together. The listed role alone cannot establish whether someone is accepting students this year.""","Open CCTC|Monitor",cat="Research practice")
+urls['Quick guide']=dl+'CCTC-Quick-Start.pdf'
+page('Listen to announcements',"""01   Hear the highlights~Choose Announcements below Sources. When the short recording ends, the panel opens. Stop leaves the update unread. Use Read now to skip audio and Mark as read after reading.
+02   Check the schedule~Upcoming checks use your local time. A check may run late or return no new items. Replay audio to hear the introduction again.
+03   On shared computers~The browser remembers this edition separately for guests and each signed-in profile. A new browser or clearing site data can bring the highlight back.""","Quick guide|Latest release","announcements","Announcements    /    Product changes and the next collection times.","Product news")
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -709,4 +713,28 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==103 and len(out)>28
+assert len(doc.pages)==104 and len(out)>28
+
+from quick import spreads
+urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
+c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.3')
+assert len(spreads)==16
+for section,title,screen,first,second,left,right in spreads:
+ n=top(section,title)
+ framedpic('qa/guide-'+screen+'.png',38,446,524,233)
+ y=para(first,40,427,520,14,'S',ink)
+ y=para(second,40,y-9,520,14,'S',ink)
+ assert y>285,(n,y)
+ for x,label in [(163,left),(437,right)]:
+  qr(urls[label],x-82,102,164)
+  linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.3','B',10,ink)
+ linklabel(246,32,'Source code',repo,s=10)
+ if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
+ if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)
+ if n<16:linklabel(470,32,'Next','p'+str(n+1),s=10,internal=True)
+ txt(525,32,'%02d / 16'%n,'B',10,red)
+ c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto')
+ c.showPage()
+c.save()

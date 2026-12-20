@@ -408,3 +408,24 @@
  #studio #panel[data-view=Dashboard] .metrics small{font-size:.83rem}
 }
 @media(prefers-reduced-motion:reduce){#rail button,#toolFinder button,#tabs button,#fieldDesk button{transition:none}}
+
+#rail #routes #announcements {position:relative;gap:7px;min-width:0;font-size:13px;padding-inline:6px}
+#rail #routes #announcements.unheard {color:#fff;background:linear-gradient(110deg,#006157,#17466f,#8a254c,#006157);background-size:300% 100%;animation:bulletinGlow 3.6s ease-in-out infinite alternate}
+#announcements.unheard svg{stroke:#ffe496}
+#announcements.unheard:after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ffe59a;box-shadow:0 0 8px #ffcf69}
+@keyframes bulletinGlow{from{background-position:0% 50%;box-shadow:0 0 0 0 #ef985300}to{background-position:100% 50%;box-shadow:0 0 0 3px #ef985375}}
+@media(prefers-reduced-motion:reduce){#rail #routes #announcements.unheard{animation:none}}
+#bulletinAudio:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;position:fixed;z-index:9999;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#103638;color:white;border-radius:20px;box-shadow:0 12px 40px #00192455;padding:12px 16px;width:max-content;max-width:90vw}
+#bulletinAudio button,#bulletin button {background:#e0f4ef;color:#05403f;border:1px solid #7dbbb3;min-height:42px}
+#bulletin{width:min(92vw,620px);max-height:85dvh;padding:0;overflow:auto;border-radius:24px;line-height:1.55}
+#bulletin::backdrop{background:#001b24ab;backdrop-filter:blur(6px)}
+#bulletin header{display:block;position:sticky;top:0;padding:22px 24px;background:linear-gradient(95deg,#052939ec,#04384944),url(jade.png) center 43%/cover;color:white}
+#bulletin header small,#bulletin header h2{color:white}
+#bulletin header h2{font:normal clamp(21px,5vw,34px) Georgia,serif;margin:6px 0 0}
+#bulletin header button{float:right;min-width:42px;font-size:20px}
+#bulletin section{padding:0 24px 24px}
+#bulletin summary{cursor:pointer}
+#bulletin a{color:var(--ink);text-decoration:underline}
+#newsTimes div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:10px 0;border-bottom:1px solid var(--edge)}
+#newsTimes time{font-weight:600}
+@media(max-width:600px){#rail #routes #announcements{font-size:11px;padding-inline:0;overflow-wrap:anywhere}}

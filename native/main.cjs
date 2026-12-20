@@ -75,7 +75,7 @@ app.whenReady().then(() => {
         html: "text/html; charset=utf-8",
         css: "text/css",
         js: "application/javascript",
-        png: "image/png",
+        mp3: "audio/mpeg", png: "image/png",
         mp4: "video/mp4",
         jpeg: "image/jpeg",
         svg: "image/svg+xml",

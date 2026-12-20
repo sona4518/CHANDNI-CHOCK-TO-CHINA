@@ -1,3 +1,7 @@
+# CCTC 1.9.3 · Announcements
+
+Use tests/bulletin.mjs for audio completion, read state and fallback. Regenerate bulletin audio and change the edition key when the bulletin changes. Read state is per browser profile and account. No background account sync. Refresh captures before running manual/source/edition.py followed by verify.py and check_guides.py. The two guides contain 104 and 16 pages. All 274 codes decoded against their links. Direct connectivity to CUCP and the journal portal needs a separate recheck. Resend and physical Android testing remain deferred. Payments remain off.
+
 # CCTC 1.9.2 · Tones and topics
 
 Auto theme leads the rail. The compact Japan and Hide controls follow Find a tool below Help. TOP appears at 550 CSS pixels, then hides below 500. Run tests/ascent.mjs, tests/explore172.mjs and tests/navigation.mjs. HSK Study path has Tones for marked syllables. Research desk supports All topics with plus-separated multilingual concept groups. Use tests/course.mjs for both.

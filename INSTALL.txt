@@ -1,13 +1,13 @@
 Windows x64 desktop installation
 Download CCTC-Setup-x64.exe from the release. Close CCTC, verify the SHA256SUMS entry and run Setup. The per-user installer creates Start menu and desktop entries. Remove it through Windows Settings > Apps > Installed apps. Unsigned build. The ZIP is a portable alternative. Google login and push use the browser.
 
-# CCTC 1.9.2
+# CCTC 1.9.3
 
 Account now reports linked Google identities and refreshes the direct sign-in dialog after session restoration. Alerts & install distinguishes browser permission from server registration.
 
 [Research Monitor](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/monitor) · [Theme Explorer](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#research/themes)
 
-Choose Tools beside Sanctuary for the ten student tools. Use the 103-page illustrated guide for a walkthrough.
+Choose Tools beside Sanctuary for the ten student tools. Use the 104-page illustrated guide for a walkthrough.
 
 Search English and original Chinese records, build reading lists, export citation drafts and explore 18 overlapping domains. The journal directory reports coverage gaps. The updated welcome note introduces the creator.
 

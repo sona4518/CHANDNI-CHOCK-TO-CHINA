@@ -434,6 +434,11 @@
       ["Sources", sources],
     ])
       rail.append(action(label, fn));
+    const bulletin = action("Announcements", () => window.cctcBulletin.play());
+    bulletin.id="announcements";
+    bulletin.setAttribute("aria-haspopup","dialog");
+    rail.append(bulletin);
+    window.cctcBulletin.refresh();
     if (account.editor) rail.append(action("Review", () => board(true)));
     ui.tick();
   }
