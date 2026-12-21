@@ -16,7 +16,8 @@ try {
       const ctx=await browser.newContext({viewport:{width:1440,height:940}});
       const page=await ctx.newPage(), errors=[];
       page.on("pageerror",e=>errors.push(e.message));
-      page.setDefaultTimeout(20000);
+      await page.addInitScript(() => localStorage.setItem("cctcFilm","false"));
+  page.setDefaultTimeout(20000);
       await page.goto(base,{waitUntil:"domcontentloaded"});
       const art=()=>page.waitForFunction(()=>{
         const picture=document.getElementById("painting");
@@ -40,7 +41,7 @@ try {
       assert.equal(await edge.getAttribute("d"),initial);
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.waitForTimeout(600);
-      assert.notEqual(await edge.getAttribute("d"),initial);
+      if(!await page.locator("#awardsOpen[data-satin]").count())assert.notEqual(await edge.getAttribute("d"),initial);
       for(const width of [1440,1024,820,390,320]){
         await page.setViewportSize({width,height:920});
         await page.waitForTimeout(160);

@@ -306,7 +306,7 @@
     if (location.hash.startsWith("#tools/")) show(location.hash.split("/")[1]);
   };
   addEventListener("hashchange", deep);
-  deep();
+  window.cctcAfterOpening(deep);
   window.studyTools = show;
 
   let fresh,

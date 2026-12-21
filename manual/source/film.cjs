@@ -42,6 +42,7 @@ const srv = spawn(process.execPath, ["server.mjs"], {
         window.setTimeout = (fn, t, ...args) =>
           orig(fn, t === 15100 ? 120000 : t, ...args);
         localStorage.removeItem("cctc:lastScene");
+        localStorage.setItem("cctc:filmQueue",JSON.stringify([["dawn","silk","sentinel"][Math.round(2*Number(new URLSearchParams(location.search).get("stub")))]]));
         Math.random = () =>
           Number(new URLSearchParams(location.search).get("stub"));
       });

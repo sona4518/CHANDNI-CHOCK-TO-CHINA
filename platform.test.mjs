@@ -62,6 +62,7 @@ try {
           }),
         ),
       );
+      await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
       await p.goto(root);
       const click = (selector) => p.locator(selector).first().click();
       await p.waitForSelector("#awardsOpen");

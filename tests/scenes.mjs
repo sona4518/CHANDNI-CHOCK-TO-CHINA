@@ -7,6 +7,7 @@ const b=await chromium.launch({channel:"msedge"});
 try{
  for(const width of [1440,390]){
   const p=await b.newPage({viewport:{width,height:900},serviceWorkers:"block"});
+  await p.addInitScript(() => localStorage.setItem("cctcFilm","false"));
   p.setDefaultTimeout(12000);
   const errors=[];p.on("pageerror",e=>errors.push(e.message));
   await p.goto(process.argv[2]||"http://127.0.0.1:4299/",{waitUntil:"domcontentloaded"});

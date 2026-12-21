@@ -56,7 +56,7 @@
   function checked(label, yes, fn) {
     const n = input("checkbox");
     n.checked = yes;
-    n.onchange = () => fn(n.checked);
+    n.onchange = () => fn(n.checked, n);
     const l = el("label", "", "tripCheck");
     l.append(n, label);
     return l;
@@ -542,7 +542,39 @@
     $("auth").close();
     editProfile();
   };
+  function filmPreference(on, toggle) {
+    function apply(value) {
+      localStorage.setItem("cctcFilm", String(value));
+      toggle.checked = value;
+      savePref("film", value);
+    }
+    if (on) return apply(true);
+    toggle.checked = true;
+    const confirm = el("dialog");
+    confirm.className = "filmChoice";
+    confirm.setAttribute("aria-labelledby", "filmTitle");
+    confirm.setAttribute("aria-describedby", "filmDetail");
+    const title = el("h2"), detail = el("p");
+    title.id = "filmTitle";
+    detail.id = "filmDetail";
+    const keep = btn("Keep films on", () => confirm.close());
+    const next = btn("Continue", () => {
+      title.textContent = "Turn off opening films?";
+      detail.textContent = "This device will open directly to CCTC. In Settings, you can turn the films back on or replay one anytime.";
+      next.textContent = "Yes, turn off";
+      next.onclick = () => { apply(false); confirm.close(); };
+      keep.focus();
+    });
+    title.textContent = "Skip the opening on future visits?";
+    detail.textContent = "All three films and their music will stop playing on launch. To skip a single film, use Skip during the opening.";
+    confirm.append(title, detail, keep, next);
+    document.body.append(confirm);
+    confirm.onclose = () => { confirm.remove(); toggle.focus(); };
+    confirm.showModal();
+    keep.focus();
+  }
   window.addJourneySettings = (panel) => {
+    if(window.cctcVersionBox)panel.append(window.cctcVersionBox());
     panel.append(
       checked("Show Japan switch", !pref("hideJapan"), (v) => {
         savePref("hideJapan", !v);
@@ -551,10 +583,7 @@
       checked(
         "Opening film on launch",
         localStorage.getItem("cctcFilm") !== "false",
-        (v) => {
-          savePref("film", v);
-          localStorage.setItem("cctcFilm", String(v));
-        },
+        filmPreference,
       ),
       btn("Replay opening", () => {
         $("studio").close();
@@ -1412,14 +1441,8 @@
       );
   }
   function cinema(replay = false) {
-    if (
-      !replay &&
-      (!settings.motion ||
-        settings.theme === "Lite" ||
-        localStorage.getItem("cctcFilm") === "false")
-    )
-      return;
-    window.cctcOpening(jp());
+    if (!replay && localStorage.getItem("cctcFilm") === "false") return;
+    window.cctcOpening(jp(), !settings.motion || settings.theme === "Lite");
   }
   async function weather() {
     const data = pref("weather" + place),
@@ -1483,13 +1506,11 @@
   light();
   setInterval(light, 60000);
   setInterval(() => weather().catch(() => {}), 1800000);
-  if (
-    matchMedia("(display-mode: standalone)").matches ||
-    navigator.standalone ||
-    window.cctcNative ||
-    new URLSearchParams(location.search).get("intro") === "1"
-  )
-    cinema();
+  try {
+    cinema(new URLSearchParams(location.search).get("intro") === "1");
+  } finally {
+    document.documentElement.classList.remove("entering");
+  }
   session();
   existing()
     .then((x) => (window.pushActive = !!x))

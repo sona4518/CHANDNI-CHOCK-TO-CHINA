@@ -111,3 +111,44 @@ body[data-minimal][data-space=explore] #researchLaunch :is(#awardsOpen,button[da
   body[data-minimal] #researchLaunch button:is(#awardsOpen,[data-rs]){outline:1px solid ButtonText}
   body[data-minimal] #researchLaunch button .pennant{visibility:hidden}
 }
+#researchLaunch .satin{display:none}
+body[data-minimal] #researchLaunch button[data-satin] .satin{
+ display:block;position:absolute;pointer-events:none;left:-7%;top:-2.844%;width:114%;height:105.688%;max-width:none;
+ filter:drop-shadow(1px 9px 7px #09264444)
+}
+body[data-minimal] #researchLaunch button[data-satin] .pennant>g:last-child{display:none}
+body[data-minimal] #researchLaunch button[data-satin] :is(small,strong,span){opacity:0}
+body[data-minimal] #researchLaunch button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media(forced-colors:active){
+ body[data-minimal] #researchLaunch button[data-satin] .satin{display:none}
+ body[data-minimal] #researchLaunch button[data-satin] :is(small,strong,span){opacity:1}
+}
+body[data-minimal][data-space=explore]:not([data-browse]) #researchLaunch{overflow-x:clip;overflow-y:visible}
+.versionDesk{display:block;grid-column:1/-1;min-width:0;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--soft);margin-block:12px;text-align:left}
+.versionDesk output{display:block;margin-block:10px;line-height:1.45;overflow-wrap:anywhere}
+.versionDesk button,.versionDesk a{margin-inline-end:8px;min-height:44px}
+.versionDesk button[hidden]{display:none!important}
+.versionTip{position:fixed;bottom:5%;right:5%;z-index:80;color:#fff;background:#074d4c;padding:14px;border:1px solid #efcd84;border-radius:32px}
+/* Continue the lake and the warm western light beneath the masthead. */
+body[data-minimal][data-space=explore]:not([data-browse]) #researchLaunch{
+  --mural:url(jade.png);
+  isolation:isolate;position:relative;max-width:100%;
+  background:radial-gradient(ellipse at 78% 12%,#f2a5722b,transparent 55%),
+    linear-gradient(162deg,#0e30451a,transparent 64%);
+  padding:clamp(12px,1.5vw,22px) clamp(3px,5vw,94px) clamp(6px,1vw,15px);
+  border-radius:24px;margin:0 auto 14px;
+}
+body[data-minimal][data-place=JP][data-space=explore]:not([data-browse]) #researchLaunch{--mural:url(fuji.png)}
+body[data-minimal][data-space=explore]:not([data-browse]) #researchLaunch::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:var(--mural) center 86%/cover;opacity:.19;filter:saturate(.73);
+  mask-image:linear-gradient(0deg,#000,transparent 92%)
+}
+body[data-minimal][data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) :is(span,strong){color:#fff1dc!important}
+body[data-minimal][data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) small {color:#ffdaa5!important}
+@media(max-width:680px){
+  body[data-minimal][data-space=explore]:not([data-browse]) #researchLaunch{padding:10px 1px 7px;border-radius:15px}
+}
+@media(forced-colors:active){
+  body[data-minimal] #researchLaunch::before{display:none}
+}

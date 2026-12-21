@@ -1,8 +1,8 @@
 # Chapter, headline, current capture, practical action, check, two destinations
 spreads = [
 ('Student quick start', 'Chandni Chowk to China', 'Windows-minimal',
- 'Try Make Minimalist in the menu. The three banners open Scholarship Opportunities, Research Monitor and Theme Explorer. Search covers both countries.',
- 'For all tools and rates, go to Settings, choose Show Minimalist Control, then turn off the switch in the menu.', 'Open CCTC','Install & share'),
+ 'Make Minimalist hides rates and extra shortcuts. Choose the temple for scholarships, the brush for research or the Great Wall for themes.',
+ 'To return, go to Settings, choose Show Minimalist Control and turn off the switch. App updates shows your version.', 'Open CCTC','Install & share'),
 ('News', 'What are students asking for?', 'announcements',
  'Open Announcements. The green light and colour clear on your first click. Listen to the introduction or choose Read now.',
  'We welcome feedback on keeping older calls visible. See pages 117–120 of the full guide. A check can finish without adding new records. The full guide includes the illustrated walkthrough.', 'Full guide','Latest release'),
@@ -32,10 +32,10 @@ spreads = [
  'Save the briefing and check the confirmed words. Use Read preferences to verify them later. Email delivery requires a configured sender.', 'Sign in','Briefing settings'),
 ('Windows', 'Choose a Windows installer', 'Windows-install',
  'Open Settings, then System and About. Look at System type. Choose x64 for an x64-based processor or ARM64 for an ARM-based processor.',
- 'Both codes download files directly. On a 32-bit PC, use the browser version on page 1. Follow your institution’s software policy.', 'Windows x64','Windows ARM64'),
+ 'Desktop 1.9.9 downloads compatible interface updates. Quit and reopen when ready. Use Setup for program upgrades. On 32-bit PCs, use the website.', 'Windows x64','Windows ARM64'),
 ('Mac', 'Check your Mac chip', 'Mac-install',
  'Open the Apple menu and choose About This Mac. A chip named Apple M followed by a number uses Apple silicon. An Intel processor uses Intel Mac.',
- 'The codes download ZIP files. Extract the correct archive. If your device blocks the application, use the browser version on page 1.', 'Apple silicon','Intel Mac'),
+ 'Extract the correct ZIP. Settings shows App updates. Quit CCTC and reopen after a compatible update. If blocked, use the web app.', 'Apple silicon','Intel Mac'),
 ('Mobile', 'Open CCTC on a phone', 'iPhone-install',
  'On Android, use Install & share on page 1 or the release APK below. If installation is restricted, continue in the browser.',
  'On iPhone or iPad, open the app link on page 1 in Safari. Choose Share, then Add to Home Screen. The Apple guide explains the steps.', 'Android APK','Apple guide'),

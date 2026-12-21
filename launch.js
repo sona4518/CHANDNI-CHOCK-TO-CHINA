@@ -43,6 +43,6 @@
     const id = location.hash.split("/");
     if (id[0] === "#research" && ids.includes(id[1])) open(id[1]);
   }
-  deep();
+  window.cctcAfterOpening(deep);
   addEventListener("hashchange", deep);
 })();

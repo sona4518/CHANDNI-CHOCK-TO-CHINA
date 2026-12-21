@@ -15,6 +15,7 @@ try {
     p.setDefaultTimeout(10000);
     await p.route("**/cloud.bundle.js*",r=>r.fulfill({contentType:"text/javascript",body:
       'window.googleAvailable=true;window.cloudAccount=async()=>{await new Promise(r=>setTimeout(r,650));return '+JSON.stringify(linked===null?{}:{name:"demo@example.org",uid:"test",records:{},googleLinked:linked})+'}'}));
+    await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
     await p.goto(root+"#login");
     if(linked===null){
       await p.waitForSelector("#google");
@@ -29,6 +30,7 @@ try {
     await p.close();
   }
   const page=await browser.newPage({serviceWorkers:'block'});
+  await page.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   await page.goto(root+"?error=server_error&error_description=testPrivateValue#error=server_error");
   await page.locator("#auth[open] #error").filter({hasText:"Sign-in could not finish"}).waitFor({timeout:8000});
   assert(!page.url().includes("error") && !(await page.locator('body').innerText()).includes("testPrivateValue"));

@@ -61,6 +61,7 @@ try {
         );
         console.log(width, key);
       };
+      await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
       await p.goto(base + "?dest=" + dest, { waitUntil: "domcontentloaded" });
       await p.waitForSelector("#awardsOpen");
       const bars = await p
@@ -156,6 +157,7 @@ try {
       assert.equal(await p.inputValue("#draftText"), "");
       await click("#cpClose");
       // Keep this navigation adjacent to close. It exposes WebKit’s queued close event.
+      await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
       await p.goto(base + "?dest=" + dest + "#tools/draft", {
         waitUntil: "domcontentloaded",
       });

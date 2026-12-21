@@ -2,7 +2,14 @@
 
 [Opening film](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Current illustrated PDF](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) · [Guide production and checks](manual/source/README.md)
 
-## Version 1.9.8
+## Version 1.9.9
+
+Opening films are on by default, including in browsers. Use Enable sound when prompted. In Settings, disable the opening with Continue and Yes, turn off. Skip only affects one showing.
+
+Use Make Minimalist for three embroidered banners. The temple opens funding, the book and brush open Research Monitor, and the Great Wall opens Theme Explorer. To restore the full menu, choose Settings → Show Minimalist Control and switch it off in the menu.
+
+Open Settings → App updates. Web installations check for a refreshed site. Save work and reload when ready. For Windows and Mac packages before 1.9.9, download the matching package once. Starting with 1.9.9, the desktop app checks the latest published GitHub release on launch and hourly. It verifies the web ZIP against the digest from GitHub and stages compatible interfaces for the next full launch. An offline start uses the last verified copy or the bundled interface. Native runtime changes, bundled offline guides and APKs require a new package. Keep an export of local work before changing packages.
+
 
 Explore opens with Scholarship Opportunities, Research Monitor and Theme Explorer. Search across both destinations and the public research catalogue. Choose Make Minimalist in the menu to hide the exchange chart and secondary tools. To restore them, open Settings, choose Show Minimalist Control and switch it off in the menu. Personal files and notes stay outside global search.
 

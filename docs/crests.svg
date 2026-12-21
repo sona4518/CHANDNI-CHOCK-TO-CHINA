@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="720" viewBox="0 0 720 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="thread" x1="0" x2=".85" y2="1">
+   <stop stop-color="#db955d"/><stop offset=".29" stop-color="#ffe4bf"/><stop offset=".57" stop-color="#e1ac74"/><stop offset=".84" stop-color="#ffd79e"/><stop offset="1" stop-color="#d4925c"/>
+  </linearGradient>
+  <g id="sky" stroke="#f5c492" stroke-width="1.9">
+   <path d="M-74 -39h26q9 0 9 -5t-10 -5h-14q-5 -3 0 -7h7q7 -15 18 -5h6q8 4 0 7h-7M-83 -33h17m6 0h6"/>
+  </g>
+  <g id="swallow" stroke="#ffdab0" stroke-width="2.7"><path d="M-10 -4Q-2 -4 0 2Q3 -5 12 -6Q4 -4 0 4Q-3 -2 -10 -4Z"/></g>
+  <g id="seal" stroke="#f9c96f" stroke-width="1.25">
+   <circle r="109" stroke-opacity=".56"/>
+   <circle r="104" stroke-opacity=".74" stroke-dasharray="1 5.8"/>
+   <path fill="#ffd174" d="M-4 -103L0 -109L4 -103L0 -98ZM-4 103L0 109L4 103L0 98Z"/>
+  </g>
+  <g id="roof" stroke="url(#thread)">
+   <path stroke-width="3.4" d="M-80 -8C-73 2 -34 -3 -11 -22L0 -30L11 -22C34 -3 73 2 80 -8Q62 10 0 10T-80 -8Z"/>
+   <path stroke-width="1.6" d="M-73 -2Q-39 6 0 5Q39 6 73 -2M-50 0L-40 -6M-36 2L-26 -10M-22 3L-14 -16M-8 4L-4 -22M8 4L4 -22M22 3L14 -16M36 2L26 -10M50 0L40 -6"/>
+  </g>
+ </defs>
+ <!-- Hall of Prayer, three tiers, auspicious cloud scrolls -->
+ <g transform="translate(120 120)" stroke="url(#thread)" stroke-width="3">
+  <use href="#seal"/><use href="#sky"/><use href="#sky" transform="scale(-1 1) translate(0 14)"/>
+  <path d="M0 -90V-73M-6 -78L0 -86L6 -78Z" fill="#ffd373"/>
+  <use href="#roof" transform="translate(0 -56) scale(.55 .72)"/>
+  <use href="#roof" transform="translate(0 -25) scale(.77 .8)"/>
+  <use href="#roof" transform="translate(0 7) scale(.98 .85)"/>
+  <path d="M-27 -50V-40M27 -50V-40M-39 -18V-6M39 -18V-6M-54 12V45M54 12V45M-44 14V45M44 14V45M-22 16V45M22 16V45M-14 45V24H14V45M0 25V45M-58 46H58L67 53H-67Z"/>
+  <path stroke-width="1.7" d="M-19 -48V-43M19 -48V-43M-27 -17V-10M27 -17V-10M-40 21H-26V38H-40ZM40 21H26V38H40ZM-33 22V37M33 22V37M-39 29H-26M39 29H26M-9 31H-5M5 31H9M-11 38H-4M4 38H11"/>
+  <path d="M-78 60H78M-61 68H61M-15 53L-29 77H29L15 53M-41 77H-33M41 77H33M-21 84H21"/>
+  <path stroke-width="1.8" d="M-69 58V44M69 58V44M-74 44H-65M65 44H74M-85 31H-69q10 0 6 -7q-3 -4 -9 0q-7 -11 -13 0h-7M85 31H69q-10 0 -6 -7q3 -4 9 0q7 -11 13 0h7"/>
+ </g>
+ <!-- Handscroll, ink brush, bamboo -->
+ <g transform="translate(360 120)" stroke="url(#thread)" stroke-width="3">
+  <use href="#seal"/><use href="#sky" transform="translate(10 -3) scale(.94)"/>
+  <path d="M-74 -22Q-43 -31 -2 -9Q26 -25 66 -21V43Q24 37 0 57Q-36 37 -74 42Z"/>
+  <path d="M-74 -22Q-84 -19 -80 -12V42Q-80 51 -68 51Q-33 48 -5 62Q0 66 5 62Q34 48 66 52Q75 53 75 44V-15Q75 -22 66 -21M-2 -9L0 56"/>
+  <path stroke-width="2" d="M-62 -12Q-43 -16 -15 -4M-62 -2Q-42 -5 -15 6M-62 9Q-43 6 -27 14M-62 21Q-44 19 -36 23M-62 29Q-40 29 -27 34M17 9Q30 2 53 1M17 19Q31 11 53 11M17 29Q34 21 53 21M17 39Q28 32 41 31"/>
+  <path fill="#55372e" stroke-width="3.3" d="M-20 14L30 -73Q36 -83 43 -79Q50 -74 43 -65L-11 21Z"/>
+  <path d="M-15 6L-6 12M-10 -2L-1 4M32 -67L41 -61M38 -80Q44 -92 48 -84Q49 -80 43 -78"/>
+  <path fill="url(#thread)" d="M-20 14Q-35 18 -34 40Q-30 35 -23 34Q-12 31 -11 21Z"/>
+  <path stroke-width="1.9" d="M-36 43Q-3 48 -13 58Q-22 64 -47 63M-22 73H23M-11 81H12"/>
+  <path fill="url(#thread)" stroke-width="1.1" d="M-2 -25Q-4 -55 -20 -80Q-19 -60 -2 -25M-6 -37Q-16 -51 -30 -48Q-21 -40 -6 -37M-7 -40Q-10 -68 3 -74Q-5 -63 -7 -40M-4 -30Q-18 -44 -33 -35Q-12 -36 -4 -30M58 -30Q56 -51 53 -63Q63 -57 58 -30M60 -31Q66 -50 80 -49Q68 -45 60 -31"/>
+ </g>
+ <!-- Great Wall ridgeline -->
+ <g transform="translate(600 120)" stroke="url(#thread)" stroke-width="3">
+  <use href="#seal"/><use href="#swallow" transform="translate(2 -64)"/><use href="#swallow" transform="translate(20 -78) scale(.68)"/>
+  <circle cx="-40" cy="-48" r="21" fill="url(#thread)" stroke="none"/>
+  <path d="M-83 -19L-67 -35L-53 -19L-26 -43L-9 -28M-93 -3L-71 -17L-51 -9L-8 -42L13 -20L33 -38L44 -27L61 -48L87 -21M-96 14Q-66 -13 -32 10M50 -6Q74 -18 95 1M58 12Q77 1 92 10" stroke-width="2"/>
+  <path d="M-36 74L-32 38H8L14 78M-36 74H14M-39 38V24H-30V30H-20V24H-8V30H2V24H13V38ZM-20 74V58A8 8 0 0 1 -4 58V74M15 6L18 -16H46L52 10M13 -16V-26H21V-22H29V-26H36V-22H43V-26H50V-16ZM29 0V-8H36V0"/>
+  <path d="M-31 23Q-23 5 15 1M-7 23Q2 11 15 10L52 10Q68 10 79 27M11 31Q31 16 55 24T84 44M-84 31Q-46 24 -34 47M-75 48Q-50 41 -35 61M-66 61Q-47 52 -36 72"/>
+  <path stroke-width="2" stroke-dasharray="4 5" d="M-29 18Q-13 1 13 -3M13 25Q43 4 81 32M-84 26Q-50 18 -37 38"/>
+  <path stroke-width="2" d="M24 40Q50 22 74 60M20 51Q46 32 62 64M24 61Q44 49 52 69M-23 81H20"/>
+ </g>
+</svg>

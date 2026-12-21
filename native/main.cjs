@@ -58,7 +58,13 @@ function open() {
   });
   w.loadURL(home);
 }
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  const updates = await require("./interface.cjs").start({
+    folder: path.join(app.getPath("userData"), "interface-v1"),
+    runtime: app.getVersion(), unzip: require("fflate").unzipSync,
+  });
+  updates.check();
+  setInterval(() => updates.check(), 3600000).unref();
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) =>
     cb(p === "notifications" && wc.getURL().startsWith(home)),
   );
@@ -70,6 +76,10 @@ app.whenReady().then(() => {
     const name = new URL(req.url).pathname.slice(1) || "index.html";
     if (!/^[\w-]+(?:\.\w+)+$/.test(name))
       return new Response("", { status: 404 });
+    if (name === "__update.json") {
+      updates.check(new URL(req.url).searchParams.has("check"));
+      return Response.json(updates.status,{headers:{"Cache-Control":"no-store"}});
+    }
     const type =
       {
         html: "text/html; charset=utf-8",
@@ -83,8 +93,10 @@ app.whenReady().then(() => {
         webmanifest: "application/manifest+json",
       }[name.split(".").pop()] || "text/plain";
     try {
+      const data=updates.files ? updates.files[name] : await fs.readFile(path.join(__dirname, "site", name));
+      if(!data) return new Response("",{status:404});
       return new Response(
-        await fs.readFile(path.join(__dirname, "site", name)),
+        data,
         { headers: { "Content-Type": type } },
       );
     } catch {

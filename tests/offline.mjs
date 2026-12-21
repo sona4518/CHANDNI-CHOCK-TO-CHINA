@@ -12,6 +12,7 @@ try {
   const p = await c.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => localStorage.setItem("cctcFilm","false"));
   p.setDefaultTimeout(30000);
   const home = process.argv[2] || "http://127.0.0.1:4277/";
   await p.goto(home + "#field", { waitUntil: "domcontentloaded" });

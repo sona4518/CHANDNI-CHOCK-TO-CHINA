@@ -143,7 +143,7 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.9.8"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.9.9"), link("GitHub releases", latest));
   const guide = link(
     "Illustrated field guide · PDF, 125 pages",
     "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
@@ -222,7 +222,9 @@
   launch.onclick = $("shareApp").onclick = show;
   window.showInstall = show;
   update();
-  if (location.hash === "#login") $("login").click();
-  if (location.hash === "#install") show();
+  window.cctcAfterOpening(() => {
+    if (location.hash === "#login") $("login").click();
+    if (location.hash === "#install") show();
+  });
 })();
 

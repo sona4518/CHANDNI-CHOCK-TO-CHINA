@@ -40,6 +40,7 @@ try {
           ),
       ),
     );
+  await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   await p.goto(url);
   await p.waitForSelector("#money svg");
   await p.waitForSelector(".news");

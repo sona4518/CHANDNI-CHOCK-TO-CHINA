@@ -21,6 +21,7 @@ try {
   const click = (t) =>
     page.getByRole("button", { name: t, exact: true }).first().click();
   const close = () => page.locator("#journey .close").click();
+  await page.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   await page.goto(url);
   await page.waitForSelector(".news");
   await page.locator(".country").click();
@@ -58,8 +59,8 @@ try {
   await page.getByLabel("Surface").selectOption("Liquid crystal");
   await page.getByLabel("Colour theme").selectOption("Sepia");
   await click("Replay opening");
-  assert.equal(await page.locator(".film button").count(), 1);
-  await page.locator(".film button").click();
+  assert.equal(await page.locator(".film button:not(.filmAudio)").count(), 1);
+  await page.locator(".film button:not(.filmAudio)").click();
   await page.locator(".film").waitFor({ state: "detached" });
   await page.waitForFunction(
     () => navigator.serviceWorker.controller?.state === "activated",
@@ -91,6 +92,7 @@ window.cloudAccount=async()=>({uid:'demo',name:'demo@example.org',editor:true,re
 window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {data:profile}},upsert(x){profile=x;return this},single(){return {data:profile}},eq(){return this},order(){return {data:rows,limit(){return {data:name==='cctc_board'?mockBoard:[]}}}},insert(x){if(name==='cctc_board')mockBoard.push({...x,id:'qa-post',state:'pending',created:new Date().toISOString()});else rows.push(x);return {data:null}}}}}`,
       }),
     );
+    await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
     await p.goto(url);
     await p.getByText("Make this space yours").waitFor();
     await p.keyboard.press("Escape");

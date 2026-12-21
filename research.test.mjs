@@ -31,6 +31,7 @@ try {
         errors.push(e.message);
       });
       if (server) await p.route("**/main/research.json", (r) => r.abort());
+      await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
       await p.goto(url, { waitUntil: "domcontentloaded" });
       const click = async (s) => p.locator(s).first().click();
       await p.locator("[data-rs=monitor]").scrollIntoViewIfNeeded();

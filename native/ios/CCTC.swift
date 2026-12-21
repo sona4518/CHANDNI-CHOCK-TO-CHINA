@@ -61,6 +61,8 @@ struct Website: UIViewRepresentable {
     func makeCoordinator() -> Delegate { Delegate(self) }
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.setURLSchemeHandler(context.coordinator, forURLScheme: "cctc")
         cfg.userContentController.addUserScript(WKUserScript(source: "window.cctcIOS=true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: cfg)

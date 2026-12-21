@@ -23,6 +23,7 @@ try {
   const db = page.waitForResponse((r) =>
     r.url().includes("/rest/v1/radar_posts"),
   );
+  await page.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   const home = await page.goto(url);
   assert(home.ok());
   assert((await db).ok());

@@ -1,9 +1,12 @@
 set -euo pipefail
 mkdir -p dist shell
-cp native/main.cjs native/package.json shell/
+cp native/main.cjs native/interface.cjs native/package.json shell/
 cp -r docs shell/site
 cp manual/CCTC-Guide.pdf shell/CCTC-Illustrated-Guide.pdf
-npm install --ignore-scripts --prefix tools @electron/packager@20.3.1
+npm install --ignore-scripts --prefix tools @electron/packager@20.3.1 fflate@0.8.2
+NODE_PATH="$PWD/tools/node_modules" node --test tests/desktop-update.mjs
+mkdir -p shell/node_modules
+cp -r tools/node_modules/fflate shell/node_modules/
 if [ "$1" = win32 ] || [ "$1" = winarm ]; then
   arch=x64
   if [ "$1" = winarm ]; then arch=arm64; fi

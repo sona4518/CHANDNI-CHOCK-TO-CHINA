@@ -1,11 +1,28 @@
 // Sunrise • 17-second score and title sequence, built offline from oscillators.
 (() => {
+  function recorded(film) {
+    const audio = new Audio("opening-"+film.dataset.scene+".mp3");
+    const prompt = film.querySelector(".filmAudio");
+    const epoch = performance.now();
+    let ended = false;
+    function play(){
+      if(ended)return;
+      if(audio.readyState>0)audio.currentTime=(performance.now()-epoch)/1000;
+      audio.play().then(()=>{
+        if(ended)return;
+        film.dataset.score="playing";
+        prompt.hidden=true;
+      }).catch(()=>{if(!ended){film.dataset.score="tap";prompt.hidden=false}});
+    }
+    film.dataset.score="recorded";
+    prompt.onclick=play;
+    prompt.hidden=true;
+    play();
+    return ()=>{ended=true;audio.pause();audio.removeAttribute("src");audio.load()};
+  }
   function score(film) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) {
-      film.dataset.score = "unsupported";
-      return () => {};
-    }
+    if (!AC) return recorded(film);
     const ctx = new AC();
     const mix = ctx.createGain(),
       echo = ctx.createDelay(1),
@@ -24,6 +41,9 @@
       if (running || stopped || ctx.state !== "running") return;
       running = true;
       film.dataset.score = "playing";
+      const prompt = film.querySelector(".filmAudio");
+      if (prompt === document.activeElement) film.querySelector("button").focus();
+      prompt.hidden = true;
       const elapsed = (performance.now() - epoch) / 1000;
       const zero = ctx.currentTime + 0.04 - elapsed;
       // Late permission joins the current phrase. Never restart a playing film.
@@ -188,6 +208,9 @@
         .catch(() => {});
       orchestrate();
     }
+    const prompt = film.querySelector(".filmAudio");
+    prompt.hidden = ctx.state === "running";
+    prompt.onclick = wake;
     ctx.onstatechange = orchestrate;
     ["pointerdown", "keydown", "touchend"].forEach((k) =>
       film.addEventListener(k, wake),
@@ -207,10 +230,20 @@
     try {
       lastScene = localStorage.getItem("cctc:lastScene") || lastScene;
     } catch {}
-    const candidates = ["dawn", "silk", "sentinel"].filter(
-      (s) => s !== lastScene,
-    );
-    lastScene = candidates[Math.floor(Math.random() * candidates.length)];
+    const scenes = ["dawn", "silk", "sentinel"];
+    let bag;
+    try { bag = JSON.parse(localStorage.getItem("cctc:filmQueue")); } catch {}
+    if (!Array.isArray(bag) || !bag.length || bag.length > 2 ||
+        new Set(bag).size !== bag.length || bag.some(s => !scenes.includes(s) || s === lastScene)) {
+      bag = scenes.slice();
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      if (bag[0] === lastScene) [bag[0], bag[1]] = [bag[1], bag[0]];
+    }
+    lastScene = bag.shift();
+    try { localStorage.setItem("cctc:filmQueue", JSON.stringify(bag)); } catch {}
     try {
       localStorage.setItem("cctc:lastScene", lastScene);
     } catch {}
@@ -568,10 +601,14 @@
     video.play().catch(fallback);
     return release;
   }
-  window.cctcOpening = function (japan) {
+  window.cctcAfterOpening = function(run) {
+    if (document.querySelector(".film")) document.addEventListener("film-end", run, { once:true });
+    else run();
+  };
+  window.cctcOpening = function (japan, calm = false) {
     if (document.querySelector(".film")) return;
-    const short = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const film = document.createElement("div");
+    const short = calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const film = document.createElement("dialog");
     const origin = document.activeElement;
     const scroll = document.documentElement.style.overflow;
     film.className = "film crossing" + (japan ? " east" : "");
@@ -588,7 +625,8 @@
    <div class="verse kana" lang="ja">チャンドニー・チョークから中国へ</div>
    <div class="verse latin" lang="en">Chandni Chowk to China</div>
  </div>
- <button type="button">Skip <span aria-hidden="true">→</span></button>`;
+ <button type="button">Skip <span aria-hidden="true">→</span></button>
+ <button class="filmAudio" type="button" hidden>♪ Enable sound</button>`;
     const scene = chooseScene();
     film.dataset.scene = scene;
     if (scene !== "dawn")
@@ -628,6 +666,8 @@
       }
     }
     document.body.append(film);
+    film.showModal();
+    film.oncancel = e => { e.preventDefault(); finish(true); };
     let stopLake;
     if (!short && scene === "dawn") {
       try {
@@ -635,7 +675,9 @@
       } catch (e) {
         console.warn("Using painted sunrise", e);
       }
-    } else if (!short) wind(film, scene);
+    } else if (!short) {
+      try { wind(film, scene); } catch { /* retain the portrait */ }
+    }
     document.documentElement.style.overflow = "hidden";
     const skip = film.querySelector("button");
     film.tabIndex = -1;
@@ -645,7 +687,7 @@
     try {
       fade = score(film);
     } catch {
-      film.dataset.score = "unavailable";
+      try { fade=recorded(film); } catch { film.dataset.score = "unavailable"; }
     }
     const timer = setTimeout(() => finish(false), short ? 3100 : 15100);
     function finish(early) {
@@ -658,6 +700,7 @@
       setTimeout(
         () => {
           stopLake?.();
+          film.close();
           film.remove();
           document.documentElement.style.overflow = scroll;
           if (origin?.isConnected && document.activeElement === document.body)
@@ -676,7 +719,9 @@
       }
       if (e.key === "Tab") {
         e.preventDefault();
-        skip.focus();
+        const sound = film.querySelector(".filmAudio");
+        if (document.activeElement === skip && !sound.hidden) sound.focus();
+        else skip.focus();
       }
     };
   };

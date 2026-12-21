@@ -1392,5 +1392,7 @@
     }
   }
   launch.onclick = () => open();
-  if (["#field","#field/alerts"].includes(location.hash)) open();
+  window.cctcAfterOpening(() => {
+    if (["#field","#field/alerts"].includes(location.hash)) open();
+  });
 })();

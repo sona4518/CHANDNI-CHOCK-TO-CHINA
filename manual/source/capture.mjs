@@ -23,7 +23,8 @@ try {
         serviceWorkers: "block",
         colorScheme: "light",
       });
-      p.setDefaultTimeout(12000);
+      await p.addInitScript(() => localStorage.setItem("cctcFilm","false"));
+  p.setDefaultTimeout(12000);
       await p.route("**/main/research.json", (r) => r.abort());
       await p.goto("http://127.0.0.1:4818/", { waitUntil: "domcontentloaded" });
       const click = (s) => p.locator(s).first().click();
@@ -75,7 +76,10 @@ try {
       await p.reload({waitUntil:"domcontentloaded"});
       await p.waitForSelector("#painting:not([hidden])");
       await p.evaluate(()=>scrollTo(0,0));
+      if(name==="Windows") await p.setViewportSize({width:w,height:956});
+      await p.waitForTimeout(1000);
       await shot(name+"-minimal");
+      if(name==="Windows") await p.setViewportSize({width:w,height});
       if (name === "Windows") {
         await click("#awardsOpen");
         await click("#advancedAwards summary");

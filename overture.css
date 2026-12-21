@@ -375,3 +375,13 @@
     animation: none !important;
   }
 }
+/* Keep the home out of the first paint while the opening is selected. */
+html.entering::after{content:"";position:fixed;inset:0;background:#081d2e;z-index:2147483647;pointer-events:none;animation:bootFailSafe .1s 6s forwards}
+@keyframes bootFailSafe{to{visibility:hidden}}
+dialog.film.crossing[open]{display:grid;position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;outline:0;overflow:hidden;box-shadow:none}
+dialog.film.crossing::backdrop{background:transparent;backdrop-filter:none}
+.film.crossing .filmAudio{left:max(5%,env(safe-area-inset-left));right:auto;color:#ffe7ac;background:#082038cc;font-size:16px;gap:6px}
+.film.crossing button[hidden]{display:none!important}
+.filmChoice[open]{width:min(92vw,430px);line-height:1.55;padding:26px}
+.filmChoice button{margin:6px 6px 0 0;min-height:44px}
+@media(max-width:420px){.film.crossing button,.film.crossing .filmAudio{min-width:0;padding:10px 14px;min-height:46px;font-size:14px;gap:6px}}

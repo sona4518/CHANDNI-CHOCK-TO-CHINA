@@ -31,15 +31,16 @@ try {
       const film = p.locator(".film");
       await film.waitFor();
       await p.waitForTimeout(3200);
-      await film.click({ position: { x: 10, y: 110 } });
-      await p.waitForTimeout(200);
+      if (await film.locator(".filmAudio").isVisible()) await film.locator(".filmAudio").click();
+      else await film.click({ position: { x: 10, y: 110 } });
+      if (width === 1360) await p.waitForSelector('.film[data-score="playing"]', { timeout: 5000 });
       await p.screenshot({ path: "qa/guide-cross" + width + ".png" });
       console.log(engine.name(), await film.getAttribute("data-score"));
-      assert.equal(await film.locator("button").count(), 1);
+      assert.equal(await film.locator("button:not(.filmAudio)").count(), 1);
       if (width === 1360) {
+        assert.equal(await film.getAttribute("data-score"), "playing");
         await p.waitForTimeout(3850);
         await p.screenshot({ path: "qa/guide-han.png" });
-        assert.equal(await film.getAttribute("data-score"), "playing");
       } else await p.keyboard.press("Escape");
       await film.waitFor({ state: "detached" });
       await p.click("#deadlineOpen");
@@ -85,6 +86,8 @@ try {
       );
       await p.click("[data-do=exit]");
       await p.goto(base + "?dest=JP", { waitUntil: "domcontentloaded" });
+      await p.locator(".film button:not(.filmAudio)").click();
+      await film.waitFor({state:"detached"});
       await p.click("#deadlineOpen");
       await p.fill("#deskDate", "2030-01-01");
       await p.fill("#deskTime", "01:30");

@@ -1,3 +1,13 @@
+# CCTC 1.9.9 · Opening films and embroidered banners
+
+Opening films are on by default, including in browsers. Use Enable sound when prompted. In Settings, disable the opening with Continue and Yes, turn off. Skip only affects one showing.
+
+Use Make Minimalist for three embroidered banners. The temple opens funding, the book and brush open Research Monitor, and the Great Wall opens Theme Explorer. To restore the full menu, choose Settings → Show Minimalist Control and switch it off in the menu.
+
+Open Settings → App updates. Web installations check for a refreshed site. Save work and reload when ready. For Windows and Mac packages before 1.9.9, download the matching package once. Starting with 1.9.9, the desktop app checks the latest published GitHub release on launch and hourly. It verifies the web ZIP against the digest from GitHub and stages compatible interfaces for the next full launch. An offline start uses the last verified copy or the bundled interface. Native runtime changes, bundled offline guides and APKs require a new package. Keep an export of local work before changing packages.
+
+The distribution contract is interface.json. Increase shell before making any change that requires a different desktop bridge. Include a new worker cache ID per release. Run tests/opening.mjs on Edge and WebKit, plus tests/desktop-update.mjs with fflate 0.8.2 available. Generate the main and quick guides first. Generate the student review from the same new main PDF. Keep physical Android, personal restore and sender verification pending. Billing stays disabled.
+
 # CCTC 1.9.8 · Explore and Minimalist
 
 Home now opens the three destinations. The currency chart and its phone control hide with the secondary tools. Use Settings → Show Minimalist Control, then switch it off in the menu. Only clearly dated listings can become closed on time alone. The broad proposal to hide stale content remains on hold.

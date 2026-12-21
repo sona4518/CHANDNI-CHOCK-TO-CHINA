@@ -33,7 +33,7 @@ try {
   await p.waitForTimeout(8100);
   const c = await p.screenshot({ path: "qa/dawn-last.png" });
   assert(!a.equals(c));
-  await p.click(".film button");
+  await p.click(".film button:not(.filmAudio)");
   await p.waitForSelector(".film", { state: "detached" });
   console.log("Dawn pass");
 } finally {

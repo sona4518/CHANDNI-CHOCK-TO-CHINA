@@ -152,11 +152,6 @@
 // The upper seam stays anchored to the brass rod. The lower edge and two
 // highlights follow the same travelling wave, with a different phase per flag.
 (() => {
-  const paths = [
-    'M-25 -5L0 -16 25 -5 0 6Z M-15 0V11Q0 21 15 11V0M23 -4V10m-2 4h4',
-    'M-22 -14Q-12 -16 0 -10Q12 -16 22 -14V14Q12 12 0 18Q-12 12 -22 14ZM0 -10V17M-15 -6l8 2M7 -4l8 -2M-15 2l8 2M7 4l8 -2',
-    'M0 -23V-20M0 20V23M-23 0H-20M20 0H23M-16 16L-5 -5 16 -16 5 5Z M-5 -5L5 5'
-  ];
   const cards = Array.from(document.querySelectorAll('#researchLaunch > button'));
   const flags = cards.map((card,i)=>{
     const id = 'banner'+i;
@@ -166,13 +161,14 @@
     svg.setAttribute('preserveAspectRatio','none');
     svg.setAttribute('class','pennant');
     const stops = colors=>colors.map(([pos,color])=>'<stop offset="'+pos+'%" stop-color="#'+color+'"/>').join('');
-    const blue = stops([[0,'051936'],[5,'16396a'],[10,'0c2549'],[16,'1c4480'],[23,'0b2851'],[38,'173c73'],[46,'102f5b'],[63,'1c4885'],[76,'0a244b'],[84,'153870'],[91,'1e4a84'],[96,'092044'],[100,'1e4270']]);
-    const gold = stops([[0,'945722'],[17,'ffeab5'],[38,'cc943d'],[61,'fff1b6'],[82,'b57929'],[100,'f1c576']]);
+    const blue = stops([[0,'071c29'],[5,'203f4a'],[10,'102c39'],[16,'294855'],[23,'123544'],[38,'1b3946'],[46,'132b37'],[63,'2a4650'],[76,'132d3a'],[84,'1b3949'],[91,'2a4751'],[96,'102b3b'],[100,'28454e']]);
+    const gold = stops([[0,'995733'],[17,'ffd9ac'],[38,'b17848'],[61,'ffe4b2'],[82,'ac7241'],[100,'eac193']]);
     svg.innerHTML = `<defs>
       <linearGradient id="${id}b">${blue}</linearGradient>
       <linearGradient id="${id}g" x2="55%" y2="95%">${gold}</linearGradient>
       <linearGradient id="${id}s" x2="0%" y2="100%"><stop stop-color="#020e24" stop-opacity=".68"/><stop offset=".08" stop-color="#b5d6ff" stop-opacity=".12"/><stop offset=".4" stop-color="#071d40" stop-opacity=".06"/><stop offset=".86" stop-color="#041631" stop-opacity=".55"/><stop offset="1" stop-color="#001737" stop-opacity=".12"/></linearGradient>
       <pattern id="${id}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3" stroke="#fff" stroke-opacity=".075" stroke-width=".8"/></pattern>
+      <linearGradient id="${id}fog" x2="0%" y2="100%"><stop stop-color="#172f3d"/><stop offset=".58" stop-color="#132a38" stop-opacity=".68"/><stop offset="1" stop-color="#0a1b24" stop-opacity=".25"/></linearGradient>
       <clipPath id="${id}c"><path class="edge"/></clipPath>
     </defs>
     <g fill="url(#${id}g)">
@@ -183,14 +179,18 @@
     <g clip-path="url(#${id}c)">
       <rect width="300" height="422" fill="url(#${id}b)"/>
       <rect width="300" height="422" fill="url(#${id}s)"/>
+      <image class="hills" x="${18-i*264}" y="204" width="792" height="202" preserveAspectRatio="none" href="jade.png"/>
+      <rect y="204" width="300" height="205" fill="url(#${id}fog)"/>
       <rect width="300" height="422" fill="url(#${id}w)"/>
       <path d="M10 24H290M10 27H290" stroke="#d2b476" opacity=".25" stroke-dasharray="2 1"/>
       <g fill="none" stroke="url(#${id}g)"><path class="hem" stroke-width="2.5"/><path class="stitch" stroke-width=".8"/></g>
       <g transform="translate(150 101)" stroke="url(#${id}g)" fill="none">
-        <circle r="48" stroke-width="1.4"/><circle r="44" stroke-width="4" stroke-dasharray="1 2.95"/>
-        <circle r="39" stroke-width="2.5" fill="#081f43"/><circle r="34" stroke-width=".9"/>
-        <path d="${paths[i]}" stroke="#ffe3a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M-94 0h36M58 0h36M-86 -3l-6 3 6 3M86 -3l6 3 -6 3"/>
+        <circle r="57" fill="#50322d"/>
+        <clipPath id="${id}art"><circle r="57"/></clipPath>
+        <g clip-path="url(#${id}art)"><image x="${-57-i*114}" y="-57" width="342" height="114" href="crests.svg"/></g>
+        <circle r="57" stroke-width="2.5"/><circle r="61" stroke-width="2" stroke-dasharray="1 2.25"/>
+        <circle r="64" stroke-width="1.2"/>
+        <path d="M-99 0h28M71 0h28M-90 -4l-7 4 7 4M90 -4l7 4 -7 4"/>
       </g>
       <g transform="translate(150 295)" fill="url(#${id}g)"><path d="M-60 0H-13V1H-60ZM60 0H13V1H60ZM0 -8L6 0 0 8 -6 0Z"/></g>
       <path class="lightFold" stroke="#98c9ff" opacity=".08" stroke-width="12" fill="none"/>
@@ -212,21 +212,47 @@
   });
   const stage=$('researchLaunch'), still=matchMedia('(prefers-reduced-motion:reduce)');
   let onScreen=false, frame=0, last=0;
+  const image=new Image(), renderers=[];
+  image.onload=()=>{
+    for (const [i,button] of cards.entries()) {
+      try { renderers[i]=window.cctcPennant(button,i,image); }
+      catch { /* SVG works without graphics acceleration. */ }
+    }
+  };
   function draw(now){
-    if(now-last>=40){flags.forEach(update=>update(now));last=now}
+    if(now-last>=30){
+      for (let i=0;i<cards.length;i++){
+        if(renderers[i]){
+          try { renderers[i](now); }
+          catch { renderers[i]=null; cards[i].removeAttribute("data-satin"); }
+        }
+        if (!cards[i].hasAttribute("data-satin")) flags[i](now);
+      }
+      last=now;
+    }
     frame=requestAnimationFrame(draw);
   }
   function refresh(){
     const body=document.body;
+    for(const hill of stage.querySelectorAll(".hills")){
+      const src=body.dataset.place==="JP"?"fuji.png":"jade.png";
+      if(hill.getAttribute("href")!==src)hill.setAttribute("href",src);
+    }
     const moving=onScreen&&!document.hidden&&!still.matches&&
       body.matches('[data-minimal]:not([data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet],[data-browse])');
-    if(!moving){cancelAnimationFrame(frame);frame=0}
-    else if(!frame)frame=requestAnimationFrame(draw);
+    if(!moving){
+      cancelAnimationFrame(frame);frame=0;
+      if(still.matches||!body.hasAttribute("data-minimal")||body.matches("[data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet]"))
+        cards.forEach(button=>button.removeAttribute("data-satin"));
+    } else if(!frame){
+      if(!image.src) image.src="crests.svg";
+      frame=requestAnimationFrame(draw);
+    }
   }
   flags.forEach(update=>update(0));
   new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;refresh()}).observe(stage);
   new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:
-    ['data-minimal','data-motion','data-quiet','data-lite','data-reading','data-browse']});
+    ['data-minimal','data-motion','data-quiet','data-lite','data-reading','data-browse','data-place']});
   still.addEventListener('change',refresh);
   document.addEventListener('visibilitychange',refresh);
 })();

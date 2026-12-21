@@ -17,7 +17,7 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.8')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.9')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -160,7 +160,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.8','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.9','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<125:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -267,7 +267,7 @@ def plate(end=False):
   line(x,827,x,698,C[2]);dot(x,692,8,C[2]);dot(x,692,5,C[3])
   for i in range(5):line(x-4+i*2,683,x-5+i*2,655+abs(i-2)*3,C[2],1)
  def center(y,t,f,s,col):txt((600-pm.stringWidth(t,f,s))/2,y,t,f,s,col)
- center(790,'C  C  T  C      /      1 . 9 . 8','B',12,C[2])
+ center(790,'C  C  T  C      /      1 . 9 . 9','B',12,C[2])
  center(305,'J A P A N     /     T H E   N E X T   C H A P T E R' if end else 'I N D I A       •       C H I N A       •       J A P A N','B',11,white)
  if not end:
   txt(48,218,'STUDENT FIELD GUIDE    /    OPERATIONS & HANDOVER','B',11,C[2])
@@ -303,7 +303,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.8, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~In Settings, check App updates. On the web, save your work and reload when prompted. Windows and Mac 1.9.9 download compatible interfaces from GitHub releases. Quit and reopen to apply. Earlier packages, desktop program upgrades and Android APKs need the appropriate download.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -355,7 +355,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.8 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.9 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -481,7 +481,7 @@ pair('Start here on a phone','Scan the code from a second screen. On the phone i
 pair('Windows and the web','The Windows application and the public website work side by side. Their sign-in sessions are separate.',[
  ('Windows x64','Windows Setup','Close CCTC, check the file and run Setup. Launch from Start. Remove via Settings, Apps, Installed apps. Use the browser if Windows blocks the unsigned publisher.'),
  ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
- 'Each native package is a snapshot. For an upgrade, get a new release, keep an export of local notes and check your study plan in the new version before retiring the previous copy.')
+ 'Use Settings to check your version. Desktop 1.9.9 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
 pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
  ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
  ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
@@ -517,11 +517,11 @@ filmstrip('I','Sunrise over the lake','',[
 filmstrip('II','The wind in the silk','silk',[
  'A scarlet robe and a gold headdress stand against a quiet mountain landscape. On supported devices the wind moves the original portrait surface.',
  'Listen for a short plucked phrase as the Japanese title settles. The changing folds and drifting petals have separate rhythms.',
- 'A new launch selects a scene at random. When local storage is available, CCTC leaves out the last scene. Use Replay opening in Settings to see another.'])
+ 'Films start on web and app by default. With local storage, each set of three plays in random order. Settings offers Replay opening.'])
 filmstrip('III','The sentinel','sentinel',[
  'A low drum and a flare of amber light introduce the general. The backlight outlines his shoulders and the fine hair against the sun.',
  'A single textured mesh moves the original beard and moustache. Reduced motion keeps the portrait still. The title sits low enough to leave the eyes visible.',
- 'On a browser that pauses sound, tap the scene once to join the score. Reduced motion shortens the sequence. The film uses original illustrations and animated layers.'])
+ 'Tap Enable sound if music is paused. For future visits, turn off Opening film in Settings. Choose Continue, then Yes, turn off.'])
 chapter='13    /    Student tools'
 routes=[('Scholarships','funding'),('Draft check','draft'),('Supervisors','faculty'),('Appearance','appearance'),('Language','academy'),('Workspace','papers'),('Experiences','stories'),('Reliability','health'),('Book watch','books'),('China notices','notices'),('CN journals','cnki')]
 urls.update({label:home+'#tools/'+route for label,route in routes})
@@ -732,9 +732,9 @@ for title,body,keys,shot,cap in chapters:
 for section in review:
  title,body=section.split("\n",1)
  page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
-chapter='Explore    /    New in 1.9.8'
-page('Three ways to start', '''01    Choose a starting point~Open Scholarship Opportunities to browse calls, Research Monitor to read papers, or Theme Explorer to follow an idea across fields. The search above the three cards looks across both countries.
-02    Make room to read~Select Make Minimalist near Auto theme. The landscape widens and the currency panel disappears. The blue banners open the same three sections. Tools keeps Scholarship Finder and Book Watch.''','Open CCTC|Themes','Windows-minimal','Explore    /    The three banners open the same sections as the full home screen.')
+chapter='Explore    /    Minimalist in 1.9.9'
+page('Make Minimalist', '''01    Three ways to start~The temple opens Scholarship Opportunities. The brush and book open Research Monitor. The Great Wall opens Theme Explorer. Search above the banners covers both countries.
+02    Make room to read~Turn on Make Minimalist beside Auto theme. The landscape fills the row. Currency and secondary shortcuts hide. Student tools keeps Scholarship Finder and Book Watch. Saved work stays intact.''','Open CCTC|Themes','Windows-minimal','Explore    /    The three embroidered banners carry the landscape into the menu.')
 page('Get your tools back', '''01    Restore the switch~In Minimalist the switch hides itself. Open Settings and choose Show Minimalist Control. The menu comes into view. Turn off Make Minimalist there to restore Learn, Sanctuary, the exchange chart and the full tool set.
 02    Choose a comfortable view~On a phone, scroll below the banners for the menu. Turn off Auto theme and select a colour. Reopen Colour & surface for the finish. Reduced motion keeps the banners still.''','Open CCTC|Install & share','iPhone-minimal|iPad-minimal','Phone and tablet    /    WebKit layout previews. Controls use the same steps.')
 page('Browse first, then match', '''01    Check the right group~Open starts with dated calls. Use Source notices and Programme guides for uncertain dates. Closed keeps earlier deadlines accessible. Compare revisions and check extensions on the official page.
@@ -755,7 +755,7 @@ assert len(doc.pages)==125 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.9.8')
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.9')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -766,7 +766,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.9.8','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.9','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

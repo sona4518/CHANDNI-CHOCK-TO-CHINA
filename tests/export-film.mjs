@@ -28,7 +28,7 @@ try {
     )
     .replace("setTimeout(() => finish(false), short ? 3100 : 15100)", "0")
     .replace('if (!short && scene === "dawn")', "if(false)")
-    .replace("else if (!short) wind(film, scene);", "");
+    .replace("try { wind(film, scene); }", "try { }");
   await p.addScriptTag({ content: s });
   await p.evaluate(() => {
     cctcOpening(false);

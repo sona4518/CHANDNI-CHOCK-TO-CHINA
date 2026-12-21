@@ -78,6 +78,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
       "rgba(0, 0, 0, 0)",
     );
   }
+  await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   await p.goto(url);
   await p.waitForSelector("#salute img");
   assert.equal(await p.locator("body").getAttribute("data-theme"), "Night");
@@ -161,6 +162,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
     localStorage.setItem("trip:sample:hideJapan", "true");
     localStorage.setItem("trip:sample:lite", "true");
   });
+  await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
   await p.goto(url + "?view=day&dest=CN");
   await ready();await p.click("#awardsOpen");
   await p.click("#compareStrip button");
