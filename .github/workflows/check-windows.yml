@@ -1,6 +1,11 @@
 name: Windows installation check
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (blank for latest)
+        required: false
+        type: string
   release:
     types: [published]
 permissions:
@@ -14,10 +19,15 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || 'v1.10.0' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           $ErrorActionPreference='Stop'
+          if(!$env:RELEASE_TAG){
+            $env:RELEASE_TAG = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq '.tag_name'
+            if($LASTEXITCODE){throw "Cannot resolve latest release"}
+          }
           if($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$'){throw "Invalid release"}
+          Write-Output "Checking Windows x64 installer for $env:RELEASE_TAG"
           $asset = (gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json).assets | Where-Object name -eq 'CCTC-Setup-x64.exe'
           if(!$asset.digest){throw "No Windows Setup digest"}
           $setup=Join-Path $env:RUNNER_TEMP 'CCTC-Setup-x64.exe'
