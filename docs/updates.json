@@ -1,15 +1,15 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-21T08:51:04.744Z",
-    "Peking University": "2026-12-21T08:51:04.744Z",
-    "Yenching Academy": "2026-12-21T08:51:04.744Z",
-    "Study in Japan": "2026-12-21T08:51:10.257Z",
-    "University of Tokyo": "2026-12-21T08:51:10.205Z",
-    "Waseda University": "2026-12-21T08:51:10.867Z",
-    "Zhejiang University": "2026-12-21T08:51:20.704Z",
-    "Kyoto University": "2026-12-21T08:51:11.448Z",
-    "Zhejiang Admissions": "2026-12-21T08:51:10.435Z",
-    "Fudan International": "2026-12-21T08:51:10.953Z"
+    "Schwarzman Scholars": "2026-12-21T22:04:12.628Z",
+    "Peking University": "2026-12-21T22:04:12.628Z",
+    "Yenching Academy": "2026-12-21T22:04:12.628Z",
+    "Study in Japan": "2026-12-21T22:04:14.368Z",
+    "University of Tokyo": "2026-12-21T22:04:14.473Z",
+    "Waseda University": "2026-12-21T22:04:14.913Z",
+    "Zhejiang University": "2026-12-21T22:04:25.195Z",
+    "Kyoto University": "2026-12-21T22:04:14.553Z",
+    "Zhejiang Admissions": "2026-12-21T22:04:14.427Z",
+    "Fudan International": "2026-12-21T22:04:14.279Z"
   },
   "failed": [],
   "items": [
@@ -36,6 +36,22 @@
       "date": "2026-12-21",
       "url": "https://yenchingacademy.pku.edu.cn/info/1039/5933.htm",
       "discovered": "2026-12-21T08:51:04.744Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "WOI’26 Showcases the Power of Interdisciplinary Knowledge",
+      "url": "https://www.waseda.jp/top/en/news/90544",
+      "date": "2026-12-21",
+      "discovered": "2026-12-21T22:04:12.628Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "From Waseda to the U.S. and a World of New Possibilities",
+      "url": "https://www.waseda.jp/inst/weekly/news/2026/12/04/149231/?lng=en",
+      "date": "2026-12-21",
+      "discovered": "2026-12-21T22:04:12.628Z"
     },
     {
       "org": "University of Tokyo",
