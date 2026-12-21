@@ -199,7 +199,7 @@
     card.prepend(svg);
     const [edge, hem, stitch, shine, shade] = ['edge','hem','stitch','lightFold','darkFold'].map(c=>svg.querySelector('.'+c));
     return time=>{
-      const t = time * .0016 + i * 2.2;
+      const t = time * .00055 + i * 2.2;
       const wave = u=>Math.sin(t+u)*5+Math.sin(t*1.67+u*2)*1.6;
       const x = wave(0), l = wave(1.5), r = wave(-1.5);
       for(const [path,inset] of [[edge,0],[hem,11],[stitch,16]]){
@@ -220,7 +220,7 @@
     }
   };
   function draw(now){
-    if(now-last>=30){
+    if(now-last>=39){
       for (let i=0;i<cards.length;i++){
         if(renderers[i]){
           try { renderers[i](now); }
@@ -238,7 +238,7 @@
       const src=body.dataset.place==="JP"?"fuji.png":"jade.png";
       if(hill.getAttribute("href")!==src)hill.setAttribute("href",src);
     }
-    const moving=onScreen&&!document.hidden&&!still.matches&&
+    const moving=onScreen&&!document.hidden&&!still.matches&&!document.querySelector(".film[open]")&&
       body.matches('[data-minimal]:not([data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet],[data-browse])');
     if(!moving){
       cancelAnimationFrame(frame);frame=0;
@@ -253,6 +253,7 @@
   new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;refresh()}).observe(stage);
   new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:
     ['data-minimal','data-motion','data-quiet','data-lite','data-reading','data-browse','data-place']});
+  document.addEventListener('film-end',refresh);
   still.addEventListener('change',refresh);
   document.addEventListener('visibilitychange',refresh);
 })();

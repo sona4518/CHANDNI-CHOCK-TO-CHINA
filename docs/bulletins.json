@@ -1,6 +1,11 @@
 {
-  "release": "1.9.9",
+  "release": "1.10.0",
   "items": [
+    {
+      "id": "breeze-1100",
+      "title": "A gentler breeze and clearer updates",
+      "body": "Minimalist ke teen banners ab dheere se lehrate hain. Settings → App updates shows when the next version is ready. Web users can save their work and reload. Desktop users can quit and reopen once the download is ready. On a slow connection, check the date on saved results."
+    },
     {
       "id": "study-hub-199",
       "title": "Opening films, new embroidery and app updates",

@@ -43,3 +43,18 @@ test('stage a release without changing the active window, reopen offline and rec
  const bad=await updates.start(config);
  assert.equal(bad.status.recovered,true);assert.equal(bad.files,null);
 });
+
+test('a verified ZIP left before the pointer write can be reused without downloading twice',async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'cctc-staged-'));
+ const buf=archive(), meta=metadata(buf);
+ await fs.writeFile(path.join(folder,meta.digest.slice(7)+'.zip'),buf);
+ let requests=0;
+ const updater=await updates.start({folder,runtime,unzip:unzipSync,download:async url=>{
+   requests++;
+   assert.notEqual(url,base);
+   return Buffer.from(JSON.stringify({tag_name:'v'+version,assets:[{name:'CCTC-web.zip',browser_download_url:base,...meta}]}));
+ }});
+ await Promise.all([updater.check(),updater.check(true)]);
+ assert.equal(requests,1);
+ assert.equal(updater.status.state,"ready");
+});

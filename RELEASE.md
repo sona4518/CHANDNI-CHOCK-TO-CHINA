@@ -1,4 +1,6 @@
-# CCTC 1.9.9 · Opening films, embroidered banners and desktop updates
+# CCTC 1.10.0 · Slower silk, smoother loading and reliable updates
+
+The three banners now move in a lighter breeze. Their decoration stays consistent with and without graphics acceleration. Saved data is available sooner on slow networks. Desktop checks can reuse a verified download and retry after connectivity returns.
 
 [Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) and choose Scholarship Opportunities, Research Monitor or Theme Explorer.
 

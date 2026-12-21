@@ -4,7 +4,7 @@ pdf=PdfReader('output/pdf/CCTC-Illustrated-Guide.pdf')
 qr=[];links=set();counts=[0,0];dest=[]
 assert len(pdf.pages)==len(pdf.outline)==125
 for cover in (pdf.pages[0],pdf.pages[-1]):
- assert '1.9.9' in re.sub(r'\s+', '', cover.extract_text())
+ assert '1.10.0' in re.sub(r'\s+', '', cover.extract_text())
 # Check destinations as well as whether each link resolves inside the PDF.
 last = pdf.pages[-1]
 assert any(a.get_object().get('/Dest') and a.get_object()['/Dest'][0].idnum==pdf.pages[-2].indirect_reference.idnum for a in last['/Annots'])

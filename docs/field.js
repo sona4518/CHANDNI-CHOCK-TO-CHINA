@@ -708,7 +708,7 @@
   });
   action("Refresh public index", async () => {
     if (
-      data.Private.length &&
+      data?.Private?.length &&
       !confirm("Refresh clears imported private references. Continue?")
     )
       return;
@@ -925,6 +925,27 @@
   },$("header"));
 
   jump.className="deskJump";
+  const availability=document.createElement("p");
+  availability.id="fdAvailability";
+  availability.setAttribute("role","status");
+  $("#fdHint").before(availability);
+  // Catalogues are independent. Missing sources must stay visible as coverage gaps.
+  const defaults={
+    discovery:{notices:[],toc:[],books:[],checks:[]},
+    research:{journals:[],articles:[]},
+    field:{notes:[],papers:[],books:[],checks:[]},
+    catalogue:{records:[],checks:[]},
+    portals:[], shelf:{records:[],books:[],checks:[]},
+    updates16:{changes:[],corrections:[],circulars:[],dossiers:{},history:{}},
+    supplement:{records:[],books:[],checks:[],additional:[]},
+    access:[], "faculty-checks":[]
+  };
+  function validFeed(n,value){
+    const sample=defaults[n];
+    if(Array.isArray(sample))return Array.isArray(value);
+    return value && Object.keys(sample).every(key=>Array.isArray(sample[key])
+      ? Array.isArray(value[key]) : key==="history" || (value[key] && typeof value[key]==="object"));
+  }
   async function open(refresh = false) {
     let fallback = 0;
     if (key !== storageKey()) {
@@ -940,64 +961,46 @@
     if (data) return;
     $("#fdCount").textContent = "Reading catalogues…";
     try {
+      const unavailable=[],saved=[];
       let [d, r, f, alex, portals, shelf, updates, other, access, facultyChecks] =
-        await Promise.all(
-          [
-            "discovery",
-            "research",
-            "field",
-            "catalogue",
-            "portals",
-            "shelf",
-            "updates16",
-            "supplement",
-            "access", "faculty-checks",
-          ]
-            .map(async (n) => {
-              try {
-                if (refresh === true) {
-                  try {
-                    const res = await fetch(
-                      "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/" +
-                        n +
-                        ".json",
-                      { cache: "no-store", signal: AbortSignal.timeout(22000) },
-                    );
-                    if (res.ok) return await res.json();
-                  } catch {}
-                  fallback++;
-                }
-                let res = await fetch(n + ".json");
-                if (res.ok) return await res.json();
-              } catch {}
-              if (location.protocol === "file:") {
-                return await new Promise((resolve, reject) => {
-                  let req = new XMLHttpRequest();
-                  req.onload = () => {
-                    try {
-                      resolve(JSON.parse(req.responseText));
-                    } catch {
-                      reject(Error(n));
-                    }
-                  };
-                  req.onerror = reject;
-                  req.open("GET", n + ".json");
-                  req.send();
-                });
-              }
-              throw Error(n);
-            })
-            .map((p, i) =>
-              i < 7
-                ? p
-                : p.catch(() => {
-                    fallback++;
-                    return i === 7
-                      ? { records: [], books: [], checks: [], additional: [] }
-                      : [];
-                  }),
-            ),
-        );
+        await Promise.all(Object.keys(defaults).map(async n=>{
+          async function read(url,remote){
+            const res=await fetch(url,{cache:remote?"no-store":"default",signal:AbortSignal.timeout(remote?14000:18000)});
+            if(!res.ok)throw Error(n);
+            const parsed=await res.json();
+            if(!validFeed(n,parsed))throw Error(n);
+            if(res.headers.get("X-CCTC-Cache")==="1")saved.push(n);
+            return parsed;
+          }
+          if(refresh===true){
+            try{return await read("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/"+n+".json",true)}
+            catch{saved.push(n)}
+          }
+          try{return await read(n+".json",false)}catch{}
+          if(location.protocol==="file:"){
+            try{
+              const value=await new Promise((resolve,reject)=>{
+                const req=new XMLHttpRequest();
+                req.onload=()=>resolve(req.response);
+                req.onerror=req.ontimeout=reject;
+                req.open("GET",n+".json");req.responseType="json";req.timeout=12000;req.send();
+              });
+              if(validFeed(n,value))return value;
+            }catch{}
+          }
+          unavailable.push(n);
+          return defaults[n];
+        }));
+      if(epoch!==generation||!dialog.open)return;
+      const copies=[...new Set(saved)].filter(n=>!unavailable.includes(n));
+      fallback=copies.length+unavailable.length;
+      availability.hidden=!fallback;
+      availability.textContent=[
+        unavailable.length?"Results incomplete. Missing "+unavailable.join(", ")+".":"",
+        copies.length?"Saved data for "+copies.join(", ")+".":"",
+        fallback?"Retry in Workspace → Refresh public index.":""
+      ].filter(Boolean).join(" ");
+      if(unavailable.length===Object.keys(defaults).length)throw Error("No catalogue loaded");
       try {
         if (epoch !== generation || !dialog.open) return;
         ({ terms = [], matrix = {} } = JSON.parse(
@@ -1226,9 +1229,15 @@
           " matching works · " +
           p.works.slice(0, 2).join(" / "),
       }));
+      const partial=portals.filter(p=>p.read&&p.state==="Partial").length;
+      const unread=portals.filter(p=>!p.read).length;
+      const coverage=portals.length
+        ? (portals.length-unread)+" of "+portals.length+" campuses readable, including "+partial+" partial. "+unread+" unreadable. "
+        : "Campus data unavailable. ";
       Object.assign(hints,{
+        Universities:coverage+"Check the official page for deadlines. A readable page may have no relevant notices.",
         "Citation checks":"Library records with a linked correction, concern or withdrawal. Read the notice before citing. "+(updates.watch?"Retraction Watch last checked "+updates.watch.checked+" across "+updates.watch.identifiers+" source identifiers.":""),
-        "Campus gaps":"Some pages could not be read. Check the university links directly. A failed check does not mean that applications are closed.",
+        "Campus gaps":coverage+"Some pages could not be read. Check the university links directly. A failed check does not mean that applications are closed.",
         "Funding gaps":"These notices lack an extracted funding amount or closing date. Check the source before planning. An empty field does not imply zero funding."
       })
       data = {
@@ -1386,9 +1395,10 @@
           ? fallback + " files unavailable or using bundled copies."
           : "Public index refreshed.";
     } catch (e) {
-      console.error(e);
+      if(epoch!==generation)return;
+      data=null;
       $("#fdCount").textContent =
-        "Catalogue unavailable. Close and reopen with an internet connection.";
+        "Catalogue unavailable. Check your connection and choose Refresh public index in Workspace.";
     }
   }
   launch.onclick = () => open();

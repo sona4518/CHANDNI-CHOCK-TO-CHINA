@@ -1,6 +1,6 @@
 // The package and the web interface can have different versions.
 (() => {
-  const version="1.9.9",desktop=location.hostname==="cctc.invalid",
+  const version="1.10.0",desktop=location.hostname==="cctc.invalid",
     native=desktop||window.cctcNative||window.cctcIOS,
     release="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest";
   const kind=desktop?"Desktop":window.cctcIOS?"iOS":native?"Android":
@@ -8,6 +8,14 @@
   let message="",busy=false,changed=false,checked=0,poll;
   const sw=!native && navigator.serviceWorker;
   const first=sw?.controller;
+  let notified=false;
+  function readyTip(){
+    if(notified)return;
+    notified=true;
+    const tip=btn("Update ready · Review",()=>{tip.remove();window.showInstall()},"versionTip");
+    document.body.append(tip);
+    setTimeout(()=>tip.remove(),15000);
+  }
   function render(){
     for(const box of document.querySelectorAll(".versionDesk")){
       box.querySelector("output").textContent=message;
@@ -30,7 +38,7 @@
         if(!r.ok)throw Error();
         const s=await r.json();
         message="Desktop "+s.runtime+" · "+(s.latest?"Latest release "+s.latest+" · ":"")+labels[s.state];
-        if(s.state==="ready")message+=" The installer is separate.";
+        if(s.state==="ready")readyTip();
         if(["checking","downloading"].includes(s.state)){
           clearTimeout(poll);poll=setTimeout(()=>{checked=0;check()},3000);
         }
@@ -49,15 +57,13 @@
           message=changed?"Update ready. Save your work before reloading.":"New version "+info.version+". The browser is checking files. Reopen when ready.";
         }else message=changed?"Update ready. Save your work before reloading.":labels.current;
       }
-    }catch{message=labels.failed}
+    }catch{message=changed?"Update ready. Save your work before reloading.":labels.failed}
     finally{busy=false;render()}
   }
   if(first)sw.addEventListener("controllerchange",()=>{
     if(!sw.controller||first===sw.controller)return;
     changed=true;message="Update ready. Save your work before reloading.";render();
-    const tip=btn("Update ready · Review",()=>{tip.remove();window.showInstall()},"versionTip");
-    document.body.append(tip);
-    setTimeout(()=>tip.remove(),20000);
+    readyTip();
   });
   function box(){
     const section=el("section","","versionDesk"),status=el("output",message);

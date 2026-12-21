@@ -1,5 +1,5 @@
 (() => {
-  const edition = "1.9.9";
+  const edition = "1.10.0";
   // IDs change with editorial content, independently of the app release.
   let ids=["study-hub-199","notice-ledger-1","folder-protection-1","feed-review-1"];
   const key=id=>"announcement-seen-"+id;
@@ -121,6 +121,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   const find = (id) => document.getElementById(id);
   const status = find("newsVoice");
   function refresh() {
+    if(!window.trip)return;
     const btn = find("announcements");
     if (!btn) return;
     const fresh = ids.some(id=>!hasSeen(id));
@@ -141,6 +142,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   let queue=Promise.resolve(),owner="",checked=0;
   const validId=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(x);
   function sync(force=false){
+    if(!window.trip)return;
     const uid=trip.who(),auth=window.cctcDB?.auth;
     if(!auth?.getUser||!account.uid||account.uid!==uid||uid==="guest"){owner="";return}
     if(!force&&owner===uid&&Date.now()-checked<60000)return;

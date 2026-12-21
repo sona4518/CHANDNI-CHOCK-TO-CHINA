@@ -64,7 +64,7 @@ app.whenReady().then(async () => {
     runtime: app.getVersion(), unzip: require("fflate").unzipSync,
   });
   updates.check();
-  setInterval(() => updates.check(), 3600000).unref();
+  setInterval(() => updates.check(), 300000).unref();
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) =>
     cb(p === "notifications" && wc.getURL().startsWith(home)),
   );

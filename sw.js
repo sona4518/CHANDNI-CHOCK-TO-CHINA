@@ -1,4 +1,4 @@
-const version = "cctc-v199-ink2";
+const version = "cctc-v1100-breeze";
 const files = [
   "./",
   "index.html", "hub.js","silk.js","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
@@ -56,7 +56,20 @@ self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(essential.map(url => new Request(url, {cache:"reload"}))))
+      .then(async c => {
+        // An unavailable feed must not strand an otherwise complete interface.
+        // Keep scripts and styles atomic and retry a transient failure once.
+        const shell=essential.filter(url=>!url.endsWith(".json"));
+        const request=url=>new Request(url,{cache:"reload",signal:AbortSignal.timeout(60000)});
+        try { await c.addAll(shell.map(request)); }
+        catch { await c.addAll(shell.map(request)); }
+        await Promise.allSettled(essential.filter(url=>url.endsWith(".json")).map(async url=>{
+          const prior=await caches.match(url,{ignoreVary:true});
+          if(prior){await c.put(url,prior);return}
+          const res=await fetch(new Request(url,{cache:"default",signal:AbortSignal.timeout(25000)}));
+          if(res.ok){await res.clone().json();await c.put(url,res)}
+        }));
+      })
       .then(() => self.skipWaiting()),
   ),
 );
@@ -124,12 +137,12 @@ self.addEventListener("fetch", (event) => {
 
       const fallback=()=>{
         if(!cached)return Response.error();
-        if(!url.pathname.endsWith("/updates.json"))return cached;
+        if(!url.pathname.endsWith(".json"))return cached;
         const headers=new Headers(cached.headers);
         headers.set("X-CCTC-Cache","1");
         return new Response(cached.body,{headers});
       };
-      const network = fetch(r)
+      const network = fetch(r,{signal:AbortSignal.timeout(18000)})
         .then(async (res) => {
           if (/\/(discovery|field|updates|portals|bulletins)\.json$/.test(url.pathname)){
             if(!res.ok)return cached?fallback():res;
@@ -145,10 +158,12 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(fallback);
 
-      if (!cached || url.pathname.endsWith("/updates.json")) return network;
+      if (!cached) return network;
+      // Finish refreshing the cache even when the reader gets the saved copy first.
+      event.waitUntil(network.then(()=>{}));
       return Promise.race([
         network,
-        new Promise((resolve) => setTimeout(() => resolve(cached), 2200)),
+        new Promise(resolve=>setTimeout(()=>resolve(fallback()),1200)),
       ]);
     })(),
   );

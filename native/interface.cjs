@@ -71,16 +71,23 @@ async function start({folder,runtime,unzip,download=request}){
     const meta={version,size:asset.size,digest:asset.digest};
     const zip=filename(meta);
     status.state="downloading";
-    const data=await download(url,meta.size,150000);
-    inspect(data,meta,runtime,unzip);
-    await fs.mkdir(folder,{recursive:true});
+    let data;
+    try{
+      data=await fs.readFile(zip);
+      inspect(data,meta,runtime,unzip);
+    }catch{
+      data=await download(url,meta.size,240000);
+      inspect(data,meta,runtime,unzip);
+      await fs.mkdir(folder,{recursive:true});
+      const part=zip+"."+process.pid+".part";
+      await fs.writeFile(part,data);await fs.rename(part,zip);
+    }
     const tmp="."+process.pid+".part";
-    await fs.writeFile(zip+tmp,data);await fs.rename(zip+tmp,zip);
     await fs.writeFile(pointer+tmp,JSON.stringify(meta));await fs.rename(pointer+tmp,pointer);
     status.state="ready";
   }
   function check(force=false){
-    if(!task && status.state!=="ready" && Date.now()-checked>(force?30000:3600000)){
+    if(!task && status.state!=="ready" && Date.now()-checked>=(force?30000:status.state==="failed"?300000:3600000)){
       checked=Date.now();
       task=refresh().catch(()=>status.state="failed").finally(()=>task=null);
     }

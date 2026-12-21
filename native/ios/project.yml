@@ -20,5 +20,5 @@ targets:
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       SWIFT_VERSION: "5.0"
-      MARKETING_VERSION: "1.9.9"
-      CURRENT_PROJECT_VERSION: "10909"
+      MARKETING_VERSION: "1.10.0"
+      CURRENT_PROJECT_VERSION: "11000"

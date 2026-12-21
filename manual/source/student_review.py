@@ -49,7 +49,7 @@ for i in range(5):
    if a.get("uri"):
     p.insert_link(dict(kind=pdf.LINK_URI,uri=a["uri"],**{"from":a["from"]}))
  p.draw_line((38,810),(562,810),width=.6,color=gold)
- txt(38,832,"C C T C    /    STUDENT REVIEW     1.9.9",9,navy,"hebo")
+ txt(38,832,"C C T C    /    STUDENT REVIEW     1.10.0",9,navy,"hebo")
  for x,cap,d in [(251,"Full guide",target),(335,"Previous",i-1),(410,"Next",i+1),(462,"Your notes",4)]:
   if isinstance(d,int) and (d<0 or d>4 or d==i):continue
   txt(x,832,cap,10,teal,"hebo")
