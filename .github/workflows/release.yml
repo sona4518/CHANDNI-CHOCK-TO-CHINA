@@ -1,21 +1,60 @@
 name: CCTC release
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Rebuild an existing release tag from main
+        type: string
+        required: true
   push:
     tags: ['v*']
 permissions:
   contents: write
 jobs:
+  source:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      commit: ${{ steps.resolve.outputs.commit }}
+      tag_object: ${{ steps.resolve.outputs.tag_object }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - id: resolve
+        name: Pin all packages to one release commit
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git merge-base --is-ancestor "$commit" HEAD
+          else
+            test "$commit" = "$(git rev-parse HEAD)"
+          fi
+          echo "tag_object=$(git rev-parse "refs/tags/$TAG")" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
   packages:
+    needs: source
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
         target: [android, win32, winarm, arm64, x64]
-    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-15' || 'ubuntu-latest' }}
+    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && 'macos-15-intel' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -41,12 +80,15 @@ jobs:
             dist/*.zip
           if-no-files-found: error
   publish:
-    needs: packages
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [source, packages]
+    env:
+      RELEASE_TAG: ${{ needs.source.outputs.tag }}
+      TAG_OBJECT: ${{ needs.source.outputs.tag_object }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -55,7 +97,7 @@ jobs:
       - name: Package published site and shortcuts
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p dist
           git archive --format=zip -o "dist/CCTC-web.zip" HEAD:docs
@@ -70,4 +112,8 @@ jobs:
       - name: Publish release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "CCTC $GITHUB_REF_NAME" --notes-file RELEASE.md
+        run: |
+          set -euo pipefail
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
+          test "$ref" = "$TAG_OBJECT"
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --title "CCTC $RELEASE_TAG" --notes-file RELEASE.md
