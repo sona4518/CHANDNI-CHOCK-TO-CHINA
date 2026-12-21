@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
+      - name: Reserve time for verification and publication
+        run: echo "RETRY_UNTIL=$(( $(date +%s) + 78 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -31,7 +33,20 @@ jobs:
       - run: node --test campus-results.test.mjs
       - run: node portals.mjs
       - name: Retry unreadable university indexes
-        run: node portals.mjs --retry-failed
+        shell: bash
+        run: |
+          # portals.mjs atomically checkpoints every 40 attempts over the complete first pass.
+          budget=$(( RETRY_UNTIL - $(date +%s) ))
+          if (( budget <= 0 )); then
+            echo "::warning::Retry window elapsed. Using the first campus pass."
+          else
+            timeout "$budget" node portals.mjs --retry-failed || {
+              rc=$?
+              if (( rc != 124 )); then exit "$rc"; fi
+              echo "::warning::Retry window elapsed. Keeping the last complete campus checkpoint."
+            }
+          fi
+          node -e "const p=require('./portals.json'), s=require('./institutions.json'), ids=new Set(p.map(x=>x.ror)); if(!s.length || p.length!==s.length || ids.size!==s.length || s.some(x=>!ids.has(x.ror))) throw Error('Incomplete campus checkpoint')"
       - run: node evidence.mjs
       - name: Match Crossref Retraction Watch records
         run: python reconcile.py || echo "::warning::Retraction Watch sync failed. Check last successful snapshot."
