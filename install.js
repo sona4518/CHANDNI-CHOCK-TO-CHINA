@@ -143,13 +143,13 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.9.7"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.9.8"), link("GitHub releases", latest));
   const guide = link(
-    "Illustrated field guide · PDF, 121 pages",
+    "Illustrated field guide · PDF, 125 pages",
     "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
   );
   if (window.cctcNative) {
-    guide.textContent = "Save the 121-page guide · offline PDF ↓";
+    guide.textContent = "Save the 125-page guide · offline PDF ↓";
     guide.href = "CCTC-Illustrated-Guide.pdf";
     guide.target = "_blank";
     if (location.hostname === "appassets.androidplatform.net")

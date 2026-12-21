@@ -149,3 +149,84 @@
   window.hub={open,leave,settings,sync,health,options,search};
   sync();
 })();
+// The upper seam stays anchored to the brass rod. The lower edge and two
+// highlights follow the same travelling wave, with a different phase per flag.
+(() => {
+  const paths = [
+    'M-25 -5L0 -16 25 -5 0 6Z M-15 0V11Q0 21 15 11V0M23 -4V10m-2 4h4',
+    'M-22 -14Q-12 -16 0 -10Q12 -16 22 -14V14Q12 12 0 18Q-12 12 -22 14ZM0 -10V17M-15 -6l8 2M7 -4l8 -2M-15 2l8 2M7 4l8 -2',
+    'M0 -23V-20M0 20V23M-23 0H-20M20 0H23M-16 16L-5 -5 16 -16 5 5Z M-5 -5L5 5'
+  ];
+  const cards = Array.from(document.querySelectorAll('#researchLaunch > button'));
+  const flags = cards.map((card,i)=>{
+    const id = 'banner'+i;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('viewBox','0 0 300 422');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('class','pennant');
+    const stops = colors=>colors.map(([pos,color])=>'<stop offset="'+pos+'%" stop-color="#'+color+'"/>').join('');
+    const blue = stops([[0,'051936'],[5,'16396a'],[10,'0c2549'],[16,'1c4480'],[23,'0b2851'],[38,'173c73'],[46,'102f5b'],[63,'1c4885'],[76,'0a244b'],[84,'153870'],[91,'1e4a84'],[96,'092044'],[100,'1e4270']]);
+    const gold = stops([[0,'945722'],[17,'ffeab5'],[38,'cc943d'],[61,'fff1b6'],[82,'b57929'],[100,'f1c576']]);
+    svg.innerHTML = `<defs>
+      <linearGradient id="${id}b">${blue}</linearGradient>
+      <linearGradient id="${id}g" x2="55%" y2="95%">${gold}</linearGradient>
+      <linearGradient id="${id}s" x2="0%" y2="100%"><stop stop-color="#020e24" stop-opacity=".68"/><stop offset=".08" stop-color="#b5d6ff" stop-opacity=".12"/><stop offset=".4" stop-color="#071d40" stop-opacity=".06"/><stop offset=".86" stop-color="#041631" stop-opacity=".55"/><stop offset="1" stop-color="#001737" stop-opacity=".12"/></linearGradient>
+      <pattern id="${id}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3" stroke="#fff" stroke-opacity=".075" stroke-width=".8"/></pattern>
+      <clipPath id="${id}c"><path class="edge"/></clipPath>
+    </defs>
+    <g fill="url(#${id}g)">
+      <rect x="6" y="10" width="288" height="6" rx="2"/>
+      <circle cx="7" cy="13" r="6"/><circle cx="293" cy="13" r="6"/>
+      <path d="M147 12V5l3 -5 3 5v7Z"/>
+    </g>
+    <g clip-path="url(#${id}c)">
+      <rect width="300" height="422" fill="url(#${id}b)"/>
+      <rect width="300" height="422" fill="url(#${id}s)"/>
+      <rect width="300" height="422" fill="url(#${id}w)"/>
+      <path d="M10 24H290M10 27H290" stroke="#d2b476" opacity=".25" stroke-dasharray="2 1"/>
+      <g fill="none" stroke="url(#${id}g)"><path class="hem" stroke-width="2.5"/><path class="stitch" stroke-width=".8"/></g>
+      <g transform="translate(150 101)" stroke="url(#${id}g)" fill="none">
+        <circle r="48" stroke-width="1.4"/><circle r="44" stroke-width="4" stroke-dasharray="1 2.95"/>
+        <circle r="39" stroke-width="2.5" fill="#081f43"/><circle r="34" stroke-width=".9"/>
+        <path d="${paths[i]}" stroke="#ffe3a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-94 0h36M58 0h36M-86 -3l-6 3 6 3M86 -3l6 3 -6 3"/>
+      </g>
+      <g transform="translate(150 295)" fill="url(#${id}g)"><path d="M-60 0H-13V1H-60ZM60 0H13V1H60ZM0 -8L6 0 0 8 -6 0Z"/></g>
+      <path class="lightFold" stroke="#98c9ff" opacity=".08" stroke-width="12" fill="none"/>
+      <path class="darkFold" stroke="#020b20" opacity=".16" stroke-width="15" fill="none"/>
+    </g>`;
+    card.prepend(svg);
+    const [edge, hem, stitch, shine, shade] = ['edge','hem','stitch','lightFold','darkFold'].map(c=>svg.querySelector('.'+c));
+    return time=>{
+      const t = time * .0016 + i * 2.2;
+      const wave = u=>Math.sin(t+u)*5+Math.sin(t*1.67+u*2)*1.6;
+      const x = wave(0), l = wave(1.5), r = wave(-1.5);
+      for(const [path,inset] of [[edge,0],[hem,11],[stitch,16]]){
+        const a=18+inset, b=300-a, y=405-inset*1.37;
+        path.setAttribute('d',`M${a} ${inset?24+inset:9} H${b} Q${b} 289 ${b+x} ${y+r} Q${215+x} ${y-24+l} ${150+x} ${y-47-x*.5} Q${87+x} ${y-26+r} ${a+x} ${y+l} Q${a} 286 ${a} ${inset?24+inset:9}Z`);
+      }
+      shine.setAttribute('d',`M59 7 Q55 260 ${56+l*2} 420`);
+      shade.setAttribute('d',`M243 7 Q241 247 ${244+r*2} 420`);
+    };
+  });
+  const stage=$('researchLaunch'), still=matchMedia('(prefers-reduced-motion:reduce)');
+  let onScreen=false, frame=0, last=0;
+  function draw(now){
+    if(now-last>=40){flags.forEach(update=>update(now));last=now}
+    frame=requestAnimationFrame(draw);
+  }
+  function refresh(){
+    const body=document.body;
+    const moving=onScreen&&!document.hidden&&!still.matches&&
+      body.matches('[data-minimal]:not([data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet],[data-browse])');
+    if(!moving){cancelAnimationFrame(frame);frame=0}
+    else if(!frame)frame=requestAnimationFrame(draw);
+  }
+  flags.forEach(update=>update(0));
+  new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;refresh()}).observe(stage);
+  new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:
+    ['data-minimal','data-motion','data-quiet','data-lite','data-reading','data-browse']});
+  still.addEventListener('change',refresh);
+  document.addEventListener('visibilitychange',refresh);
+})();

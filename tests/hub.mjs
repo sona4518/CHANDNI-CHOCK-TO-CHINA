@@ -31,6 +31,17 @@ try{
  assert(!await vis('#learn')&&!await vis('#minimalSwitch'));
  await p.reload({waitUntil:"domcontentloaded"});await p.waitForTimeout(1300);
  assert(!await vis('#learn')&&!await vis('#minimalSwitch'));
+ assert(!await vis('#money')&&!await vis('#rateToggle'));
+ await p.waitForFunction(()=>document.querySelector('#painting').naturalWidth>0);
+ const metrics=await p.evaluate(()=>{
+   const rect=node=>node.getBoundingClientRect(), width=id=>rect(document.querySelector(id)).width;
+   const cards=Array.from(document.querySelectorAll('#researchLaunch button'),c=>{
+     const title=rect(c.querySelector("strong")),number=rect(c.querySelector("small")),box=rect(c);
+     return [box.top,title.bottom<number.top,title.left>=box.left && title.right<=box.right];
+   });
+   return [Math.abs(width('#vista')-width('#vista .hero'))<2,cards];
+ });
+ assert(metrics[0]);assert(metrics[1].every(([y,gap,inside])=>y===metrics[1][0][0]&&gap&&inside),JSON.stringify(metrics));
  assert.equal(await p.locator('#routes .fullOnly:visible,#dock :is(#tool1,#tool2,#tool3):visible,#garden:visible').count(),0);
  await click('#toolsOpen');
  assert.equal(await p.locator('#chooseTools [data-view]:visible').count(),2);
@@ -39,7 +50,7 @@ try{
  await p.fill('#cpNation','India');await p.fill('#cpField','media');
  await click('#cpClose');await click('#tool4');
  await p.getByText("Show Minimalist Control",{exact:true}).click();
- assert(!await vis('#learn'));await click('#minimalSwitch');assert(await vis('#learn'));
+ assert(!await vis('#learn'));await click('#minimalSwitch');assert(await vis('#learn'));assert(await vis(width<=760?'#rateToggle':'#money'));
  await click('#awardsOpen');await p.waitForSelector('#cards article');
  assert.equal(await p.locator('#cards article:has-text("Closed ")').count(),0);
  await p.locator('#tabs button').first().click();await click('#goMore');

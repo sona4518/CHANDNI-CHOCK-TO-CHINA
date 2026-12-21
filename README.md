@@ -2,7 +2,12 @@
 
 [Opening film](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/?intro=1) · [Current illustrated PDF](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) · [Guide production and checks](manual/source/README.md)
 
-## Version 1.9.7
+## Version 1.9.8
+
+Explore opens with Scholarship Opportunities, Research Monitor and Theme Explorer. Search across both destinations and the public research catalogue. Choose Make Minimalist in the menu to hide the exchange chart and secondary tools. To restore them, open Settings, choose Show Minimalist Control and switch it off in the menu. Personal files and notes stay outside global search.
+
+The Open tab checks published deadlines. Check Source notices and Programme guides for undated calls and Closed for previous deadlines. Publication age alone never establishes closure.
+
 
 See the [retention audit](manual/NOTICE-AUDIT.md) and [operator guide](manual/RECOVERY.md). Finder no longer has an age gate. Repeat scans retain distinct editions. Go to Details for evidence, institution follows and corrections. Use Manage this folder in My Activities for encryption, backups and local recovery.
 
@@ -16,9 +21,9 @@ Use My Activities below Announcements after sign-in. Save reading history and sh
 
 The opening rotates among three original scenes. Each moves through Chinese, Japanese and Hinglish. If the browser pauses the music, tap the scene once. On Explore, three animated bars lead to Research Monitor, Theme Explorer and Deadline studio.
 
-Student tools include scholarship screening, private document checks, supervisor profiles, a two-city budget, language practice, an evidence notebook, alumni experiences and source checks. [China notices](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/notices), [Book watch](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/books) and [Chinese journals](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/cnki) open directly. Search by the original title, save references and export them. Verify dates and requirements with the institution.
+Student tools include scholarship screening, private document checks, supervisor profiles, language practice, an evidence notebook, alumni experiences and source checks. [China notices](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/notices), [Book watch](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/books) and [Chinese journals](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/#tools/cnki) open directly. Search by the original title, save references and export them. Verify dates and requirements with the institution.
 
-The 60-page illustrated guide includes all three opening sequences, student workflows, installation and handover. The web app uses the latest reference copy. A downloaded package contains the guide from its own release.
+The 125-page illustrated guide includes all three opening sequences, student workflows, installation and handover. The web app uses the latest reference copy. A downloaded package contains the guide from its own release.
 
 [Open Chandni Chowk to China (CCTC)](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) · [Download the complete source](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/archive/refs/heads/main.zip) · [Owner setup](SETUP.md) · [Illustrated field guide and handover PDF](manual/CCTC-Guide.pdf) · [Download apps](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest)
 

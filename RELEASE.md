@@ -1,15 +1,11 @@
-# CCTC 1.9.7 · Notice history and private backups
+# CCTC 1.9.8 · Three ways to explore
 
-[Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) and choose My Activities below Announcements.
+[Open CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/) and choose Scholarship Opportunities, Research Monitor or Theme Explorer.
 
-- Announcements glows with a green light for each new edition. One click restores the normal menu style, even if you stop the audio.
-- Sign in, choose a private folder on this device and use Save / read to save, shortlist, mark read or remove one version. Open Removed to restore it. New editions from the same source can still appear.
-- Choose a folder outside cloud sync on a private device. Enable optional local encryption and download a backup. Files are readable until encrypted. Browser-local storage is an explicit alternative and can be lost if site data is cleared. Existing applications and earlier bookmarks stay separate.
-- TOP waits for 12 downward gestures and enough distance. A single long jump does not trigger it. A softer chime and layered light accompany the return. Settings lets you mute the chime.
-- Announcements now includes the student review of old notices in Hinglish. The 25 December target is on hold for feedback. No new age-based rule hides items.
-- See pages 117–120 of the [121-page illustrated guide](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) and the [16-page Quick Start](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf).
-- [Download the 5-page student review](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf) in Hinglish. Save a copy after filling in the last page. It sends no responses automatically.
-- Finder and the notice collectors no longer discard records because of age. Compare source versions, follow an institution and send a correction from Details. The publication check blocks missing editions.
-- Each announcement has its own ID. Signed-in accounts can sync seen IDs. Local activity files stay on the device.
+- Make Minimalist widens the landscape, hides the exchange panel and shows three blue academic banners. In Settings, select Show Minimalist Control and turn off the switch in the menu to return to the full layout.
+- Search across both destinations, journals, research, books, themes and tools. Private imports stay outside the index.
+- Browse by degree, funding, institution, keyword and deadline. For personal matches, use Scholarship Finder. Undated calls stay in Source notices and Programme guides. Check Closed for previous deadlines.
+- Latest updates shows source check times and refresh failures. A cached copy remains available if a refresh fails.
+- Read the [125-page illustrated guide](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf) and the [16-page Quick Start](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf). Pages 121–124 of the illustrated guide cover the new screens.
 
-Windows builds are unsigned. Use the SHA256SUMS file to check downloads. No payment or subscription changes.
+Windows installers are unsigned. Mac archives are not notarized. Use the browser if device policy blocks installation. Check SHA256SUMS.txt before installing.

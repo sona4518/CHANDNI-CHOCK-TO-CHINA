@@ -1,6 +1,11 @@
 {
-  "release": "1.9.7",
+  "release": "1.9.8",
   "items": [
+    {
+      "id": "study-hub-198",
+      "title": "Three starting points, one search",
+      "body": "Make Minimalist se currency chart aur extra tools chhup jaate hain. Choose one of the three blue banners or search both countries in one place. Open shows dated opportunities. For calls with uncertain dates, also check Source notices and Programme guides. Sab tools wapas laane ke liye Settings → Show Minimalist Control, phir menu switch off karein."
+    },
     {
       "id": "notice-ledger-1",
       "title": "One link, several calls",

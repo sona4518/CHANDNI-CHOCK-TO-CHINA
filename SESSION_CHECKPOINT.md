@@ -1,3 +1,11 @@
+# CCTC 1.9.8 · Explore and Minimalist
+
+Home now opens the three destinations. The currency chart and its phone control hide with the secondary tools. Use Settings → Show Minimalist Control, then switch it off in the menu. Only clearly dated listings can become closed on time alone. The broad proposal to hide stale content remains on hold.
+
+Rebuild with node build.mjs. Run the root test suite, tests/hub.mjs, tests/reload.mjs and tests/offline.mjs before shipping. The release includes a 125-page illustrated guide, a 16-page quick start, and the student feedback worksheet. Capture with manual/source/capture.mjs. Set CCTC_PREVIEW=1 for tests/lantern.mjs and CCTC_CAPTURE=1 for tests/desk.mjs. Run manual/source/edition.py, verify.py and check_guides.py in sequence from the repository root.
+
+Still deferred by the owner are the private backup recovery exercise, Android device testing and email provider setup. Payments remain disabled. Desktop code signing needs independent credentials. Real device checks are distinct from browser previews.
+
 # CCTC 1.9.7 · Retention review, source comparisons and private recovery
 
 No automatic closure, age filter or archive rollout before review. The public snapshot guard runs on the three notice workflows. See manual/NOTICE-AUDIT.md and manual/RECOVERY.md. Regenerate all three manuals after running tests/bulletin.mjs and tests/activities.mjs. Local recovery candidates and response files do not belong in the public repository.

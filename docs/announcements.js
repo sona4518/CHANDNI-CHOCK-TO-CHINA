@@ -1,7 +1,7 @@
 (() => {
-  const edition = "1.9.7";
+  const edition = "1.9.8";
   // IDs change with editorial content, independently of the app release.
-  let ids=["notice-ledger-1","folder-protection-1","feed-review-1"];
+  let ids=["study-hub-198","notice-ledger-1","folder-protection-1","feed-review-1"];
   const key=id=>"announcement-seen-"+id;
   const summary =
     "Before we change the feed, we need your feedback. Read the proposed rules in Announcements. You can now save items and manage your reading history in My Activities, on this device.";

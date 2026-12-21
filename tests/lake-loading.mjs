@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 const server = spawn(process.execPath, ["server.mjs"], {
-  env: { ...process.env, PORT: 4298, RADAR_DB: ":memory:" },
+  env: { ...process.env, PORT: 4826, RADAR_DB: ":memory:" },
 });
 await once(server.stdout, "data");
 const b = await chromium.launch({
@@ -40,7 +40,7 @@ try {
         await delay(2600);
       if (!p.isClosed()) await r.continue().catch(() => {});
     });
-    await p.goto((process.argv[2] || "http://127.0.0.1:4298/") + "?intro=1", {
+    await p.goto((process.argv[2] || "http://127.0.0.1:4826/") + "?intro=1", {
       waitUntil: "domcontentloaded",
     });
     const film = p.locator(".film");

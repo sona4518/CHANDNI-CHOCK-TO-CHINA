@@ -1,4 +1,4 @@
-const version = "cctc-v198-hub2";
+const version = "cctc-v198-academic3";
 const files = [
   "./",
   "index.html", "hub.js","catalog.js","global-search.js","hub.css",
@@ -44,7 +44,7 @@ const files = [
   "privacy.html",
   "terms.html",
   "seasons.png",
-  "jade.png",
+  "landscape.svg", "jade.png",
   "fuji.png",
   "manifest.webmanifest",
   "cctc-192.png",
@@ -56,7 +56,7 @@ self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(essential))
+      .then((c) => c.addAll(essential.map(url => new Request(url, {cache:"reload"}))))
       .then(() => self.skipWaiting()),
   ),
 );
@@ -110,7 +110,10 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(version);
       const cached = await cache.match(url.href, { ignoreVary: true });
-      // Heavy local assets are versioned with the worker. Keep feeds network-first.
+      // Keep one release of the document, scripts and styles through slow reloads.
+      // JSON, including the daily feeds, still checks the network first.
+      if (cached && (url.pathname === home.pathname || /\.(html|css|js)$/.test(url.pathname)))
+        return cached;
       if (
         cached &&
         /\.(png|svg)$|\/(three|writer)\.min\.js$|\/(strokes|cn|jp)\.json$/.test(

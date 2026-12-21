@@ -372,6 +372,7 @@
     }, 1750);
   }
   function dayPrefs() {
+    if (!pref("rotateStyle", true)) savePref("fixedStyle", ["Snow white", "Paper"]);
     savePref("finish", "Paper");
     for (const k of ["lite", "quiet", "hideJapan", "hidefx", "hidefeed"])
       savePref(k, false);
@@ -1207,7 +1208,7 @@
     isSecureContext &&
     location.protocol !== "file:"
       ? navigator.serviceWorker
-          .register("./sw.js")
+          .register("./sw.js", {updateViaCache: "none"})
           .then(() =>
             Promise.race([
               navigator.serviceWorker.ready,

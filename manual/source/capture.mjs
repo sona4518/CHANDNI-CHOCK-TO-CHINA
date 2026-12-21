@@ -1,7 +1,7 @@
 import { chromium, webkit, devices } from "playwright";
 import { spawn } from "node:child_process";
 const server = spawn(process.execPath, ["server.mjs"], {
-  env: { ...process.env, RADAR_DB: ":memory:", PORT: "4198" },
+  env: { ...process.env, RADAR_DB: ":memory:", PORT: "4818" },
 });
 await new Promise((r) => server.stdout.once("data", r));
 try {
@@ -25,14 +25,14 @@ try {
       });
       p.setDefaultTimeout(12000);
       await p.route("**/main/research.json", (r) => r.abort());
-      await p.goto("http://127.0.0.1:4198/", { waitUntil: "domcontentloaded" });
+      await p.goto("http://127.0.0.1:4818/", { waitUntil: "domcontentloaded" });
       const click = (s) => p.locator(s).first().click();
       const shot = async (id) => {
         await p.waitForTimeout(380);
         await p.screenshot({ path: "qa/guide-" + id + ".png" });
       };
-      await p.waitForSelector("#cards article");
-      await p.waitForSelector("#money svg");
+      await p.waitForSelector("#awardsOpen");
+      await p.waitForSelector("#money svg",{state:"attached"});
       await shot(name);
       await click("#getApp");
       await shot(name + "-install");
@@ -69,6 +69,22 @@ try {
         await click(".country");
         await p.waitForSelector('#painting[src="fuji.png"]');
         await shot("japan");
+      }
+      if (name === "Windows") await click(".country");
+      await click("#minimalSwitch");
+      await p.reload({waitUntil:"domcontentloaded"});
+      await p.waitForSelector("#painting:not([hidden])");
+      await p.evaluate(()=>scrollTo(0,0));
+      await shot(name+"-minimal");
+      if (name === "Windows") {
+        await click("#awardsOpen");
+        await click("#advancedAwards summary");
+        await shot("filters");
+        await click("#backHome");
+        await p.fill("#q","journalism");
+        await click("#goSearch");
+        await p.waitForSelector("#searchResults details");
+        await shot("search");
       }
       console.log(name);
     } catch (e) {

@@ -90,7 +90,10 @@
       source = "";
       return;
     }
-    if (source === next) return;
+    if (source === next) {
+      if (picture.complete && picture.naturalWidth && picture.hidden) picture.onload();
+      return;
+    }
     source = next;
     retry = 0;
     picture.hidden = true;
@@ -105,6 +108,13 @@
     ui.apply();
     paint();
   };
+  // Restored pages can miss an image event while the document is frozen.
+  function recoverPainting() {
+    if (source && picture.complete && !picture.naturalWidth) source = "";
+    paint();
+  }
+  addEventListener("pageshow", recoverPainting);
+  addEventListener("online", recoverPainting);
   const monitor = new MutationObserver(paint);
   monitor.observe(body, {
     attributes: true,

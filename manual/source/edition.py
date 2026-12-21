@@ -17,7 +17,7 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.7')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.9.8')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -160,10 +160,10 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.7','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.9.8','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
- if n<121:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
+ if n<125:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
  txt(543,y,'%02d'%n,'H',12,red);c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 def links(names):
  a=names.split('|');step=528/len(a);C=palettes[getk(c.getPageNumber())]
@@ -267,19 +267,19 @@ def plate(end=False):
   line(x,827,x,698,C[2]);dot(x,692,8,C[2]);dot(x,692,5,C[3])
   for i in range(5):line(x-4+i*2,683,x-5+i*2,655+abs(i-2)*3,C[2],1)
  def center(y,t,f,s,col):txt((600-pm.stringWidth(t,f,s))/2,y,t,f,s,col)
- center(790,'C  C  T  C      /      1 . 7 . 0','B',12,C[2])
+ center(790,'C  C  T  C      /      1 . 9 . 8','B',12,C[2])
  center(305,'J A P A N     /     T H E   N E X T   C H A P T E R' if end else 'I N D I A       •       C H I N A       •       J A P A N','B',11,white)
  if not end:
   txt(48,218,'STUDENT FIELD GUIDE    /    OPERATIONS & HANDOVER','B',11,C[2])
   txt(46,167,'Chandni Chowk','G',43,white);txt(46,118,'to China','I',43,white)
-  txt(48,89,'Illustrated edition     •     19 December 2026','S',12,C[4])
+  txt(48,89,'Illustrated edition     •     21 December 2026','S',12,C[4])
   linklabel(54,53,'Open CCTC',home,s=13);linklabel(181,53,'Browse contents','p2',s=13,internal=True)
   qr(home,402,57,155)
  else:
   txt(47,210,'A NOTE FOR YOUR NEXT VISIT','B',11,C[2]);txt(46,164,'Keep the source.','G',37,white)
   txt(46,121,'Pass it on.','I',37,white);qr(home,410,86,133)
   txt(48,91,'Share the public app. Keep personal login links private.','S',12,white)
-  linklabel(53,53,'Open CCTC',home,s=12);linklabel(167,53,'Contents','p2',s=12,internal=True);linklabel(276,53,'Latest release',urls['Latest release'],s=12);linklabel(429,53,'Previous','p97',s=12,internal=True);txt(541,54,'98','H',11,white)
+  linklabel(53,53,'Open CCTC',home,s=12);linklabel(167,53,'Contents','p2',s=12,internal=True);linklabel(276,53,'Latest release',urls['Latest release'],s=12);linklabel(429,53,'Previous','p124',s=12,internal=True);txt(541,54,'125','H',11,white)
  c.drawImage('cctc-192.png',W-58,H-65,31,31,mask='auto');c.showPage()
 mark('Chandni Chowk to China');plate()
 n=top('00    /    Navigation','Choose your route')
@@ -289,12 +289,13 @@ toc.append((72,'Finding evidence and protecting your work'))
 toc.append((80,'Research tools and action centre'))
 toc.append((92,'Student tools, puzzles and device choices'))
 toc.extend([(103,'Announcements and student requests'),(106,'Operations, migration and investment'),(117,'Feed review in Hinglish · Have your say')])
+toc.append((121,'Minimalist, funding filters, search and feed checks'))
 for i,(a,b) in enumerate(toc):
  y=655-20*i;txt(40,y,'%02d'%a,'H',12,red);linklabel(82,y,b,'p'+str(a),'B',14,True);bloom(543,y+5,7,palettes[2])
 para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
 photo('seasons.png',22,53,556,33,True);footer(n)
 n=top('01    /    From the creator','A desk for the next student')
-box(34,491,135,180,brass,11);photo('creator.jpeg',38,495,127,172,True,10);txt(188,631,'19 December 2026','B',12,teal);txt(188,592,'Dear students and future custodians,','I',17);para('A scholarship can turn on a single line in a notice. A deadline changes, a document needs a translation, or an office publishes an update in another language.',188,567,368,13)
+box(34,491,135,180,brass,11);photo('creator.jpeg',38,495,127,172,True,10);txt(188,631,'21 December 2026','B',12,teal);txt(188,592,'Dear students and future custodians,','I',17);para('A scholarship can turn on a single line in a notice. A deadline changes, a document needs a translation, or an office publishes an update in another language.',188,567,368,13)
 y=469
 for t in ['My hope for Chandni Chowk to China is that a student opening it after a long day can answer three questions. What changed today? Which source can I trust? What should I do tomorrow?','Start with one city and one opportunity. Follow the original notice, record the date and leave a note for your future self. Keep a manual watch on the offices that matter most. Even a careful feed has blind spots.','In the next editions I would like to see more regional journals, clearer translations alongside original texts and reminders that respect quiet hours. The first measure of progress should be whether a student catches an important change in time.','To the next maintainer, please keep the sources visible, make corrections easy to find and test every release on a modest phone. Leave the desk ready for the next person.']:
  y=para(t,38,y,524,13);y-=14
@@ -302,7 +303,7 @@ fan(273,81,44,palettes[0]);txt(38,135,'Best wishes,','I',15);txt(38,104,'Shubham
 chapter='02    /    Install & share'
 page('One link for everyone',"""Start in a browser~Open the first code below. You can browse opportunities and the research catalogue as a guest. To try a complete study session, save one paper, open its publisher page and make a note of the next action. Check where the note is stored before changing devices.
 Share a clean address~Open Install & share. Choose Copy link, Share or Save QR code. Test the shared address in a private window. A friend should see the public home page with no personal session attached. Never forward an email sign-in link.
-Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.7, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
+Choose the edition~A browser installation gives you an icon and the current site. The packaged editions include a copy of the interface and study material. Get a new package for upgrades. In 1.9.8, use Install & share to save the included PDF offline on Android, Mac or Windows. Account actions and fresh data still require a connection.
 Find the files~On GitHub use Releases, open the version and expand Assets. The source archive is for developers. The web ZIP is a deployable website. Select the APK or the archive for your computer to install a packaged build.
 Permanent web address~https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/""",'Open CCTC|Install & share|Latest release')
 page('Windows   /   x64',"""Install an icon~In Edge, open CCTC and use the install icon in the address bar or the Apps option in the browser menu. Open it again from Start. Use the same browser profile for alerts.
@@ -324,7 +325,7 @@ page('Will a reminder arrive?',"""1   Connect this device~Open CCTC in a support
 4   Know what is separate~The APK and desktop packages use the web session for background push. The research topic digest appears when you open the research desk. For high-stakes deadlines, set a second calendar reminder.
 5   On a shared device~Disable the device subscription before signing out. Protect local notes and exported files. Closing a window can leave an account signed in.""",'Install & share|Web Push|Sign in')
 page('Explore across two countries',"""Choose the destination~Find Explore Japan below Find a tool at the bottom of the menu. The switch changes opportunities, artwork, time and currency. Choose Hide to tuck it away and Show Japan to restore it.
-Read the clocks and rates~Compare the city date with New Delhi before converting a deadline. Select 7, 30 or 90 days, enter an amount and check the currency direction. The chart uses dated reference rates. Confirm the final amount with your bank.""",'Open CCTC|Japan','japan','Japan   /   A separate view for the destination you are researching')
+Read the clocks and rates~In full mode compare both clocks. On a phone, expand Exchange rate. Select 7, 30 or 90 days, enter an amount and check the currency direction. The chart uses dated reference rates. Confirm the final amount with your bank.""",'Open CCTC|Japan','japan','Japan   /   A separate view for the destination you are researching')
 page('Read a notice critically',"""Find the original~Open Updates and switch between recent news and study calls. Refresh once. Follow a relevant item to the university and confirm its academic year, programme, funding, applicant nationality and deadline.
 If a source goes quiet~Check Sources and open the university website directly. Save a manual reminder. A quiet feed can mean a moved page, a blocked fetch or a delay. Khud bhi official notice check karte rahna.""",'Updates|Open CCTC','updates','Campus dispatch   /   Use the source publication date when comparing notices.')
 page('From shortlist to submission',"""Step 1    Narrow the list~Search by university, field or programme. Use the category and availability filters. Programme guides can help you prepare even if a call has closed. Open Details and record the original URL.
@@ -333,7 +334,7 @@ Step 3    Build a checklist~Sign in, connect a folder in My Activities, shortlis
 Step 4    Submit at the institution~Open the official portal and complete its submission. Save the acknowledgement and application number securely. Updating CCTC progress records your own work. The institution must issue the receipt.
 Step 5    Follow up~Set a reminder ahead of the decision date. Recheck your email and the portal. After a status change, update the next task so your dashboard reflects the work still needed.""",'Applications|Open CCTC|Updates')
 page('A quieter study session',"""Make a twenty-minute plan~On Dashboard review active tasks. Use Matches and Atlas to find one candidate city. Open the language tool for a short vocabulary review, then start Focus. Try five minutes of reading, ten of writing and five to record the next action.
-Make reading comfortable~Turn off Auto theme in the side menu to keep a palette and surface. Check Day view, enlarge text and reduce motion if useful. Start Music only if you want sound. Some browsers require a tap before audio can play. Reopen Help to revisit guidance.
+Make reading comfortable~Turn off Auto theme to keep a palette and surface. See pages 121–124 for Minimalist. Check Day view, enlarge text and reduce motion if useful. Start Music only if you want sound. Some browsers require a tap before audio can play. Reopen Help to revisit guidance.
 If Edge changes the colours~Compare the same page in InPrivate and in a regular window, signed out in both. Check site-specific colour extensions and browser appearance settings. Keep accessibility preferences that you rely on. Record the browser version, zoom and screenshot if it persists.
 If a click feels slow~Keep unsaved notes safe. Reload once with a network connection and compare the same action in a fresh tab. Report the exact button, elapsed time and screen size. Avoid clearing site storage until you have protected guest work.
 Community etiquette~Ask one precise question with a public source. Remove personal details from images. Report suspicious links and confirm advice with the institution.""",'Open CCTC|Privacy|Terms')
@@ -354,7 +355,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.7 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.9.8 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -408,7 +409,7 @@ Acceptance evidence~Store the recovery procedure, vault references, fingerprints
 def memo(subject,person,role,to,items):
  n=top('07    /    Memorandum   •   %02d'%(c.getPageNumber()-31),subject)
  box(38,537,524,140,pale,10)
- for i,(k,v) in enumerate([('TO',to),('FROM',person+'   /   '+role),('DATE','19 December 2026'),('SUBJECT',subject)]):
+ for i,(k,v) in enumerate([('TO',to),('FROM',person+'   /   '+role),('DATE','21 December 2026'),('SUBJECT',subject)]):
   txt(55,648-30*i,k,'B',10,teal);txt(135,648-30*i,v,'S',12)
  y=504
  for k,t in items:
@@ -490,7 +491,7 @@ pair('Verify and deploy','Compare the downloaded file with its checksum. The lin
  ('Web bundle','Hosting operators','This ZIP contains the static web app. Stage the extracted files on an HTTPS origin. Check the public paths, sign-in redirects and service worker scope before switching traffic.')],
  'Archive the release tag and digest with your handover record. Keep service credentials outside the web bundle. Check the latest release before a new deployment.')
 chapter='11    /    Field practice'
-page('From a cut-off to a calendar',"""01   Find the official hour~On Explore, choose Deadline studio below the research bars. Pick a dated programme or Custom deadline. Verify the closing hour on the institution’s page and enter it in Beijing or Tokyo time.
+page('From a cut-off to a calendar',"""01   Find the official hour~In full mode, choose Deadline studio below the three main cards. Pick a dated programme or Custom deadline. Verify the closing hour on the institution’s page and enter it in Beijing or Tokyo time.
 02   Check the day as well as the hour~A Beijing deadline of 01:30 on 1 January falls at 23:00 in Delhi on 31 December. The device clock can show a third date or time. Review all three before you commit.
 03   Work backwards~Request references, collect records, review and submit early. Check off the steps locally. Export future dates into a calendar that accepts ICS, then set its reminders. Replace old events if a date changes.""",'Open CCTC|Japan','schedule1360','Deadline studio    /    Example dates for practice. Confirm the hour with the institution.')
 page('Three papers, one question',"""01   Build a small set~In Research Monitor choose Compare paper on up to three results. Move to Theme Explorer to add another paper from a domain. Use Remove to free a slot. The set is temporary.
@@ -544,7 +545,7 @@ page('Find a potential supervisor',"""01   Choose a topic~Start with a question 
 02   Check identity~Compare names, affiliation and research interests with the official profile before relying on a publication match.
 03   Plan an approach~Save the profile and read a recent paper. Ask the department about intake and supervision before sending any private documents.""",'Supervisors|Crossref','faculty','Supervisor finder    /    A media search leads to department profiles and related literature.')
 page('Set a reading environment',"""01   Watch the colours change~Auto theme starts on. Every two minutes the colour and surface advance together. Use the switch at the top of the side menu to pause.
-02   Preview and keep~Tap a name to preview it. Tick one colour and one surface. The menu closes when both are confirmed. Turn the switch on again to resume.
+02   Preview and keep~Choose a name or its tick. The menu closes immediately. Reopen Colour & surface to change the other setting. Turn the switch on again to resume.
 03   Find a tool~Open Tools beside Sanctuary. Each card describes its task. Choose a card or press Escape to return.""",'Open CCTC|Install & share','tools1440','Tools    /    Ten study workspaces in the navigation bar.')
 page('A ten-card practice session',"""01   Pick a direction~Start with meanings, work backwards from an English cue or choose listening. The current destination sets the language.
 02   Work through misses~Answer before revealing the next card. Missed terms return for practice. Correct answers move into a spaced review queue.
@@ -673,7 +674,7 @@ page('Restart a collection','''01   Confirm the starting point~Fetch main, read 
 04   Verify a release~Compare the site with tagged files and check SHA256SUMS.txt. Preserve the previous working packages until the new release passes inspection.''','Access check|API guide|Latest release')
 
 chapter='18    /    Field notes'
-page('Find the next ten',"""01   Start with a question~Choose a destination. Search by university, programme or keyword. A Chinese university name can reveal notices that an English query misses.
+page('Find the next ten',"""01   Start with a question~Choose a destination. Open Scholarship Opportunities and use Filter opportunities. A Chinese university name can reveal notices that an English query misses.
 02   Read past the first screen~Go for more adds up to ten results. The third set and later sets use the full content width. Change a filter to return to the first ten.
 03   Check the notice~Source notices retain the original title and institution. Publication dates do not establish application deadlines. Check the intake year, international eligibility and application channel on the original page before you shortlist it.
 04   Keep a record~In Details open Official source. Save the notice date, required documents and exact closing time. Compare programmes and create a reminder only after checking the call.""",'Open CCTC|Scholarships|Monitor')
@@ -731,6 +732,15 @@ for title,body,keys,shot,cap in chapters:
 for section in review:
  title,body=section.split("\n",1)
  page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
+chapter='Explore    /    New in 1.9.8'
+page('Three ways to start', '''01    Choose a starting point~Open Scholarship Opportunities to browse calls, Research Monitor to read papers, or Theme Explorer to follow an idea across fields. The search above the three cards looks across both countries.
+02    Make room to read~Select Make Minimalist near Auto theme. The landscape widens and the currency panel disappears. The blue banners open the same three sections. Tools keeps Scholarship Finder and Book Watch.''','Open CCTC|Themes','Windows-minimal','Explore    /    The three banners open the same sections as the full home screen.')
+page('Get your tools back', '''01    Restore the switch~In Minimalist the switch hides itself. Open Settings and choose Show Minimalist Control. The menu comes into view. Turn off Make Minimalist there to restore Learn, Sanctuary, the exchange chart and the full tool set.
+02    Choose a comfortable view~On a phone, scroll below the banners for the menu. Turn off Auto theme and select a colour. Reopen Colour & surface for the finish. Reduced motion keeps the banners still.''','Open CCTC|Install & share','iPhone-minimal|iPad-minimal','Phone and tablet    /    WebKit layout previews. Controls use the same steps.')
+page('Browse first, then match', '''01    Check the right group~Open starts with dated calls. Use Source notices and Programme guides for uncertain dates. Closed keeps earlier deadlines accessible. Compare revisions and check extensions on the official page.
+02    Narrow the list~Filter by institution, degree, award, keyword or date. Then try Tools and Scholarship Finder. It compares your profile with wording in the same catalogue. Only the institution can confirm eligibility.''','Scholarships|China notices','filters','Scholarship Opportunities    /    A date filter requires a dated record.')
+page('Search and check freshness', '''01    Follow the evidence~Enter a term in Search across CCTC and press Enter. Expand a result group. Try the original Chinese title too. Private files and reading notes stay outside this search.
+02    Check the timestamp~Latest updates shows the last successful source check. A successful check may find no new items. After a failure, the last available results remain visible. Retry with Refresh or check the institution directly.''','Open CCTC|Updates','search','Search    /    Each group shows the number of matches available in its index.')
 mark('Share the public app');plate(True)
 c.save()
 doc=PdfReader(file);print(len(doc.pages),len(urls),Path(file).stat().st_size)
@@ -740,12 +750,12 @@ for page in doc.pages:
   u=a.get_object().get('/A',{}).get('/URI')
   if u:out.add(u)
 print('external links',len(out))
-assert len(doc.pages)==121 and len(out)>28
+assert len(doc.pages)==125 and len(out)>28
 
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.9.7')
+c.setTitle('Chandni Chowk to China | Student quick start 1.9.8')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -756,7 +766,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.9.7','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.9.8','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)
