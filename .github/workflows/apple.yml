@@ -3,39 +3,69 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['native/ios/**', '.github/workflows/apple.yml']
+    paths: ['native/ios/**', '.github/workflows/apple.yml', 'tests/apple-preview.swift']
 permissions:
   contents: read
 jobs:
   ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
     runs-on: macos-15-intel
     timeout-minutes: 25
+    env:
+      FAMILY: ${{ matrix.family }}
+      APP: build/Build/Products/Debug-iphonesimulator/CCTC.app
+    defaults:
+      run:
+        working-directory: native/ios
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compile iOS app with embedded guide
-        working-directory: native/ios
+      - name: Compile iOS app and check bundled content
         run: |
           set -euo pipefail
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
-          xcodegen generate
+          curl --retry 3 -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip
+          ./xcodegen/bin/xcodegen generate
           xcodebuild -project CCTC.xcodeproj -scheme CCTC -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          app=build/Build/Products/Debug-iphonesimulator/CCTC.app
-          cmp ../../docs/index.html "$app/docs/index.html"
-          cmp ../../manual/CCTC-Guide.pdf "$app/CCTC-Guide.pdf"
-          for family in iPhone iPad; do
-            id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith(sys.argv[1])))' "$family")
-            xcrun simctl bootstatus "$id" -b
-            xcrun simctl install "$id" "$app"
-            xcrun simctl launch "$id" org.cctc.study
-            sleep 42
-            xcrun simctl io "$id" screenshot "$family.png"
-            xcrun simctl terminate "$id" org.cctc.study
-            xcrun simctl shutdown "$id"
+          cmp ../../docs/index.html "$APP/docs/index.html"
+          cmp ../../manual/CCTC-Guide.pdf "$APP/CCTC-Guide.pdf"
+          xcrun swiftc ../../tests/apple-preview.swift -o check-preview
+      - name: Boot and launch the app
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith(sys.argv[1])))' "$FAMILY")
+          echo "DEVICE_ID=$id" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$APP"
+          xcrun simctl launch "$id" org.cctc.study
+      - name: Wait for visible study content in the simulator
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            sleep 20
+            echo "Attempt $attempt on $FAMILY"
+            xcrun simctl io "$DEVICE_ID" screenshot pending.png
+            if ./check-preview pending.png; then
+              mv pending.png "$FAMILY.png"
+              exit 0
+            else
+              code=$?
+              if [ "$code" != 1 ]; then exit "$code"; fi
+            fi
           done
+          echo "::error::No visible CCTC home screen on $FAMILY"
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Apple-previews
+          name: Apple-${{ matrix.family }}
           path: native/ios/*.png
+          if-no-files-found: warn
+      - name: Shut down simulator
+        if: always() && env.DEVICE_ID != ''
+        run: xcrun simctl shutdown "$DEVICE_ID"
