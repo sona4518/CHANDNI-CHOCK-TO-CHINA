@@ -1,10 +1,10 @@
 (() => {
-  const edition = "1.11.0";
+  const edition = "1.12.0";
   // IDs change with editorial content, independently of the app release.
-  let ids=["reading-1110","study-hub-199","notice-ledger-1","folder-protection-1","feed-review-1"];
+  let ids=["blossom-1120","study-hub-199","notice-ledger-1","folder-protection-1","feed-review-1"];
   const key=id=>"announcement-seen-"+id;
   const summary =
-    "Welcome back. Explore three new landscape cards. Complete your profile to personalise your feed, compare scholarships side by side and continue reading where you left off.";
+    "Welcome back. Follow the blossom petals across four panels. Choose from twenty six study interests in your shorter profile, and try the glowing sun to restore Day view.";
   const reviewText = `01   Pehle kya bachana hai?
 Sabse bada risk~Ek purani post do baar dikhna thoda annoying hai. Lekin ek valid scholarship chhup gayi toh poora saal ja sakta hai. Isliye pehla sawaal hai, “Koi abhi bhi apply kar sakta hai?” Agar jawab clear nahi hai, listing visible rahe.
 Sirf age se faisla kyun nahi?~March ka notice February tak open ho sakta hai. Finder ka 185-day rule aur collection ke 120, 365 aur 370 din ke limits hata diye. Purani news ki cap bhi hati. Publish date, intake aur deadline alag hain.

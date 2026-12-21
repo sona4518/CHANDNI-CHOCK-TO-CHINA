@@ -1,3 +1,91 @@
+// One sunlight cycle per open session. Sign-out starts a fresh welcome.
+window.dayGreeting = (() => {
+  const sun=$("dayView"), storage="cctc.greetedAccount";
+  let greeted="", current, pending, notice, expiry, timer;
+  const synth=window.speechSynthesis;
+  const firstName = raw => {
+    const name=String(raw || "").normalize("NFC").trim();
+    if(name.includes("@"))return "";
+    const first=name.replace(/^(?:(?:dr|prof|mr|mrs|miss|ms|shri|sri|smt)\.?\s+)+/iu,"").split(/\s+/)[0];
+    return /^[\p{L}\p{M}’'-]{1,40}$/u.test(first) ? first : "";
+  };
+  function clear(){
+    clearTimeout(timer);clearTimeout(expiry);
+    synth?.removeEventListener?.("voiceschanged",retry);
+    notice?.remove();notice=null;pending=null;
+    if(current){
+      current.onstart=current.onerror=current.onend=null;
+      if(synth?.speaking||synth?.pending)synth.cancel();
+      current=null;
+    }
+  }
+  function fallback(line,play){
+    if(!notice||!notice.isConnected)return;
+    notice.replaceChildren(el("span",line));
+    if(play)notice.append(btn("Play greeting",()=>speak(line,true)));
+  }
+  function retry(){if(pending)speak(pending,false)}
+  function speak(line,tapped){
+    if(!synth || !window.SpeechSynthesisUtterance)return;
+    const lang=/[\u0900-\u097f]/u.test(line)?"hi":/\p{Script=Han}/u.test(line)?"zh":"en";
+    const voices=synth.getVoices().filter(v=>v.localService);
+    const match=voices.filter(v=>v.lang.toLowerCase().startsWith(lang));
+    const soft=/heera|neerja|kalpana|zira|samantha|karen|hazel|moira|tessa|susan|female|huihui|aria|veena|raveena|ava|siri.*female/i;
+    const voice=match.find(v=>/heera|neerja|kalpana|veena|raveena/i.test(v.name))||
+      match.find(v=>soft.test(v.name))||match[0]||voices.find(v=>/^en/i.test(v.lang)&&soft.test(v.name));
+    if(!voice){
+      pending=line;
+      synth.addEventListener?.("voiceschanged",retry,{once:true});
+      fallback(line,!tapped);
+      return;
+    }
+    if(synth.speaking||synth.pending){fallback(line,true);return}
+    pending=null;
+    const speech=current=new SpeechSynthesisUtterance(line);
+    speech.voice=voice;speech.lang=voice.lang;speech.rate=.94;speech.pitch=1.04;
+    speech.onstart=()=>{clearTimeout(timer);fallback(line,false)};
+    speech.onerror=()=>{clearTimeout(timer);current=null;fallback(line,true)};
+    speech.onend=()=>{clearTimeout(timer);current=null;fallback(line,false)};
+    timer=setTimeout(()=>{if(current===speech&&!synth.speaking)fallback(line,true)},1800);
+    synth.speak(speech);
+  }
+  function play(kind,raw){
+    clear();
+    const name=firstName(raw), suffix=name?", "+name+" ji":"";
+    const line=kind==="day"?"Thanks"+suffix+"!":"Welcome"+suffix+"! Thank you for visiting Chandni Chowk to China.";
+    const show=()=>{
+      if(document.querySelector(".film")){document.addEventListener("film-end",show,{once:true});return}
+      notice=el("div","","greetLine");
+      notice.setAttribute("role","status");
+      (document.querySelector("dialog[open]")||document.body).append(notice);
+      fallback(line,false);
+      expiry=setTimeout(clear,9500);
+      try{speak(line,false)}catch{fallback(line,false)}
+    };
+    show();
+  }
+  function reset(){
+    clear();greeted="";
+    try{sessionStorage.removeItem(storage)}catch{}
+    sun.classList.remove("sunlit");
+    void sun.offsetWidth;
+    sun.classList.add("sunlit");
+  }
+  function welcome(id,raw){
+    if(!id||id==="guest"||id===greeted||!firstName(raw))return;
+    try{if(sessionStorage.getItem(storage)===id){greeted=id;return}}catch{}
+    greeted=id;
+    try{sessionStorage.setItem(storage,id)}catch{}
+    play("login",raw);
+  }
+  sun.classList.add("sunlit");
+  addEventListener("cctc-user-changed",()=>{if(!account.uid&&!account.name)reset()});
+  return {reset,welcome,thanks(){
+    sun.classList.remove("sunlit");
+    play("day",window.trip.profileName()||account.display||account.name);
+  }};
+})();
+
 (() => {
   const { row, input, field, pref, savePref } = trip,
     ui = studioUI;
@@ -30,7 +118,10 @@
     );
     setTimeout(checkSurface, 350);
   }
-  $("dayView").onclick = dayView;
+  $("dayView").onclick = () => {
+    dayView();
+    window.dayGreeting.thanks();
+  };
   function checkSurface() {
     if (
       body.dataset.theme !== "Snow white" ||

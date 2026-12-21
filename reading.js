@@ -13,17 +13,34 @@ window.study = (() => {
  Business:/business|econom|finance|management|经济|商业|金融/i,
  Health:/health|medicin|public health|医|健康/i,
  Environment:/climate|environment|ecology|气候|环境/i,
- Engineering:/engineer|engineering|工程/i,
+ "Film & documentary":/cinema|film|documentar|电影|影视|纪录片/i,
+ "Digital platforms":/platform|social media|short video|digital media|social network|平台|社交媒体|短视频/i,
+ "Public relations":/public relations|strategic communication|crisis communication|公共关系|危机传播/i,
+ "Advertising & brands":/advertis|marketing|brand(?:ing)?\b|广告|营销|品牌/i,
+ "International communication":/global communication|international communication|cross.cultural|transnational media|国际传播|跨文化/i,
+ "China studies":/sinolog|chinese studies|china studies|contemporary china|中国研究|汉学/i,
+ "Supervisors & labs":/supervisor|faculty|research group|research lab|laborator|导师|课题组|实验室/i,
+ "Papers & publishing":/call for papers|journal|publication|publishing|peer.review|期刊|征稿|出版|论文/i,
+ "Exchange & summer schools":/exchange|summer school|winter school|visiting student|交换生|夏令营|暑期学校|冬令营/i,
+ "Internships & careers":/internship|career|recruitment|job opening|实习|职业|招聘/i,
+ "Mandarin & HSK":/mandarin|chinese language|\bHSK[K]?\s*\d*|汉语|中文教育/i,
  "Language study":/language|mandarin|HSK|汉语|语言/i,
  Conferences:/conference|call for papers|symposium|会议|征稿/i,
  Books:/\bbooks?\b|monograph|图书|出版/i
  };
+ const interestGroups=[
+   ["Study & careers",["Scholarships","Admissions","Research","Journalism","Exchange & summer schools","Internships & careers"]],
+   ["Media & communication",["Media","Communication","Film & documentary","Digital platforms","Public relations","Advertising & brands","International communication","AI & technology"]],
+   ["Academic resources",["Supervisors & labs","Papers & publishing","Conferences","Books"]],
+   ["Language & society",["Mandarin & HSK","Language study","China studies","Arts & culture","Public policy","Business","Health","Environment"]]
+ ];
+ const interests=interestGroups.flatMap(([,items])=>items);
  let owner,profile,tests=[],terms=[],revision=0;
  const key=()=>account.uid||account.name||"guest";
  function profileChanged(){
    owner=key(); revision++;
    profile=account.uid && window.trip ? trip.pref("discoveryProfile",null):null;
-   tests=(profile?.interests||[]).map(i=>aliases[i]).filter(Boolean);
+   tests=interests.filter(x=>profile?.interests?.includes(x)).map(i=>aliases[i]);
    terms=(window.trip?.matchProfile()?.subject||"").toLowerCase().split(/[,，;]/).map(t=>t.trim()).filter(Boolean);
  }
  function stamp(){if(owner!==key())profileChanged();return revision}
@@ -184,7 +201,7 @@ window.study = (() => {
    }
    const home=tab==="Explore"&&!document.body.hasAttribute("data-browse");
    stamp();
-   choice.hidden=!profile?.interests?.length||tab==="My applications";
+   choice.hidden=!tests.length||tab==="My applications";
    choice.textContent=enabled()?"For you · Show everything":"All results · Personalise";
    choice.setAttribute("aria-pressed",String(enabled()));
    const saved=read("resume");
@@ -252,5 +269,5 @@ window.study = (() => {
  }
  addEventListener("radar-render",()=>queueMicrotask(refresh));
  addEventListener("DOMContentLoaded",()=>{profileChanged();render()});
- return {profileChanged,stamp,enabled,match,toggle,trust,compare,save,quiet,detail,refresh};
+ return {interestGroups,interests,profileChanged,stamp,enabled,match,toggle,trust,compare,save,quiet,detail,refresh};
 })();

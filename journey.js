@@ -223,10 +223,7 @@
         ["Any", "Undergraduate", "Master", "PhD", "Research"],
         profile?.level,
       ),
-      subject = input("text", profile?.subject || ""),
-      budget = input("number", profile?.budget ?? "");
-    budget.min = 0;
-    budget.max = 10000000;
+      subject = input("text", profile?.subject || "");
     subject.maxLength = 90;
     let value = profile?.photo,
       funding = !!profile?.funding;
@@ -244,12 +241,22 @@
         warning.textContent = e.message;
       }
     };
-    const choices = ["Scholarships","Admissions","Research","Journalism","Media","Communication","AI & technology","Public policy","Arts & culture","Business","Health","Environment","Engineering","Language study","Conferences","Books"];
     const previous = pref("discoveryProfile", {});
-    const interests = new Set((previous.interests || []).filter(x=>choices.includes(x)));
+    const interests = new Set(window.study.interests.filter(x=>previous.interests?.includes(x)));
     const topics = el("fieldset","","interestGrid");
-    topics.append(el("legend","Interests · pick one or more"));
-    for(const x of choices)topics.append(checked(x,interests.has(x),v=>{if(v)interests.add(x);else interests.delete(x);update()}));
+    const legend=el("legend");
+    topics.append(legend);
+    function count(){
+      legend.textContent="Interests · "+(interests.size ? interests.size+" selected" : "pick one or more");
+    }
+    count();
+    for (const [title,options] of window.study.interestGroups) {
+      topics.append(el("strong",title,"topicGroup"));
+      for (const x of options) topics.append(checked(x,interests.has(x),v=>{
+        if(v) interests.add(x); else interests.delete(x);
+        count();update();
+      }));
+    }
     const language=choose(["Choose a language","English","Chinese","Japanese","Any language"],previous.language);
     const intake=choose(["Choose a start","Next intake","Within a year","Later","Flexible"],previous.intake);
     const support=choose(["Choose funding preference","Scholarships first","All funding routes"], profile ? funding?"Scholarships first":"All funding routes":undefined);
@@ -265,10 +272,11 @@
       const extra={interests:[...interests],language:language.value,intake:intake.value,personal:personalMode};
       const data=await result(db.from("cctc_profiles").upsert({
         owner,display_name:name.value.trim(),photo:value,level:level.value,subject:subject.value.trim(),
-        budget:Number(budget.value),funding:support.selectedIndex===1,
+        funding:support.selectedIndex===1,
       }).select().single());
       if(epoch!==token || owner!==account.uid)return;
       profile=data;
+      window.dayGreeting?.welcome(owner, data.display_name);
       try{savePref("discoveryProfile",extra)}catch{throw Error("Profile saved. Allow local storage to keep your interests on this device and try again.")}
       window.study?.profileChanged();
       paint(); render();
@@ -285,9 +293,8 @@
     }
     prompt.append(el("h3","What would you like to see?"),el("p","Personalise opportunities, news and research by your interests and subject. You can return to the full feed at any time."),row(personal,all),save);
     if(personalMode!==null)selectFeed(personalMode);
-    name.required=subject.required=budget.required=true;
-    budget.step="1";
-    const fields=[()=>!!name.value.trim(),()=>!!value,()=>!!level.selectedIndex,()=>!!subject.value.trim(),()=>budget.validity.valid,()=>support.selectedIndex>0,()=>language.selectedIndex>0,()=>intake.selectedIndex>0,()=>interests.size>0];
+    name.required=subject.required=true;
+    const fields=[()=>!!name.value.trim(),()=>!!value,()=>!!level.selectedIndex,()=>!!subject.value.trim(),()=>support.selectedIndex>0,()=>language.selectedIndex>0,()=>intake.selectedIndex>0,()=>interests.size>0];
     function update(){
       const n=fields.filter(ok=>ok()).length;
       meter.max=fields.length;meter.value=n;meter.setAttribute("aria-label","Profile completion");
@@ -298,7 +305,7 @@
     }
     level.options[0].textContent="Choose a qualification";
     const form=el("div","","studyForm");
-    form.append(el("p","Complete each field. Use an illustration or your own photo. Only the cropped image is saved."),preview,field("Profile image",photo),field("Display name",name),field("Target qualification",level),field("Subjects · separate with commas",subject),field("Monthly budget in INR · enter 0 for no budget",budget),field("Funding",support),el("h3","On this device"),el("p","Language, start date, interests and feed choice stay in this browser or app for your account. The fields above sync with your account."),field("Study language",language),field("Planned start",intake),topics,prompt);
+    form.append(el("p","Complete each field. Use an illustration or your own photo. Only the cropped image is saved."),preview,field("Profile image",photo),field("Display name",name),field("Target qualification",level),field("Subjects · separate with commas",subject),field("Funding",support),el("h3","On this device"),el("p","Language, start date, interests and feed choice stay in this browser or app for your account. The fields above sync with your account."),field("Study language",language),field("Planned start",intake),topics,prompt);
     form.addEventListener("input",update);
     form.addEventListener("change",update);
     stage.append(progress,form);
@@ -308,6 +315,7 @@
   async function logout() {
     await window.stopDelivery?.();
     account = await request("logout");
+    window.dispatchEvent(new Event("cctc-user-changed"));
     host.close();
     navigate("Explore");
   }
@@ -481,12 +489,14 @@
   }
   function incomplete(){
     const prefs=pref("discoveryProfile",{});
-    return !profile?.display_name || !profile.photo || !profile.subject?.trim() || !profile.level || profile.level==="Any" || profile.budget==null || !prefs?.interests?.length || !prefs.language || !prefs.intake || typeof prefs.personal!=="boolean";
+    return !profile?.display_name || !profile.photo || !profile.subject?.trim() || !profile.level || profile.level==="Any" || !Array.isArray(prefs.interests) || !prefs.interests.some(x=>window.study.interests.includes(x)) || !prefs.language || !prefs.intake || typeof prefs.personal!=="boolean";
   }
   async function session() {
     const id = who();
     if (id === active) return;
+    const prior = active;
     active = id;
+    if (prior && prior !== "guest") window.dayGreeting?.reset();
     if (ui.wantsDay) {
       dayPrefs();
       if (id !== "guest") ui.wantsDay = false;
@@ -514,6 +524,7 @@
         );
       if (id !== active) return;
       profile = saved;
+      window.dayGreeting?.welcome(id, saved?.display_name || account.display);
       window.study?.profileChanged();
       paint(); render();
       if ($("auth").open) {
@@ -648,7 +659,7 @@
       );
       return;
     }
-    const { subject, level, funding, budget } = profile;
+    const { subject, level, funding } = profile;
     stage.append(
       el(
         "p",
@@ -656,16 +667,6 @@
       ),
       btn("Adjust profile", () => editProfile()),
     );
-    if (budget)
-      stage.append(
-        el(
-          "p",
-          "Your budget · ₹" +
-            budget.toLocaleString("en-IN") +
-            " per month. Fees and funding need a manual check.",
-        ),
-
-      );
     const terms = subject
       .toLowerCase()
       .split(",")
@@ -678,7 +679,7 @@
           reasons = terms.filter((t) => txt.includes(t));
         if (level !== "Any" && txt.includes(level.toLowerCase()))
           reasons.push(level);
-        if ((funding || budget) && x.cat === "Scholarship")
+        if (funding && x.cat === "Scholarship")
           reasons.push("Funding options");
         return { x, reasons };
       })
@@ -1500,7 +1501,7 @@
       hour < 6 || hour >= 19 ? "dusk" : hour < 10 ? "dawn" : "day";
   }
   window.trip = {
-    profileBudget: () => profile?.budget,
+    profileName: () => profile?.display_name,
     matchProfile: () => profile && ({level:profile.level,subject:profile.subject}),
     paint,
     dayPrefs,

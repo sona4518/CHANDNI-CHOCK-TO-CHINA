@@ -175,31 +175,6 @@ a:hover,
   pointer-events: none;
   z-index: -1;
 }
-#petals i {
-  position: absolute;
-  top: -12px;
-  width: 6px;
-  height: 10px;
-  border-radius: 100% 0 100% 0;
-  background: #ffd4ac;
-  animation: drift 15s linear infinite;
-}
-@keyframes drift {
-  0% {
-    opacity: 0;
-  }
-  15%,
-  75% {
-    opacity: 0.75;
-  }
-  50% {
-    transform: translate(-74px, 190px) rotate(200deg);
-  }
-  100% {
-    transform: translate(-165px, 410px) rotate(460deg);
-    opacity: 0;
-  }
-}
 @keyframes breathe {
   to {
     transform: scale(1.045);

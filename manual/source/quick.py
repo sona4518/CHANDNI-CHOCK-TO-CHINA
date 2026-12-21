@@ -1,8 +1,8 @@
 # Chapter, headline, current capture, practical action, check, two destinations
 spreads = [
 ('Student quick start', 'Chandni Chowk to China', 'Windows-minimal',
- 'Make Minimalist hides rates and extra shortcuts. Three cards share a moonlit river. Choose scholarships, research or themes.',
- 'To return, go to Settings, choose Show Minimalist Control and turn off the switch. App updates shows your version.', 'Open CCTC','Install & share'),
+ 'Tap the glowing sun for Day view. Plum petals drift over four panels. Make Minimalist hides rates and extra tools.',
+ 'Use Settings to restore the switch. Complete eight profile fields and choose from 26 interests. No budget is required.', 'Open CCTC','Install & share'),
 ('News', 'What are students asking for?', 'announcements',
  'Open Announcements. The green light and colour clear on your first click. Listen to the introduction or choose Read now.',
  'We welcome feedback on keeping older calls visible. See pages 117–120 of the full guide. A check can finish without adding new records. The full guide includes the illustrated walkthrough.', 'Full guide','Latest release'),
@@ -32,7 +32,7 @@ spreads = [
  'Save the briefing and check the confirmed words. Use Read preferences to verify them later. Email delivery requires a configured sender.', 'Sign in','Briefing settings'),
 ('Windows', 'Choose a Windows installer', 'Windows-install',
  'Open Settings, then System and About. Look at System type. Choose x64 for an x64-based processor or ARM64 for an ARM-based processor.',
- 'Desktop 1.11.0 downloads compatible interface updates. Quit and reopen when ready. Use Setup for program upgrades. On 32-bit PCs, use the website.', 'Windows x64','Windows ARM64'),
+ 'Desktop 1.12.0 downloads compatible interface updates. Quit and reopen when ready. Use Setup for program upgrades. On 32-bit PCs, use the website.', 'Windows x64','Windows ARM64'),
 ('Mac', 'Check your Mac chip', 'Mac-install',
  'Open the Apple menu and choose About This Mac. A chip named Apple M followed by a number uses Apple silicon. An Intel processor uses Intel Mac.',
  'Extract the correct ZIP. Settings shows App updates. Quit CCTC and reopen after a compatible update. If blocked, use the web app.', 'Apple silicon','Intel Mac'),

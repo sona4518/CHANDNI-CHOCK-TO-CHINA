@@ -36,7 +36,7 @@ def field(y,title,detail,h,name):
 field(243,"Kaunsa option aapke liye sahi hai?","A  Labels first     /     B  Optional filter     /     C  Reviewed archive     /     D  Koi aur tareeka",46,"preference")
 field(352,"Kaunsi purani post ab bhi kaam ki hai?","Public source link, intake, application route aur deadline agar maloom ho toh likhein.",69,"example")
 field(482,"Is post ko kaise dikhana chahiye, aur kyun?","Kya proof chahiye? Agar do dates alag hon, toh aap kya dekhna chahenge?",77,"decision")
-field(623,"Minimalist mein kya bacha rehna chahiye?","Make Minimalist hides rates and extra tools. Kya koi zaroori cheez dhoondhna mushkil hua?",69,"concern")
+field(623,"Naye profile aur Day view par aapki rai?","26 interests mein kya missing hai? Sun ki roshni, greeting aur petals kaise lage?",69,"concern")
 txt(38,757,"Settings > Show Minimalist Control restores the switch. Turn it off for all tools.",11,teal,"hebo")
 txt(38,777,"Save a copy locally. Omit names, contact details, private links and application numbers.",10.5)
 titles=["Priorities and options","Deadline evidence","Difficult cases","Testing and approval","Aapki rai"]
@@ -49,7 +49,7 @@ for i in range(5):
    if a.get("uri"):
     p.insert_link(dict(kind=pdf.LINK_URI,uri=a["uri"],**{"from":a["from"]}))
  p.draw_line((38,810),(562,810),width=.6,color=gold)
- txt(38,832,"C C T C    /    STUDENT REVIEW     1.11.0",9,navy,"hebo")
+ txt(38,832,"C C T C    /    STUDENT REVIEW     1.12.0",9,navy,"hebo")
  for x,cap,d in [(251,"Full guide",target),(335,"Previous",i-1),(410,"Next",i+1),(462,"Your notes",4)]:
   if isinstance(d,int) and (d<0 or d>4 or d==i):continue
   txt(x,832,cap,10,teal,"hebo")

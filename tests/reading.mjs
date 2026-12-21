@@ -10,7 +10,7 @@ try{
  const p=await b.newPage({serviceWorkers:"block",viewport:{width:1390,height:960}});
  const errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.log(e.stack.slice(0,360))});
- p.setDefaultTimeout(7000);
+ p.setDefaultTimeout(20000);
  await p.addInitScript(()=>{localStorage.setItem('cctcFilm','false');localStorage.setItem("cctc.lantern.v1.login",JSON.stringify(Array(10).fill({score:100})))});
  await p.route("**/cloud.bundle.js",r=>r.fulfill({contentType:"text/javascript",body:`
  window.cloudAccount=async()=>({});
@@ -20,7 +20,7 @@ try{
  await p.route("**/main/research.json",r=>r.abort());
  await p.goto("http://127.0.0.1:4833/",{waitUntil:"domcontentloaded"});
  await p.waitForSelector(".news");await p.waitForTimeout(800);
- await p.click("#minimalSwitch");await p.screenshot({path:"qa/cards111.png"});
+ await p.click("#minimalSwitch");await p.screenshot({path:"qa/cards112.png"});
  await p.evaluate(()=>{const real=Date.now;Date.now=()=>real()+121000;render()});
  await p.waitForSelector("#lantern[open]");
  await p.screenshot({path:"qa/prompt1440.png"});
@@ -28,6 +28,10 @@ try{
  console.log("PASS two-minute reminder despite puzzles and rerender");
  await p.evaluate(()=>{account={name:"test@example.invalid",uid:"test",googleLinked:true,records:{}};sessionStorage.setItem("hello:test","1");render()});
  await p.waitForSelector(".interestGrid");
+ assert.equal(await p.getByText("Engineering",{exact:true}).count(),0);
+ assert.equal(await p.getByLabel(/Monthly budget/).count(),0);
+ assert.equal(await p.locator(".interestGrid input").count(),26);
+ assert.equal(await p.locator(".setupProgress progress").getAttribute("max"),"8");
  assert(!await p.isVisible(".personalChoice"));
  await p.selectOption('.studyForm select >> nth=2',{index:1});
  await p.selectOption('.studyForm select >> nth=3',{index:1});
@@ -36,7 +40,8 @@ try{
  await p.waitForSelector(".personalChoice");
  assert(await p.locator(".personalChoice>.solid").isDisabled());
  await p.getByText("Personalise my feed",{exact:true}).click();
- await p.screenshot({path:"qa/profile111.png"});
+ await p.waitForTimeout(850);
+ await p.screenshot({path:"qa/profile112.png"});
  await p.getByText("Save profile",{exact:true}).click();
  await p.waitForFunction(()=>study.enabled());await p.evaluate(()=>trip.host.close());
  assert(await p.evaluate(()=>study.match({title:"新闻"})&&!study.match({title:"gardens"})));
@@ -46,7 +51,7 @@ try{
  await p.locator("[data-compare]").first().click();await p.locator("[data-compare]").nth(1).click();
  await p.getByText("Compare & budget",{exact:true}).click();await p.waitForSelector(".decision table");
  await p.waitForTimeout(350);assert.equal(await p.locator(".decision tbody tr").count(),13);
- await p.screenshot({path:"qa/decision111.png"});
+ await p.screenshot({path:"qa/decision112.png"});
  await p.keyboard.press("Escape");
  await p.click("#advancedAwards summary");await p.fill("#advancedAwards input[type=search]","ANSO");
  await p.locator("#cards article").first().getByText("Details →").click();

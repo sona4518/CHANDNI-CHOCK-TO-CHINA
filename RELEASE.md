@@ -1,8 +1,8 @@
-# CCTC 1.11.0
+# CCTC 1.12.0
 
-Three compact cards sharing a moonlit landscape bring scholarships, research and themes together. Sign in with Google, complete your study profile and choose a personalised or full feed. Interests and reading progress stay on your device.
+A single breeze carries plum petals across the landscape and all three study cards. Select the sun to restore Day view and stop its gentle glow.
 
-- Continue from results or a research paper. See changes after your first visit.
-- Compare up to three programmes and check deadlines against original sources. Reading pauses theme rotation and install prompts.
-- Public campus coverage is partial. A missing deadline needs confirmation. Candidate records require review.
-- Save work before restarting to apply interface updates. Windows packages are unsigned. Mac packages are not notarized. Use the web version if your device blocks installation.
+- Sign-in and Day view greetings use your first name with a local voice when available. Some browsers require a tap to play speech.
+- The shorter study profile has eight fields and 26 interests. Choose your subjects and decide whether to personalise your feed. If Engineering was your only selection, pick a new interest.
+- Save your work before reloading the web app or restarting the desktop app. Windows packages are unsigned. Mac packages are not notarized.
+- Check original calls for current deadlines and eligibility. Campus coverage is partial.

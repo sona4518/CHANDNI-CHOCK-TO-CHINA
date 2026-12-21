@@ -169,6 +169,13 @@
  const layer=document.createElement("canvas");
  layer.id="riverLight";layer.setAttribute("aria-hidden","true");stage.append(layer);
  const ctx=layer.getContext("2d");
+ const hero=document.querySelector("#vista .hero");
+ const sky=document.createElement("canvas");
+ sky.id="blossomSky";sky.style.cssText="display:block;width:100%;height:100%;pointer-events:none";
+ $("petals").append(sky);
+ const upper=sky.getContext("2d"),visible=new Set();
+ let skyW=0,skyH=0,skyX=0,skyY=0;
+
  const still=matchMedia("(prefers-reduced-motion: reduce)");
  let areas=[],w,h,artWidth,left,on=false,frame=0,t=0,last=0;
  function measure(){
@@ -176,6 +183,8 @@
    if(!w||!h){sync();return}
    artWidth=Math.max(w,h*2.9);left=(w-artWidth)*.56;
    const parent=stage.getBoundingClientRect();
+   const top=$("petals").getBoundingClientRect();
+   skyW=top.width;skyH=top.height;skyX=top.x-parent.x;skyY=top.y-parent.y;
    areas=cards.map(card=>{
       const b=card.getBoundingClientRect(),x=b.left-parent.left,y=b.top-parent.top;
       card.style.setProperty("--river-size",artWidth+"px "+h+"px");
@@ -183,11 +192,60 @@
       return [x,y,b.width,b.height];
    });
    const scale=Math.min(1.6,devicePixelRatio||1);
+   sky.width=Math.round(skyW*scale);sky.height=Math.round(skyH*scale);
+   upper?.setTransform(scale,0,0,scale,0,0);
    layer.width=Math.round(w*scale);layer.height=Math.round(h*scale);
    ctx?.setTransform(scale,0,0,scale,0,0);
    sync();
  }
- const petals=Array.from({length:19},(_,i)=>({phase:(i*.618)%1,speed:.033+(i%5)*.006,x:.2+(i*.377)% .86,r:2+i%4*.68,spin:.76+(i%6)*.17}));
+ // Every petal travels in page space. The two drawing surfaces only clip the same flight.
+ const petals=Array.from({length:34},(_,i)=>({
+   phase:(i*.61803399)%1,speed:.026+(i%7)*.0027,
+   x:.56+(i*.371)% .43,r:3.8+(i%5)*.75,spin:.66+(i%6)*.123,
+   tint:i%4
+ }));
+ // A cupped plum petal. A pair of curved lobes meet at the notch and fold along the vein.
+ const outline=[[0,1.05,0],[-.56,.58,.09],[-.93,-.04,.28],[-.83,-.74,.46],
+   [-.39,-1,.34],[-.09,-.94,.27],[0,-.72,.05],[.13,-.96,.26],[.49,-.96,.3],
+   [.99,-.44,.47],[.88,.23,.34],[.47,.74,.12],[0,1.05,0]];
+ function blossom(c,p,i,x,y,life){
+   const a=t*p.spin+i*5.8,b=.49*Math.sin(t*1.15+i)+a*.81,d=.78*Math.cos(a*.71);
+   const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
+   const depth=Math.cos(.55*a),r=p.r*(.94+.2*depth)*(w<520?.82:1);
+   const project=([u,v,z])=>{
+     const h=v*cd-z*sd,k=v*sd+z*cd,l=u*cb+k*sb;
+     const zoom=r/(1+(k*cb-u*sb)*.09);
+     return [x+(ca*l-sa*h)*zoom,y+(sa*l+ca*h)*zoom];
+   };
+   const points=outline.map(project),vein=project([0,0,-.2]);
+   const light=43+13*Math.abs(cb*cd)+p.tint*4+depth*3;
+   const hue=[354,4,12,6][p.tint];
+   const color=(l)=>"hsl("+hue+" 84% "+Math.round(l)+"%)";
+   c.save();
+   c.globalAlpha=.88*Math.max(0,Math.min(1,life*25,(1-life)*18));
+   c.beginPath();c.moveTo(...points[0]);
+   for(let k=1;k<points.length;k+=3)c.bezierCurveTo(...points[k],...points[k+1],...points[k+2]);
+   c.closePath();
+   const wash=c.createLinearGradient(...points[0],...points[6]);
+   wash.addColorStop(0,color(light-22));wash.addColorStop(.46,color(light));
+   wash.addColorStop(.89,color(light+11));wash.addColorStop(1,"#ffd3af");
+   c.fillStyle=wash;c.fill();
+   c.clip();c.beginPath();c.moveTo(...points[0]);c.quadraticCurveTo(...vein,...points[6]);
+   c.lineTo(...project([2,-2,0]));c.lineTo(...project([2,2,0]));c.closePath();
+   c.fillStyle=sb>0?"#ffdfbb54":"#98001e50";c.fill();c.restore();
+ }
+ function wind(){
+   if(upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
+   const top=skyW&&skyH?skyY:0,origin=top?skyX:0,width=top?skyW:w;
+   for(const [i,p] of petals.entries()){
+     const life=(p.phase+t*p.speed)%1;
+     const y=top-10+life*(h-top+20)+Math.sin(2.7*t+p.phase*30)*1.65;
+     const x=origin+p.x*width-Math.min(width*.45,360)*life+
+       Math.min(width*.047,39)*Math.sin(t*.53+i*2.8)+11*Math.sin(t*.94+i);
+     if(upper&&y<top+skyH+16&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
+     if(y>-16)blossom(ctx,p,i,x,y,life);
+   }
+ }
  function glow(x,y,r,alpha){
    const halo=ctx.createRadialGradient(x,y,0,x,y,r);
    halo.addColorStop(0,"rgba(255,181,79,"+alpha+")");halo.addColorStop(1,"rgba(255,150,60,0)");
@@ -212,28 +270,24 @@
      ctx.fillRect(x,y,3+(i%8)*1.4,1);
    }
    ctx.globalCompositeOperation="source-over";
-   for(const [i,p] of petals.entries()){
-     const fall=(p.phase+t*p.speed)%1;
-     const y=fall*(h+30)-15;
-     const x=(p.x-.14*fall)*w+Math.sin(t*.67+i)*15+Math.sin(fall*7+i)*12;
-     ctx.save();ctx.translate(x,y);ctx.rotate(t*p.spin+i);
-     ctx.scale(.25+.75*Math.abs(Math.sin(i+t*p.spin*.74)),1);
-     ctx.fillStyle=i%3?"#ffd0ad":"#dd6046";ctx.globalAlpha=.68;
-     ctx.beginPath();ctx.moveTo(0,-p.r*1.6);ctx.bezierCurveTo(-p.r*1.4,0,-p.r*.7,p.r*1.25,0,p.r);
-     ctx.bezierCurveTo(p.r,p.r*1.1,p.r*.8,-p.r,0,-p.r*1.6);ctx.fill();
-     ctx.restore();
-   }
+   wind();
    ctx.restore();
  }
  function sync(){
    const active=ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-reading=Quiet]");
-   layer.hidden=!active;
+   layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
  }
- new ResizeObserver(measure).observe(stage);
- new IntersectionObserver(([entry])=>{on=entry.isIntersecting;sync()}).observe(stage);
+ const resizing=new ResizeObserver(measure);
+ const observer=new IntersectionObserver(entries=>{
+   for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);
+   on=visible.size>0;sync();
+ });
+ for(const n of [stage,hero]){observer.observe(n);resizing.observe(n)}
+ resizing.observe($("vista"));
+ for(const card of cards)resizing.observe(card);
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","open"]});
  document.addEventListener("visibilitychange",sync);document.addEventListener("film-end",sync);
  still.addEventListener("change",sync);measure();

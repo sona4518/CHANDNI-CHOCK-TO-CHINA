@@ -167,18 +167,6 @@
     );
     render();
   }
-  for (let i = 0; i < 15; i++) {
-    const leaf = el("i");
-    leaf.style.cssText =
-      "left:" +
-      (38 + ((i * 43) % 68)) +
-      "%;animation-delay:-" +
-      i * 2.3 +
-      "s;animation-duration:" +
-      (11 + (i % 8)) +
-      "s";
-    $("petals").append(leaf);
-  }
   let current = "",
     generation = 0;
   function open(key, param) {

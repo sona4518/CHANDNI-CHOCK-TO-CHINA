@@ -130,3 +130,26 @@ body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) span:l
 }
 #studyBar,.studyBar button,.studyBar details,#studyBar p,.sourceLine,.decision{max-width:100%;min-width:0;overflow-wrap:anywhere}
 body[data-browse] .layout>section,body[data-browse] .layout article,body[data-browse] #advancedAwards,body[data-browse] #advancedAwards label,body[data-browse] #advancedAwards select{min-width:0;max-width:100%}
+
+.studyForm .interestGrid .topicGroup{flex-basis:100%;font-size:.85rem;line-height:1.4;letter-spacing:.025em;margin:9px 0 1px;color:var(--ink)}
+.studyForm .interestGrid legend{font-weight:650}
+.studyForm .interestGrid .tripCheck{max-width:100%;white-space:normal;min-height:39px;line-height:1.35}
+.studyForm .interestGrid input{flex:none}
+.studyForm .interestGrid label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* LED repeats a ten-second score six times. The outer clock leaves two minutes dark. */
+#dayView svg{overflow:visible}
+#dayView .sunPulse{opacity:0}
+#dayView.sunlit .sunPulse{animation:sunRest 180s steps(1,end) infinite}
+#dayView.sunlit .sunCore{fill:url(#morningLight);stroke:#eda022;stroke-width:1;animation:sunBreath 10s ease-in-out infinite}
+@keyframes sunBreath{
+  0%,18%,25%,39%,52%,60%,72%,84%,100%{opacity:.42;filter:drop-shadow(0 0 .5px #f29508)}
+  8%,32%,45%,66%,78%,90%{opacity:1;filter:drop-shadow(0 0 2px #ffd238) drop-shadow(0 0 4px #ffad16)}
+}
+@keyframes sunRest{
+  0%{opacity:1}
+  33.33333333%,100%{opacity:0}
+}
+.greetLine{position:fixed;z-index:9999;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:18px;max-width:92vw;width:max-content;background:#103c3c;color:#ffedc6;box-shadow:0 5px 24px #081b293d;line-height:1.4;overflow-wrap:anywhere}
+.greetLine button{background:#fff3d2;color:#143a38}
+@media(prefers-reduced-motion:reduce){#dayView.sunlit .sunCore{animation:none!important}}

@@ -100,7 +100,7 @@ window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {da
     assert(!await p.isVisible(".personalChoice"));
     await p.getByLabel("Target qualification").selectOption("Master");
     await p.getByLabel("Subjects ·").fill("Media");
-    await p.getByLabel("Monthly budget").fill("25000");
+    assert.equal(await p.getByLabel("Monthly budget").count(),0);
     await p.locator(".studyForm select").nth(1).selectOption({index:1});
     await p.getByLabel("Study language").selectOption("English");
     await p.getByLabel("Planned start").selectOption("Flexible");
