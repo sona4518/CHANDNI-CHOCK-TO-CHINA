@@ -1,15 +1,15 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-20T23:13:01.178Z",
-    "Peking University": "2026-12-20T23:13:01.178Z",
-    "Yenching Academy": "2026-12-20T23:13:01.178Z",
-    "Study in Japan": "2026-12-20T23:13:04.750Z",
-    "University of Tokyo": "2026-12-20T23:13:04.819Z",
-    "Waseda University": "2026-12-20T23:13:05.139Z",
-    "Zhejiang University": "2026-12-20T23:13:09.457Z",
-    "Kyoto University": "2026-12-20T23:13:04.583Z",
-    "Zhejiang Admissions": "2026-12-20T23:13:03.814Z",
-    "Fudan International": "2026-12-20T23:13:05.096Z"
+    "Schwarzman Scholars": "2026-12-21T08:51:04.744Z",
+    "Peking University": "2026-12-21T08:51:04.744Z",
+    "Yenching Academy": "2026-12-21T08:51:04.744Z",
+    "Study in Japan": "2026-12-21T08:51:10.257Z",
+    "University of Tokyo": "2026-12-21T08:51:10.205Z",
+    "Waseda University": "2026-12-21T08:51:10.867Z",
+    "Zhejiang University": "2026-12-21T08:51:20.704Z",
+    "Kyoto University": "2026-12-21T08:51:11.448Z",
+    "Zhejiang Admissions": "2026-12-21T08:51:10.435Z",
+    "Fudan International": "2026-12-21T08:51:10.953Z"
   },
   "failed": [],
   "items": [
@@ -18,8 +18,24 @@
       "country": "JP",
       "title": "Humanity of Writing Teachers and the Age of AI: Themes, Takeaways, and Open Questions from... Online",
       "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0109_00079.html",
+      "date": "2026-12-22",
+      "discovered": "2026-12-21T08:51:04.744Z"
+    },
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "Humanity of Writing Teachers and the Age of AI: Themes, Takeaways, and Open Questions from... Online",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0109_00079.html",
       "date": "2026-12-21",
       "discovered": "2026-12-20T21:41:11.221Z"
+    },
+    {
+      "country": "CN",
+      "org": "Yenching Academy",
+      "title": "Stories Beyond Pages | YCA Branch of Peking University Library",
+      "date": "2026-12-21",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5933.htm",
+      "discovered": "2026-12-21T08:51:04.744Z"
     },
     {
       "org": "University of Tokyo",
@@ -310,12 +326,28 @@
       "discovered": "2026-12-17T15:07:03.655Z"
     },
     {
+      "country": "CN",
+      "org": "Yenching Academy",
+      "title": "Yan Cui | The Past, the Present and the Future of Chinese Private Owned Companies",
+      "date": "2026-11-26",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5913.htm",
+      "discovered": "2026-12-21T08:51:04.744Z"
+    },
+    {
       "org": "Kyoto University",
       "country": "JP",
       "title": "画像 2026 second semester Partner Universities Square features 11 universities",
       "url": "https://www.kyoto-u.ac.jp/en/news/2026-11-25",
       "date": "2026-11-25",
       "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "country": "CN",
+      "org": "Yenching Academy",
+      "title": "ELTE Delegation Visits Yenching Academy for Potential Cooperation",
+      "date": "2026-11-25",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5923.htm",
+      "discovered": "2026-12-21T08:51:04.744Z"
     },
     {
       "org": "Zhejiang Admissions",
