@@ -32,16 +32,9 @@ try {
       await page.reload({waitUntil:"domcontentloaded"});
       await art();
       assert.equal(await page.getAttribute("body","data-theme"),"Snow white");
-      await page.waitForSelector("#researchLaunch .pennant");
-      const edge=page.locator("#awardsOpen .edge");
+      await page.waitForSelector("#researchLaunch button");
+      assert.equal(await page.locator("#researchLaunch canvas,#researchLaunch .pennant").count(),0);
       await page.emulateMedia({reducedMotion:"reduce"});
-      await page.waitForTimeout(200);
-      const initial=await edge.getAttribute("d");
-      await page.waitForTimeout(280);
-      assert.equal(await edge.getAttribute("d"),initial);
-      await page.emulateMedia({reducedMotion:"no-preference"});
-      await page.waitForTimeout(600);
-      if(!await page.locator("#awardsOpen[data-satin]").count())assert.notEqual(await edge.getAttribute("d"),initial);
       for(const width of [1440,1024,820,390,320]){
         await page.setViewportSize({width,height:920});
         await page.waitForTimeout(160);
@@ -52,12 +45,12 @@ try {
             fit:Math.abs(box(by('#vista')).width-box(by('#vista .hero')).width)<2,
             cards:Array.from(document.querySelectorAll('#researchLaunch button'),b=>{
               const label=box(b.querySelector("small")),title=box(b.querySelector("strong")),card=box(b);
-              return [card.top,title.bottom<label.top,label.bottom<=card.top+card.height*.81,card.width>75];
+              return [card.top,label.bottom<=title.top+1,title.bottom<=card.bottom,card.width>card.height];
             })
           };
         });
         assert(result.scroll<=width+1&&result.fit&&result.cards.length===3&&
-          result.cards.every(([y,a,b,c])=>y===result.cards[0][0]&&a&&b&&c),JSON.stringify({width,result}));
+          result.cards.every(([y,a,b,c],i,rows)=>(!i||y>rows[i-1][0])&&a&&b&&c),JSON.stringify({width,result}));
         for(const id of ['#money','#rateToggle','#minimalSwitch']) assert(!await page.isVisible(id));
       }
       await page.click("#tool4");
@@ -72,7 +65,7 @@ try {
         await ctx.setOffline(true);
         await page.reload({waitUntil:"domcontentloaded"});
         await art();
-        await page.waitForSelector("#awardsOpen .pennant");
+        await page.waitForSelector("#awardsOpen strong");
         assert(!await page.isVisible("#money"));
         await ctx.setOffline(false);
       }

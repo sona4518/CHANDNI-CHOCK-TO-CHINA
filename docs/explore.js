@@ -207,7 +207,7 @@
       content.append(
         el("p", "Three programmes selected. Remove one to add another."),
       );
-    content.append(grid);
+    let decision=study.compare(programs);content.append(decision,grid);
     function build(x) {
       const box=el("section");
       box.append(
@@ -227,6 +227,7 @@
           );
 
           box.remove();
+          const next=study.compare(chosen().map(id=>guides().find(x=>x.id===id)));decision.replaceWith(next);decision=next;
           sync();
           if (!chosen().length) modal.close();
         }),
@@ -250,7 +251,7 @@
       lens = "Recent";
     }
     lastLens = lens;
-    let data = feed.items.filter(x=>!activities.hidden(x,"News"));
+    let data = feed.items.filter(x=>window.study?.match(x)!==false&&!activities.hidden(x,"News"));
     const focused = data.filter((x) => rule.test(x.title));
     const bar = $("newsLens");
     bar.replaceChildren(

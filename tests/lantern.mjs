@@ -19,6 +19,7 @@ try {
     });
     p.setDefaultTimeout(7000);
     await p.addInitScript(() => {
+      localStorage.setItem('cctcFilm','false');
       const now = Date.now;
       window.shift = 0;
       Date.now = () => now() + window.shift;
@@ -66,9 +67,9 @@ try {
       await p.waitForTimeout(1150);
     };
     await p.evaluate(() => dispatchEvent(new Event("cctc-user-changed")));
-    await advance(105000);
+    await advance(90000);
     assert(!(await p.isVisible("#lantern")));
-    await advance(16000);
+    await advance(31000);
     await shot("prompt", "#lantern");
     await p.click(".lanternPlay");
     await shot("puzzle", "#lantern");
@@ -91,9 +92,10 @@ try {
     for (const [i, a] of [12, 23, [1], 5, [2], 5].entries()) await solve(i, a);
     await p.keyboard.press("Escape");
     await advance(121000);
-    assert(!(await p.isVisible("#lantern")));
+    assert(await p.isVisible("#lantern"));
+    await p.keyboard.press("Escape");
     await p.evaluate(() => {
-      account = { uid: "demo", name: "demo" };
+      account = { uid: "demo", name: "demo", googleLinked:true };
       dispatchEvent(new Event("cctc-user-changed"));
     });
     await advance(290000);
@@ -112,11 +114,12 @@ try {
     await p.reload();
     await p.waitForTimeout(1500);
     await advance(121000);
-    assert(!(await p.isVisible("#lantern")));
+    assert(await p.isVisible("#lantern"));
+    await p.keyboard.press("Escape");
     await p.evaluate(() => {
       localStorage.removeItem("cctc.lantern.v1.install");
       window.cctcNative = true;
-      account = { uid: "native" };
+      account = { uid: "native", googleLinked:true };
       dispatchEvent(new Event("cctc-user-changed"));
     });
     await advance(301000);

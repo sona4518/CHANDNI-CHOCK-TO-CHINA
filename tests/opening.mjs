@@ -48,18 +48,18 @@ try {
     await click('#minimalSwitch');
     await p.locator('#researchLaunch').scrollIntoViewIfNeeded();
     await p.waitForTimeout(1700);
-    console.log('3d',await p.locator('button[data-satin]').count());
-    await p.screenshot({path:'qa/cloth-'+engine.name()+'.png'});
-    if(await p.locator("button[data-satin]").count()){
-      assert.equal(await p.evaluate(()=>new Set([...document.querySelectorAll(".satin")].map(c=>c.toDataURL())).size),3);
-      const cloth=p.locator('canvas.satin');
-      assert.equal(await cloth.count(),3);
-      const sample=()=>cloth.first().screenshot();
-      const a=await sample();await p.waitForTimeout(520);assert(!(await sample()).equals(a));
-    }
+    const cards=p.locator("#researchLaunch button");
+    assert.equal(await cards.count(),3);
+    assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n,":before").backgroundPosition)).size),3);
+    await p.waitForSelector("#riverLight");
+    assert(await cards.evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n,":before").backgroundImage.includes("moon-bridge.png"))));
+    const frame=()=>p.evaluate(()=>document.getElementById("riverLight").toDataURL());
+    const before=await frame();await p.waitForTimeout(700);assert.notEqual(await frame(),before);
+    assert(await p.evaluate(()=>{const c=document.querySelector("#riverLight"),b=document.querySelector("#awardsOpen");return c.getContext("2d").getImageData(0,Math.round((b.offsetHeight+5)*c.height/c.clientHeight),c.width,1).data.every(x=>!x)}));
     await p.emulateMedia({reducedMotion:'reduce'});await p.waitForTimeout(380);
+    assert(!await p.isVisible("#riverLight"));
     assert.equal(await p.locator('[data-satin]').count(),0);
-    if(!edge)assert(!await p.locator('#awardsOpen span').isVisible());
+    assert(await p.locator('#awardsOpen span').isVisible());
     await p.screenshot({path:'qa/still-'+engine.name()+'.png'});
     await click('#awardsOpen');await p.waitForSelector('#advancedAwards');
     assert.deepEqual(errors,[]);

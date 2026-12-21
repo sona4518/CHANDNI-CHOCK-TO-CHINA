@@ -171,7 +171,7 @@
     return sets[k].filter((_, i) => scores(k)[i]?.score >= 80).length;
   }
   const native = () => !!(window.cctcNative || window.cctcIOS);
-  const signed = () => !!(account.uid || account.name);
+  const signed = () => !!(account.uid || account.name) && (!window.cloudAccount || account.googleLinked === true);
   const kind = () => (signed() ? (native() ? "" : "install") : "login");
   let current = "",
     due = 0;
@@ -216,19 +216,25 @@
     add(
       "p",
       login
-        ? "Sign in or create an account to track applications across devices."
+        ? "Continue with Google to complete your profile and personalise CCTC. This reminder repeats every two minutes until your Google account is connected."
         : "Download a dedicated app for Windows, Mac or Android, or see the iPhone and iPad options.",
     );
-    action(login ? "Sign in or create account" : "Choose your device", () => {
+    action(login ? "Continue with Google" : "Choose your device", () => {
       modal.close();
-      if (login) document.getElementById("login").click();
+      if (login) {
+        if(window.googleAvailable && !account.name) {showAuth();document.getElementById("google").click();}
+        else {
+          showAuth();
+          if(account.name) document.getElementById("info").textContent+=" · Save your work, sign out and choose Continue with Google using the same email.";
+        }
+      }
       else window.showInstall();
     }).className = "solid";
-    add(
+    if (!login) add(
       "p",
       "Prefer to stay here? Solve 7 of 10 puzzles in any order to stop this reminder in this browser or app. You can retry missed puzzles.",
     );
-    action("Play the puzzles  ·  " + count(k) + "/7", () =>
+    action((login ? "Play for fun · " : "Play the puzzles · ") + count(k) + (login ? "/10" : "/7"), () =>
       play(k, 0),
     ).className = "lanternPlay";
     action("Later · " + (login ? "2" : "5") + " min", () => modal.close());
@@ -240,7 +246,7 @@
     heading(name, k);
     add(
       "p",
-      won >= 7
+      k==="login" ? won+"/10 solved · Connect Google to stop sign-in reminders." : won >= 7
         ? "✓ Reminder off here · " + won + "/10 solved"
         : "Solve 7 to silence this reminder · " + won + "/7",
     );
@@ -338,7 +344,8 @@
   }).observe(modal, {attributes: true, attributeFilter: ["open"]});
   reset();
   addEventListener("cctc-user-changed", () => {
-    if (modal.open && current !== kind()) modal.close();
+    if(current===kind())return;
+    if (modal.open) modal.close();
     reset();
   });
   setInterval(() => {
@@ -347,11 +354,11 @@
       return;
     }
     if (!current || document.hidden || modal.open || Date.now() < due) return;
-    if (count(current) >= 7) {
+    if (current === "install" && count(current) >= 7) {
       reset();
       return;
     }
-    if (document.querySelector("#auth[open],.installer[open]")) return;
+    if (document.querySelector("#auth[open],.installer[open],#journey[open],.film") || (current==="install" && window.study?.quiet())) return;
     offer(current);
     if (
       current === "install" &&

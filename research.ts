@@ -35,6 +35,7 @@ const h = (x: unknown) =>
         k
       ]!,
   );
+const study=(window as any).study;
 const host = document.createElement("dialog");
 host.ariaLabel = "CCTC research desk";
 host.style.cssText =
@@ -301,7 +302,7 @@ function results() {
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
   filtered = data.articles.filter(
     (a) =>
-      (page === "library" || !localActivities?.hidden(a,"Research")) && matches(a, f) &&
+      (page === "library" || (study?.match(a)!==false && !localActivities?.hidden(a,"Research"))) && matches(a, f) &&
       (page !== "library" ||
         (book(a) &&
           (f.folder === "All lists" || f.folder === book(a)?.folder))),
@@ -340,7 +341,7 @@ function filters() {
   return `<div class="filter">${input("q", "Title, author, journal, DOI or tag", f.q, "search")}<div class="row">${["All languages", "English", "Chinese (original)", "Other"].map((l) => b("lang:" + l, l, l === f.language)).join("")}</div><div class="row">${select("date", ["All dates", "Today", "7 days", "30 days", "Custom"], f.date)}${f.date === "Custom" ? input("from", "From", f.from, "date") + input("to", "Until", f.to, "date") : ""}${select("journal", ["All journals", ...data.journals.map((j) => j.name)], f.journal)}${select("scope", ["All scopes", "Chinese language", "International", "China studies"], f.scope)}${select("order", ["Newest", "Relevance", "Most overlap"], f.order)}${page === "library" ? select("folder", ["All lists", ...new Set(books.map((x) => x.folder))], f.folder) : ""}${b("oa", "Open access", f.oa)}${b("clear", "Reset")}</div><div class="row">${select("topic", ["Add theme", ...topics], "Add theme")}${b("mode", f.all ? "Match ALL" : "Match ANY", f.all)}${f.tags.map((t) => b("tag:" + t, topics[t] + " ×", true)).join("")}</div></div>`;
 }
 function hub() {
-  const base = data.articles.filter((a) => matches(a, { ...f, tags: [] }));
+  const base = data.articles.filter((a) => study?.match(a)!==false && matches(a, { ...f, tags: [] }));
   return `<div class="grid">${topics
     .map((t, i) => {
       const list = base.filter((a) => tags(a).includes(i));
@@ -457,6 +458,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
       "",
     )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
+    if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
     results();
     if (page === "themes") $("trends").innerHTML = trends();
   }
@@ -519,6 +521,7 @@ async function act(key: string) {
     (a) => a.id === (k === "read" || k === "save" ? v : openId),
   )!;
   msg = "";
+  if(k==="personal"){study.toggle();render();return}
   if (k === "gaps") {
     gapsOnly = !gapsOnly;
     render();
@@ -697,7 +700,27 @@ addEventListener("radar-out", () => {
   ctx = {};
   if (host.open) host.close();
 });
+function rememberPaper(){
+  if(!host.open||!["monitor","themes"].includes(page)||!$("results")||ctx.user!==getContext().user)return;
+  const d=$<HTMLDialogElement>("reader");
+  study?.save({mode:"monitor",label:pages[page],page,f,count,y:host.scrollTop,id:d?.open?openId:"",inner:d?.scrollTop||0});
+}
+let savedTimer=0;
+function scheduleSave(){
+  clearTimeout(savedTimer);savedTimer=window.setTimeout(rememberPaper,350);
+}
+host.addEventListener("scroll",scheduleSave,{passive:true});
+root.addEventListener("scroll",scheduleSave,true);
+root.addEventListener("click",scheduleSave);
+root.addEventListener("input",scheduleSave);
+addEventListener("pagehide",rememberPaper);
 Object.assign(window, {
+  restorePaper:(s:any)=>{
+    if(!host.open||!data||!s.f||!Array.isArray(s.f.tags)||!$("results"))return;
+    f={...defaults(),...s.f};count=Math.min(2500,s.count);render();host.scrollTop=s.y;
+    const paper=filtered.find(a=>a.id===s.id);
+    if(paper){reader(paper);$<HTMLDialogElement>("reader").scrollTop=s.inner}
+  },
   openResearch: async (p: string, get: () => Context) => {
     getContext = get;
     if (ctx.user !== get().user) {

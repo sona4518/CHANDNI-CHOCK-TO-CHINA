@@ -146,114 +146,95 @@
   $("q").oninput=()=>{if(tab!=="Explore")render()};
   results.addEventListener("close",()=>{++serial});
   $("q").setAttribute("aria-label","Search");$("goSearch").title="Search across CCTC";
-  window.hub={open,leave,settings,sync,health,options,search};
+  function restore(s){
+    open(s.filter);
+    for(const [id,n] of Object.entries(fields)){
+      const v=s.options?.[id];
+      if(v){n.value=v;options[id]=n.value}
+    }
+    filters.open=!!s.expanded;
+    $("category").value=s.category;
+    $("order").selectedIndex=s.sort;
+    render();
+    limitCards=Math.min(guides().length+10, Math.max(10,s.limit||10));
+    render();
+  }
+  window.hub={restore,open,leave,settings,sync,health,options,search};
   sync();
 })();
-// The upper seam stays anchored to the brass rod. The lower edge and two
-// highlights follow the same travelling wave, with a different phase per flag.
+
+// One coordinate system spans all three buttons, including the two negative spaces.
 (() => {
-  const cards = Array.from(document.querySelectorAll('#researchLaunch > button'));
-  const flags = cards.map((card,i)=>{
-    const id = 'banner'+i;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('aria-hidden','true');
-    svg.setAttribute('viewBox','0 0 300 422');
-    svg.setAttribute('preserveAspectRatio','none');
-    svg.setAttribute('class','pennant');
-    const stops = colors=>colors.map(([pos,color])=>'<stop offset="'+pos+'%" stop-color="#'+color+'"/>').join('');
-    const blue = stops([[0,'071c29'],[5,'203f4a'],[10,'102c39'],[16,'294855'],[23,'123544'],[38,'1b3946'],[46,'132b37'],[63,'2a4650'],[76,'132d3a'],[84,'1b3949'],[91,'2a4751'],[96,'102b3b'],[100,'28454e']]);
-    const gold = stops([[0,'995733'],[17,'ffd9ac'],[38,'b17848'],[61,'ffe4b2'],[82,'ac7241'],[100,'eac193']]);
-    svg.innerHTML = `<defs>
-      <linearGradient id="${id}b">${blue}</linearGradient>
-      <linearGradient id="${id}g" x2="55%" y2="95%">${gold}</linearGradient>
-      <linearGradient id="${id}s" x2="0%" y2="100%"><stop stop-color="#020e24" stop-opacity=".68"/><stop offset=".08" stop-color="#b5d6ff" stop-opacity=".12"/><stop offset=".4" stop-color="#071d40" stop-opacity=".06"/><stop offset=".86" stop-color="#041631" stop-opacity=".55"/><stop offset="1" stop-color="#001737" stop-opacity=".12"/></linearGradient>
-      <pattern id="${id}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3" stroke="#fff" stroke-opacity=".075" stroke-width=".8"/></pattern>
-      <linearGradient id="${id}fog" x2="0%" y2="100%"><stop stop-color="#172f3d"/><stop offset=".58" stop-color="#132a38" stop-opacity=".68"/><stop offset="1" stop-color="#0a1b24" stop-opacity=".25"/></linearGradient>
-      <clipPath id="${id}c"><path class="edge"/></clipPath>
-    </defs>
-    <g fill="url(#${id}g)">
-      <rect x="6" y="10" width="288" height="6" rx="2"/>
-      <circle cx="7" cy="13" r="6"/><circle cx="293" cy="13" r="6"/>
-      <path d="M147 12V5l3 -5 3 5v7Z"/>
-    </g>
-    <g clip-path="url(#${id}c)">
-      <rect width="300" height="422" fill="url(#${id}b)"/>
-      <rect width="300" height="422" fill="url(#${id}s)"/>
-      <image class="hills" x="${18-i*264}" y="204" width="792" height="202" preserveAspectRatio="none" href="jade.png"/>
-      <rect y="204" width="300" height="205" fill="url(#${id}fog)"/>
-      <rect width="300" height="422" fill="url(#${id}w)"/>
-      <path d="M10 24H290M10 27H290" stroke="#d2b476" opacity=".25" stroke-dasharray="2 1"/>
-      <g fill="none" stroke="url(#${id}g)"><path class="hem" stroke-width="2.5"/><path class="stitch" stroke-width=".8"/></g>
-      <g transform="translate(150 101)" stroke="url(#${id}g)" fill="none">
-        <circle r="57" fill="#50322d"/>
-        <clipPath id="${id}art"><circle r="57"/></clipPath>
-        <g clip-path="url(#${id}art)"><image x="${-57-i*114}" y="-57" width="342" height="114" href="crests.svg"/></g>
-        <circle r="57" stroke-width="2.5"/><circle r="61" stroke-width="2" stroke-dasharray="1 2.25"/>
-        <circle r="64" stroke-width="1.2"/>
-        <path d="M-99 0h28M71 0h28M-90 -4l-7 4 7 4M90 -4l7 4 -7 4"/>
-      </g>
-      <g transform="translate(150 295)" fill="url(#${id}g)"><path d="M-60 0H-13V1H-60ZM60 0H13V1H60ZM0 -8L6 0 0 8 -6 0Z"/></g>
-      <path class="lightFold" stroke="#98c9ff" opacity=".08" stroke-width="12" fill="none"/>
-      <path class="darkFold" stroke="#020b20" opacity=".16" stroke-width="15" fill="none"/>
-    </g>`;
-    card.prepend(svg);
-    const [edge, hem, stitch, shine, shade] = ['edge','hem','stitch','lightFold','darkFold'].map(c=>svg.querySelector('.'+c));
-    return time=>{
-      const t = time * .00055 + i * 2.2;
-      const wave = u=>Math.sin(t+u)*5+Math.sin(t*1.67+u*2)*1.6;
-      const x = wave(0), l = wave(1.5), r = wave(-1.5);
-      for(const [path,inset] of [[edge,0],[hem,11],[stitch,16]]){
-        const a=18+inset, b=300-a, y=405-inset*1.37;
-        path.setAttribute('d',`M${a} ${inset?24+inset:9} H${b} Q${b} 289 ${b+x} ${y+r} Q${215+x} ${y-24+l} ${150+x} ${y-47-x*.5} Q${87+x} ${y-26+r} ${a+x} ${y+l} Q${a} 286 ${a} ${inset?24+inset:9}Z`);
-      }
-      shine.setAttribute('d',`M59 7 Q55 260 ${56+l*2} 420`);
-      shade.setAttribute('d',`M243 7 Q241 247 ${244+r*2} 420`);
-    };
-  });
-  const stage=$('researchLaunch'), still=matchMedia('(prefers-reduced-motion:reduce)');
-  let onScreen=false, frame=0, last=0;
-  const image=new Image(), renderers=[];
-  image.onload=()=>{
-    for (const [i,button] of cards.entries()) {
-      try { renderers[i]=window.cctcPennant(button,i,image); }
-      catch { /* SVG works without graphics acceleration. */ }
-    }
-  };
-  function draw(now){
-    if(now-last>=39){
-      for (let i=0;i<cards.length;i++){
-        if(renderers[i]){
-          try { renderers[i](now); }
-          catch { renderers[i]=null; cards[i].removeAttribute("data-satin"); }
-        }
-        if (!cards[i].hasAttribute("data-satin")) flags[i](now);
-      }
-      last=now;
-    }
-    frame=requestAnimationFrame(draw);
-  }
-  function refresh(){
-    const body=document.body;
-    for(const hill of stage.querySelectorAll(".hills")){
-      const src=body.dataset.place==="JP"?"fuji.png":"jade.png";
-      if(hill.getAttribute("href")!==src)hill.setAttribute("href",src);
-    }
-    const moving=onScreen&&!document.hidden&&!still.matches&&!document.querySelector(".film[open]")&&
-      body.matches('[data-minimal]:not([data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet],[data-browse])');
-    if(!moving){
-      cancelAnimationFrame(frame);frame=0;
-      if(still.matches||!body.hasAttribute("data-minimal")||body.matches("[data-lite],[data-quiet],[data-motion=false],[data-reading=Quiet]"))
-        cards.forEach(button=>button.removeAttribute("data-satin"));
-    } else if(!frame){
-      if(!image.src) image.src="crests.svg";
-      frame=requestAnimationFrame(draw);
-    }
-  }
-  flags.forEach(update=>update(0));
-  new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;refresh()}).observe(stage);
-  new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:
-    ['data-minimal','data-motion','data-quiet','data-lite','data-reading','data-browse','data-place']});
-  document.addEventListener('film-end',refresh);
-  still.addEventListener('change',refresh);
-  document.addEventListener('visibilitychange',refresh);
+ const stage=$("researchLaunch"),cards=[...stage.querySelectorAll("button")];
+ const layer=document.createElement("canvas");
+ layer.id="riverLight";layer.setAttribute("aria-hidden","true");stage.append(layer);
+ const ctx=layer.getContext("2d");
+ const still=matchMedia("(prefers-reduced-motion: reduce)");
+ let areas=[],w,h,artWidth,left,on=false,frame=0,t=0,last=0;
+ function measure(){
+   w=stage.clientWidth;h=stage.clientHeight;
+   if(!w||!h){sync();return}
+   artWidth=Math.max(w,h*2.9);left=(w-artWidth)*.56;
+   const parent=stage.getBoundingClientRect();
+   areas=cards.map(card=>{
+      const b=card.getBoundingClientRect(),x=b.left-parent.left,y=b.top-parent.top;
+      card.style.setProperty("--river-size",artWidth+"px "+h+"px");
+      card.style.setProperty("--river-origin",(left-x)+"px "+(-y)+"px");
+      return [x,y,b.width,b.height];
+   });
+   const scale=Math.min(1.6,devicePixelRatio||1);
+   layer.width=Math.round(w*scale);layer.height=Math.round(h*scale);
+   ctx?.setTransform(scale,0,0,scale,0,0);
+   sync();
+ }
+ const petals=Array.from({length:19},(_,i)=>({phase:(i*.618)%1,speed:.033+(i%5)*.006,x:.2+(i*.377)% .86,r:2+i%4*.68,spin:.76+(i%6)*.17}));
+ function glow(x,y,r,alpha){
+   const halo=ctx.createRadialGradient(x,y,0,x,y,r);
+   halo.addColorStop(0,"rgba(255,181,79,"+alpha+")");halo.addColorStop(1,"rgba(255,150,60,0)");
+   ctx.fillStyle=halo;ctx.fillRect(x-r,y-r,2*r,2*r);
+ }
+ function draw(ms){
+   frame=requestAnimationFrame(draw);
+   if(ms-last<42)return;
+   t+=Math.min(ms-last,85)*.001;last=ms;
+   ctx.clearRect(0,0,w,h);
+   ctx.save();ctx.beginPath();
+   for(const box of areas)ctx.roundRect(...box,17);
+   ctx.clip();
+   ctx.globalCompositeOperation="lighter";
+   glow(left+.637*artWidth,.14*h,h*.255,.135+.04*Math.sin(t*.65));
+   glow(left+.76*artWidth,.787*h,h*.087,.26+.075*Math.sin(t*2));
+   for(let i=0;i<11;i++)glow(left+artWidth*(.5+i*.024),h*(.44+Math.pow(i-5,2)*.0036),7,.23+.095*Math.cos(t*1.8+i));
+   for(let i=0;i<55;i++){
+     const x=left+artWidth*(.632+Math.sin(i*16.35)*.04+.009*Math.sin(t*.8+i));
+     const y=h*(.707+(i*.0765)%.29);
+     ctx.fillStyle="rgba(255,213,126,"+(.19+.16*Math.sin(i+t*1.55))+")";
+     ctx.fillRect(x,y,3+(i%8)*1.4,1);
+   }
+   ctx.globalCompositeOperation="source-over";
+   for(const [i,p] of petals.entries()){
+     const fall=(p.phase+t*p.speed)%1;
+     const y=fall*(h+30)-15;
+     const x=(p.x-.14*fall)*w+Math.sin(t*.67+i)*15+Math.sin(fall*7+i)*12;
+     ctx.save();ctx.translate(x,y);ctx.rotate(t*p.spin+i);
+     ctx.scale(.25+.75*Math.abs(Math.sin(i+t*p.spin*.74)),1);
+     ctx.fillStyle=i%3?"#ffd0ad":"#dd6046";ctx.globalAlpha=.68;
+     ctx.beginPath();ctx.moveTo(0,-p.r*1.6);ctx.bezierCurveTo(-p.r*1.4,0,-p.r*.7,p.r*1.25,0,p.r);
+     ctx.bezierCurveTo(p.r,p.r*1.1,p.r*.8,-p.r,0,-p.r*1.6);ctx.fill();
+     ctx.restore();
+   }
+   ctx.restore();
+ }
+ function sync(){
+   const active=ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
+      !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-reading=Quiet]");
+   layer.hidden=!active;
+   if(active&&!frame){last=performance.now();frame=requestAnimationFrame(draw)}
+   else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
+ }
+ new ResizeObserver(measure).observe(stage);
+ new IntersectionObserver(([entry])=>{on=entry.isIntersecting;sync()}).observe(stage);
+ new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","open"]});
+ document.addEventListener("visibilitychange",sync);document.addEventListener("film-end",sync);
+ still.addEventListener("change",sync);measure();
 })();

@@ -238,54 +238,71 @@
       try {
         value = await picture(photo.files[0]);
         preview.append(avatar(value));
+        update();
         warning.textContent = "";
       } catch (e) {
         warning.textContent = e.message;
       }
     };
-    stage.append(
-      el(
-        "p",
-        "A name and profile image are required for your private workspace. You can use an illustration. Only a small cropped copy is saved.",
-      ),
-      preview,
-      field("Profile image", photo),
-      field("Display name", name),
-      field("Target qualification", level),
-      field("Subjects or interests · comma separated", subject),
-      field("Monthly budget in INR · optional", budget),
-      checked("Prioritise scholarships", funding, (v) => (funding = v)),
-      action(
-        "Save profile",
-        async () => {
-          if (!name.value.trim() || !value || !budget.reportValidity())
-            throw Error("Add your name and wait for a valid image preview.");
-          const data = await result(
-            db
-              .from("cctc_profiles")
-              .upsert({
-                owner: account.uid,
-                display_name: name.value.trim(),
-                photo: value,
-                level: level.value,
-                subject: subject.value,
-                budget: budget.value ? Number(budget.value) : null,
-                funding,
-              })
-              .select()
-              .single(),
-          );
-          if (epoch !== token) return;
-          profile = data;
-          paint();
-          if (required) {
-            sessionStorage.setItem("hello:" + active, "1");
-            welcome();
-          } else host.close();
-        },
-        "solid",
-      ),
-    );
+    const choices = ["Scholarships","Admissions","Research","Journalism","Media","Communication","AI & technology","Public policy","Arts & culture","Business","Health","Environment","Engineering","Language study","Conferences","Books"];
+    const previous = pref("discoveryProfile", {});
+    const interests = new Set((previous.interests || []).filter(x=>choices.includes(x)));
+    const topics = el("fieldset","","interestGrid");
+    topics.append(el("legend","Interests · pick one or more"));
+    for(const x of choices)topics.append(checked(x,interests.has(x),v=>{if(v)interests.add(x);else interests.delete(x);update()}));
+    const language=choose(["Choose a language","English","Chinese","Japanese","Any language"],previous.language);
+    const intake=choose(["Choose a start","Next intake","Within a year","Later","Flexible"],previous.intake);
+    const support=choose(["Choose funding preference","Scholarships first","All funding routes"], profile ? funding?"Scholarships first":"All funding routes":undefined);
+    const meter=el("progress"), label=el("small"), progress=el("div","","setupProgress");
+    progress.append(label,meter);progress.role="status";
+    const prompt=el("section","","personalChoice");
+    const personal=btn("Personalise my feed",()=>selectFeed(true));
+    const all=btn("Show everything",()=>selectFeed(false));
+    const save=action("Save profile", async()=>{
+      update();
+      if(!complete || personalMode===null)throw Error("Complete the fields and choose how to show results.");
+      const owner=account.uid;
+      const extra={interests:[...interests],language:language.value,intake:intake.value,personal:personalMode};
+      const data=await result(db.from("cctc_profiles").upsert({
+        owner,display_name:name.value.trim(),photo:value,level:level.value,subject:subject.value.trim(),
+        budget:Number(budget.value),funding:support.selectedIndex===1,
+      }).select().single());
+      if(epoch!==token || owner!==account.uid)return;
+      profile=data;
+      try{savePref("discoveryProfile",extra)}catch{throw Error("Profile saved. Allow local storage to keep your interests on this device and try again.")}
+      window.study?.profileChanged();
+      paint(); render();
+      if(required){
+        try{sessionStorage.setItem("hello:"+active,"1")}catch{}
+        welcome();
+      }else host.close();
+    },"solid");
+    let personalMode=typeof previous.personal==="boolean"?previous.personal:null,complete=false;
+    function selectFeed(v){
+      personalMode=v;
+      for(const b of [personal,all])b.setAttribute("aria-pressed",String((b===personal)===v));
+      save.disabled=!complete;
+    }
+    prompt.append(el("h3","What would you like to see?"),el("p","Personalise opportunities, news and research by your interests and subject. You can return to the full feed at any time."),row(personal,all),save);
+    if(personalMode!==null)selectFeed(personalMode);
+    name.required=subject.required=budget.required=true;
+    budget.step="1";
+    const fields=[()=>!!name.value.trim(),()=>!!value,()=>!!level.selectedIndex,()=>!!subject.value.trim(),()=>budget.validity.valid,()=>support.selectedIndex>0,()=>language.selectedIndex>0,()=>intake.selectedIndex>0,()=>interests.size>0];
+    function update(){
+      const n=fields.filter(ok=>ok()).length;
+      meter.max=fields.length;meter.value=n;meter.setAttribute("aria-label","Profile completion");
+      label.textContent="Profile · "+n+" of "+fields.length+" complete";
+      const was=complete;complete=n===fields.length;
+      prompt.hidden=!complete;save.disabled=!complete||personalMode===null;
+      if(!was&&complete&&host.open&&stage.contains(prompt))requestAnimationFrame(()=>prompt.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
+    }
+    level.options[0].textContent="Choose a qualification";
+    const form=el("div","","studyForm");
+    form.append(el("p","Complete each field. Use an illustration or your own photo. Only the cropped image is saved."),preview,field("Profile image",photo),field("Display name",name),field("Target qualification",level),field("Subjects · separate with commas",subject),field("Monthly budget in INR · enter 0 for no budget",budget),field("Funding",support),el("h3","On this device"),el("p","Language, start date, interests and feed choice stay in this browser or app for your account. The fields above sync with your account."),field("Study language",language),field("Planned start",intake),topics,prompt);
+    form.addEventListener("input",update);
+    form.addEventListener("change",update);
+    stage.append(progress,form);
+    update();
     if (required) stage.append(action("Sign out", logout));
   }
   async function logout() {
@@ -462,6 +479,10 @@
         .querySelector(".hero")
         .animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 650 });
   }
+  function incomplete(){
+    const prefs=pref("discoveryProfile",{});
+    return !profile?.display_name || !profile.photo || !profile.subject?.trim() || !profile.level || profile.level==="Any" || profile.budget==null || !prefs?.interests?.length || !prefs.language || !prefs.intake || typeof prefs.personal!=="boolean";
+  }
   async function session() {
     const id = who();
     if (id === active) return;
@@ -493,12 +514,13 @@
         );
       if (id !== active) return;
       profile = saved;
-      paint();
+      window.study?.profileChanged();
+      paint(); render();
       if ($("auth").open) {
         $("auth").addEventListener(
           "close",
           () => {
-            if (id === active && !profile) editProfile(true);
+            if (id === active && incomplete()) editProfile(true);
           },
           { once: true },
         );
@@ -515,7 +537,7 @@
           if (active === id) window.pushActive = !!data?.news;
         })
         .catch(() => {});
-      if (!saved) return editProfile(true);
+      if (incomplete()) return editProfile(true);
       if (!sessionStorage.getItem("hello:" + id)) {
         sessionStorage.setItem("hello:" + id, "1");
         welcome();

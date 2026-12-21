@@ -245,7 +245,7 @@
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
       saved = [...feed.items.filter(x=>activities.stateFor(x,"News")?.saved),...pref(key, []).filter(y=>!feed.items.some(x=>CCTCEditions.key(x)===CCTCEditions.key(y)&&activities.stateFor(x,"News")?.saved))],
-      stamp = JSON.stringify([activities.revision,place, who(), savedOnly, source, q.value, saved]);
+      stamp = JSON.stringify([window.study?.stamp(),activities.revision,place, who(), savedOnly, source, q.value, saved]);
     if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
       cards.append(...lastIssue.nodes);
       return;
@@ -301,12 +301,13 @@
     lastIssue = { feed: feed.items, stamp, nodes: [actions, list] };
     for (const x of data) {
       const a = el("article");
+      a.dataset.record=CCTCEditions.short(CCTCEditions.key(x));
       a.append(
         news(x),
         activities.button(x,"News"),
         btn("Source details",()=>{
           $("body").replaceChildren(el("h2",x.title),link("Official source",x.url));
-          CCTCView.append($("body"),x);
+          window.study?.detail(x,true); CCTCView.append($("body"),x);
           $("detail").showModal();
         }),
         btn("Make a note", () =>

@@ -97,7 +97,7 @@ window.CCTCView=(()=>{
  let timer;
  function resume(){
    const button=document.getElementById("resumeSpot");
-   if(!button||!window.trip)return;
+   if(!button||!window.trip||window.study)return;
    const key="resume:"+trip.who()+":"+place+":"+tab;
    if(button.dataset.page===key)return;
    button.dataset.page=key;
@@ -118,5 +118,5 @@ window.CCTCView=(()=>{
      sessionStorage.setItem(key,JSON.stringify({y:scrollY,limit:limitCards}))}catch{}},250)
  },{passive:true});
  addEventListener("radar-render",()=>{refresh();resume()});
- return {index,append,summary};
+ return {index,append,summary,signal,raw};
 })();

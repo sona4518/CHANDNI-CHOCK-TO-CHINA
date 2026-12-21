@@ -72,7 +72,7 @@ try {
       console.log("Bar sizes", bars);
       assert.equal(bars.length, 4);
       assert.equal(new Set(bars.map((x) => x[0])).size, 1);
-      assert.ok(bars.slice(0,3).every(x=>x[1]>=(width<=760?94:116)) && bars[2][1]>bars[3][1]);
+      assert.ok(bars.slice(0,3).every(x=>x[1]>=(width<=800?94:104)) && bars[2][1]>bars[3][1]);
       await p
         .locator("#researchLaunch")
         .evaluate((e) => e.scrollIntoView({ block: "center" }));

@@ -202,6 +202,7 @@ function applicationStage(x) {
 function news(x) {
   let a = link(x.title, x.url);
   a.className = "news";
+  window.study?.trust(a,x,null,true);
   a.prepend(el("small", x.org + " · " + fmt(x.date)));
   return a;
 }
@@ -257,7 +258,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   }
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   expanded.hidden=more.hidden=true;
-  const search=JSON.stringify([tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
+  const search=JSON.stringify([window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
   if (updates || tracking) cards.replaceChildren();
@@ -279,13 +280,13 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   );
   if (updates) {
     if (window.newsroom)
-      return window.newsroom(cards, feed.items.filter(matches));
+      return window.newsroom(cards, feed.items.filter(x=>matches(x)&&window.study?.match(x)!==false));
     cards.append(
       el(
         "p",
         "Official announcements by publication date. Check the source for application availability.",
       ),
-      ...feed.items.filter(matches).map(news),
+      ...feed.items.filter(x=>matches(x)&&window.study?.match(x)!==false).map(news),
     );
     if (cards.children.length === 1)
       cards.append(el("p", "No matching updates."));
@@ -326,7 +327,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     const stage = applicationStage(x),
       status = Catalog.status(x,day);
     if (
-      (!tracking && (activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
+      (!tracking && (window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
       !matches(x) ||
       (tracking && !stage) ||
       ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
@@ -363,6 +364,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
         (place === "JP" ? " · Tokyo" : " · Beijing")
       : x.notice ? "Source notice · Verify dates" : "Guide · Check dates";
     top.append(el("span", x.cat, "tag"), el("small", date));
+    card.dataset.record=x.id;
     card.append(
       top,
       el("h3", x.title),
@@ -384,9 +386,10 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
         window.planFrom?.(x);
-        $("detail").showModal();
+        window.study?.detail(x); $("detail").showModal();
       }),
     );
+    window.study?.trust(card,x,bottom);
     if(x.notice) CCTCView.summary(card,x,bottom);
     if (stage) {
       let select = el("select");
@@ -662,7 +665,7 @@ function alerts() {
         date: x.updated_at.slice(0, 10),
         key: x.id + x.updated_at,
       })),
-    ...feed.items.map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
+    ...feed.items.filter(x=>window.study?.match(x)!==false).map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
   ];
 }
 function seen() {

@@ -226,6 +226,7 @@
     shown = data[mode].filter(
       (x) =>
         (!canFile(x)||!activities.hidden(x,"Research")) && fits(x) &&
+        (!["Briefing","Library","Books","Notices","WeChat","Dossiers","Upcoming"].includes(mode)||window.study?.match(x)!==false) &&
         (mode !== "Briefing" ||
           !terms.length ||
           terms.some((t) => match(x, t))),
@@ -1401,6 +1402,24 @@
         "Catalogue unavailable. Check your connection and choose Refresh public index in Workspace.";
     }
   }
+  function rememberDesk(){
+    if(!dialog.open||!data?.[mode]||["Private","Matrix"].includes(mode))return;
+    study.save({mode:"desk",label:"Research desk · "+mode,section:mode,term:q.value,limit,y:dialog.scrollTop,
+      lens:[...dialog.querySelectorAll("#fdLens select,#fdLens input")].map(n=>n.value)});
+  }
+  let pause;
+  dialog.addEventListener("scroll",()=>{clearTimeout(pause);pause=setTimeout(rememberDesk,180)},{passive:true});
+  dialog.addEventListener("input",()=>queueMicrotask(rememberDesk));
+  dialog.addEventListener("click",()=>queueMicrotask(rememberDesk));
+  addEventListener("pagehide",rememberDesk);
+  addEventListener("study-filter",()=>{if(dialog.open && data?.[mode])draw()});
+  window.resumeDesk=async s=>{
+    await open();
+    if(!data||!Object.hasOwn(data,s.section)||["Private","Matrix"].includes(s.section))return;
+    select(s.section); q.value=s.term;limit=Math.min(2500,s.limit);
+    dialog.querySelectorAll("#fdLens select,#fdLens input").forEach((n,i)=>n.value=s.lens[i]||"");
+    draw();dialog.scrollTop=s.y;
+  };
   launch.onclick = () => open();
   window.cctcAfterOpening(() => {
     if (["#field","#field/alerts"].includes(location.hash)) open();

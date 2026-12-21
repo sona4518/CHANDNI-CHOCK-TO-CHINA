@@ -17,7 +17,7 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.10.0')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.11.0')
 c.setAuthor('CCTC   /   Product and design')
 paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -160,7 +160,7 @@ def qr(u,x,y,s):
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.10.0','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.11.0','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<125:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -267,7 +267,7 @@ def plate(end=False):
   line(x,827,x,698,C[2]);dot(x,692,8,C[2]);dot(x,692,5,C[3])
   for i in range(5):line(x-4+i*2,683,x-5+i*2,655+abs(i-2)*3,C[2],1)
  def center(y,t,f,s,col):txt((600-pm.stringWidth(t,f,s))/2,y,t,f,s,col)
- center(790,'C  C  T  C      /      1 . 10 . 0','B',12,C[2])
+ center(790,'C  C  T  C      /      1 . 11 . 0','B',12,C[2])
  center(305,'J A P A N     /     T H E   N E X T   C H A P T E R' if end else 'I N D I A       •       C H I N A       •       J A P A N','B',11,white)
  if not end:
   txt(48,218,'STUDENT FIELD GUIDE    /    OPERATIONS & HANDOVER','B',11,C[2])
@@ -355,7 +355,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.10.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.11.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -481,7 +481,7 @@ pair('Start here on a phone','Scan the code from a second screen. On the phone i
 pair('Windows and the web','The Windows application and the public website work side by side. Their sign-in sessions are separate.',[
  ('Windows x64','Windows Setup','Close CCTC, check the file and run Setup. Launch from Start. Remove via Settings, Apps, Installed apps. Use the browser if Windows blocks the unsigned publisher.'),
  ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
- 'Use Settings to check your version. Desktop 1.10.0 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
+ 'Use Settings to check your version. Desktop 1.11.0 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
 pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
  ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
  ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
@@ -698,10 +698,10 @@ page('Read the small print',"""01   Test a single requirement~Choose a degree an
 02   Use the field tip~Expand the strip below each title. In Document review, use the tip to prepare a checklist. Omit passport numbers and personal identifiers.""",'Open CCTC|China notices','funding1440','Scholarship finder    /    The field tip changes with your task.')
 page('Practise in both directions',"""01   Keep a short list~Choose Language academy. Start with a word you would use to ask a university about its application process.
 02   Test yourself~Cover the translation. Say the phrase, then check it. Reverse the direction for a second attempt and revisit the words you missed tomorrow.""",'Open CCTC|Monitor','academy1440','Language academy    /    Learn a term in context before moving to the next.')
-page('A choice at the gate',"""01   Signed out~After two minutes, sign in, create an account or try Lantern garden. Later closes the current prompt and restarts the timer.
+page('A choice at the gate',"""01   Signed out~Continue with Google. Reminders repeat every two minutes until connected. Complete all nine fields and choose Personalise my feed or Show everything. Interests stay on this device.
 02   Signed in on the web~Every five minutes, choose a download or play Moon gate. Browser shortcuts count as web use. A dedicated app skips the download prompt. Only a browser with notification permission can send a system alert.""",'Sign in|Install & share','prompt1440','Lantern garden    /    You can continue without creating an account.')
-page('Seven lanterns to light',"""01   Choose any number~Each trail has ten puzzles. Solve seven to silence that reminder. Enter an exact number or choose the correct answer. For multi-select, correctly classify at least four out of five options.
-02   Revisit your answers~Try missed puzzles again. A tick locks a correct answer for review. Each trail is separate. Clearing local data, switching browser profiles or reinstalling can reset progress.""",'Open CCTC|Briefing settings','puzzle1440','Puzzle trail    /    Chinese classics and original variations on familiar riddles.')
+page('Seven lanterns to light',"""01   Choose any number~Moon gate has ten puzzles. Solve seven to silence installation reminders. Enter an exact number or choose the correct answer. For multi-select, correctly classify at least four out of five options.
+02   Revisit your answers~Try missed puzzles again. A tick locks a correct answer for review. Sign-in reminders are separate. Clearing local data, switching browser profiles or reinstalling can reset progress.""",'Open CCTC|Briefing settings','puzzle1440','Puzzle trail    /    Chinese classics and original variations on familiar riddles.')
 page('Choose the right build',"""01   Windows~Check System type in Settings, System, About. Choose x64 for Intel or AMD 64-bit and ARM64 for Windows on Arm. Use the web app on 32-bit systems. The installers are unsigned.
 02   Mobile and Mac~Use the release APK on Android or Safari on iPhone and iPad. Mac users should check About This Mac before choosing an archive. The Mac builds are not notarized.""",'Windows x64|Windows ARM64|Latest release','packages1440','Install & share    /    Links follow the latest public release.')
 page('Back from a long reading list',"""01   Return to the beginning~After 12 downward scroll gestures in a long list, a crane settles at the left. Mute its chime in Settings. Select TOP to return to the start of the active list. Your search and loaded results stay in place. Reduce Motion skips the flight.
@@ -732,11 +732,11 @@ for title,body,keys,shot,cap in chapters:
 for section in review:
  title,body=section.split("\n",1)
  page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
-chapter='Explore    /    Minimalist in 1.10.0'
-page('Make Minimalist', '''01    Three ways to start~The temple opens Scholarship Opportunities. The brush and book open Research Monitor. The Great Wall opens Theme Explorer. Search above the banners covers both countries.
-02    Make room to read~Turn on Make Minimalist beside Auto theme. The landscape fills the row. Currency and secondary shortcuts hide. Student tools keeps Scholarship Finder and Book Watch. Saved work stays intact.''','Open CCTC|Themes','Windows-minimal','Explore    /    The three banners move gently. Pause animation in Settings for a still view.')
+chapter='Explore    /    Minimalist in 1.11.0'
+page('Make Minimalist', '''01    Three ways to start~One moonlit river spans three cards for scholarships, research and themes. Continue reopens your last results on this device. Since your last visit lists changes after a first visit.
+02    Make room to read~Turn on Make Minimalist beside Auto theme. The landscape fills the row. Currency and secondary shortcuts hide. Student tools keeps Scholarship Finder and Book Watch. Saved work stays intact.''','Open CCTC|Themes','Windows-minimal','Explore    /    Petals cross the cards. Reading pauses auto colours and install prompts.')
 page('Get your tools back', '''01    Restore the switch~In Minimalist the switch hides itself. Open Settings and choose Show Minimalist Control. The menu comes into view. Turn off Make Minimalist there to restore Learn, Sanctuary, the exchange chart and the full tool set.
-02    Choose a comfortable view~On a phone, scroll below the banners for the menu. Turn off Auto theme and select a colour. Reopen Colour & surface for the finish. Reduced motion keeps the banners still.''','Open CCTC|Install & share','iPhone-minimal|iPad-minimal','Phone and tablet    /    WebKit layout previews. Controls use the same steps.')
+02    Choose a comfortable view~On a phone, scroll below the cards for the menu. Turn off Auto theme and select a colour. Reopen Colour & surface for the finish. Choose up to three programmes to compare.''','Open CCTC|Install & share','iPhone-minimal|iPad-minimal','Phone and tablet    /    WebKit layout previews. Controls use the same steps.')
 page('Browse first, then match', '''01    Check the right group~Open starts with dated calls. Use Source notices and Programme guides for uncertain dates. Closed keeps earlier deadlines accessible. Compare revisions and check extensions on the official page.
 02    Narrow the list~Filter by institution, degree, award, keyword or date. Then try Tools and Scholarship Finder. It compares your profile with wording in the same catalogue. Only the institution can confirm eligibility.''','Scholarships|China notices','filters','Scholarship Opportunities    /    A date filter requires a dated record.')
 page('Search and check freshness', '''01    Follow the evidence~Enter a term in Search across CCTC and press Enter. Expand a result group. Try the original Chinese title too. Private files and reading notes stay outside this search.
@@ -755,7 +755,7 @@ assert len(doc.pages)==125 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.10.0')
+c.setTitle('Chandni Chowk to China | Student quick start 1.11.0')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -766,7 +766,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.10.0','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.11.0','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

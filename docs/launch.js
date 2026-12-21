@@ -38,6 +38,10 @@
   document
     .querySelectorAll("[data-rs]")
     .forEach((b) => (b.onclick = () => open(b.dataset.rs)));
+  window.resumeMonitor=async s=>{
+    await open(s.page==="themes"?"themes":"monitor");
+    window.restorePaper?.(s);
+  };
   window.openTheme=topic=>open("themes",topic);
   function deep() {
     const id = location.hash.split("/");

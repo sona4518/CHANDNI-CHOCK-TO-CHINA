@@ -24,7 +24,7 @@ try {
       contentType: "application/javascript",
       body: `
 window.cloudAccount=async()=>({uid:'sample',name:'sample@example.org',editor:true,records:{}})
-window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{display_name:'Shubham Kumar',photo:'cctc-120.png'}}}}}}`,
+window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{display_name:'Shubham Kumar',level:'Master',subject:'journalism',budget:100,photo:'cctc-120.png'}}}}}}`,
     }),
   );
 
@@ -38,6 +38,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.addInitScript(() => {
     if (sessionStorage.getItem("hello:sample")) return;
     sessionStorage.setItem("hello:sample", "1");
+    localStorage.setItem("trip:sample:discoveryProfile",JSON.stringify({interests:["Media"],language:"English",intake:"Flexible",personal:false}));
     localStorage.setItem("trip:sample:hideJapan", "true");
     localStorage.setItem("trip:sample:lite", "true");
     localStorage.setItem(

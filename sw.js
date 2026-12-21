@@ -1,7 +1,7 @@
-const version = "cctc-v1100-breeze";
+const version = "cctc-v1110-reading";
 const files = [
   "./",
-  "index.html", "hub.js","silk.js","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",

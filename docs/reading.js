@@ -1,0 +1,256 @@
+// Public catalogue workspaces only. Private notes, imports and credentials stay out of these snapshots.
+window.study = (() => {
+ const aliases={
+ Scholarships:/scholarship|fellowship|stipend|funding|奖学金|奖助|奨学金|资助/i,
+ Admissions:/admission|application|intake|入学|招生|留学生/i,
+ Research:/research|journal|doctoral|研究|论文|博士/i,
+ Journalism:/journalism|newsroom|reporting|新闻|新聞/i,
+ Media:/media|媒体|传媒|媒介/i,
+ Communication:/communication|传播|傳播/i,
+ "AI & technology":/\bAI\b|artificial intelligence|technology|digital|算法|人工智能|技术/i,
+ "Public policy":/policy|governance|politic|政策|政治/i,
+ "Arts & culture":/\barts?\b|culture|cultural|design|film|艺术|文化/i,
+ Business:/business|econom|finance|management|经济|商业|金融/i,
+ Health:/health|medicin|public health|医|健康/i,
+ Environment:/climate|environment|ecology|气候|环境/i,
+ Engineering:/engineer|engineering|工程/i,
+ "Language study":/language|mandarin|HSK|汉语|语言/i,
+ Conferences:/conference|call for papers|symposium|会议|征稿/i,
+ Books:/\bbooks?\b|monograph|图书|出版/i
+ };
+ let owner,profile,tests=[],terms=[],revision=0;
+ const key=()=>account.uid||account.name||"guest";
+ function profileChanged(){
+   owner=key(); revision++;
+   profile=account.uid && window.trip ? trip.pref("discoveryProfile",null):null;
+   tests=(profile?.interests||[]).map(i=>aliases[i]).filter(Boolean);
+   terms=(window.trip?.matchProfile()?.subject||"").toLowerCase().split(/[,，;]/).map(t=>t.trim()).filter(Boolean);
+ }
+ function stamp(){if(owner!==key())profileChanged();return revision}
+ function enabled(){stamp();return !!(profile?.personal&&tests.length)}
+ function match(x){
+   if(!enabled())return true;
+   const text=[x.title,x.org,x.desc,x.more,x.cat,x.type,x.info,x.abstract,x.keywords,x.subject,x.book?"book":""].join(" ").toLowerCase();
+   return tests.some(r=>r.test(text)) || terms.some(t=>text.includes(t));
+ }
+ function toggle(){
+   const next={...profile,personal:!enabled()};
+   try{trip.savePref("discoveryProfile",next)}catch{return alert("Allow storage to change this setting.")}
+   profileChanged();render();dispatchEvent(new Event("study-filter"));
+ }
+ const quiet=()=>!!document.querySelector('#detail[open],#fieldDesk[open],dialog[aria-label="CCTC research desk"][open],#comparison[open],dialog.comparison[open],dialog[open]:has(.decision)');
+ function focus(){
+   const on=quiet();
+   document.body.toggleAttribute("data-deep-reading",on);
+   const video=$("painting");
+   if(video?.tagName==="VIDEO"){
+     if(on&&!video.paused){video.dataset.studyPaused="1";video.pause()}
+     else if(!on&&video.dataset.studyPaused){delete video.dataset.studyPaused;video.play().catch(()=>{})}
+   }
+ }
+ new MutationObserver(focus).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
+ function status(x,isNews=false){
+   const raw=CCTCView.raw(x), hint=CCTCView.signal(raw);
+   const past=!isNews&&Catalog.status(x,campusDay(x.country||place))==="Closed";
+   const date=raw.checked||raw.last;
+   const checked=date&&Number.isFinite(Date.parse(date))?String(date).slice(0,10):"";
+   const changed=/correction|revised|amended|更正|修订/i.test(raw.title||"");
+   return [hint||(changed?"Revision mentioned":past?"Past deadline":isNews?"News · check the original":Catalog.status(x,today())==="Open"?"Listed deadline · confirm time":"Deadline unconfirmed"),
+     checked?"Observed "+checked:"Check date unavailable"].join(" · ");
+ }
+ function trust(card,x,before,isNews=false){
+   const strip=el("small",status(x,isNews),"sourceLine");
+   if(!isNews&&Catalog.status(x,today())==="Closed")strip.dataset.past="yes";
+   card.insertBefore(strip,before);
+ }
+ let evidence;
+ function loadEvidence(){
+   if(!evidence)evidence=fetch("updates16.json").then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{evidence=null;return null});
+   return evidence;
+ }
+ function dossier(x,data){
+   const d=data?.dossiers?.[x.url];
+   if(!x.editionKey)return {};
+   return (d?.edition===x.editionKey?d:data?.history?.[x.url]?.findLast?.(v=>v.edition===x.editionKey))?.values||{};
+ }
+ function compare(programs){
+   const box=el("section","","decision");const items=programs.filter(Boolean);
+   const draw=data=>{
+     const table=el("table"),head=el("tr"),body=el("tbody"),scroller=el("div","","tableScroll");
+     scroller.tabIndex=0;scroller.setAttribute("aria-label","Scholarship comparison");
+     head.append(el("th","Compare"));for(const x of items)head.append(el("th",x.title));
+     const thead=el("thead");thead.append(head);table.append(thead,body);
+     const fields=[
+       ["Deadline",x=>x.date?fmt(x.date)+" · "+(x.country==="JP"?"Tokyo":"Beijing"):"Confirm date"],
+       ["Source status",x=>status(x)],
+       ["Funding", (x,d)=>x.funding||d.Funding||x.desc],
+       ["Tuition", (x,d)=>x.tuition||d.Tuition, /tuition|学费/i],
+       ["Stipend",(x,d)=>x.stipend||d.Stipend,/stipend|allowance|生活费/i],
+       ["Housing",(x,d)=>x.accommodation||d.Accommodation,/housing|accommodation|住宿/i],
+       ["Eligibility",(x,d)=>x.eligibility||d.Eligibility||x.more],
+       ["Degree",(x,d)=>x.degree||x.level||d.Degree,/master|bachelor|doctoral|phd|本科|硕士|博士/i],
+       ["Language",(x,d)=>x.language||d.Language,/language|ielts|toefl|hsk|语言/i],
+       ["Supervisor",(x,d)=>x.supervisor||d.Supervisor,/supervisor|导师/i],
+       ["Documents",(x,d)=>x.documents||d.Documents,/documents|references|transcript|referee|材料/i],
+       ["My stage",x=>applicationStage(x)||"Not tracked"],
+       ["Original",x=>x.url]];
+     for(const [title,get,pattern] of fields){
+       const tr=el("tr"),label=el("th",title);label.scope="row";tr.append(label);
+       for(const x of items){
+         const value=get(x,dossier(x,data))|| (pattern&&[x.desc,x.more,x.quote].find(t=>t&&pattern.test(t)));
+         const td=el("td");
+         if(title==="Original"&&/^https:\/\//i.test(x.url))td.append(link(x.org||"Check source",x.url));
+         else td.textContent=value?String(value):"Check source";
+         tr.append(td);
+       }
+       body.append(tr);
+     }
+     scroller.append(table);
+     const diff=btn("Only differences",()=>{
+       const on=diff.getAttribute("aria-pressed")!=="true";diff.setAttribute("aria-pressed",String(on));
+       for(const row of body.rows)row.hidden=on&&new Set([...row.cells].slice(1).map(c=>c.querySelector("a")?.href||c.textContent)).size===1;
+     });
+     diff.hidden=items.length<2;
+     box.replaceChildren(el("h3","Decision table"),el("p","Source excerpts may be incomplete. Check the original before applying."),diff,scroller);
+   };
+   draw();loadEvidence().then(data=>{if(data && box.isConnected && !box.querySelector('[aria-pressed="true"]'))draw(data)});
+   return box;
+ }
+
+ const panel=el("div","","studyBar"), resume=btn("Continue",restore),choice=btn("",toggle),digest=el("details");
+ panel.id="studyBar"; panel.append(choice,resume,digest);$("message").after(panel);
+ const title=el("summary","Since your last visit"),list=el("div");
+ digest.append(title,list);digest.hidden=resume.hidden=choice.hidden=true;
+ const hash=CCTCEditions.short;
+ const local=(type)=>"study:1:"+key()+":"+place+":"+type;
+ function read(type){try{return JSON.parse(localStorage.getItem(local(type)))}catch{return null}}
+ function put(type,item){try{localStorage.setItem(local(type),JSON.stringify(item));return true}catch{return false}}
+ let lastKey="",previous={},baseline={},lastFeed,lastRows,readingId="",lastAlerts;
+ let additions=[],research=[],notices=[],timer,task;
+ function changes(){
+   list.replaceChildren();
+   let rows=[...additions,...research,...notices].filter(r=>r.always||match(r.x));
+   digest.hidden=!rows.length;
+   title.textContent="Since your last visit · "+rows.length;
+   if(!rows.length)return;
+   const counts=new Map();
+   for(const r of rows)counts.set(r.label,(counts.get(r.label)||0)+1);
+   list.append(el("p",[...counts].map(([label,n])=>n+" "+label).join("   ·   ")),el("small","Changes in the indexes loaded on this device. Publication dates may be earlier."));
+   let start=0;
+   const more=btn("More changes",page);
+   function page(){
+     more.remove();
+     for(const {label,x} of rows.slice(start,start+8)){
+       const line=el("p");line.append(el("small",label+" · "),link(x.title,x.url));list.append(line);
+     }
+     start+=8;if(start<rows.length)list.append(more);
+   }
+   page();
+ }
+ function diff(name,records){
+   const snapshot={},rows=[],prior=previous[name]||baseline[name];
+   for(const x of records){
+     if(!x.url?.startsWith("https://")||!x.title)continue;
+     const id=hash(x.id||[x.url,x.title,x.org].join("|"));
+     const signature=hash([x.date,x.deadlineAt,x.title,x.desc,x.more,x.quote,x.info,x.status,x.deadline,x.updated_at].join("|"));
+     if(prior && prior[id]!==signature){
+       const label=name==="papers"?"Research paper":name==="alerts"?"Publication alert":CCTCView.signal(x)||
+         (name==="news"?"News":applicationStage(x)?"Tracked opportunity":prior[id]?"Updated opportunity":"Opportunity");
+       rows.push({label,x,always:name==="alerts"||name==="awards"&&!!applicationStage(x)});
+     }
+     snapshot[id]=signature;
+   }
+   if(records.length){
+     baseline[name]??=snapshot;
+     put(name,{...previous[name],...snapshot});
+   }
+   return rows;
+ }
+ async function supplements(k){
+   const [data,papers]=await Promise.all([loadEvidence(),fetch("research.json").then(r=>r.json()).catch(()=>null)]);
+   if(k!==local("visit"))return;
+   notices=diff("alerts",data?.corrections||[]);
+   research=diff("papers",papers?.articles||[]);
+   changes();
+ }
+ function refresh(){
+   if(!window.trip||!window.hub)return;
+   const k=local("visit");
+   if(k!==lastKey){
+     lastKey=k;previous={};baseline={};lastFeed=lastRows=null;readingId="";
+     additions=[];notices=[];research=[];
+     for(const name of ["awards","news","alerts","papers"])previous[name]=read(name);
+     clearTimeout(task);task=setTimeout(()=>supplements(k),3500);
+   }
+   const home=tab==="Explore"&&!document.body.hasAttribute("data-browse");
+   stamp();
+   choice.hidden=!profile?.interests?.length||tab==="My applications";
+   choice.textContent=enabled()?"For you · Show everything":"All results · Personalise";
+   choice.setAttribute("aria-pressed",String(enabled()));
+   const saved=read("resume");
+   resume.hidden=!home||!saved?.label;
+   if(!resume.hidden)resume.textContent="Continue · "+saved.label;
+   digest.style.display=home?"":"none";
+   if(lastRows!==catalogCache||lastFeed!==feed||lastAlerts!==revision){
+     lastRows=catalogCache;lastFeed=feed;lastAlerts=revision;
+     clearTimeout(timer);timer=setTimeout(()=>{
+       if(k!==local("visit"))return;
+       const awards=guides().filter(x=>!activities.hidden(x,"Opportunity"));
+       const ids=new Set(awards.map(x=>x.url+"\n"+x.title));
+       additions=[...diff("awards",awards),...diff("news",feed.items.filter(x=>!ids.has(x.url+"\n"+x.title)&&!activities.hidden(x,"News")))];
+       changes();
+     },400);
+   }
+ }
+ function save(s){put("resume",s)}
+ function capture(){
+   if(document.querySelector("dialog[open]")&&!$("detail").open)return;
+   const browsing=tab==="Explore"&&document.body.hasAttribute("data-browse");
+   if(!browsing&&tab!=="Updates")return;
+   const cards=[...document.querySelectorAll("article[data-record]")];
+   const first=cards.find(n=>n.getBoundingClientRect().bottom>96);
+   const id=readingId||first?.dataset.record;
+   save({tab,label:browsing?"Scholarships · "+filter:"Updates",filter,options:{...hub.options},q:$("q").value,
+     expanded:$("advancedAwards").open,category:$("category").value,sort:$("order").selectedIndex,limit:limitCards,
+     id,offset:first?.getBoundingClientRect().top,y:scrollY,detail:!!readingId,inner:$("detail").scrollTop});
+ }
+ function detail(x,news=false){
+   if(tab==="My applications")return;
+   readingId=news?hash(CCTCEditions.key(x)):x.id;
+   $("detail").scrollTop=0;capture();
+ }
+ $("detail").addEventListener("close",()=>{readingId=""});
+ let delayed;
+ function queue(){
+   const k=local("visit");clearTimeout(delayed);
+   delayed=setTimeout(()=>{if(k===local("visit"))capture()},200);
+ }
+ addEventListener("scroll",queue,{passive:true});$("detail").addEventListener("scroll",queue);
+ addEventListener("pagehide",capture);
+ async function restore(){
+   const s=read("resume"); if(!s)return;
+   if(s.mode==="desk")return window.resumeDesk?.(s);
+   if(s.mode==="monitor")return window.resumeMonitor?.(s);
+   navigate(s.tab);
+   if(s.tab==="Explore")hub.restore(s);
+   else {$("q").value=s.q||"";render()}
+   const k=local("visit");
+   for(let i=0;i<25;i++){
+     if(k!==local("visit")||tab!==s.tab||tab==="Explore"&&!document.body.hasAttribute("data-browse"))return;
+     const node=[...document.querySelectorAll("article[data-record]")].find(n=>n.dataset.record===s.id);
+     if(node||!s.id){
+       scrollTo({top:node?scrollY+node.getBoundingClientRect().top-(s.detail?100:s.offset||100):s.y,behavior:"instant"});
+       if(s.detail&&node){
+         [...node.querySelectorAll("button")].find(b=>/^(Details →|Source details)$/.test(b.textContent))?.click();
+         $("detail").scrollTop=s.inner||0;
+       }
+       return;
+     }
+     await new Promise(resolve=>setTimeout(resolve,120));
+   }
+   $("message").textContent="Your filters are back. This record is unavailable in the current results.";
+ }
+ addEventListener("radar-render",()=>queueMicrotask(refresh));
+ addEventListener("DOMContentLoaded",()=>{profileChanged();render()});
+ return {profileChanged,stamp,enabled,match,toggle,trust,compare,save,quiet,detail,refresh};
+})();

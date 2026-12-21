@@ -38,11 +38,11 @@ try{
    const rect=node=>node.getBoundingClientRect(), width=id=>rect(document.querySelector(id)).width;
    const cards=Array.from(document.querySelectorAll('#researchLaunch button'),c=>{
      const title=rect(c.querySelector("strong")),number=rect(c.querySelector("small")),box=rect(c);
-     return [box.top,title.bottom<number.top,title.left>=box.left && title.right<=box.right];
+     return [box.top,number.bottom<=title.top+1,title.left>=box.left && title.right<=box.right];
    });
    return [Math.abs(width('#vista')-width('#vista .hero'))<2,cards];
  });
- assert(metrics[0]);assert(metrics[1].every(([y,gap,inside])=>y===metrics[1][0][0]&&gap&&inside),JSON.stringify(metrics));
+ assert(metrics[0]);assert(metrics[1].every(([y],i,a)=>!i||y>a[i-1][0]));assert(metrics[1].every(([y,gap,inside])=>y>=metrics[1][0][0]&&gap&&inside),JSON.stringify(metrics));
  assert.equal(await p.locator('#routes .fullOnly:visible,#dock :is(#tool1,#tool2,#tool3):visible,#garden:visible').count(),0);
  await click('#toolsOpen');
  assert.equal(await p.locator('#chooseTools [data-view]:visible').count(),2);

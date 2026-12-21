@@ -1832,6 +1832,7 @@
  function schedule(){
    manual.hidden=running;clearInterval(timer);auto.setAttribute("aria-checked",String(running));
    if(running)timer=setInterval(()=>{
+     if(window.study?.quiet()||document.hidden)return;
      const b=document.body.dataset;
      preview(themes[(themes.indexOf(b.theme)+1)%themes.length],surfaces[(surfaces.indexOf(b.finish)+1)%surfaces.length]);
    },120000);
