@@ -1,15 +1,15 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-21T22:04:12.628Z",
-    "Peking University": "2026-12-21T22:04:12.628Z",
-    "Yenching Academy": "2026-12-21T22:04:12.628Z",
-    "Study in Japan": "2026-12-21T22:04:14.368Z",
-    "University of Tokyo": "2026-12-21T22:04:14.473Z",
-    "Waseda University": "2026-12-21T22:04:14.913Z",
-    "Zhejiang University": "2026-12-21T22:04:25.195Z",
-    "Kyoto University": "2026-12-21T22:04:14.553Z",
-    "Zhejiang Admissions": "2026-12-21T22:04:14.427Z",
-    "Fudan International": "2026-12-21T22:04:14.279Z"
+    "Schwarzman Scholars": "2026-12-22T08:51:10.036Z",
+    "Peking University": "2026-12-22T08:51:10.036Z",
+    "Yenching Academy": "2026-12-22T08:51:10.036Z",
+    "Study in Japan": "2026-12-22T08:51:14.302Z",
+    "University of Tokyo": "2026-12-22T08:51:13.987Z",
+    "Waseda University": "2026-12-22T08:51:16.525Z",
+    "Zhejiang University": "2026-12-22T08:51:25.526Z",
+    "Kyoto University": "2026-12-22T08:51:14.241Z",
+    "Zhejiang Admissions": "2026-12-22T08:51:13.203Z",
+    "Fudan International": "2026-12-22T08:51:14.572Z"
   },
   "failed": [],
   "items": [
@@ -20,6 +20,14 @@
       "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0109_00079.html",
       "date": "2026-12-22",
       "discovered": "2026-12-21T08:51:04.744Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Testing a Net Zero Energy Greenhouse Concept for More Sustainable Agriculture",
+      "url": "https://www.waseda.jp/top/en/news/90427",
+      "date": "2026-12-22",
+      "discovered": "2026-12-22T08:51:10.036Z"
     },
     {
       "org": "University of Tokyo",
