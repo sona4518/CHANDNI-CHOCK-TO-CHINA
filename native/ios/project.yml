@@ -21,4 +21,4 @@ targets:
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       SWIFT_VERSION: "5.0"
       MARKETING_VERSION: "1.12.0"
-      CURRENT_PROJECT_VERSION: "11200"
+      CURRENT_PROJECT_VERSION: "11201"
