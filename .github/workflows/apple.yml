@@ -45,21 +45,34 @@ jobs:
           xcrun simctl launch "$id" org.cctc.study
       - name: Wait for visible study content in the simulator
         run: |
-          set -euo pipefail
-          for attempt in 1 2 3 4 5 6; do
-            sleep 20
-            echo "Attempt $attempt on $FAMILY"
-            xcrun simctl io "$DEVICE_ID" screenshot pending.png
-            if ./check-preview pending.png; then
-              mv pending.png "$FAMILY.png"
-              exit 0
-            else
-              code=$?
-              if [ "$code" != 1 ]; then exit "$code"; fi
-            fi
-          done
-          echo "::error::No visible CCTC home screen on $FAMILY"
-          exit 1
+          python3 -u - <<'PY'
+          import os, subprocess, time
+          from pathlib import Path
+          family = os.environ["FAMILY"]
+          dest = Path(family + ".png")
+          for attempt in range(1, 6):
+              time.sleep(20)
+              print(f"Attempt {attempt} on {family}")
+              # Keep the full capture for inspection even if the OCR process stalls.
+              picture = Path(f"pending-{attempt}.png")
+              try:
+                  subprocess.run(["xcrun", "simctl", "io", os.environ["DEVICE_ID"],
+                                  "screenshot", str(picture)], check=True, timeout=65)
+                  probe = Path(os.environ["RUNNER_TEMP"]) / "preview.png"
+                  subprocess.run(["sips", "-Z", "1440", str(picture), "--out", str(probe)],
+                                 check=True, timeout=20)
+                  result = subprocess.run(["./check-preview", str(probe)], timeout=50)
+              except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
+                  print(f"::warning::Capture or text check failed on attempt {attempt}. {error}")
+                  continue
+              if result.returncode == 0:
+                  picture.rename(dest)
+                  break
+              if result.returncode != 1:
+                  raise SystemExit(f"Could not inspect the {family} screenshot")
+          else:
+              raise SystemExit(f"::error::No visible CCTC home screen on {family}")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,5 +80,6 @@ jobs:
           path: native/ios/*.png
           if-no-files-found: warn
       - name: Shut down simulator
+        timeout-minutes: 2
         if: always() && env.DEVICE_ID != ''
         run: xcrun simctl shutdown "$DEVICE_ID"

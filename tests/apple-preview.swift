@@ -6,7 +6,7 @@ import Vision
 guard CommandLine.arguments.count == 2 else { exit(2) }
 let url = URL(fileURLWithPath: CommandLine.arguments[1])
 let text = VNRecognizeTextRequest()
-text.recognitionLevel = .accurate
+text.recognitionLevel = .fast
 text.recognitionLanguages = ["en-US"]
 text.usesLanguageCorrection = false
 do {
@@ -21,6 +21,8 @@ let page = words.joined().lowercased().filter { $0.isLetter }
 let features = ["scholarship", "researchmonitor", "themeexplorer", "searchacrosscctc"]
 let navigation = ["explore", "myapplications", "sanctuary", "updates", "signin", "autotheme"]
 let found = features.filter { page.contains($0) }
-let controls = navigation.filter { page.contains($0) }
+// Do not count the word Explore inside Theme Explorer as a second control.
+let otherLabels = page.replacingOccurrences(of: "themeexplorer", with: "")
+let controls = navigation.filter { otherLabels.contains($0) }
 print("Detected study features \(found) and navigation \(controls)")
 guard !found.isEmpty && found.count + controls.count >= 2 else { exit(1) }
