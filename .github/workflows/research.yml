@@ -12,20 +12,31 @@ concurrency: cctc-research
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Keep source requests paced. The journal pass alone can take 36 minutes.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: node --test scholar.test.mjs
-      - if: github.event_name != 'push'
+      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs
+      - name: Collect journal metadata
+        if: github.event_name != 'push'
         run: node collect.mjs && node normalize.mjs
-      - run: node --test discovery.test.mjs
-      - if: github.event_name != 'push'
-        run: node discovery.mjs && node ol-backfill.mjs discovery.json && node field.mjs && node archive.mjs
-      - run: node --test editions.test.mjs && node notice-audit.mjs --check
+      - name: Refresh notices and book records
+        if: github.event_name != 'push'
+        run: node discovery.mjs && node ol-backfill.mjs discovery.json
+      - name: Review field sources
+        if: github.event_name != 'push'
+        run: node field.mjs
+      - name: Refresh research history
+        if: github.event_name != 'push'
+        run: node archive.mjs
+      - run: node notice-audit.mjs --check
+      - name: Check the new data before updating the database and Pages
+        if: github.event_name != 'push'
+        run: node check-research-refresh.mjs
       - run: node sync-db.mjs
         env:
           CCTC_RESEARCH_SYNC: ${{ secrets.CCTC_RESEARCH_SYNC }}
@@ -38,14 +49,3 @@ jobs:
           git commit -m "Update research catalogue"
           git pull --rebase origin main
           git push
-      - if: github.event_name != 'push'
-        run: |
-          node --input-type=commonjs <<'NODE'
-          const d=require('./discovery.json'), f=require('./field.json'), r=require('./research.json')
-          for(const list of [d.checks,f.checks,r.archive.checks]){
-            const fails=list.filter(x=>x.issue && x.issue!=='No matching metadata' || x.state&&!['Matched','No match'].includes(x.state))
-            console.log(fails.length,'unavailable of', list.length)
-            if(fails.length)console.log('::warning::Some collection sources unavailable. Review the desk and research.json')
-            if(fails.length===list.length)process.exitCode=1
-          }
-          NODE
