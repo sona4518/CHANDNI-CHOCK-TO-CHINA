@@ -42,6 +42,16 @@ jobs:
           echo "DEVICE_ID=$id" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$APP"
+          # Let the simulator finish preparing its display before launching the
+          # app. The pre-launch frame stays outside the artifact directory.
+          python3 - "$id" "$RUNNER_TEMP/display.png" <<'PY'
+          import subprocess, sys
+          try:
+              subprocess.run(["xcrun", "simctl", "io", sys.argv[1], "screenshot", sys.argv[2]],
+                             timeout=90, check=True)
+          except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+              print("::warning::The initial simulator display check was slow")
+          PY
           xcrun simctl launch "$id" org.cctc.study
       - name: Wait for visible study content in the simulator
         run: |
@@ -51,14 +61,21 @@ jobs:
           family = os.environ["FAMILY"]
           dest = Path(family + ".png")
           for attempt in range(1, 6):
-              time.sleep(20)
+              time.sleep(12 if attempt == 1 else 16)
               print(f"Attempt {attempt} on {family}")
               # Keep the full capture for inspection even if the OCR process stalls.
               picture = Path(f"pending-{attempt}.png")
               try:
-                  subprocess.run(["xcrun", "simctl", "io", os.environ["DEVICE_ID"],
-                                  "screenshot", str(picture)], check=True, timeout=65)
-                  probe = Path(os.environ["RUNNER_TEMP"]) / "preview.png"
+                  try:
+                      subprocess.run(["xcrun", "simctl", "io", os.environ["DEVICE_ID"],
+                                      "screenshot", str(picture)], check=True, timeout=65)
+                  except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                      # simctl can hang on shutdown after writing a complete frame.
+                      # Decode this attempt only. A late file must still pass Vision.
+                      if not picture.is_file():
+                          raise
+                      print("Checking the frame saved before simctl stopped responding")
+                  probe = Path(os.environ["RUNNER_TEMP"]) / f"preview-{attempt}.png"
                   subprocess.run(["sips", "-Z", "1440", str(picture), "--out", str(probe)],
                                  check=True, timeout=20)
                   result = subprocess.run(["./check-preview", str(probe)], timeout=50)
@@ -74,6 +91,7 @@ jobs:
               raise SystemExit(f"::error::No visible CCTC home screen on {family}")
           PY
       - uses: actions/upload-artifact@v4
+        timeout-minutes: 4
         if: always()
         with:
           name: Apple-${{ matrix.family }}
