@@ -44,13 +44,8 @@ const articles = [],
 function add(a) {
   a.title = a.title.replace(/\s+/gu, " ").trim();
   if (/^(acknowledg(e)?ments?\b|reviewers\b)|\bISBN\b/i.test(a.title)) return;
-  if (
-    journals.find((j) => j.id === a.journal)?.broad &&
-    !/\bmedia\b|social network|journalis|communication|\bnews\b|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform/i.test(
-      a.title + " " + a.abstract,
-    )
-  )
-    return;
+  // The broad-journal check runs on incoming metadata below. Previously
+  // collected archive entries can have a verified topic but no abstract.
   const keys = duplicate(a);
   const other = keys.map((k) => seen.get(k)).find(Boolean);
   if (other) {

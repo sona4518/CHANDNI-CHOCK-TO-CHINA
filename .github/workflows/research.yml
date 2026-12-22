@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['journals.json','normalize.mjs','collect.mjs','sync-db.mjs','scholar.ts']
+    paths: ['journals.json','normalize.mjs','collect.mjs','journal-http.mjs','sync-db.mjs','scholar.ts']
 permissions:
   contents: write
 concurrency: cctc-research
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs
+      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs tests/journal-http.test.mjs
       - name: Collect journal metadata
         if: github.event_name != 'push'
         run: node collect.mjs && node normalize.mjs
@@ -35,7 +35,6 @@ jobs:
         run: node archive.mjs
       - run: node notice-audit.mjs --check
       - name: Check the new data before updating the database and Pages
-        if: github.event_name != 'push'
         run: node check-research-refresh.mjs
       - run: node sync-db.mjs
         env:

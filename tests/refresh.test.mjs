@@ -26,3 +26,33 @@ test("A failed collection is detected before the publication step", () => {
   assert.throws(() => run(good, good, { ...research, articles: [] }), /journals/);
   assert.throws(() => run(good, good, { ...research, journals: [{ status: "Retry · 429" }] }), /journals/);
 });
+
+// Daily journal matching must not discard the public archive when it has
+// no abstract or when the same journal search is empty the next day.
+test("An archived paper from a broad journal survives an empty refresh", async t => {
+  const { mkdtemp, writeFile, readFile, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const cwd = await mkdtemp(join(tmpdir(), "cctc-archive-test-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const journal = { id: "1234-5678", scope: "International", broad: true, name: "Sample Journal" };
+  const paper = {
+    title: "China in Chilean Op-Eds", date: "2023-04-03", journal: journal.id,
+    source: "Crossref", doi: "10.1234/test.1", id: "archived-paper", authors: ["A. Author"],
+    url: "https://doi.org/10.1234/test.1", external: "https://doi.org/10.1234/test.1",
+    added: "2025-02-01T12:00:00Z", abstract: "", tags: [], scores: [],
+  };
+  await writeFile(join(cwd, "research.json"), JSON.stringify({ articles: [paper], logs: [] }));
+  await writeFile(join(cwd, "journals.json"), JSON.stringify([journal]));
+  await writeFile(join(cwd, "research.tmp"), JSON.stringify([
+    {id: journal.id, provider: "Crossref", data: [], meta: { title:journal.name }}
+  ]));
+  execFileSync(process.execPath, [fileURLToPath(new URL("../normalize.mjs", import.meta.url))], {cwd});
+  const result = JSON.parse(await readFile(join(cwd, "research.json"), "utf8"));
+  assert.equal(result.articles.length, 1);
+  assert.equal(result.articles[0].id, paper.id);
+  assert.equal(result.articles[0].added, paper.added);
+  assert.equal(result.journals[0].status, "No records returned");
+});

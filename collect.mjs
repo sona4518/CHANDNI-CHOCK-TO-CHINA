@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { createJournalClient } from "./journal-http.mjs";
+const crossref = createJournalClient();
 
 const j = JSON.parse(fs.readFileSync("journals.json"));
 const delay = (n) => new Promise((r) => setTimeout(r, n));
@@ -11,6 +13,7 @@ const previous = new Set(
     : [],
 );
 async function get(url, xml = false) {
+  if (String(url).startsWith("https://api.crossref.org/")) return crossref(url, xml);
   for (let n = 0; n < 3; n++) {
     try {
       const r = await fetch(url, {
