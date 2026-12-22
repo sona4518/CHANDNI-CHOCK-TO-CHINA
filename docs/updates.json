@@ -1,15 +1,15 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-22T08:51:10.036Z",
-    "Peking University": "2026-12-22T08:51:10.036Z",
-    "Yenching Academy": "2026-12-22T08:51:10.036Z",
-    "Study in Japan": "2026-12-22T08:51:14.302Z",
-    "University of Tokyo": "2026-12-22T08:51:13.987Z",
-    "Waseda University": "2026-12-22T08:51:16.525Z",
-    "Zhejiang University": "2026-12-22T08:51:25.526Z",
-    "Kyoto University": "2026-12-22T08:51:14.241Z",
-    "Zhejiang Admissions": "2026-12-22T08:51:13.203Z",
-    "Fudan International": "2026-12-22T08:51:14.572Z"
+    "Schwarzman Scholars": "2026-12-22T20:26:00.172Z",
+    "Peking University": "2026-12-22T20:26:00.172Z",
+    "Yenching Academy": "2026-12-22T20:26:00.172Z",
+    "Study in Japan": "2026-12-22T20:26:01.648Z",
+    "University of Tokyo": "2026-12-22T20:26:01.954Z",
+    "Waseda University": "2026-12-22T20:26:02.247Z",
+    "Zhejiang University": "2026-12-22T20:26:12.899Z",
+    "Kyoto University": "2026-12-22T20:26:02.132Z",
+    "Zhejiang Admissions": "2026-12-22T20:26:02.073Z",
+    "Fudan International": "2026-12-22T20:26:01.819Z"
   },
   "failed": [],
   "items": [
@@ -28,6 +28,22 @@
       "url": "https://www.waseda.jp/top/en/news/90427",
       "date": "2026-12-22",
       "discovered": "2026-12-22T08:51:10.036Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Beyond Volunteering: Learning to Understand Before Acting",
+      "url": "https://www.waseda.jp/top/en/news/90534",
+      "date": "2026-12-22",
+      "discovered": "2026-12-22T20:26:00.172Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "A Waseda Student’s Journey to Reinvent the Future of Coffee",
+      "url": "https://www.waseda.jp/inst/weekly/news/2026/12/01/149605/?lng=en",
+      "date": "2026-12-22",
+      "discovered": "2026-12-22T20:26:00.172Z"
     },
     {
       "org": "University of Tokyo",
