@@ -1,3 +1,4 @@
+import { reviewedTitle } from "./journal-titles.mjs";
 import { refine } from "./model.mjs";
 import fs from "node:fs";
 import { load } from "cheerio";
@@ -68,7 +69,10 @@ for (const b of batches) {
       : b.data.length
         ? b.provider + " · " + b.data.length + " records checked"
         : "No records returned";
-    if (b.meta?.title && norm(j.name) !== norm(b.meta.title)) {
+    const verified = reviewedTitle(j,b.meta);
+    if (verified) j.titleCheck=verified;
+    else delete j.titleCheck;
+    if (b.meta?.title && norm(j.name) !== norm(b.meta.title) && !verified) {
       j.status = "Review ISSN · " + b.meta.title;
       continue;
     }
@@ -113,6 +117,7 @@ for (const b of batches) {
         const expected = j.name.split(" · ")[0];
         if (
           primary &&
+          !reviewedTitle(j, {title:primary,issns:x.primary_location.source.issn}) &&
           ![
             norm(expected),
             norm(j.name),
@@ -228,6 +233,7 @@ fs.writeFileSync(
   JSON.stringify({
     articles,
     journals,
+    ...(old.archive ? { archive: old.archive } : {}),
     logs: [
       report,
       ...old.logs.filter((x) => x.time.slice(0, 10) !== time.slice(0, 10)),

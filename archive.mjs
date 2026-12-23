@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { createJournalClient } from "./journal-http.mjs";
+const get = createJournalClient();
 import { classify } from "./scholar.ts";
 import { createHash } from "node:crypto";
 const r = JSON.parse(fs.readFileSync("research.json")),
@@ -82,6 +84,8 @@ for (let [title, authors, pg] of [
     "1",
     pg,
   );
+const retry = process.argv.includes("--retry-failed");
+const earlier = r.archive?.checks || [];
 const checks = [];
 for (const term of [
   "Chinese journalism",
@@ -105,19 +109,20 @@ for (const term of [
   "Chinese mass communication",
   "China digital culture",
 ]) {
+  const prior = earlier.find(x=>x.term===term);
+  if(retry && prior && !prior.issue){checks.push(prior);continue;}
   let count = r.articles.length,
     issue = "";
   try {
-    const res = await fetch(
+    const res = await get(
       "https://api.crossref.org/works?filter=type:journal-article,from-pub-date:2010-01-01,until-pub-date:" +
         now.slice(0, 10) +
         "&query.title=" +
         encodeURIComponent(term) +
         "&rows=200",
-      { signal: AbortSignal.timeout(18000) },
     );
-    if (!res.ok) throw Error(String(res.status));
-    for (let x of (await res.json()).message.items) {
+    if (!Array.isArray(res?.message?.items)) throw Error("No archive metadata");
+    for (let x of res.message.items) {
       const name = x["container-title"]?.[0]?.replaceAll("&amp;", "&"),
         title = x.title?.[0],
         p = x.published?.["date-parts"]?.[0],
@@ -187,7 +192,7 @@ for (const term of [
   } catch (e) {
     issue = e.message;
   }
-  checks.push({ term, issue, added: r.articles.length - count });
+  checks.push({ term, issue, added: r.articles.length - count, attempted:now });
   await new Promise((res) => setTimeout(res, 1250));
 }
 console.log(
@@ -199,6 +204,6 @@ console.log(
   "failed",
 );
 r.articles.sort((a, b) => b.date.localeCompare(a.date));
-r.archive = { date: now, checks };
+r.archive = retry ? { ...r.archive, retried: now, checks } : { date: now, checks };
 fs.writeFileSync("research.json", JSON.stringify(r));
 fs.writeFileSync("journals.json", JSON.stringify(journals, null, 2) + "\n");

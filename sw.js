@@ -1,4 +1,4 @@
-const version = "cctc-v1120-blossom";
+const version = "cctc-v1121-plum";
 const files = [
   "./",
   "index.html", "hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
@@ -140,10 +140,24 @@ self.addEventListener("fetch", (event) => {
         if(!url.pathname.endsWith(".json"))return cached;
         const headers=new Headers(cached.headers);
         headers.set("X-CCTC-Cache","1");
-        return new Response(cached.body,{headers});
+        return new Response(cached.clone().body,{headers});
       };
+      const research = url.pathname.endsWith("/research.json");
+      // Inspect a separate stream. The cached response may already be on screen
+      // when a slow or out-of-date mirror sends its reply.
+      const previous = research && cached ? cached.clone().json().catch(()=>null) : null;
       const network = fetch(r,{signal:AbortSignal.timeout(18000)})
         .then(async (res) => {
+          if (research) {
+            if (!res.ok) return cached ? fallback() : res;
+            const body = await res.clone().json().catch(()=>null);
+            const stamp = value => Date.parse(value?.logs?.[0]?.time || "") || 0;
+            if (!stamp(body) || !body.articles?.length || !body.journals?.length ||
+                !Array.isArray(body.articles) || !Array.isArray(body.journals) ||
+                !body.articles.every(a=>a?.id && a.title && Array.isArray(a.authors)) ||
+                !body.journals.every(j=>j?.id && j.name) ||
+                (previous && stamp(body) < stamp(await previous))) return fallback();
+          }
           if (/\/(discovery|field|updates|portals|bulletins)\.json$/.test(url.pathname)){
             if(!res.ok)return cached?fallback():res;
             const body=await res.clone().json().catch(()=>null);

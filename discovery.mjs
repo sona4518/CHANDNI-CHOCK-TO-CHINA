@@ -1,3 +1,4 @@
+import {admissionSource, admissionCalls} from "./admission-sources.mjs";
 import editions from "./editions.js";
 // Public metadata only. No proxy login, CAPTCHA solving, paywall handling or full text storage.
 import { load } from "cheerio";
@@ -421,7 +422,9 @@ async function run() {
     }
   };
   const tasks = feeds.map(([org, u]) => async () => {
-    let url = "https://" + u;
+    const original = "https://" + u;
+    const source = admissionSource(original);
+    const url = source?.url || original;
     await check("Notices", org, url, async () => {
       let { items, more, count } = parseIndex(await request(url), url, org);
       if (!count) throw Error("No public index links");
@@ -431,6 +434,7 @@ async function run() {
           items.push(...parseIndex(await request(next), next, org).items);
         } catch {}
       }
+      items = admissionCalls(items, source);
       notices.push(...items);
       return new Set(items.map((x) => x.url)).size;
     });

@@ -2,7 +2,8 @@ import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
-import { readFileSync } from "node:fs";
+import { open } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { execFile } from "node:child_process";
 const db = new DatabaseSync(process.env.RADAR_DB || "radar.sqlite");
 db.exec(
@@ -98,39 +99,50 @@ createServer(async (req, res) => {
         ].includes(file)
       )
         return send(404, {});
-      if (file.endsWith(".mp4")) {
-        const body = readFileSync(file);
-        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
-        res.setHeader("Content-Type", "video/mp4");
-        res.setHeader("Accept-Ranges", "bytes");
-        if (range && (range[1] || range[2])) {
-          const first = range[1] ? Number(range[1]) : Math.max(0,body.length - Number(range[2]));
-          const last = range[1] && range[2] ? Math.min(Number(range[2]),body.length-1) : body.length-1;
-          if (first>last) {
-            res.writeHead(416,{"Content-Range":"bytes */"+body.length});
-            return res.end();
+      // The service worker can request the entire public snapshot as another
+      // tab opens. Stream from one open handle per asset so a large catalogue
+      // or a media seek does not block navigation or duplicate the whole file.
+      const asset = await open(file, "r");
+      try {
+        const { size } = await asset.stat();
+        let start = 0, end = size - 1;
+        if (file.endsWith(".mp4")) {
+          res.setHeader("Content-Type", "video/mp4");
+          res.setHeader("Accept-Ranges", "bytes");
+          const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+          if (range && (range[1] || range[2])) {
+            start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+            if (range[1] && range[2]) end = Math.min(end, Number(range[2]));
+            if (start > end) {
+              res.writeHead(416, { "Content-Range": "bytes */" + size });
+              return res.end();
+            }
+            res.statusCode = 206;
+            res.setHeader("Content-Range", "bytes " + start + "-" + end + "/" + size);
           }
-          res.writeHead(206,{"Content-Range":"bytes "+first+"-"+last+"/"+body.length,"Content-Length":last-first+1});
-          return res.end(body.subarray(first,last+1));
+        } else {
+          res.setHeader(
+            "Content-Type",
+            {
+              html: "text/html",
+              txt: "text/plain",
+              css: "text/css",
+              js: "text/javascript",
+              json: "application/json",
+              svg: "image/svg+xml",
+              mp3: "audio/mpeg", png: "image/png",
+              jpeg: "image/jpeg",
+              webmanifest: "application/manifest+json",
+            }[file.split(".").pop()] + "; charset=utf-8",
+          );
         }
-        res.setHeader("Content-Length",body.length);
-        return res.end(body);
+        res.setHeader("Content-Length", end - start + 1);
+        if (!size) return res.end();
+        await pipeline(asset.createReadStream({ start, end, autoClose: false }), res);
+        return;
+      } finally {
+        await asset.close();
       }
-      res.setHeader(
-        "Content-Type",
-        {
-          html: "text/html",
-          txt: "text/plain",
-          css: "text/css",
-          js: "text/javascript",
-          json: "application/json",
-          svg: "image/svg+xml",
-          mp3: "audio/mpeg", png: "image/png",
-          jpeg: "image/jpeg",
-          webmanifest: "application/manifest+json",
-        }[file.split(".").pop()] + "; charset=utf-8",
-      );
-      return res.end(readFileSync(file));
     }
     if (
       path != "/account" ||
@@ -218,6 +230,6 @@ createServer(async (req, res) => {
     }
     send(200, { name, records });
   } catch {
-    send(400, { error: "Request failed." });
+    if (!res.destroyed && !res.headersSent) send(400, { error: "Request failed." });
   }
 }).listen(port, "127.0.0.1", () => console.log("http://" + host));

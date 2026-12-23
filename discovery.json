@@ -22,6 +22,26 @@
       "last": "2026-12-23"
     },
     {
+      "title": "2026 High-level Postgraduate Program of CSC scholarship",
+      "url": "https://www-en.hnu.edu.cn/info/1036/4569.htm",
+      "org": "湖南大学",
+      "posted": null,
+      "type": "Funding",
+      "lang": "Other",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "Chinese Government Scholarship Application Notices for Silk Road Program of Hunan Univers...",
+      "url": "https://www-en.hnu.edu.cn/info/1036/4570.htm",
+      "org": "湖南大学",
+      "posted": null,
+      "type": "Funding",
+      "lang": "Other",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
       "title": "23 2026-09 2026-2027学年关于规范留学研究生录取流程和导师接收函的通知 各留学研究生培养学院：为规范学校来华留研究生招收、培养及管理工作，提升学校高层次国际化人才培养的质量和水平，现对来华留学研究生指导教师签署接...",
       "url": "https://cie.nuaa.edu.cn/2026/0923/c11019a411653/page.htm",
       "org": "南京航空航天大学",
@@ -1412,6 +1432,16 @@
       "last": "2026-12-23"
     },
     {
+      "title": "中国传媒大学汉语进修生招生简章",
+      "url": "https://icuc.cuc.edu.cn/2026/1203/c7289a277067/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2026-12-03",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
       "title": "山东大学2027年国际学生（本科）招生简章",
       "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
       "org": "山东大学",
@@ -1762,6 +1792,36 @@
       "last": "2026-12-23"
     },
     {
+      "title": "中国传媒大学2026年国际硕士研究生招生专业目录 CUC 2026 Master's Programs for International Students",
+      "url": "https://icuc.cuc.edu.cn/2026/0212/c7289a266995/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2026-02-12",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "中国传媒大学2026年国际博士研究生招生专业目录 CUC 2026 Doctoral Programs for International Students",
+      "url": "https://icuc.cuc.edu.cn/2026/0212/c7289a266994/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2026-02-12",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "2026年中国传媒大学自费国际研究生招生简章",
+      "url": "https://icuc.cuc.edu.cn/2026/0212/c7289a266992/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2026-02-12",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
+      "last": "2026-12-23"
+    },
+    {
       "title": "2026年天津大学国际中文教师奖学金“中文+跨境电商” 本科项目招生简章",
       "url": "https://sie.tju.edu.cn/jxj/gjzwjsjxj/202602/t20260206_324549.html",
       "org": "天津大学",
@@ -1779,6 +1839,16 @@
       "type": "Funding",
       "lang": "中文",
       "seen": "2026-12-19",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "中国传媒大学2026年自费国际本科生招生简章",
+      "url": "https://icuc.cuc.edu.cn/2026/0206/c7289a266962/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2026-02-06",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
       "last": "2026-12-23"
     },
     {
@@ -1819,6 +1889,16 @@
       "type": "Funding",
       "lang": "中文",
       "seen": "2026-12-21",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "中国传媒大学2025年自费国际本科生招生简章",
+      "url": "https://icuc.cuc.edu.cn/2025/0126/c7289a251002/page.htm",
+      "org": "中国传媒大学",
+      "posted": "2025-01-26",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
       "last": "2026-12-23"
     },
     {
@@ -1919,6 +1999,16 @@
       "type": "Funding",
       "lang": "中文",
       "seen": "2026-12-21",
+      "last": "2026-12-23"
+    },
+    {
+      "title": "2018年国际学生硕士、博士研究生招生简章",
+      "url": "https://pgs.ruc.edu.cn/info/1050/1622.htm",
+      "org": "中国人民大学",
+      "posted": "2017-11-20",
+      "type": "Admissions",
+      "lang": "中文",
+      "seen": "2026-12-23",
       "last": "2026-12-23"
     }
   ],
@@ -35797,11 +35887,14 @@
     {
       "group": "Notices",
       "name": "湖南大学",
-      "url": "https://sie.hnu.edu.cn/",
+      "url": "https://www-en.hnu.edu.cn/Admission/Scholarship_Programs_.htm",
       "attempted": "2026-12-23",
-      "count": 0,
-      "last": null,
-      "issue": "ENOTFOUND"
+      "count": 2,
+      "last": "2026-12-23",
+      "previous": {
+        "url": "https://sie.hnu.edu.cn/",
+        "state": "ENOTFOUND"
+      }
     },
     {
       "group": "Notices",
@@ -35873,11 +35966,15 @@
     {
       "group": "Notices",
       "name": "南京师范大学",
-      "url": "https://iis.njnu.edu.cn/",
+      "url": "https://gjc.njnu.edu.cn/",
       "attempted": "2026-12-23",
       "count": 0,
       "last": null,
-      "issue": "ENOTFOUND"
+      "issue": "No matching metadata",
+      "previous": {
+        "url": "https://iis.njnu.edu.cn/",
+        "state": "ENOTFOUND"
+      }
     },
     {
       "group": "Journals",
@@ -36064,11 +36161,14 @@
     {
       "group": "Notices",
       "name": "中国传媒大学",
-      "url": "https://cucsie.cuc.edu.cn/",
+      "url": "https://icuc.cuc.edu.cn/7289/list.htm",
       "attempted": "2026-12-23",
-      "count": 0,
-      "last": null,
-      "issue": "DEPTH_ZERO_SELF_SIGNED_CERT"
+      "count": 7,
+      "last": "2026-12-23",
+      "previous": {
+        "url": "https://cucsie.cuc.edu.cn/",
+        "state": "DEPTH_ZERO_SELF_SIGNED_CERT"
+      }
     },
     {
       "group": "Books",
@@ -36108,11 +36208,14 @@
     {
       "group": "Notices",
       "name": "中国人民大学",
-      "url": "https://iso.ruc.edu.cn/",
+      "url": "https://pgs.ruc.edu.cn/gjxs.htm",
       "attempted": "2026-12-23",
-      "count": 0,
-      "last": null,
-      "issue": "DEPTH_ZERO_SELF_SIGNED_CERT"
+      "count": 1,
+      "last": "2026-12-23",
+      "previous": {
+        "url": "https://iso.ruc.edu.cn/",
+        "state": "DEPTH_ZERO_SELF_SIGNED_CERT"
+      }
     },
     {
       "group": "Books",

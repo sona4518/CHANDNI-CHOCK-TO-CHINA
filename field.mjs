@@ -1,3 +1,4 @@
+import {admissionSource, admissionCalls} from "./admission-sources.mjs";
 import editions from "./editions.js";
 import fs from "node:fs";
 import { load } from "cheerio";
@@ -68,10 +69,14 @@ const sites =
     " ",
   );
 for (const h of sites) {
-  let url = "https://" + h + "/";
+  const original = "https://" + h + "/";
+  const source = admissionSource(original);
+  const url = source?.url || original;
   tasks.push(() =>
     run(url, "Admissions", (s) => {
-      let { items } = parseIndex(s, url, h);
+      const index = parseIndex(s, url, source?.org || h);
+      if (source && !index.count) throw Error("No public index links");
+      const items = admissionCalls(index.items, source);
       for (let x of items)
         notes.set(editions.key(x), {
           ...x,

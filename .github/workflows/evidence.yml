@@ -12,7 +12,7 @@ concurrency: cctc-campus
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 120
     steps:
       - name: Reserve time for verification and publication
         run: echo "RETRY_UNTIL=$(( $(date +%s) + 78 * 60 ))" >> "$GITHUB_ENV"
@@ -48,6 +48,10 @@ jobs:
           fi
           node -e "const p=require('./portals.json'), s=require('./institutions.json'), ids=new Set(p.map(x=>x.ror)); if(!s.length || p.length!==s.length || ids.size!==s.length || s.some(x=>!ids.has(x.ror))) throw Error('Incomplete campus checkpoint')"
       - run: node evidence.mjs
+      - name: Revisit temporary failures on official funding pages
+        env:
+          CCTC_RECHECK_MINUTES: "10"
+        run: node funding-recheck.mjs
       - name: Match Crossref Retraction Watch records
         run: python reconcile.py || echo "::warning::Retraction Watch sync failed. Check last successful snapshot."
       - run: node offices.mjs

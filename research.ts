@@ -123,6 +123,49 @@ function matches(a: Article, s: Filters) {
   );
 }
 const local = () => "cctc:scholar:" + (ctx.user || "guest");
+// Compare the release copy with the public index. A slow source must not hold
+// up reading, and a late response must not replace filters under the reader.
+let newest: Data | undefined;
+let checkedAt = 0, opening = 0;
+let loading: Promise<Data> | undefined;
+const stamp = (d?: Data) => Date.parse(d?.logs?.[0]?.time || "") || 0;
+function updateAvailable() {
+  return stamp(newest) > stamp(data) ? "A newer catalogue is ready. Reopen Research to use it." : "";
+}
+async function catalogue() {
+  if (loading) return loading;
+  if (newest && Date.now()-checkedAt < 3600000) return newest;
+  const load = async (url: string) => {
+    const response = await fetch(url, {cache:"no-cache", signal:AbortSignal.timeout(5000)});
+    if (!response.ok) throw Error("No catalogue");
+    const d: Data = await response.json();
+    if (!stamp(d) || !Array.isArray(d.articles) || !d.articles.length ||
+      !Array.isArray(d.journals) || !d.journals.length ||
+      !d.articles.every(a=>a?.id && a.title && Array.isArray(a.authors)) ||
+      !d.journals.every(j=>j?.id && j.name)) throw Error("Incomplete catalogue");
+    if (stamp(d) > stamp(newest)) {
+      newest = d;
+      const note = root.getElementById("catalogueUpdate");
+      if (note && data) note.textContent = updateAvailable();
+    }
+    checkedAt=Date.now();
+    return d;
+  };
+  const jobs = [
+    load("research.json"),
+    load("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json"),
+  ];
+  loading = (async () => {
+    // Prefer the most recent of two fast responses. Keep an earlier usable
+    // copy on a complete outage and try again on the next visit.
+    if (!newest) await Promise.any(jobs);
+    await Promise.race([Promise.allSettled(jobs), new Promise(resolve=>setTimeout(resolve,180))]);
+    return newest!;
+  })();
+  try { return await loading; }
+  finally { loading = undefined; }
+}
+
 async function userData() {
   const id = ++generation;
   books = [];
@@ -137,11 +180,16 @@ async function userData() {
     } catch {}
   }
   if (!ctx.db) return;
+  const signal = AbortSignal.timeout(6500);
+  const read = (table: string) => {
+    const result = ctx.db!.from(table).select("*");
+    return typeof result.abortSignal === "function" ? result.abortSignal(signal) : result;
+  };
   const [a, o, w, q] = await Promise.all([
-    ctx.db.from("rs_overrides").select("*"),
+    read("rs_overrides"),
     ...["rs_bookmarks", "rs_alerts", "rs_queue"].map((t) =>
       ctx.user
-        ? ctx.db!.from(t).select("*")
+        ? read(t)
         : Promise.resolve({ data: [], error: null }),
     ),
   ]);
@@ -442,8 +490,32 @@ const pages: Record<string, string> = {
 function render() {
   const view = page === "monitor" || page === "themes" || page === "library";
   const last = data.logs[0];
+  const empty = data.journals.filter(j => j.status?.startsWith("No records returned")).length;
+  const pending = data.journals.filter(j => !j.status || /^(Retry|Review)|unavailable|failed/i.test(j.status)).length;
+  const coverage = [empty && empty + " without results", pending && pending + " to recheck"].filter(Boolean).join(" · ");
   root.innerHTML = `<style>${css}
-main[data-section="themes"] header{background:linear-gradient(95deg,#191632f5,#32153588),url(fuji.png) center 42%/cover}
+main[data-section="themes"] header{
+  position:relative;isolation:isolate;overflow:hidden;color:#fff9eb;
+  background:linear-gradient(114deg,#1b1420 1%,#461c27 55%,#742c27);
+  padding-right:44%;box-shadow:0 12px 28px #2812201f
+}
+main[data-section="themes"] header::before{
+  content:"";position:absolute;inset:0 0 0 39%;z-index:-1;
+  background:linear-gradient(90deg,#3a1a26 0%,#421b26f2 21%,#421b26c9 29%,transparent 45%),
+    linear-gradient(0deg,#30091380,transparent 34%),url(silk.png) 50% 19%/cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 19%)
+}
+main[data-section="themes"] header small{color:#ffddac;line-height:1.4}
+main[data-section="themes"] header h1{font-size:clamp(35px,4.7vw,64px);text-wrap:balance}
+main[data-section="themes"] header p{font-size:15px;color:#ffe3d4;line-height:1.55}
+main[data-section="themes"] header .searchHint{border-inline-start:2px solid #dfa268;padding-left:14px}
+@media(max-width:740px){
+  main[data-section="themes"] header{padding:clamp(158px,44vw,280px) 21px 24px;background:#301622}
+  main[data-section="themes"] header::before{inset:0 0 auto;height:clamp(184px,51vw,320px);
+    background:linear-gradient(0deg,#301622,transparent 44%),url(silk.png) center 14%/cover no-repeat;mask-image:none}
+  main[data-section="themes"] header h1{margin:8px 0}
+  main[data-section="themes"] header p{font-size:14px}
+}
 main[data-section="library"] header,main[data-section="digest"] header{background:linear-gradient(100deg,#052f31ef,#09383a85),url(seasons.png) center 75%/cover}
 main nav button{border-radius:22px;min-height:44px}
 main article,main .filter{border-radius:20px;box-shadow:0 7px 22px #142b390d}
@@ -456,7 +528,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals　/　Last sync ${new Date(last.time).toLocaleString()}　·　${last.errors} empty or unavailable</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
     results();
@@ -693,6 +765,7 @@ host.onclose = () => {
 };
 addEventListener("radar-out", () => {
   generation++;
+  opening++;
   books = [];
   alerts = [];
   queue = [];
@@ -733,25 +806,13 @@ Object.assign(window, {
     ctx = get();
     if (!host.open) host.showModal();
     root.innerHTML = `<style>${css}</style><main><h2>Opening research library…</h2><progress></progress></main>`;
-    const snapshot = async () => {
-      const r = await fetch("research.json");
-      if (!r.ok) throw Error("Snapshot unavailable");
-      msg = "Using the bundled snapshot. Check the last sync date.";
-      return r.json();
-    };
+    const request = ++opening;
     try {
-      if (!data || Date.parse(data.logs[0].time) < Date.now() - 3600000) {
-        data = await fetch(
-          "https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json",
-          { signal: AbortSignal.timeout(4500) },
-        )
-          .then(async (r) => {
-            if (!r.ok) throw Error();
-            const d = await r.json();
-            if (!d?.logs?.length || !d.articles?.length) throw Error();
-            return d;
-          })
-          .catch(snapshot);
+      const next = await catalogue();
+      if (request !== opening || !host.open) return;
+      if (data !== next) {
+        data = next;
+        index.clear();
         for (const a of data.articles)
           index.set(
             a.id,
@@ -762,8 +823,9 @@ Object.assign(window, {
       }
       ctx = get();
       await userData();
-      if (host.open) route(p);
+      if (request === opening && host.open) route(p);
     } catch {
+      if (request !== opening || !host.open) return;
       root.innerHTML =
         "<p>Research is unavailable. Please reconnect.</p>" +
         b("exit", "Close");

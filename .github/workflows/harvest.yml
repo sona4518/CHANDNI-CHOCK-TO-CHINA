@@ -25,6 +25,8 @@ jobs:
           ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
       - name: Refresh university directory profiles
         run: node faculty-check.mjs || echo "::warning::University directory unavailable, retaining the previous snapshot"
+      - name: Verify additional public supervisor listings
+        run: node faculty-directories.mjs || echo "::warning::Additional directories unavailable. Check the previous snapshot."
       - run: |
           node -e "const v=require('./supplement.json');if(!v.records.length)throw Error('Empty feed');console.log(v.checks.filter(x=>x.failed).length,'failed requests')"
           cp supplement.json faculty-checks.json docs/

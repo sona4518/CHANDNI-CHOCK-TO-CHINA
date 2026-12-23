@@ -20,13 +20,19 @@ try {
   page.setDefaultTimeout(8000);
   const click = (s) => page.locator(s).first().click();
   const close = () => click("#studio .close");
-  const db = page.waitForResponse((r) =>
-    r.url().includes("/rest/v1/radar_posts"),
-  );
   await page.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
-  const home = await page.goto(url);
+  // Allow the production feed its own measured request window. Navigation
+  // and the UI keep their original deadlines, even on slow connections.
+  const start = Date.now();
+  const endpoint = r => new URL(r.url()).pathname === "/rest/v1/radar_posts";
+  const [home, posts] = await Promise.all([
+    page.goto(url,{waitUntil:"domcontentloaded"}),
+    page.waitForResponse(r => endpoint(r) && r.request().method() === "GET", { timeout: 30000 }),
+  ]);
   assert(home.ok());
-  assert((await db).ok());
+  assert(posts.ok(), "Public posts HTTP " + posts.status());
+  assert(Array.isArray(await posts.json()),"Public posts must be an array");
+  console.log("Public posts response after", Date.now()-start, "ms");
   await page.waitForSelector("#tool0");
   await page.waitForSelector(".news");
   await page.screenshot({ path: "qa/radar.png" });

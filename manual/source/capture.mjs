@@ -47,6 +47,8 @@ try {
         await shot("tiles");
         await click("[data-rs=themes]");
         await p.waitForSelector("#results article");
+        await p.evaluate(async()=>{const a=new Image();a.src="silk.png";await a.decode()});
+        await shot("portrait");
         await p.locator(".grid").evaluate((n) => n.scrollIntoView());
         await shot("grid");
         await p.locator("#trends").evaluate((n) => n.scrollIntoView());

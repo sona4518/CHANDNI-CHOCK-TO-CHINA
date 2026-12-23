@@ -198,50 +198,78 @@
    ctx?.setTransform(scale,0,0,scale,0,0);
    sync();
  }
- // Every petal travels in page space. The two drawing surfaces only clip the same flight.
- const petals=Array.from({length:34},(_,i)=>({
-   phase:(i*.61803399)%1,speed:.026+(i%7)*.0027,
-   x:.56+(i*.371)% .43,r:3.8+(i%5)*.75,spin:.66+(i%6)*.123,
-   tint:i%4
- }));
- // A cupped plum petal. A pair of curved lobes meet at the notch and fold along the vein.
- const outline=[[0,1.05,0],[-.56,.58,.09],[-.93,-.04,.28],[-.83,-.74,.46],
-   [-.39,-1,.34],[-.09,-.94,.27],[0,-.72,.05],[.13,-.96,.26],[.49,-.96,.3],
-   [.99,-.44,.47],[.88,.23,.34],[.47,.74,.12],[0,1.05,0]];
- function blossom(c,p,i,x,y,life){
-   const a=t*p.spin+i*5.8,b=.49*Math.sin(t*1.15+i)+a*.81,d=.78*Math.cos(a*.71);
-   const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d);
-   const depth=Math.cos(.55*a),r=p.r*(.94+.2*depth)*(w<520?.82:1);
-   const project=([u,v,z])=>{
-     const h=v*cd-z*sd,k=v*sd+z*cd,l=u*cb+k*sb;
-     const zoom=r/(1+(k*cb-u*sb)*.09);
-     return [x+(ca*l-sa*h)*zoom,y+(sa*l+ca*h)*zoom];
+ // One flight crosses the hero and the three gaps in document coordinates.
+ // Profiles run from the narrow attachment up to a round, slightly irregular rim.
+ // Each rib is a curve on a curled surface, not a mirrored silhouette.
+ const petals=Array.from({length:32},(_,i)=>{
+   const phase=(i*.61803399)%1,near=(i*.381966+.27*Math.sin(i))%1;
+   const depth=Math.max(.06,near);
+   return {
+     phase,depth,speed:.025+.012*depth+.003*Math.sin(3*i),
+     x:.63+(i*.379)% .36,r:3.2+6.1*depth,spin:.32+(i%7)*.078,
+     width:.54+(i%4)*.065,curl:.25+(i%5)*.085,lean:.19*Math.cos(i*4.7),
+     dye:[354,358,4,349,6][i%5],pale:[0,6,12,2,16,4][i%6]
    };
-   const points=outline.map(project),vein=project([0,0,-.2]);
-   const light=43+13*Math.abs(cb*cd)+p.tint*4+depth*3;
-   const hue=[354,4,12,6][p.tint];
-   const color=(l)=>"hsl("+hue+" 84% "+Math.round(l)+"%)";
+ }).sort((a,b)=>a.depth-b.depth);
+ const sections=[0,.09,.22,.4,.59,.75,.87,.948,.99,1].map(s=>({
+   s,spread:Math.sqrt(s*(1-s))*(1.02+1.63*s),arch:Math.sin(Math.PI*s)
+ }));
+ const ribs=[-1,-.65,-.29,.04,.42,.77,1];
+ function blossom(c,p,i,x,y,life){
+   const a=t*p.spin+5.79*i,roll=.85*Math.sin(a*1.23)+i*1.7+.18*a;
+   const yaw=.68*a+.48*Math.sin(a*1.89+i),pitch=.96*Math.cos(.81*a)+.19*Math.sin(a*2.3+i);
+   const ca=Math.cos(roll),sa=Math.sin(roll),cb=Math.cos(yaw),sb=Math.sin(yaw),cd=Math.cos(pitch),sd=Math.sin(pitch);
+   const depth=.72*p.depth+.28*(.5+.5*Math.cos(.59*a));
+   const radius=p.r*(.92+.19*depth)*(w<520?.8:1);
+   const curl=p.curl+.065*Math.sin(a*2.3),twist=.21*Math.sin(i+.8*a);
+   const lines=ribs.map(u=>sections.map(({s,spread,arch})=>{
+     const edge=spread*u;
+     const vx=edge*p.width*(1+p.lean*u*.54)+arch*p.lean;
+     const vy=1-2*s+.13*edge*(p.lean+twist)+.042*edge*edge*Math.sin(7*s+i);
+     const vz=curl*edge*edge-.27*arch+.28*s*s*s+twist*edge*(2*s-1);
+     const h=vy*cd-vz*sd,k=vy*sd+vz*cd,l=vx*cb+k*sb,z=k*cb-vx*sb;
+     const zoom=radius/(1-z*.085);
+     return [x+(ca*l-sa*h)*zoom,y+(sa*l+ca*h)*zoom,z];
+   }));
+   const alpha=Math.min(1,life*27,(1-life)*25)*(.61+.39*depth);
+   const back=cb*cd<0,light=39+p.pale+(back?8:2)+Math.abs(cb*cd)*9;
+   const color=v=>"hsl("+p.dye+" 77% "+Math.round(v)+"%)";
+   function path(line,reverse){
+     for(let n=0;n<line.length;n++){
+       const v=line[reverse?line.length-1-n:n];
+       if(n===0&&!reverse)c.moveTo(v[0],v[1]);else c.lineTo(v[0],v[1]);
+     }
+   }
    c.save();
-   c.globalAlpha=.88*Math.max(0,Math.min(1,life*25,(1-life)*18));
-   c.beginPath();c.moveTo(...points[0]);
-   for(let k=1;k<points.length;k+=3)c.bezierCurveTo(...points[k],...points[k+1],...points[k+2]);
-   c.closePath();
-   const wash=c.createLinearGradient(...points[0],...points[6]);
-   wash.addColorStop(0,color(light-22));wash.addColorStop(.46,color(light));
-   wash.addColorStop(.89,color(light+11));wash.addColorStop(1,"#ffd3af");
-   c.fillStyle=wash;c.fill();
-   c.clip();c.beginPath();c.moveTo(...points[0]);c.quadraticCurveTo(...vein,...points[6]);
-   c.lineTo(...project([2,-2,0]));c.lineTo(...project([2,2,0]));c.closePath();
-   c.fillStyle=sb>0?"#ffdfbb54":"#98001e50";c.fill();c.restore();
+   c.globalAlpha=alpha;
+   c.beginPath();path(lines[0],false);path(lines[6],true);c.closePath();
+   c.fillStyle=color(light-5);c.fill();
+   const [base,tip]=[lines[0][0],lines[0][sections.length-1]];
+   // Sort strips by depth as the rim turns over. Light comes from the upper right.
+   const strips=[0,1,2,3,4,5].sort((u,v)=>lines[u][4][2]-lines[v][4][2]);
+   for(const j of strips){
+     const left=lines[j],right=lines[j+1];
+     const shade=light+9*Math.sin(yaw+curl*ribs[j]*1.9)+3*Math.sin(i+j);
+     const wash=c.createLinearGradient(base[0],base[1],tip[0],tip[1]);
+     wash.addColorStop(0,"#e29a51");wash.addColorStop(.18,color(shade-17));
+     wash.addColorStop(.64,color(shade));wash.addColorStop(1,color(shade+19));
+     c.beginPath();path(left,false);path(right,true);c.closePath();
+     c.fillStyle=wash;c.fill();
+     if(p.depth>.42){
+       c.beginPath();path(left,false);c.lineWidth=j===0?.54:.31;
+       c.strokeStyle=j===0?"rgba(255,212,174,.55)":"rgba(255,218,182,.31)";c.stroke();
+     }
+   }
+   c.restore();
  }
  function wind(){
    if(upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
    const top=skyW&&skyH?skyY:0,origin=top?skyX:0,width=top?skyW:w;
    for(const [i,p] of petals.entries()){
-     const life=(p.phase+t*p.speed)%1;
-     const y=top-10+life*(h-top+20)+Math.sin(2.7*t+p.phase*30)*1.65;
-     const x=origin+p.x*width-Math.min(width*.45,360)*life+
-       Math.min(width*.047,39)*Math.sin(t*.53+i*2.8)+11*Math.sin(t*.94+i);
+     const life=(p.phase+t*p.speed)%1,swirl=Math.sin(t*.44+i*2.8);
+     const y=top-9+life*(h-top+18)+Math.sin(t*1.45+p.phase*30)*3.2;
+     const x=origin+p.x*width-Math.min(width*.52,410)*life+
+       Math.min(width*.058,55)*swirl+13*Math.sin(t*.92+i)+life*16*Math.sin(t*.39);
      if(upper&&y<top+skyH+16&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
      if(y>-16)blossom(ctx,p,i,x,y,life);
    }
@@ -253,7 +281,7 @@
  }
  function draw(ms){
    frame=requestAnimationFrame(draw);
-   if(ms-last<42)return;
+   if(ms-last<32)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
    ctx.clearRect(0,0,w,h);
    ctx.save();ctx.beginPath();

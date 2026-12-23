@@ -75,8 +75,10 @@ try {
   await click("Mandarin");
   await close();
   await page.context().setOffline(false);
+  await page.context().close();
   console.log("Offline, themes, tour entry, Japan, Atlas, phone passed");
   if (server) {
+    // The offline tab has closed. Use a fresh context for the signed-in flow.
     const p = await b.newPage();
     p.setDefaultTimeout(5000);
     p.on("pageerror", (e) => {
@@ -93,8 +95,11 @@ window.cctcDB={from(name){return {select(){return this},maybeSingle(){return {da
       }),
     );
     await p.addInitScript(() => localStorage.setItem("cctcFilm", "false"));
-    await p.goto(url);
+    const start = Date.now();
+    const response = await p.goto(url, {waitUntil:"domcontentloaded"});
+    assert(response.ok());
     await p.getByText("Make this space yours").waitFor();
+    console.log("Profile ready in", Date.now() - start, "ms");
     await p.keyboard.press("Escape");
     assert(await p.isVisible("#journey"));
     assert(!await p.isVisible(".personalChoice"));

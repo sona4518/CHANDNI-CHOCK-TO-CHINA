@@ -1,8 +1,7 @@
-# CCTC 1.12.0
+# CCTC 1.12.1
 
-A single breeze carries plum petals across the landscape and all three study cards. Select the sun to restore Day view and stop its gentle glow.
+Plum petals now curl and turn in the same breeze across all four Explore panels. Open Theme Explorer to see the portrait from the opening film. Reduce motion in your device settings to keep the scene still.
 
-- Sign-in and Day view greetings use your first name with a local voice when available. Some browsers require a tap to play speech.
-- The shorter study profile has eight fields and 26 interests. Choose your subjects and decide whether to personalise your feed. If Engineering was your only selection, pick a new interest.
-- Save your work before reloading the web app or restarting the desktop app. Windows packages are unsigned. Mac packages are not notarized.
-- Check original calls for current deadlines and eligibility. Campus coverage is partial.
+- Research Monitor distinguishes a successful search without results from an unavailable source. We rechecked journal titles, university directories, admissions pages and funding notices. Confirm dates and available places at the linked institution.
+- Desktop users can check for the update under Settings. Save your work and fully quit CCTC before reopening once the update is ready.
+- Use the Quick Start, Illustrated Guide or Student Review worksheet below. The Windows installers are unsigned. The Mac apps are not notarized.

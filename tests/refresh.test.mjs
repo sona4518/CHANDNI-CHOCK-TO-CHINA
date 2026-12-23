@@ -44,13 +44,14 @@ test("An archived paper from a broad journal survives an empty refresh", async t
     url: "https://doi.org/10.1234/test.1", external: "https://doi.org/10.1234/test.1",
     added: "2025-02-01T12:00:00Z", abstract: "", tags: [], scores: [],
   };
-  await writeFile(join(cwd, "research.json"), JSON.stringify({ articles: [paper], logs: [] }));
+  await writeFile(join(cwd, "research.json"), JSON.stringify({ articles: [paper], logs: [], archive:{date:"2026-12-20",checks:[]} }));
   await writeFile(join(cwd, "journals.json"), JSON.stringify([journal]));
   await writeFile(join(cwd, "research.tmp"), JSON.stringify([
     {id: journal.id, provider: "Crossref", data: [], meta: { title:journal.name }}
   ]));
   execFileSync(process.execPath, [fileURLToPath(new URL("../normalize.mjs", import.meta.url))], {cwd});
   const result = JSON.parse(await readFile(join(cwd, "research.json"), "utf8"));
+  assert.deepEqual(result.archive,{date:"2026-12-20",checks:[]});
   assert.equal(result.articles.length, 1);
   assert.equal(result.articles[0].id, paper.id);
   assert.equal(result.articles[0].added, paper.added);
