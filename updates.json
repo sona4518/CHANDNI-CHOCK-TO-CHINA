@@ -1,18 +1,58 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-22T20:26:00.172Z",
-    "Peking University": "2026-12-22T20:26:00.172Z",
-    "Yenching Academy": "2026-12-22T20:26:00.172Z",
-    "Study in Japan": "2026-12-22T20:26:01.648Z",
-    "University of Tokyo": "2026-12-22T20:26:01.954Z",
-    "Waseda University": "2026-12-22T20:26:02.247Z",
-    "Zhejiang University": "2026-12-22T20:26:12.899Z",
-    "Kyoto University": "2026-12-22T20:26:02.132Z",
-    "Zhejiang Admissions": "2026-12-22T20:26:02.073Z",
-    "Fudan International": "2026-12-22T20:26:01.819Z"
+    "Schwarzman Scholars": "2026-12-23T08:45:29.434Z",
+    "Peking University": "2026-12-23T08:45:29.434Z",
+    "Yenching Academy": "2026-12-23T08:45:29.434Z",
+    "Study in Japan": "2026-12-23T08:45:33.465Z",
+    "University of Tokyo": "2026-12-23T08:45:33.314Z",
+    "Waseda University": "2026-12-23T08:45:38.998Z",
+    "Zhejiang University": "2026-12-23T08:45:44.237Z",
+    "Kyoto University": "2026-12-23T08:45:34.134Z",
+    "Zhejiang Admissions": "2026-12-23T08:45:33.371Z",
+    "Fudan International": "2026-12-23T08:45:36.290Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95472a3244386/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-23T08:45:29.434Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 1】Zhejiang University International Admissions Online Info Session Series ——College of Computer Science and Technology",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95473a3244387/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-23T08:45:29.434Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Waseda Welcomes Satoshi Nakajima for a Discussion on ASI and Humanity",
+      "url": "https://www.waseda.jp/top/en/news/90611",
+      "date": "2026-12-23",
+      "discovered": "2026-12-23T08:45:29.434Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Over 100 Individually Addressable Atoms in a Fiber-Optic Quantum Interface",
+      "url": "https://www.waseda.jp/top/en/news/90518",
+      "date": "2026-12-23",
+      "discovered": "2026-12-23T08:45:29.434Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "A Mission to Preserve Hiroshima’s Memory for Future Generations",
+      "url": "https://www.waseda.jp/inst/weekly/news/2026/12/08/150128/?lng=en",
+      "date": "2026-12-23",
+      "discovered": "2026-12-23T08:45:29.434Z"
+    },
     {
       "org": "University of Tokyo",
       "country": "JP",
