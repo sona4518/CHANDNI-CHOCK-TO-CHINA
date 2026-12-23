@@ -1,0 +1,73 @@
+name: Complete CCTC 1.12.1
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_TAG: v1.12.1
+      TAG_OBJECT: 206e0ebff36568b19f8f4705d3875985975072de
+      RELEASE_COMMIT: cbd82561919ccc8ba819747660c86d99215eeef2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - name: Verify the original tag and the five builds from its push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$TAG_OBJECT"
+          test "$(gh api "$repo/git/tags/$TAG_OBJECT" --jq .object.sha)" = "$RELEASE_COMMIT"
+          test "$(gh api "$repo/actions/runs/51373764282" --jq '[.event,.head_branch,.head_sha,.path]|join(" ")')" = "push $RELEASE_TAG $RELEASE_COMMIT .github/workflows/release.yml"
+          mkdir -p dist
+          # Only take the seven named files from the original build archives.
+          fetch_archive() {
+            local id="$1" expected="$2"
+            shift 2
+            local file="$RUNNER_TEMP/cctc-$id.zip"
+            gh api "$repo/actions/artifacts/$id/zip" > "$file"
+            echo "$expected  $file" | sha256sum --check -
+            unzip -qj "$file" "$@" -d dist/
+          }
+          fetch_archive 17681327355 7b868de8d6745489d743314f99ec99e2de9f09b6b132b83bb2433cbcec9e9a87 CCTC-Mac-x64.zip
+          fetch_archive 17680513002 68ce44317b212230ce6fb4eb74ec43f2af90f402485797b86f057e474f2e4e6e CCTC-Mac-arm64.zip
+          fetch_archive 17680376562 708e84e8bb3149f396e084526e5b99e9d78ab6ff4c709f5d8acf2e6d063eadb2 CCTC-Setup-x64.exe CCTC-Windows-x64.zip
+          fetch_archive 17680785477 cb5c63cf0e11bbf924d8b20956247297cb080ad66b7e21806b31a94857a6e0f6 CCTC-Setup-arm64.exe CCTC-Windows-arm64.zip
+          fetch_archive 17679688964 6e857b5fb1566f3b84a31cabc3c55dc885814f76b1c41d5e5f066c9f6bd57d65 CCTC-Android.apk
+          test "$(find dist -type f | wc -l)" -eq 7
+          for archive in dist/*.zip dist/*.apk; do unzip -tq "$archive"; done
+      - name: Package published site and shortcuts
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p dist
+          git archive --format=zip -o "dist/CCTC-web.zip" HEAD:docs
+          (cd manual/art && zip -q ../../dist/CCTC-Opening-Art-8K.zip CCTC-*.jpg)
+          cp manual/CCTC-Sunrise.mp4 manual/CCTC-Quick-Start.pdf manual/CCTC-Student-Review.pdf dist/
+          cp docs/install-qr.png dist/CCTC-QR.png
+          cp INSTALL.txt dist/
+          cp manual/CCTC-Guide.pdf dist/CCTC-Illustrated-Guide.pdf
+          printf '[InternetShortcut]\r\nURL=https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/\r\n' > dist/CCTC-Windows.url
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>URL</key><string>https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/</string></dict></plist>' > dist/CCTC-Mac.webloc
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
+          if [[ "$ref" != "$TAG_OBJECT" ]]; then
+            echo "::error::The release tag changed while the packages were building"
+            exit 1
+          fi
+          test "$(find dist -type f | wc -l)" -eq 18
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --title "CCTC $RELEASE_TAG" --notes-file RELEASE.md
