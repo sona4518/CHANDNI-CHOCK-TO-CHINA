@@ -39,7 +39,17 @@ jobs:
           else
             test "$commit" = "$(git rev-parse HEAD)"
           fi
-          echo "tag_object=$(git rev-parse "refs/tags/$TAG")" >> "$GITHUB_OUTPUT"
+          # A tag push can leave checkout's local ref pointing at the commit
+          # even for an annotated tag. Pin the published ref and verify its target.
+          tag_ref="refs/tags/$TAG"
+          refs=$(git ls-remote --exit-code --tags origin "$tag_ref" "$tag_ref^{}")
+          object=$(awk -v ref="$tag_ref" '$2 == ref {print $1}' <<< "$refs")
+          peeled=$(awk -v ref="$tag_ref^{}" '$2 == ref {print $1}' <<< "$refs")
+          [[ -n "$object" && "${peeled:-$object}" == "$commit" ]] || {
+            echo "::error::Remote tag does not resolve to the release commit"
+            exit 1
+          }
+          echo "tag_object=$object" >> "$GITHUB_OUTPUT"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
   packages:
@@ -115,5 +125,8 @@ jobs:
         run: |
           set -euo pipefail
           ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
-          test "$ref" = "$TAG_OBJECT"
+          if [[ "$ref" != "$TAG_OBJECT" ]]; then
+            echo "::error::The release tag changed while the packages were building"
+            exit 1
+          fi
           gh release create "$RELEASE_TAG" dist/* --verify-tag --title "CCTC $RELEASE_TAG" --notes-file RELEASE.md
