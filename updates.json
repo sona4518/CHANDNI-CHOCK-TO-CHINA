@@ -1,18 +1,26 @@
 {
   "checks": {
-    "Schwarzman Scholars": "2026-12-23T19:57:51.042Z",
-    "Peking University": "2026-12-23T19:57:51.042Z",
-    "Yenching Academy": "2026-12-23T19:57:51.042Z",
-    "Study in Japan": "2026-12-23T19:57:54.745Z",
-    "University of Tokyo": "2026-12-23T19:57:54.092Z",
-    "Waseda University": "2026-12-23T19:57:54.704Z",
-    "Zhejiang University": "2026-12-23T19:58:04.908Z",
-    "Kyoto University": "2026-12-23T19:57:54.648Z",
-    "Zhejiang Admissions": "2026-12-23T19:57:54.612Z",
-    "Fudan International": "2026-12-23T19:57:53.910Z"
+    "Schwarzman Scholars": "2026-12-24T08:49:21.706Z",
+    "Peking University": "2026-12-24T08:49:21.706Z",
+    "Yenching Academy": "2026-12-24T08:49:21.706Z",
+    "Study in Japan": "2026-12-24T08:49:26.508Z",
+    "University of Tokyo": "2026-12-24T08:49:25.846Z",
+    "Waseda University": "2026-12-24T08:49:26.956Z",
+    "Zhejiang University": "2026-12-24T08:49:36.767Z",
+    "Kyoto University": "2026-12-24T08:49:26.137Z",
+    "Zhejiang Admissions": "2026-12-24T08:49:25.048Z",
+    "Fudan International": "2026-12-24T08:49:28.661Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 2】School of Economics —— Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1224/c95473a3244660/page.htm",
+      "date": "2026-12-24",
+      "discovered": "2026-12-24T08:49:21.706Z"
+    },
     {
       "org": "Zhejiang Admissions",
       "country": "CN",
@@ -54,6 +62,14 @@
       "discovered": "2026-12-23T08:45:29.434Z"
     },
     {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 1】College of Computer Science and Technology——Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95473a3244387/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-24T08:49:21.706Z"
+    },
+    {
       "org": "University of Tokyo",
       "country": "JP",
       "title": "Humanity of Writing Teachers and the Age of AI: Themes, Takeaways, and Open Questions from... Online",
@@ -84,6 +100,14 @@
       "url": "https://www.waseda.jp/inst/weekly/news/2026/12/01/149605/?lng=en",
       "date": "2026-12-22",
       "discovered": "2026-12-22T20:26:00.172Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "Hidden Details of Waseda Campus",
+      "url": "https://www.waseda.jp/top/en/news/90586",
+      "date": "2026-12-22",
+      "discovered": "2026-12-24T08:49:21.706Z"
     },
     {
       "org": "University of Tokyo",
