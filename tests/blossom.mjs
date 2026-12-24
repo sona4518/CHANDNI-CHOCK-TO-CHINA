@@ -17,6 +17,11 @@ try{
     localStorage.setItem("cctcFilm","false");
     localStorage.setItem("trip:case:discoveryProfile",JSON.stringify({interests:["Engineering"],language:"English",intake:"Flexible",personal:true}));
     window.spoken=[];
+    const play=Audio.prototype.play;
+    Audio.prototype.play=function(){
+      if(this.src.includes("/voice-"))spoken.push([this.src,document.querySelector(".greetLine")?.textContent]);
+      return play.call(this);
+    };
     Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{
      cancel(){},getVoices:()=>[{localService:false,lang:"en-IN",name:"Heera online"},{localService:true,lang:"en-IN",name:"Heera"}],
      speak(s){spoken.push([s.text,s.voice.name]);s.onstart?.();s.onend?.()}
@@ -47,7 +52,7 @@ try{
    await p.screenshot({path:"qa/four-"+engine.name()+".png"});
    await p.click("#dayView");
    assert(!await p.locator("#dayView").evaluate(b=>b.classList.contains("sunlit")));
-   assert.deepEqual(await p.evaluate(()=>spoken.pop()),["Thanks!","Heera"]);
+   assert.match(await p.evaluate(()=>spoken.pop()[0]),/voice-(female|male)-thanks\.mp3$/);
    await p.reload({waitUntil:"domcontentloaded"});
    await p.waitForSelector("#dayView.sunlit");
    const login=()=>p.evaluate(()=>{account={uid:"case",name:"private@example.invalid",googleLinked:true,records:{}};render()});
@@ -56,7 +61,7 @@ try{
    assert.equal(await p.locator(".interestGrid input:checked").count(),0);
    assert.equal(await p.locator(".interestGrid input").count(),26);
    assert(!await p.isVisible(".personalChoice"));
-   assert.deepEqual(await p.evaluate(()=>spoken),[["Welcome, Aaryan ji! Thank you for visiting Chandni Chowk to China.","Heera"]]);
+   assert.match(await p.evaluate(()=>spoken[0][1]),/^Good (morning|afternoon|evening), Aaryan ji!$/);
    await p.getByText("Mandarin & HSK",{exact:true}).click();
    await p.getByText("Film & documentary",{exact:true}).click();
    await p.waitForSelector(".personalChoice");
@@ -66,13 +71,15 @@ try{
    assert(await p.evaluate(()=>!("budget" in window.saved)&&study.match({title:"HSK 4"})&&study.match({title:"纪录片"})&&!study.match({title:"engineering"})));
    await p.evaluate(()=>{trip.host.close();render()});
    await p.click("#dayView");
-   assert.deepEqual(await p.evaluate(()=>spoken.slice(1)),[["Thanks, Aaryan ji!","Heera"]]);
+   assert.equal(await p.evaluate(()=>spoken[1][1]),"Thank you, Aaryan ji!");
    await p.evaluate(()=>{account={};render()});
    await p.waitForSelector("#dayView.sunlit");
    await login();await p.waitForFunction(()=>spoken.length===3);
-   assert.deepEqual(await p.evaluate(()=>spoken[2]),await p.evaluate(()=>spoken[0]));
+   assert.equal(await p.evaluate(()=>spoken[2][1]),await p.evaluate(()=>spoken[0][1]));
+   await p.evaluate(()=>{dayGreeting.reset();dayGreeting.welcome("sample","Shubham Kumar")});
+   assert.match(await p.evaluate(()=>spoken.at(-1)[0]),/voice-(female|male)-(morning|evening|afternoon)-shubham\.mp3$/);
    assert.deepEqual(errors,[]);
-   console.log(engine.name(),"PASS 60s/120s LED, stop, restart, four panels, simulated local voice, first name, sign-out, old profile and matching");
+   console.log(engine.name(),"PASS 60s/120s LED, stop, restart, four panels, recorded voice, first name, sign-out, old profile and matching");
   }finally{await b.close()}
  }
 }finally{server.kill()}

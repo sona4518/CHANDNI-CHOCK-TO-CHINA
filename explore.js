@@ -1,8 +1,8 @@
 // One sunlight cycle per open session. Sign-out starts a fresh welcome.
 window.dayGreeting = (() => {
   const sun=$("dayView"), storage="cctc.greetedAccount";
-  let greeted="", current, pending, notice, expiry, timer;
-  const synth=window.speechSynthesis;
+  let greeted="", current, notice, expiry, waiting;
+
   const firstName = raw => {
     const name=String(raw || "").normalize("NFC").trim();
     if(name.includes("@"))return "";
@@ -10,60 +10,45 @@ window.dayGreeting = (() => {
     return /^[\p{L}\p{M}’'-]{1,40}$/u.test(first) ? first : "";
   };
   function clear(){
-    clearTimeout(timer);clearTimeout(expiry);
-    synth?.removeEventListener?.("voiceschanged",retry);
-    notice?.remove();notice=null;pending=null;
-    if(current){
-      current.onstart=current.onerror=current.onend=null;
-      if(synth?.speaking||synth?.pending)synth.cancel();
-      current=null;
-    }
-  }
-  function fallback(line,play){
-    if(!notice||!notice.isConnected)return;
-    notice.replaceChildren(el("span",line));
-    if(play)notice.append(btn("Play greeting",()=>speak(line,true)));
-  }
-  function retry(){if(pending)speak(pending,false)}
-  function speak(line,tapped){
-    if(!synth || !window.SpeechSynthesisUtterance)return;
-    const lang=/[\u0900-\u097f]/u.test(line)?"hi":/\p{Script=Han}/u.test(line)?"zh":"en";
-    const voices=synth.getVoices().filter(v=>v.localService);
-    const match=voices.filter(v=>v.lang.toLowerCase().startsWith(lang));
-    const soft=/heera|neerja|kalpana|zira|samantha|karen|hazel|moira|tessa|susan|female|huihui|aria|veena|raveena|ava|siri.*female/i;
-    const voice=match.find(v=>/heera|neerja|kalpana|veena|raveena/i.test(v.name))||
-      match.find(v=>soft.test(v.name))||match[0]||voices.find(v=>/^en/i.test(v.lang)&&soft.test(v.name));
-    if(!voice){
-      pending=line;
-      synth.addEventListener?.("voiceschanged",retry,{once:true});
-      fallback(line,!tapped);
-      return;
-    }
-    if(synth.speaking||synth.pending){fallback(line,true);return}
-    pending=null;
-    const speech=current=new SpeechSynthesisUtterance(line);
-    speech.voice=voice;speech.lang=voice.lang;speech.rate=.94;speech.pitch=1.04;
-    speech.onstart=()=>{clearTimeout(timer);fallback(line,false)};
-    speech.onerror=()=>{clearTimeout(timer);current=null;fallback(line,true)};
-    speech.onend=()=>{clearTimeout(timer);current=null;fallback(line,false)};
-    timer=setTimeout(()=>{if(current===speech&&!synth.speaking)fallback(line,true)},1800);
-    synth.speak(speech);
+    clearTimeout(expiry);
+    if(waiting)document.removeEventListener("film-end",waiting);
+    waiting=null;
+    notice?.remove();notice=null;
+    if(current){current.pause();current=null}
   }
   function play(kind,raw){
     clear();
-    const name=firstName(raw), suffix=name?", "+name+" ji":"";
-    const line=kind==="day"?"Thanks"+suffix+"!":"Welcome"+suffix+"! Thank you for visiting Chandni Chowk to China.";
-    const show=()=>{
-      if(document.querySelector(".film")){document.addEventListener("film-end",show,{once:true});return}
+    const name=firstName(raw), hour=new Date().getHours();
+    const cue=kind==="day"?"thanks":hour<12?"morning":hour<17?"afternoon":"evening";
+    const phrase={thanks:"Thank you",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening"}[cue];
+    const line=phrase+(name?", "+name+" ji":"")+"!";
+    // Only known clips are loaded. Never insert user input into a URL.
+    const speaker=Math.random()<.5?"female":"male";
+    const personal=/^(shubham|शुभम)$/iu.test(name)?"-shubham":"";
+    function show(){
+      waiting=null;
+      if(document.hidden||window.cctcBulletin?.playing?.())return;
       notice=el("div","","greetLine");
       notice.setAttribute("role","status");
       (document.querySelector("dialog[open]")||document.body).append(notice);
-      fallback(line,false);
       expiry=setTimeout(clear,9500);
-      try{speak(line,false)}catch{fallback(line,false)}
-    };
-    show();
+      const player=current=new Audio("voice-"+speaker+"-"+cue+personal+".mp3");
+      function listen(){
+        if(current!==player)return;
+        notice.textContent=line;
+        player.play().catch(()=>{
+          if(current===player&&notice)notice.append(btn("Play greeting",listen));
+        });
+      }
+      listen();
+    }
+    if(document.querySelector(".film")){
+      waiting=show;
+      document.addEventListener("film-end",show,{once:true});
+    }else show();
   }
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clear()});
+  addEventListener("cctc-bulletin-start",clear);
   function reset(){
     clear();greeted="";
     try{sessionStorage.removeItem(storage)}catch{}

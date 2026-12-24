@@ -121,13 +121,13 @@ try {
     dispatchEvent(new Event("cctc-user-changed"));
   });
   assert(await fresh());
-  await p.route("**/bulletin-195.mp3", (r) => r.abort());
+  await p.route("**/voice-*-news.mp3", (r) => r.abort());
   await p.setViewportSize({ width: 390, height: 800 });
   await btn.click();
   await panel.waitFor();
   assert(!(await fresh()));
   assert(await panel.evaluate((x) => x.scrollWidth <= x.clientWidth + 1));
-  assert.equal(await p.evaluate(() => window.greeting), "Hello, Maya");
+  assert.equal(await p.evaluate(() => window.greeting), undefined);
   assert.equal(await p.locator("#newsRead").count(),0);
   assert(!(await fresh()));
   await p.keyboard.press("Escape");

@@ -1,5 +1,7 @@
-# CCTC 1.12.2
+# CCTC 1.12.3
 
-Explore has finer plum petals and smoother motion across the landscape. Smaller petals predominate, with occasional larger foreground petals. The breeze pauses during deep reading and respects reduced motion. Resize and scroll handling now avoids repeated canvas resets.
+Two recorded voices for welcome messages, Day view and announcements. Time-based greetings show the first name locally. The spoken name is available for Shubham. Other names appear in the caption. Language practice keeps its language-specific engine.
 
-Desktop users can open Settings → App updates → Check for updates. Save your work, quit fully and reopen once ready. The included 1.12.1 guides still describe the same controls. Windows packages are unsigned. Mac packages are not notarized.
+The faculty directory has 268 entries. Confirm current intake directly with each school.
+
+Windows packages are unsigned. Mac packages are ad hoc signed and not notarized. The included PDF guides are unchanged.

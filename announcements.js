@@ -3,8 +3,7 @@
   // IDs change with editorial content, independently of the app release.
   let ids=["petals-1121","blossom-1120","study-hub-199","notice-ledger-1","folder-protection-1","feed-review-1"];
   const key=id=>"announcement-seen-"+id;
-  const summary =
-    "Welcome back. Follow the new plum petals into Theme Explorer. Check the journal results and latest sync, then open the official university links to confirm dates and supervisor availability.";
+  const summary = "Here are your latest updates. Explore research themes and check journal coverage. Open a supervisor profile to see the university source. Please confirm application dates with the university.";
   const reviewText = `01   Pehle kya bachana hai?
 Sabse bada risk~Ek purani post do baar dikhna thoda annoying hai. Lekin ek valid scholarship chhup gayi toh poora saal ja sakta hai. Isliye pehla sawaal hai, “Koi abhi bhi apply kar sakta hai?” Agar jawab clear nahi hai, listing visible rahe.
 Sirf age se faisla kyun nahi?~March ka notice February tak open ho sakta hai. Finder ka 185-day rule aur collection ke 120, 365 aur 370 din ke limits hata diye. Purani news ki cap bhi hati. Publish date, intake aur deadline alag hain.
@@ -214,8 +213,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     active = null;
     if (a) {
       clearTimeout(a.timer);
-      clearTimeout(a.greetTimer);
-      if (a.greeting) window.speechSynthesis.cancel();
+
       a.player.pause();
     }
     bar.hidden = true;
@@ -236,7 +234,9 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
   function play() {
     if (active) return;
     if (!panel.open) acknowledge();
-    const player = new Audio("bulletin-195.mp3");
+    dispatchEvent(new Event("cctc-bulletin-start"));
+    const speaker=Math.random()<.5?"female":"male";
+    const player = new Audio("voice-"+speaker+"-news.mp3");
     const run = (active = { player, owner: trip.who() });
     function finish(ok) {
       if (run !== active) return;
@@ -256,8 +256,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     function brief() {
       if (run !== active || run.started) return;
       run.started = true;
-      clearTimeout(run.greetTimer);
-      run.greeting = null;
+
       if (run.owner !== trip.who() || document.hidden) {
         stop();
         return;
@@ -268,48 +267,14 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
         finish(false);
       }
     }
-    // Only a device-local voice may receive a profile name.
+    // The name is displayed locally.
     const raw = String(account.display || account.name || "").trim();
     const first = raw.includes("@") ? "" : raw.split(/\s+/)[0];
     const valid = /^[\p{L}\p{M}’'-]{1,30}$/u.test(first);
     bar.firstElementChild.textContent = valid
       ? "Hello, " + first + " · Playing announcements…"
       : "Playing announcements…";
-    const synth = window.speechSynthesis;
-    if (!valid || !synth || synth.speaking || synth.pending) return brief();
-    try {
-      const lang = /[\u0900-\u097f]/.test(first)
-        ? "hi"
-        : /\p{Script=Han}/u.test(first)
-          ? "zh"
-          : "en";
-      const voices = synth
-        .getVoices()
-        .filter((v) => v.localService && v.lang.startsWith(lang));
-      const voice =
-        voices.find((v) =>
-          /zira|heera|hazel|samantha|karen|moira|tessa|susan|female|huihui|kalpana|neerja|aria/i.test(
-            v.name,
-          ),
-        ) || voices[0];
-      if (!voice) return brief();
-      const greet = (run.greeting = new SpeechSynthesisUtterance(
-        { hi: "नमस्ते ", zh: "你好，", en: "Hello, " }[lang] + first,
-      ));
-      greet.voice = voice;
-      greet.lang = voice.lang;
-      greet.rate = 0.95;
-      greet.onend = greet.onerror = brief;
-      run.greetTimer = setTimeout(() => {
-        if (run === active && run.greeting) {
-          synth.cancel();
-          brief();
-        }
-      }, 3300);
-      synth.speak(greet);
-    } catch {
-      brief();
-    }
+    brief();
   }
   panel.querySelector("header button").onclick = () => panel.close();
   panel.onclose = () => {
@@ -327,7 +292,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     if (panel.open && panel.dataset.owner !== trip.who()) panel.close();
     refresh();sync();
   });
-  window.cctcBulletin = { play, refresh };
+  window.cctcBulletin = { play, refresh, playing:()=>!!active };
   addEventListener("online",()=>{loadBoard();sync(true)});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync(true);loadBoard()}});
   function init(){
