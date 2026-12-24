@@ -76,10 +76,10 @@ jobs:
                       if not picture.is_file() or not picture.stat().st_size:
                           raise
                       print("Checking the frame saved before simctl stopped responding")
-                  if not picture.stat().st_size:
-                  print("::warning::Empty simulator capture, retrying")
-                  continue
-              probe = Path(os.environ["RUNNER_TEMP"]) / f"preview-{attempt}.png"
+                  if not picture.is_file() or not picture.stat().st_size:
+                      print("::warning::Empty simulator capture, retrying")
+                      continue
+                  probe = Path(os.environ["RUNNER_TEMP"]) / f"preview-{attempt}.png"
                   subprocess.run(["sips", "-Z", "1440", str(picture), "--out", str(probe)],
                                  check=True, timeout=20)
                   result = subprocess.run(["./check-preview", str(probe)], timeout=50)
