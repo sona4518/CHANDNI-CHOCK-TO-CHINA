@@ -3836,7 +3836,7 @@
     "url": "https://jc.hbu.edu.cn/info/1054/2765.htm",
     "org": "Hebei University · Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Doctoral supervisor · Role corroborated by another institution · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
@@ -3845,6 +3845,10 @@
       {
         "label": "Additional same-name listing",
         "url": "https://jc.hbu.edu.cn/info/1046/2763.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://whcb.hueb.edu.cn/info/1044/1620.htm"
       }
     ]
   },
@@ -4371,7 +4375,7 @@
     "url": "https://chm.ahnu.edu.cn/info/1033/24181.htm",
     "org": "Anhui Normal University · Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Master’s supervisor · Role corroborated by another institution · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
@@ -4380,6 +4384,10 @@
       {
         "label": "Additional same-name listing",
         "url": "https://chm.ahnu.edu.cn/info/1033/9903.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://cfd.fudan.edu.cn/upload/2026011664812797.pdf#page=11"
       }
     ]
   },
@@ -4601,6 +4609,88 @@
       {
         "label": "School directory",
         "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "袁丰雪",
+    "url": "https://jc.ldu.edu.cn/info/1062/1322.htm",
+    "org": "Ludong University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.ldu.edu.cn/szdw/sssds.htm"
+      }
+    ]
+  },
+  {
+    "title": "张成良",
+    "url": "https://jc.ldu.edu.cn/info/1062/1318.htm",
+    "org": "Ludong University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.ldu.edu.cn/szdw/sssds.htm"
+      }
+    ]
+  },
+  {
+    "title": "张雅明",
+    "url": "https://jc.hbu.edu.cn/info/1048/1604.htm",
+    "org": "Hebei University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.hbu.edu.cn/szdw/zrjs.htm"
+      }
+    ]
+  },
+  {
+    "title": "刘亚娟",
+    "url": "https://jc.hbu.edu.cn/info/1046/3860.htm",
+    "org": "Hebei University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.hbu.edu.cn/szdw/zrjs.htm"
+      }
+    ]
+  },
+  {
+    "title": "曹磊",
+    "url": "https://jc.hbu.edu.cn/info/1047/1657.htm",
+    "org": "Hebei University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.hbu.edu.cn/szdw/zrjs.htm"
+      }
+    ]
+  },
+  {
+    "title": "王秋菊",
+    "url": "https://jc.hbu.edu.cn/info/1054/1595.htm",
+    "org": "Hebei University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://jc.hbu.edu.cn/szdw/sbds.htm"
+      },
+      {
+        "label": "Additional same-name listing",
+        "url": "https://jc.hbu.edu.cn/info/1049/1631.htm"
       }
     ]
   }

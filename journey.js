@@ -607,6 +607,7 @@
     keep.focus();
   }
   window.addJourneySettings = (panel) => {
+    window.dayGreeting?.settings?.(panel);
     if(window.cctcVersionBox)panel.append(window.cctcVersionBox());
     panel.append(
       checked("Show Japan switch", !pref("hideJapan"), (v) => {

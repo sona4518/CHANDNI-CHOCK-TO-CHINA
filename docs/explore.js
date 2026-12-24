@@ -9,6 +9,84 @@ window.dayGreeting = (() => {
     const first=name.replace(/^(?:(?:dr|prof|mr|mrs|miss|ms|shri|sri|smt)\.?\s+)+/iu,"").split(/\s+/)[0];
     return /^[\p{L}\p{M}’'-]{1,40}$/u.test(first) ? first : "";
   };
+
+  // Only owner-generated greetings are stored here. Keep them out of account sync.
+  const key=name=>[account.uid,name.normalize("NFC").toLowerCase()];
+  function access(id,op,data){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open("cctc-private-greetings",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("packs");
+      req.onerror=req.onblocked=()=>reject(Error("Storage unavailable"));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try{
+          const tx=db.transaction("packs",op==="get"?"readonly":"readwrite");
+          const store=tx.objectStore("packs");
+          const result=op==="put"?store.put(data,id):store[op](id);
+          tx.oncomplete=()=>resolve(result.result);
+          tx.onabort=()=>reject(tx.error);
+        }catch(e){reject(e)}finally{db.close()}
+      };
+    });
+  }
+  const fileURL=clip=>"data:audio/mpeg;base64,"+clip;
+  function settings(panel){
+    if(!account.uid)return;
+    const name=firstName(window.trip.profileName()||account.display||account.name);
+    if(!name)return;
+    const id=key(name);
+    const group=el("details"),picker=el("input"),status=el("p"),preview=el("div");
+    group.append(el("summary","Personal greetings · "+name),
+      el("p","Choose your CCTC greeting JSON for this first name. Preview both voices before saving. Saved only in this browser profile for this account."));
+    picker.type="file";picker.accept=".json,application/json";
+    picker.setAttribute("aria-label","Choose private greeting pack");
+    status.setAttribute("role","status");
+    let revision=0;
+    function draw(clips,save){
+      preview.replaceChildren();
+      if(!clips)return;
+      for(const gender of ["female","male"]){
+        for(const cue of ["morning","afternoon","evening","thanks"]){
+          const k=gender+"-"+cue;
+          preview.append(btn(gender+" · "+cue,()=>{
+            clear();
+            current=new Audio(fileURL(clips[k]));
+            current.play().catch(()=>{status.textContent="Cannot play this recording."});
+          }));
+        }
+      }
+      if(save)preview.append(btn("Save on this device",async()=>{
+        if(account.uid!==id[0])return;
+        try{localStorage.setItem("cctcHasPrivateGreetings","1");await access(id,"put",clips);draw(clips,false);status.textContent="Saved on this device."}
+        catch{status.textContent="Could not save. Check browser storage."}
+      }));
+    }
+    access(id,"get").then(clips=>{if(!revision&&clips){draw(clips,false);status.textContent="Using your local recordings."}}).catch(()=>{if(!revision)status.textContent="Device storage unavailable."});
+    picker.onchange=async()=>{
+      const token=++revision;
+      const f=picker.files[0];preview.replaceChildren();
+      if(!f)return;
+      try{
+        if(f.size>900000)throw Error();
+        const pack=JSON.parse(await f.text()),clips={};
+        if(pack.version!==1||typeof pack.name!=="string"||key(pack.name)[1]!==id[1])throw Error();
+        for(const gender of ["female","male"])for(const cue of ["morning","afternoon","evening","thanks"]){
+          const k=gender+"-"+cue,c=pack.clips[k];
+          if(typeof c!=="string"||c.length>100000||c.length<2000||!/^[a-zA-Z0-9+/]+={0,2}$/.test(c)||!atob(c).startsWith("ID3"))throw Error();
+          clips[k]=c;
+        }
+        if(token!==revision)return;
+        draw(clips,true);status.textContent="Preview before saving.";
+      }catch{if(token===revision)status.textContent="Choose a valid two-voice pack for "+name+"."}
+    };
+    group.append(picker,status,preview,btn("Remove local greetings",async()=>{
+      revision++;clear();
+      try{await access(id,"delete");picker.value="";preview.replaceChildren();status.textContent="Default greetings restored."}
+      catch{status.textContent="Could not remove local greetings."}
+    }));
+    group.ontoggle=()=>{if(!group.open)clear()};
+    panel.append(group);
+  }
   function clear(){
     clearTimeout(expiry);
     if(waiting)document.removeEventListener("film-end",waiting);
@@ -25,14 +103,24 @@ window.dayGreeting = (() => {
     // Only known clips are loaded. Never insert user input into a URL.
     const speaker=Math.random()<.5?"female":"male";
     const personal=/^(shubham|शुभम)$/iu.test(name)?"-shubham":"";
-    function show(){
+    async function show(){
       waiting=null;
       if(document.hidden||window.cctcBulletin?.playing?.())return;
       notice=el("div","","greetLine");
       notice.setAttribute("role","status");
       (document.querySelector("dialog[open]")||document.body).append(notice);
       expiry=setTimeout(clear,9500);
-      const player=current=new Audio("voice-"+speaker+"-"+cue+personal+".mp3");
+
+      const shown=notice, owner=account.uid;
+      let clip;
+      try{if(owner&&name&&localStorage.getItem("cctcHasPrivateGreetings")==="1"){
+        const clips=await Promise.race([access(key(name),"get"),new Promise(done=>setTimeout(done,600))]);
+        clip=clips?.[speaker+"-"+cue];}
+      }catch{}
+      if(notice!==shown||account.uid!==owner)return;
+      const fallback="voice-"+speaker+"-"+cue+personal+".mp3";
+      const player=current=new Audio(clip?fileURL(clip):fallback);
+      if(clip)player.addEventListener("error",()=>{if(current===player){player.src=fallback;listen()}},{once:true});
       function listen(){
         if(current!==player)return;
         notice.textContent=line;
@@ -65,7 +153,7 @@ window.dayGreeting = (() => {
   }
   sun.classList.add("sunlit");
   addEventListener("cctc-user-changed",()=>{if(!account.uid&&!account.name)reset()});
-  return {reset,welcome,thanks(){
+  return {settings,reset,welcome,thanks(){
     sun.classList.remove("sunlit");
     play("day",window.trip.profileName()||account.display||account.name);
   }};
