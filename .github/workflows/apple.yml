@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         family: [iPhone, iPad]
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 25
     env:
       FAMILY: ${{ matrix.family }}
@@ -36,6 +36,7 @@ jobs:
           cmp ../../manual/CCTC-Guide.pdf "$APP/CCTC-Guide.pdf"
           xcrun swiftc ../../tests/apple-preview.swift -o check-preview
       - name: Boot and launch the app
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith(sys.argv[1])))' "$FAMILY")
@@ -72,10 +73,13 @@ jobs:
                   except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
                       # simctl can hang on shutdown after writing a complete frame.
                       # Decode this attempt only. A late file must still pass Vision.
-                      if not picture.is_file():
+                      if not picture.is_file() or not picture.stat().st_size:
                           raise
                       print("Checking the frame saved before simctl stopped responding")
-                  probe = Path(os.environ["RUNNER_TEMP"]) / f"preview-{attempt}.png"
+                  if not picture.stat().st_size:
+                  print("::warning::Empty simulator capture, retrying")
+                  continue
+              probe = Path(os.environ["RUNNER_TEMP"]) / f"preview-{attempt}.png"
                   subprocess.run(["sips", "-Z", "1440", str(picture), "--out", str(probe)],
                                  check=True, timeout=20)
                   result = subprocess.run(["./check-preview", str(probe)], timeout=50)
@@ -85,6 +89,9 @@ jobs:
               if result.returncode == 0:
                   picture.rename(dest)
                   break
+              if result.returncode == 2:
+                  print("::warning::Unreadable simulator image, retrying")
+                  continue
               if result.returncode != 1:
                   raise SystemExit(f"Could not inspect the {family} screenshot")
           else:
