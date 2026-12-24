@@ -3921,7 +3921,7 @@
     "url": "https://jc.hbu.edu.cn/info/1054/3861.htm",
     "org": "Hebei University · Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Doctoral supervisor · Role corroborated by another institution · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
@@ -3930,6 +3930,10 @@
       {
         "label": "Additional same-name listing",
         "url": "https://jc.hbu.edu.cn/info/1051/1600.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://uzz.edu.cn/info/1028/27477.htm"
       }
     ]
   },
@@ -3964,7 +3968,7 @@
     "url": "https://jc.hbu.edu.cn/info/1046/1635.htm",
     "org": "Hebei University · Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Doctoral and master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
@@ -4320,6 +4324,283 @@
       {
         "label": "School directory",
         "url": "https://jc.hbu.edu.cn/szdw/zrjs.htm"
+      }
+    ]
+  },
+  {
+    "title": "胡靖",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1054.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "秦枫",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1025.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "冯霞",
+    "url": "https://chm.ahnu.edu.cn/info/1033/7181.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "赵忠仲",
+    "url": "https://chm.ahnu.edu.cn/info/1033/24181.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      },
+      {
+        "label": "Additional same-name listing",
+        "url": "https://chm.ahnu.edu.cn/info/1033/9903.htm"
+      }
+    ]
+  },
+  {
+    "title": "吴静",
+    "url": "https://chm.ahnu.edu.cn/info/1033/25181.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "赵昊",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1035.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "邵振奇",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1024.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "李化来",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1027.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "罗铭",
+    "url": "https://chm.ahnu.edu.cn/info/1033/1022.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "黄辉",
+    "url": "https://chm.ahnu.edu.cn/info/1033/7179.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "秦臻珍",
+    "url": "https://chm.ahnu.edu.cn/info/1033/9907.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "葛欣航",
+    "url": "https://chm.ahnu.edu.cn/info/1033/10934.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "杨帆",
+    "url": "https://chm.ahnu.edu.cn/info/1033/10998.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "夏亮",
+    "url": "https://chm.ahnu.edu.cn/info/1033/12092.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "杨瑾瑜",
+    "url": "https://chm.ahnu.edu.cn/info/1033/21071.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "姜皖",
+    "url": "https://chm.ahnu.edu.cn/info/1033/7182.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "孙翔",
+    "url": "https://chm.ahnu.edu.cn/info/1033/9902.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "赵相武",
+    "url": "https://chm.ahnu.edu.cn/info/1033/12090.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "王婷婷",
+    "url": "https://chm.ahnu.edu.cn/info/1033/12093.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "王霞霞",
+    "url": "https://chm.ahnu.edu.cn/info/1033/25211.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      }
+    ]
+  },
+  {
+    "title": "王恒乾",
+    "url": "https://chm.ahnu.edu.cn/info/1033/25741.htm",
+    "org": "Anhui Normal University · Journalism and Communication",
+    "date": "2026-12-24",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "links": [
+      {
+        "label": "School directory",
+        "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
       }
     ]
   }
