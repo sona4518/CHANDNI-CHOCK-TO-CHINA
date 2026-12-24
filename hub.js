@@ -177,7 +177,7 @@
  let skyW=0,skyH=0,skyX=0,skyY=0;
 
  const still=matchMedia("(prefers-reduced-motion: reduce)");
- let areas=[],w,h,artWidth,left,on=false,frame=0,t=0,last=0;
+ let labels=[],areas=[],w,h,artWidth,left,on=false,frame=0,t=0,last=0;
  function measure(){
    w=stage.clientWidth;h=stage.clientHeight;
    if(!w||!h){sync();return}
@@ -191,11 +191,26 @@
       card.style.setProperty("--river-origin",(left-x)+"px "+(-y)+"px");
       return [x,y,b.width,b.height];
    });
+   // Measure text only at layout changes, never during a frame.
+   labels=[];
+   const range=document.createRange();
+   for(const card of cards){
+     for(const n of card.querySelectorAll("small,strong,span")){
+       range.selectNodeContents(n);
+       for(const rect of range.getClientRects())if(rect.width&&rect.height)
+         labels.push([rect.left-parent.left,rect.top-parent.top,rect.right-parent.left,rect.bottom-parent.top]);
+     }
+   }
    const scale=Math.min(1.6,devicePixelRatio||1);
-   sky.width=Math.round(skyW*scale);sky.height=Math.round(skyH*scale);
-   upper?.setTransform(scale,0,0,scale,0,0);
-   layer.width=Math.round(w*scale);layer.height=Math.round(h*scale);
-   ctx?.setTransform(scale,0,0,scale,0,0);
+   // Changing a canvas dimension clears it, even if the value is unchanged.
+   function fit(canvas,c,width,height){
+     const px=Math.round(width*scale),py=Math.round(height*scale);
+     if(canvas.width!==px)canvas.width=px;
+     if(canvas.height!==py)canvas.height=py;
+     c?.setTransform(scale,0,0,scale,0,0);
+   }
+   fit(sky,upper,skyW,skyH);
+   fit(layer,ctx,w,h);
    sync();
  }
  // One flight crosses the hero and the three gaps in document coordinates.
@@ -206,7 +221,7 @@
    const depth=Math.max(.06,near);
    return {
      phase,depth,speed:.025+.012*depth+.003*Math.sin(3*i),
-     x:.63+(i*.379)% .36,r:3.2+6.1*depth,spin:.32+(i%7)*.078,
+     x:.63+(i*.379)% .36,r:1.68+2.66*depth+(depth>.91?.64:0),spin:.32+(i%7)*.078,
      width:.54+(i%4)*.065,curl:.25+(i%5)*.085,lean:.19*Math.cos(i*4.7),
      dye:[354,358,4,349,6][i%5],pale:[0,6,12,2,16,4][i%6]
    };
@@ -241,7 +256,12 @@
      }
    }
    c.save();
-   c.globalAlpha=alpha;
+   let visibility=1;
+   if(c===ctx)for(const [x1,y1,x2,y2] of labels){
+     const gap=Math.max(x1-x,x-x2,y1-y,y-y2,0);
+     if(gap<16)visibility=Math.min(visibility,.08+.92*gap/16);
+   }
+   c.globalAlpha=alpha*visibility;
    c.beginPath();path(lines[0],false);path(lines[6],true);c.closePath();
    c.fillStyle=color(light-5);c.fill();
    const [base,tip]=[lines[0][0],lines[0][sections.length-1]];
@@ -255,8 +275,8 @@
      wash.addColorStop(.64,color(shade));wash.addColorStop(1,color(shade+19));
      c.beginPath();path(left,false);path(right,true);c.closePath();
      c.fillStyle=wash;c.fill();
-     if(p.depth>.42){
-       c.beginPath();path(left,false);c.lineWidth=j===0?.54:.31;
+     if(radius>3.1){
+       c.beginPath();path(left,false);c.lineWidth=j===0?.32:.17;
        c.strokeStyle=j===0?"rgba(255,212,174,.55)":"rgba(255,218,182,.31)";c.stroke();
      }
    }
@@ -264,14 +284,17 @@
  }
  function wind(){
    if(upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
-   const top=skyW&&skyH?skyY:0,origin=top?skyX:0,width=top?skyW:w;
+   const top=skyW&&skyH?skyY:0,origin=skyW?skyX:0,width=skyW||w;
    for(const [i,p] of petals.entries()){
      const life=(p.phase+t*p.speed)%1,swirl=Math.sin(t*.44+i*2.8);
      const y=top-9+life*(h-top+18)+Math.sin(t*1.45+p.phase*30)*3.2;
-     const x=origin+p.x*width-Math.min(width*.52,410)*life+
+     const start=origin+p.x*width;
+     // Set the landing lane in card coordinates even beside the currency panel.
+     const end=w*(.12+.61*((i*.61803399)%1));
+     const x=start+(end-start)*life+
        Math.min(width*.058,55)*swirl+13*Math.sin(t*.92+i)+life*16*Math.sin(t*.39);
-     if(upper&&y<top+skyH+16&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
-     if(y>-16)blossom(ctx,p,i,x,y,life);
+     if(upper&&y<top+skyH+12&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
+     if(y>-12)blossom(ctx,p,i,x,y,life);
    }
  }
  function glow(x,y,r,alpha){
@@ -281,8 +304,9 @@
  }
  function draw(ms){
    frame=requestAnimationFrame(draw);
-   if(ms-last<32)return;
+   if(ms-last<1000/30-1)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
+
    ctx.clearRect(0,0,w,h);
    ctx.save();ctx.beginPath();
    for(const box of areas)ctx.roundRect(...box,17);
@@ -303,7 +327,7 @@
  }
  function sync(){
    const active=ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
-      !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-reading=Quiet]");
+      !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
@@ -316,7 +340,9 @@
  for(const n of [stage,hero]){observer.observe(n);resizing.observe(n)}
  resizing.observe($("vista"));
  for(const card of cards)resizing.observe(card);
- new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","open"]});
+ new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","data-deep-reading","data-theme","open"]});
  document.addEventListener("visibilitychange",sync);document.addEventListener("film-end",sync);
+ document.fonts?.ready.then(measure);
+ window.addEventListener("resize",measure,{passive:true});
  still.addEventListener("change",sync);measure();
 })();

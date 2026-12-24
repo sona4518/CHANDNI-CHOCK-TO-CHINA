@@ -1,7 +1,5 @@
-# CCTC 1.12.1
+# CCTC 1.12.2
 
-Plum petals now curl and turn in the same breeze across all four Explore panels. Open Theme Explorer to see the portrait from the opening film. Reduce motion in your device settings to keep the scene still.
+Explore has finer plum petals and smoother motion across the landscape. Smaller petals predominate, with occasional larger foreground petals. The breeze pauses during deep reading and respects reduced motion. Resize and scroll handling now avoids repeated canvas resets.
 
-- Research Monitor distinguishes a successful search without results from an unavailable source. We rechecked journal titles, university directories, admissions pages and funding notices. Confirm dates and available places at the linked institution.
-- Desktop users can check for the update under Settings. Save your work and fully quit CCTC before reopening once the update is ready.
-- Use the Quick Start, Illustrated Guide or Student Review worksheet below. The Windows installers are unsigned. The Mac apps are not notarized.
+Desktop users can open Settings → App updates → Check for updates. Save your work, quit fully and reopen once ready. The included 1.12.1 guides still describe the same controls. Windows packages are unsigned. Mac packages are not notarized.
