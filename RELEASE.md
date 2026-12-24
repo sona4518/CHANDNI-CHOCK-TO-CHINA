@@ -1,7 +1,7 @@
-# CCTC 1.12.3
+# CCTC 1.12.4
 
-Two recorded voices for welcome messages, Day view and announcements. Time-based greetings show the first name locally. The spoken name is available for Shubham. Other names appear in the caption. Language practice keeps its language-specific engine.
+The two recorded voices now greet 17 supported first names automatically at sign-in, on Day view and before announcements. Matching happens on the device. The selected recording is a public asset and its number may appear in ordinary web request logs. Other names still appear in the caption. Local greeting packs take priority for sign-in and Day view.
 
-The faculty directory has 268 entries. Confirm current intake directly with each school.
+The faculty directory contains 350 profiles, including 73 with additional institutional role evidence. Confirm current intake with each department. A university refresh improved 16 records while retaining existing notice links.
 
-Windows packages are unsigned. Mac packages are ad hoc signed and not notarized. The included PDF guides are unchanged.
+Windows packages are unsigned. Mac packages are ad hoc signed and not notarized. The PDF guides are unchanged.

@@ -215,6 +215,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
       clearTimeout(a.timer);
 
       a.player.pause();
+      a.intro?.pause();
     }
     bar.hidden = true;
     find("newsReplay").disabled = false;
@@ -267,14 +268,23 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
         finish(false);
       }
     }
-    // The name is displayed locally.
-    const raw = String(account.display || account.name || "").trim();
-    const first = raw.includes("@") ? "" : raw.split(/\s+/)[0];
+    // The greeting and the bulletin use the same speaker.
+    const raw = String(trip.profileName?.() || account.display || account.name || "").trim();
+    const first = window.dayGreeting?.firstName(raw) || "";
     const valid = /^[\p{L}\p{M}’'-]{1,30}$/u.test(first);
     bar.firstElementChild.textContent = valid
       ? "Hello, " + first + " · Playing announcements…"
       : "Playing announcements…";
-    brief();
+    const intro=valid&&account.uid&&window.dayGreeting?.automatic(first,speaker,"hello");
+    if(!intro){brief();return}
+    Promise.resolve(intro).then(clip=>{
+      if(run!==active)return;
+      if(!clip||document.hidden||run.owner!==trip.who()){brief();return}
+      const greeting=run.intro=new Audio(clip);
+      greeting.onended=brief;
+      greeting.onerror=brief;
+      greeting.play().catch(brief);
+    }).catch(brief);
   }
   panel.querySelector("header button").onclick = () => panel.close();
   panel.onclose = () => {

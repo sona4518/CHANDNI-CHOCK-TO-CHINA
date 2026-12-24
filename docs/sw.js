@@ -1,4 +1,4 @@
-const version = "cctc-v1123-private-greetings";
+const version = "cctc-v1124-greetings";
 const files = [
   "./",
   "index.html", "hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
@@ -106,6 +106,7 @@ self.addEventListener("activate", (event) =>
 );
 files.push(
   ...[
+    ...Array.from({length:162},(_,i)=>"salute-"+i+".mp3"),
     "cn.json",
     "jp.json",
     "credits.txt",

@@ -21,12 +21,12 @@ p.setDefaultTimeout(20000);
 p.on('pageerror',e=>console.log(e.message));
 await p.addInitScript(()=>{localStorage.setItem('cctcFilm','false');window.clips=[];const orig=Audio.prototype.play; Audio.prototype.play=function(){clips.push(this.src.slice(0,22));return orig.call(this)}});
 await p.route('**/cloud.bundle.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.cloudAccount=async()=>({});'}));
-const start=async(uid)=>{await p.goto("http://127.0.0.1:4895/",{waitUntil:"domcontentloaded"});await p.waitForFunction(()=>window.dayGreeting&&window.trip);await p.evaluate(uid=>{account={uid,display:'Priya Singh'};window.trip={...window.trip,profileName:()=> 'Priya Singh'};dayGreeting.settings(document.body);document.querySelector('body>details:last-of-type').open=true},uid)};
+const start=async(uid)=>{await p.goto("http://127.0.0.1:4895/",{waitUntil:"domcontentloaded"});await p.waitForFunction(()=>window.dayGreeting&&window.trip);await p.evaluate(uid=>{account={uid,display:'Testperson Singh'};window.trip={...window.trip,profileName:()=> 'Testperson Singh'};dayGreeting.settings(document.body);document.querySelector('body>details:last-of-type').open=true},uid)};
 await start('one');
 const input=p.getByLabel('Choose private greeting pack');
 await input.setInputFiles(pack('Other'));
 await p.getByText(/Choose a valid two-voice pack/).waitFor();
-await input.setInputFiles(pack('Priya'));
+await input.setInputFiles(pack('Testperson'));
 await p.getByText('Save on this device',{exact:true}).click({force:true});await p.getByText('Saved on this device.',{exact:true}).waitFor();
 for(const uid of ['one','two']){
  await start(uid);await p.evaluate(()=>dayGreeting.thanks());await p.waitForFunction(()=>clips.length);

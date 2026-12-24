@@ -23,7 +23,7 @@ test("A refresh retains a matching external role without transferring it to anot
   const all=JSON.parse(fs.readFileSync("faculty-checks.json"));
   const has=x=>x.links.some(l=>l.label==="External role evidence");
   const rows=all.filter(has);
-  assert.ok(rows.length>=60);
+  assert.ok(rows.length>=73);
   for(const row of rows){
     const old=row.listings?.find(has)||row;
     const fresh={...old,links:old.links.filter(l=>l.label!=="External role evidence"),info:old.info.split(" · ")[0]+" · Confirm current intake."};

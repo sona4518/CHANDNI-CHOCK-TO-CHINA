@@ -30,6 +30,44 @@ window.dayGreeting = (() => {
     });
   }
   const fileURL=clip=>"data:audio/mpeg;base64,"+clip;
+
+  // Some media backends only accept HTTP MP3 sources. Decode private clips in memory.
+  let context;
+  async function localPlay(player,clip){
+    try{return await player.play()}catch(error){
+      if(error.name!=="NotSupportedError"||current!==player)throw error;
+    }
+    context??=new AudioContext();
+    const bytes=Uint8Array.from(atob(clip),c=>c.charCodeAt(0));
+    const buffer=await context.decodeAudioData(bytes.buffer);
+    if(current!==player)return;
+    if(context.state!=="running")await context.resume();
+    if(current!==player||document.hidden)return;
+    const node=context.createBufferSource();
+    node.buffer=buffer;
+    node.connect(context.destination);
+    current={pause:()=>node.stop()};
+    node.onended=()=>node.disconnect();
+    node.start();
+  }
+
+  // Use fixed asset indices. Never interpolate account input into paths.
+  const aliases=new Map(Object.entries({
+    aaryan:'aaryan',aryan:'aaryan',आर्यन:'aaryan',priya:'priya',प्रिया:'priya',
+    rahul:'rahul',राहुल:'rahul',neha:'neha',नेहा:'neha',aman:'aman',अमन:'aman',
+    ananya:'ananya',अनन्या:'ananya',rohit:'rohit',रोहित:'rohit',riya:'riya',रिया:'riya',
+    amit:'amit',अमित:'amit',pooja:'pooja',पूजा:'pooja',puja:'pooja',kumar:'kumar',कुमार:'kumar',
+    aditi:'aditi',अदिति:'aditi',nisha:'nisha',निशा:'nisha',arjun:'arjun',अर्जुन:'arjun',
+    sneha:'sneha',स्नेहा:'sneha',sanjay:'sanjay',संजय:'sanjay',shubham:'shubham',शुभम:'shubham'
+  }));
+  const voiceNames=["aaryan","priya","rahul","neha","aman","ananya","rohit","riya","amit","pooja","kumar","aditi","nisha","arjun","sneha","sanjay","shubham"];
+  function automatic(name,speaker,cue){
+    const index=voiceNames.indexOf(aliases.get(name.toLowerCase()));
+    const phrase=["hello","morning","afternoon","evening","thanks"].indexOf(cue);
+    const voice=["female","male"].indexOf(speaker);
+    if(index<0||phrase<0||voice<0||index===16&&phrase!==0)return null;
+    return "salute-"+(index*10+phrase*2+voice)+".mp3";
+  }
   function settings(panel){
     if(!account.uid)return;
     const name=firstName(window.trip.profileName()||account.display||account.name);
@@ -51,7 +89,7 @@ window.dayGreeting = (() => {
           preview.append(btn(gender+" · "+cue,()=>{
             clear();
             current=new Audio(fileURL(clips[k]));
-            current.play().catch(()=>{status.textContent="Cannot play this recording."});
+            localPlay(current,clips[k]).catch(()=>{status.textContent="Cannot play this recording."});
           }));
         }
       }
@@ -117,14 +155,15 @@ window.dayGreeting = (() => {
         const clips=await Promise.race([access(key(name),"get"),new Promise(done=>setTimeout(done,600))]);
         clip=clips?.[speaker+"-"+cue];}
       }catch{}
-      if(notice!==shown||account.uid!==owner)return;
+      const recorded=!clip&&!personal&&automatic(name,speaker,cue);
+      if(notice!==shown||account.uid!==owner||document.hidden)return;
       const fallback="voice-"+speaker+"-"+cue+personal+".mp3";
-      const player=current=new Audio(clip?fileURL(clip):fallback);
-      if(clip)player.addEventListener("error",()=>{if(current===player){player.src=fallback;listen()}},{once:true});
+      const player=current=new Audio(clip?fileURL(clip):recorded||fallback);
+      if(recorded)player.addEventListener("error",()=>{if(current===player){player.src=fallback;listen()}},{once:true});
       function listen(){
         if(current!==player)return;
         notice.textContent=line;
-        player.play().catch(()=>{
+        (clip?localPlay(player,clip):player.play()).catch(()=>{
           if(current===player&&notice)notice.append(btn("Play greeting",listen));
         });
       }
@@ -153,7 +192,7 @@ window.dayGreeting = (() => {
   }
   sun.classList.add("sunlit");
   addEventListener("cctc-user-changed",()=>{if(!account.uid&&!account.name)reset()});
-  return {settings,reset,welcome,thanks(){
+  return {settings,reset,welcome,firstName,automatic,thanks(){
     sun.classList.remove("sunlit");
     play("day",window.trip.profileName()||account.display||account.name);
   }};

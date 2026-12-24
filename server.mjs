@@ -68,7 +68,7 @@ createServer(async (req, res) => {
           "strokes.json",
           "ARPHICPL.txt",
           "journey.js",
-          "editions.js", "evidence-view.js", "vault.js", "bulletins.json", "activities.js", "announcements.js", "voice-female-afternoon-shubham.mp3",
+          "editions.js", "evidence-view.js", "vault.js", "bulletins.json", "activities.js", "announcements.js", ...Array.from({length:162},(_,i)=>"salute-"+i+".mp3"), "voice-female-afternoon-shubham.mp3",
   "voice-female-afternoon.mp3",
   "voice-female-evening-shubham.mp3",
   "voice-female-evening.mp3",

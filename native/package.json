@@ -1,6 +1,6 @@
 {
   "name": "cctc",
-  "version": "1.12.3",
+  "version": "1.12.4",
   "main": "main.cjs",
   "dependencies": {
     "fflate": "0.8.2"

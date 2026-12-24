@@ -19,7 +19,7 @@ try{
     window.spoken=[];
     const play=Audio.prototype.play;
     Audio.prototype.play=function(){
-      if(this.src.includes("/voice-"))spoken.push([this.src,document.querySelector(".greetLine")?.textContent]);
+      if(this.src.includes("/voice-")||this.src.includes("/salute-"))spoken.push([this.src,document.querySelector(".greetLine")?.textContent]);
       return play.call(this);
     };
     Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{
@@ -61,6 +61,8 @@ try{
    assert.equal(await p.locator(".interestGrid input:checked").count(),0);
    assert.equal(await p.locator(".interestGrid input").count(),26);
    assert(!await p.isVisible(".personalChoice"));
+   await p.waitForFunction(()=>spoken.length===1);
+   assert.ok(await p.evaluate(()=>spoken[0][0].includes("/salute-")));
    assert.match(await p.evaluate(()=>spoken[0][1]),/^Good (morning|afternoon|evening), Aaryan ji!$/);
    await p.getByText("Mandarin & HSK",{exact:true}).click();
    await p.getByText("Film & documentary",{exact:true}).click();
@@ -71,6 +73,7 @@ try{
    assert(await p.evaluate(()=>!("budget" in window.saved)&&study.match({title:"HSK 4"})&&study.match({title:"纪录片"})&&!study.match({title:"engineering"})));
    await p.evaluate(()=>{trip.host.close();render()});
    await p.click("#dayView");
+   await p.waitForFunction(()=>spoken.length===2);
    assert.equal(await p.evaluate(()=>spoken[1][1]),"Thank you, Aaryan ji!");
    await p.evaluate(()=>{account={};render()});
    await p.waitForSelector("#dayView.sunlit");

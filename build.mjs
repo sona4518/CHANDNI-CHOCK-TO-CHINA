@@ -10,7 +10,7 @@ for (const name of [
   "discovery.json",
   "install.js",
   "install-qr.png",
-  "explore.js",
+  "explore.js", ...Array.from({length:162},(_,i)=>"salute-"+i+".mp3"),
   "explore.css",
   "campus.js",
   "campus.css",
