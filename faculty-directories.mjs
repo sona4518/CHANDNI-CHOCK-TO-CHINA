@@ -125,7 +125,17 @@ export function mergeProfiles(existing,additional){
   // without inferring identity from a name, or discarding the evidence for either role.
   const rows=new Map();
   for(const r of [...existing,...additional]){
-    for(const entry of r.listings || [r])rows.set(entry.url,entry);
+    for(const entry of r.listings || [r]){
+      const old=rows.get(entry.url);
+      // Preserve independent evidence only for the same person, institution and degree.
+      const external=old?.links?.find(x=>x.label==="External role evidence");
+      if(external && old.title===entry.title && old.org===entry.org &&
+          old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
+          !entry.links.some(x=>x.label==="External role evidence")){
+        rows.set(entry.url,{...entry,info:entry.info+" · Role corroborated by another institution",
+          links:[...entry.links,external]});
+      }else rows.set(entry.url,entry);
+    }
   }
   const groups=new Map();
   for(const r of rows.values()){
@@ -137,10 +147,12 @@ export function mergeProfiles(existing,additional){
     if(listings.length===1)return listings[0];
     const first=listings[0];
     const roles=[...new Set(listings.map(r=>r.info.split(" · ")[0]))];
-    return {...first, info:roles.join(" / ")+" · Same name on multiple school lists. Check both profiles and confirm current intake.",
+    const verifiedRoles=listings.filter(x=>x.links.some(l=>l.label==="External role evidence")).map(x=>x.info.split(" · ")[0]);
+    const note=verifiedRoles.length?" · "+verifiedRoles.join(" / ")+" role corroborated by another institution":"";
+    return {...first, info:roles.join(" / ")+note+" · Same name on multiple school lists. Check both profiles and confirm current intake.",
       links:listings.flatMap(r=>[
         ...(r===first?[]:[{label:"Other profile",url:r.url}]),
-        ...r.links.map(link=>({...link,label:r.info.split(" · ")[0]+" list"}))
+        ...r.links.map(link=>({...link,label:link.label==="External role evidence"?link.label:r.info.split(" · ")[0]+" list"}))
       ]),listings};
   });
 }

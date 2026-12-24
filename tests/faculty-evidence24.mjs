@@ -19,3 +19,18 @@ test("Faculty evidence stays linked after a directory refresh",()=>{
     }
   }
 });
+test("A refresh retains a matching external role without transferring it to another person or degree",()=>{
+  const all=JSON.parse(fs.readFileSync("faculty-checks.json"));
+  const has=x=>x.links.some(l=>l.label==="External role evidence");
+  const rows=all.filter(has);
+  assert.ok(rows.length>=42);
+  for(const row of rows){
+    const old=row.listings?.find(has)||row;
+    const fresh={...old,links:old.links.filter(l=>l.label!=="External role evidence"),info:old.info.split(" · ")[0]+" · Confirm current intake."};
+    const [merged]=mergeProfiles([row],[fresh]);
+    assert.ok(has(merged));
+    assert.equal(merged.links.filter(l=>l.label==="External role evidence").length,1);
+    for(const change of [{title:"Other"},{org:"Other"},{info:"Other degree"}])
+      assert.ok(!has(mergeProfiles([old],[{...fresh,...change}])[0]));
+  }
+});
