@@ -342,11 +342,15 @@
     "url": "https://tvs.cuc.edu.cn/2018/1025/c238a5790/page.htm",
     "org": "Communication University of China · School of Television",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role also listed in the school directory · 纪录片 · Confirm current intake.",
+    "info": "Doctoral supervisor · Role also listed in the school directory · 纪录片 · Doctoral role corroborated by another institution · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://tvs.cuc.edu.cn/238/list3.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.qhnu.edu.cn/info/1037/21106.htm"
       }
     ]
   },
@@ -2589,11 +2593,15 @@
     "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182518/page.htm",
     "org": "Communication University of China · School of Journalism",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+    "info": "Doctoral supervisor · Role listed in the school directory · Doctoral role corroborated by another institution · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://xinwenxueyuan.cuc.edu.cn/7495/list.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://jcp.scu.edu.cn/info/1022/2319.htm"
       }
     ]
   },
@@ -2602,11 +2610,15 @@
     "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182617/page.htm",
     "org": "Communication University of China · School of Journalism",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+    "info": "Doctoral supervisor · Role listed in the school directory · Doctoral role corroborated by another institution · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://xinwenxueyuan.cuc.edu.cn/7495/list.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://wcxy.cidp.edu.cn/info/1020/2842.htm"
       }
     ]
   },
@@ -3291,11 +3303,15 @@
     "url": "https://journal.whu.edu.cn/intro/faculty/penglt",
     "org": "Wuhan University · School of Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral and master’s supervisor · School directory and named profile · Confirm current intake with the department.",
+    "info": "Doctoral and master’s supervisor · School directory and named profile · Doctoral role corroborated by another institution · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
         "url": "https://journal.whu.edu.cn/intro/faculty"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://ls.hunnu.edu.cn/info/1039/6495.htm"
       }
     ]
   },
@@ -3859,11 +3875,15 @@
     "url": "https://jcp.scu.edu.cn/info/1051/3724.htm",
     "org": "Sichuan University · Journalism, Communication and Publishing",
     "date": "2026-12-24",
-    "info": "Doctoral supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Doctoral supervisor · Role listed on faculty profile · Doctoral role corroborated by another institution · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
         "url": "https://jcp.scu.edu.cn/szzr/js_yjy.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://ias.nju.edu.cn/66/05/c13148a615941/page.htm"
       }
     ]
   },
