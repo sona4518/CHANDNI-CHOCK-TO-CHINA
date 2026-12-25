@@ -15,7 +15,30 @@ try{
  const check=()=>p.evaluate(async voice=>(await dayGreeting.remoteClip('Kavya',voice,'thanks',()=>true))?.length||0,engine===chromium?'male':'female');
  assert.equal(await check(),0);assert.equal(count,0);
  const opt=p.getByLabel('Allow private name audio on this device').last();await opt.evaluate(e=>e.click());
- const size=await check();console.log(engine.name(),count,size);assert(size>2000);
+
+ // A selected UI account alone must never authorize synthesis.
+ assert.equal(await check(),0);assert.equal(count,0);
+ // Local transport fixture for the playback and account isolation checks.
+ await p.evaluate(async()=>{
+   const bytes=new Uint8Array(await (await fetch('voice-female-thanks.mp3')).arrayBuffer());
+   const subtle=crypto.subtle,real=subtle.decrypt.bind(subtle);
+   let reply;
+   window.cctcDB={
+     rpc:()=>({abortSignal:async()=>({data:crypto.randomUUID()})}),
+     channel:()=>({on(_event,_opts,cb){reply=cb;return this},subscribe(cb){cb('SUBSCRIBED')}}),
+     removeChannel:async()=>{}
+   };
+   const request=window.fetch;
+   window.fetch=async(url,options)=>{
+     if(!String(url).includes('api/broadcast'))return request(url,options);
+     if(options.body.includes('Kavya')||!options.body.includes('cctc-names-v2'))throw Error('unexpected packet');
+     window.testSent=(window.testSent||0)+1;
+     await reply({payload:{audio:btoa('fixture')}});
+     return new Response('');
+   };
+   subtle.decrypt=async(...args)=>args[2].length===0?bytes.buffer:real(...args);
+ });
+ const size=await check();count=await p.evaluate(()=>testSent);console.log(engine.name(),count,size);assert(size>2000);
  const played=await p.evaluate(async voice=>{
    const clip=await dayGreeting.remoteClip('Kavya',voice,'thanks',()=>true);
    const a=new Audio('data:audio/mpeg;base64,'+clip);
@@ -33,8 +56,8 @@ try{
    await p.waitForFunction(()=>received.some(s=>s.endsWith('voice-female-thanks.mp3')),null,{timeout:9000});
    console.log("Generic fallback played, personal playback unsupported");
  }
- assert.equal(await check(),size);assert.equal(count,1);
+ assert.equal(await check(),size);assert.equal(await p.evaluate(()=>testSent),1);
  await p.evaluate(()=>account.uid='qa-two');assert.equal(await check(),0);
- await p.evaluate(()=>account.uid='qa-one');await opt.evaluate(e=>e.click());assert.equal(await check(),0);assert.equal(count,1);
+ await p.evaluate(()=>account.uid='qa-one');await opt.evaluate(e=>e.click());assert.equal(await check(),0);assert.equal(await p.evaluate(()=>testSent),1);
 }finally{await b.close()}
 }}finally{server.kill()}

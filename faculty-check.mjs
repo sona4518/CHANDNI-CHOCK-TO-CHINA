@@ -1,3 +1,4 @@
+import {mergeProfiles} from "./faculty-directories.mjs";
 // Read public academic role statements. Do not store contact details.
 import { load } from "cheerio";
 import { request } from "./campus-http.mjs";
@@ -79,7 +80,7 @@ for (const [url, { title, rank, source }] of queue) {
       .filter((t) => bio.includes(t))
       .slice(0, 5);
     if (labels.length) {
-      rows.set(url, {
+      const fresh = {
         title,
         url,
         org: "Communication University of China · School of Television",
@@ -95,7 +96,9 @@ for (const [url, { title, rank, source }] of queue) {
           .filter(Boolean)
           .join(" · "),
         links: [{ label: "School directory", url: source }],
-      });
+      };
+      const previous=rows.get(url);
+      rows.set(url, previous ? mergeProfiles([previous],[fresh])[0] : fresh);
     } else rows.delete(url);
     checked++;
   } catch (e) {

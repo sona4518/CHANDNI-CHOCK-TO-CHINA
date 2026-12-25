@@ -1,7 +1,9 @@
-# CCTC 1.12.5
+# CCTC 1.12.6
 
-Signed-in users can opt in under Settings → Speak my first name. The option is off by default and applies to one account in one browser profile. Built-in recordings and imported packs take priority. Other first names can be sent to the owner's private voice computer through Supabase Realtime. The request and response use application-level encryption. The relay receives the first name or chosen spelling, voice and greeting type. It needs an internet connection and an online host. The app falls back to a standard greeting when unavailable. Use English pronunciation for names the English model cannot read. Generated speech may mispronounce names.
+The supervisor directory now preserves additional institutional evidence across matching School of Television refreshes. A new historical source supports the doctoral role of Zhang Fang at Sichuan University. Confirm intake directly with the department.
 
-The research directory now has 399 profiles, 75 with other institutional evidence of a supervisory role. Hunan Normal University's supervisor list is dated September 2025. Check current admissions directly. The portal refresh improved eight records without removing earlier notices.
+The campus directory includes another round of checks. Unavailable sites and partial reads remain visible.
 
-Windows packages remain unsigned. Mac packages are ad hoc signed and not notarized. The guides are unchanged.
+Private name audio requires both device consent and a short-lived single-use permission issued to a signed-in account. Until the operator enables the database function, expect the standard greeting. Earlier clients need the updated interface to request personalized audio.
+
+Windows packages are unsigned. Mac packages are ad hoc signed and not notarized.

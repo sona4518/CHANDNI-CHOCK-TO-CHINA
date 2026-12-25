@@ -100,7 +100,14 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
       const secret=crypto.getRandomValues(new Uint8Array(32));
       const pub=await crypto.subtle.importKey("spki",decode("MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxLegryT+hpq+JuUaPU8oY3O5H0ZFuk6RMZ1qFkQvjKPbIV7qqdb/FMzv4dp9xlE4EZ/mFApdp4G7mNwnVQuIqmogUo8AknYSeJwig6XvMD8/oeVFLUiLMVWZK/XcOw+V4Ff0VG/X7EiaRXzKGYDF7LlizdV0yYefiiv6k0P33uxQQcSJLlod/pG87O2I2qlrDxgFFPr165kAHnSvyvTndPO0XpdVydUCQ104gEHIhtL3i04dOUGeFZ62YKa9IHbKcB69/8P3q0s4aN5wv65+hqTttwRV0d8foWhOlK7r4UE7f0oFQ7bu+l9PvLxjakS01tNi2rKGDXm6ePVO8aGT2zZ2uRICMlsvSWgMBVexjT9pFCUpx9iSd4u3YQeqtHe54G6SSDYNxR7fagbNmvhur1Valo4z+sqSbh9gfXMprCc+xGVZp3a7G+U+CuaYtfZxV1YB90HJPWHsXiVLBfysayLR40HzeXIyatABlncJ4oQ8ww0+K6i4TQDKXWXk6IpJAgMBAAE="),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
-      const data=new TextEncoder().encode(JSON.stringify([id,Date.now(),encode(secret),name,speaker,cue]));
+      const deadline=setTimeout(()=>abort.abort(),4500);
+      let ticket;
+      try{
+        const result=await db.rpc('cctc_voice_issue').abortSignal(abort.signal);
+        if(result.error||typeof result.data!=='string'||!valid())return;
+        ticket=result.data;
+      }finally{clearTimeout(deadline)}
+      const data=new TextEncoder().encode(JSON.stringify([id,Date.now(),encode(secret),name,speaker,cue,ticket]));
       const packet=encode(await crypto.subtle.encrypt("RSA-OAEP",pub,data));
       const aes=await crypto.subtle.importKey("raw",secret,"AES-GCM",false,["decrypt"]);
       if(!valid())return;
@@ -122,7 +129,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
           const {url,key}=window.radarConfig;
           fetch(url+"/realtime/v1/api/broadcast",{method:"POST",referrerPolicy:"no-referrer",credentials:"omit",signal:abort.signal,
             headers:{apikey:key,"Content-Type":"application/json"},
-            body:JSON.stringify({messages:[{topic:"cctc-names-v1",event:"greet",payload:{packet}}]})
+            body:JSON.stringify({messages:[{topic:"cctc-names-v2",event:"greet",payload:{packet}}]})
           }).then(r=>{if(!r.ok)resolve()}).catch(()=>resolve());
         });
       });

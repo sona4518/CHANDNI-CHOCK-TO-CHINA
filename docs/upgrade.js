@@ -1,6 +1,6 @@
 // The package and the web interface can have different versions.
 (() => {
-  const version="1.12.5",desktop=location.hostname==="cctc.invalid",
+  const version="1.12.6",desktop=location.hostname==="cctc.invalid",
     native=desktop||window.cctcNative||window.cctcIOS,
     release="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest";
   const kind=desktop?"Desktop":window.cctcIOS?"iOS":native?"Android":
