@@ -1,4 +1,4 @@
-const version = "cctc-v1124-greetings";
+const version = "cctc-v1125-private";
 const files = [
   "./",
   "index.html", "hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",

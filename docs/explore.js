@@ -33,21 +33,23 @@ window.dayGreeting = (() => {
 
   // Some media backends only accept HTTP MP3 sources. Decode private clips in memory.
   let context;
-  async function localPlay(player,clip){
+  async function localPlay(player,clip,active=()=>current===player,attach=node=>{current={pause:()=>node.stop()}}){
     try{return await player.play()}catch(error){
-      if(error.name!=="NotSupportedError"||current!==player)throw error;
+      if(error.name!=="NotSupportedError"||!active())throw error;
     }
-    context??=new AudioContext();
+    const Engine=window.AudioContext||window.webkitAudioContext;
+    if(!Engine)throw new DOMException("Local playback unavailable","NotSupportedError");
+    context??=new Engine();
     const bytes=Uint8Array.from(atob(clip),c=>c.charCodeAt(0));
     const buffer=await context.decodeAudioData(bytes.buffer);
-    if(current!==player)return;
+    if(!active())return;
     if(context.state!=="running")await context.resume();
-    if(current!==player||document.hidden)return;
+    if(!active()||document.hidden)return;
     const node=context.createBufferSource();
     node.buffer=buffer;
     node.connect(context.destination);
-    current={pause:()=>node.stop()};
-    node.onended=()=>node.disconnect();
+    attach(node);
+    node.onended=()=>{node.disconnect();player.onended?.()};
     node.start();
   }
 
@@ -68,10 +70,106 @@ window.dayGreeting = (() => {
     if(index<0||phrase<0||voice<0||index===16&&phrase!==0)return null;
     return "salute-"+(index*10+phrase*2+voice)+".mp3";
   }
+  async function privateClip(name,speaker,cue){
+    try{
+      if(!account.uid||!name||localStorage.getItem("cctcHasPrivateGreetings")!=="1")return;
+      const id=key(name);
+      const clips=await Promise.race([access(id,"get"),new Promise(done=>setTimeout(done,600))]);
+      if(account.uid===id[0])return clips?.[speaker+"-"+cue];
+    }catch{}
+  }
+const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
+  const granted=uid=>{try{return !!uid&&localStorage.getItem(voicePermission(uid))==="yes"}catch{return false}};
+  const sessionAudio=new Map();
+  const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join(""));
+  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function remoteClip(name,speaker,cue,active){
+    const uid=account.uid,db=window.cctcDB;
+    const valid=()=>active()&&account.uid===uid&&granted(uid)&&!document.hidden;
+    if(!name||!db||!window.radarConfig||!window.crypto?.subtle||!valid())return;
+    try{
+      const pref=JSON.parse(localStorage.getItem(voicePermission(uid)+".pronounce")||"null");
+      if(pref?.name===name&&/^[a-zA-Z'-]{1,40}$/.test(pref.said))name=pref.said;
+    }catch{}
+    name=name.normalize("NFD").replace(/([A-Za-z])[\u0300-\u036f]+/g,"$1").normalize("NFC");
+    const index=JSON.stringify([uid,name,speaker,cue]);
+    if(sessionAudio.has(index))return sessionAudio.get(index);
+    let channel,timer;
+    const abort=new AbortController();
+    try{
+      const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+      const secret=crypto.getRandomValues(new Uint8Array(32));
+      const pub=await crypto.subtle.importKey("spki",decode("MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxLegryT+hpq+JuUaPU8oY3O5H0ZFuk6RMZ1qFkQvjKPbIV7qqdb/FMzv4dp9xlE4EZ/mFApdp4G7mNwnVQuIqmogUo8AknYSeJwig6XvMD8/oeVFLUiLMVWZK/XcOw+V4Ff0VG/X7EiaRXzKGYDF7LlizdV0yYefiiv6k0P33uxQQcSJLlod/pG87O2I2qlrDxgFFPr165kAHnSvyvTndPO0XpdVydUCQ104gEHIhtL3i04dOUGeFZ62YKa9IHbKcB69/8P3q0s4aN5wv65+hqTttwRV0d8foWhOlK7r4UE7f0oFQ7bu+l9PvLxjakS01tNi2rKGDXm6ePVO8aGT2zZ2uRICMlsvSWgMBVexjT9pFCUpx9iSd4u3YQeqtHe54G6SSDYNxR7fagbNmvhur1Valo4z+sqSbh9gfXMprCc+xGVZp3a7G+U+CuaYtfZxV1YB90HJPWHsXiVLBfysayLR40HzeXIyatABlncJ4oQ8ww0+K6i4TQDKXWXk6IpJAgMBAAE="),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+      const data=new TextEncoder().encode(JSON.stringify([id,Date.now(),encode(secret),name,speaker,cue]));
+      const packet=encode(await crypto.subtle.encrypt("RSA-OAEP",pub,data));
+      const aes=await crypto.subtle.importKey("raw",secret,"AES-GCM",false,["decrypt"]);
+      if(!valid())return;
+      const clip=await new Promise(resolve=>{
+        let sent=false;
+        timer=setTimeout(resolve,11000);
+        channel=db.channel("cctc-reply-"+id);
+        channel.on("broadcast",{event:"answer"},async({payload})=>{
+          if(!valid()||typeof payload?.audio!=="string"||payload.audio.length>101000)return;
+          try{
+            const bytes=decode(payload.audio);
+            const mp3=encode(await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(0,12)},aes,bytes.slice(12)));
+            if(mp3.startsWith("SUQz")&&mp3.length>=2000)resolve(mp3);
+          }catch{}
+        }).subscribe(state=>{
+          if(state!=="SUBSCRIBED"){resolve();return}
+          if(sent||!valid())return;
+          sent=true;
+          const {url,key}=window.radarConfig;
+          fetch(url+"/realtime/v1/api/broadcast",{method:"POST",referrerPolicy:"no-referrer",credentials:"omit",signal:abort.signal,
+            headers:{apikey:key,"Content-Type":"application/json"},
+            body:JSON.stringify({messages:[{topic:"cctc-names-v1",event:"greet",payload:{packet}}]})
+          }).then(r=>{if(!r.ok)resolve()}).catch(()=>resolve());
+        });
+      });
+      if(clip&&valid()){sessionAudio.set(index,clip);return clip}
+    }catch{}finally{
+      clearTimeout(timer);abort.abort();
+      if(channel)db.removeChannel(channel).catch(()=>{});
+    }
+  }
+  function voiceSettings(panel){
+    const uid=account.uid;
+    const box=el("details"),label=el("summary","Speak my first name · optional"),choice=el("input"),line=el("label");
+    choice.type="checkbox";choice.checked=granted(uid);
+    line.append(choice," Allow private name audio on this device");
+    box.append(label,el("p","For names missing from this device, send my first name, greeting type and voice choice to the CCTC owner's computer via Supabase Realtime. If supplied, the first-name pronunciation replaces the name. The request and audio are encrypted. No email or surname is included. The computer must be online. Pronunciation varies, especially for non-English spellings. Turn this off here anytime."),line);
+    const name=firstName(window.trip.profileName()||account.display||account.name);
+    const spelling=el("input"),hint=el("label","Optional pronunciation of your first name in English letters");
+    spelling.maxLength=40;spelling.placeholder="For example, Kaavya";
+    const pronunciationKey=voicePermission(uid)+".pronounce";
+    try{const saved=JSON.parse(localStorage.getItem(pronunciationKey));if(saved?.name===name)spelling.value=saved.said}catch{}
+    hint.append(spelling);box.append(hint);
+    const status=el("p");status.setAttribute("role","status");box.append(status);
+    spelling.onchange=()=>{
+      if(account.uid!==uid)return;
+      const said=spelling.value.trim();
+      if(said&&!/^[a-zA-Z'-]{1,40}$/.test(said)){status.textContent="Use only your first name in English letters.";return}
+      try{
+        if(said)localStorage.setItem(pronunciationKey,JSON.stringify({name,said}));
+        else localStorage.removeItem(pronunciationKey);
+        status.textContent="Pronunciation saved on this device.";
+      }catch{status.textContent="Unable to save."}
+    };
+    choice.onchange=()=>{
+      if(account.uid!==uid)return;
+      try{
+        if(choice.checked)localStorage.setItem(voicePermission(uid),"yes");
+        else{localStorage.removeItem(voicePermission(uid));sessionAudio.clear();clear();dispatchEvent(new Event("cctc-voice-off"))}
+        status.textContent=choice.checked?"Enabled for this account on this device.":"Private name requests are off.";
+      }catch{choice.checked=granted(uid);status.textContent="Could not save this setting."}
+    };
+    panel.append(box);
+  }
   function settings(panel){
     if(!account.uid)return;
     const name=firstName(window.trip.profileName()||account.display||account.name);
     if(!name)return;
+    voiceSettings(panel);
     const id=key(name);
     const group=el("details"),picker=el("input"),status=el("p"),preview=el("div");
     group.append(el("summary","Personal greetings · "+name),
@@ -84,8 +182,9 @@ window.dayGreeting = (() => {
       preview.replaceChildren();
       if(!clips)return;
       for(const gender of ["female","male"]){
-        for(const cue of ["morning","afternoon","evening","thanks"]){
+        for(const cue of ["morning","afternoon","evening","thanks","hello"]){
           const k=gender+"-"+cue;
+          if(!clips[k])continue;
           preview.append(btn(gender+" · "+cue,()=>{
             clear();
             current=new Audio(fileURL(clips[k]));
@@ -107,8 +206,9 @@ window.dayGreeting = (() => {
       try{
         if(f.size>900000)throw Error();
         const pack=JSON.parse(await f.text()),clips={};
-        if(pack.version!==1||typeof pack.name!=="string"||key(pack.name)[1]!==id[1])throw Error();
-        for(const gender of ["female","male"])for(const cue of ["morning","afternoon","evening","thanks"]){
+        if(![1,2].includes(pack.version)||typeof pack.name!=="string"||key(pack.name)[1]!==id[1])throw Error();
+        for(const gender of ["female","male"])for(const cue of ["morning","afternoon","evening","thanks","hello"]){
+          if(cue==="hello"&&pack.version===1)continue;
           const k=gender+"-"+cue,c=pack.clips[k];
           if(typeof c!=="string"||c.length>100000||c.length<2000||!/^[a-zA-Z0-9+/]+={0,2}$/.test(c)||!atob(c).startsWith("ID3"))throw Error();
           clips[k]=c;
@@ -150,12 +250,14 @@ window.dayGreeting = (() => {
       expiry=setTimeout(clear,9500);
 
       const shown=notice, owner=account.uid;
-      let clip;
-      try{if(owner&&name&&localStorage.getItem("cctcHasPrivateGreetings")==="1"){
-        const clips=await Promise.race([access(key(name),"get"),new Promise(done=>setTimeout(done,600))]);
-        clip=clips?.[speaker+"-"+cue];}
-      }catch{}
+      let clip=await privateClip(name,speaker,cue);
       const recorded=!clip&&!personal&&automatic(name,speaker,cue);
+      if(!personal&&!recorded&&!clip&&owner&&granted(owner)){
+        clearTimeout(expiry);expiry=setTimeout(clear,14000);
+        notice.textContent=line;
+        clip=await remoteClip(name,speaker,cue,()=>notice===shown&&owner===account.uid);
+        if(notice===shown){clearTimeout(expiry);expiry=setTimeout(clear,9500)}
+      }
       if(notice!==shown||account.uid!==owner||document.hidden)return;
       const fallback="voice-"+speaker+"-"+cue+personal+".mp3";
       const player=current=new Audio(clip?fileURL(clip):recorded||fallback);
@@ -163,7 +265,13 @@ window.dayGreeting = (() => {
       function listen(){
         if(current!==player)return;
         notice.textContent=line;
-        (clip?localPlay(player,clip):player.play()).catch(()=>{
+        (clip?localPlay(player,clip):player.play()).catch(error=>{
+          if(current===player&&clip&&error.name!=="NotAllowedError"){
+            clip=null;
+            player.src=fallback;
+            listen();
+            return;
+          }
           if(current===player&&notice)notice.append(btn("Play greeting",listen));
         });
       }
@@ -177,6 +285,7 @@ window.dayGreeting = (() => {
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clear()});
   addEventListener("cctc-bulletin-start",clear);
   function reset(){
+    sessionAudio.clear();
     clear();greeted="";
     try{sessionStorage.removeItem(storage)}catch{}
     sun.classList.remove("sunlit");
@@ -192,7 +301,7 @@ window.dayGreeting = (() => {
   }
   sun.classList.add("sunlit");
   addEventListener("cctc-user-changed",()=>{if(!account.uid&&!account.name)reset()});
-  return {settings,reset,welcome,firstName,automatic,thanks(){
+  return {settings,reset,welcome,firstName,automatic,remoteClip,privateClip,localPlay,thanks(){
     sun.classList.remove("sunlit");
     play("day",window.trip.profileName()||account.display||account.name);
   }};

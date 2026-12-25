@@ -30,7 +30,7 @@ await input.setInputFiles(pack('Testperson'));
 await p.getByText('Save on this device',{exact:true}).click({force:true});await p.getByText('Saved on this device.',{exact:true}).waitFor();
 for(const uid of ['one','two']){
  await start(uid);await p.evaluate(()=>dayGreeting.thanks());await p.waitForFunction(()=>clips.length);
- const clip=await p.evaluate(()=>clips.at(-1));console.log(engine.name(),uid,clip);assert.equal(clip.startsWith('data:audio'),uid==='one');
+ const clip=await p.evaluate(()=>clips[0]);if(uid==="two")assert(!(await p.evaluate(()=>clips.some(x=>x.startsWith("data:audio")))));console.log(engine.name(),uid,clip);assert.equal(clip.startsWith('data:audio'),uid==='one');
 }
 
 await start('one');

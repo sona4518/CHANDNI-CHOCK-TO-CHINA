@@ -208,6 +208,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
       }),
     );
   }
+  addEventListener("cctc-voice-off",()=>{if(active)show(false)});
   function stop() {
     const a = active;
     active = null;
@@ -216,6 +217,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
 
       a.player.pause();
       a.intro?.pause();
+      a.localNode?.stop();
     }
     bar.hidden = true;
     find("newsReplay").disabled = false;
@@ -275,15 +277,20 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     bar.firstElementChild.textContent = valid
       ? "Hello, " + first + " · Playing announcements…"
       : "Playing announcements…";
-    const intro=valid&&account.uid&&window.dayGreeting?.automatic(first,speaker,"hello");
-    if(!intro){brief();return}
-    Promise.resolve(intro).then(clip=>{
-      if(run!==active)return;
-      if(!clip||document.hidden||run.owner!==trip.who()){brief();return}
-      const greeting=run.intro=new Audio(clip);
+    if(!valid||!account.uid||!window.dayGreeting){brief();return}
+    const owner=account.uid;
+    const ready=()=>run===active&&owner===account.uid&&!document.hidden&&run.owner===trip.who();
+    dayGreeting.privateClip(first,speaker,"hello").then(async clip=>{
+      if(!ready())return;
+      if(!clip&&!dayGreeting.automatic(first,speaker,"hello"))clip=await dayGreeting.remoteClip(first,speaker,"hello",ready);
+      if(!ready())return;
+      const src=clip?"data:audio/mpeg;base64,"+clip:dayGreeting.automatic(first,speaker,"hello");
+      if(!src){brief();return}
+      const greeting=run.intro=new Audio(src);
       greeting.onended=brief;
+      if(clip)return dayGreeting.localPlay(greeting,clip,ready,node=>{run.localNode=node});
       greeting.onerror=brief;
-      greeting.play().catch(brief);
+      return greeting.play();
     }).catch(brief);
   }
   panel.querySelector("header button").onclick = () => panel.close();
