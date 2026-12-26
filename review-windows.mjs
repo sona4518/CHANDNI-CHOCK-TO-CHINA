@@ -16,7 +16,10 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
       $('script,style').remove();
       const text=$('body').text().replace(/\s+/g,'');
       if(!text)throw Error('Empty response');
-      if(createHash('sha256').update(text).digest('hex')!==source.hash){
+      // Some official guides publish their dates in versioned images only.
+      const panels=$('img').map((i,e)=>$(e).attr('src')).get().filter(x=>x.includes('__local/'));
+      const evidence=source.imageGuide?text+'\n'+panels.join('\n'):text;
+      if(createHash('sha256').update(evidence).digest('hex')!==source.hash){
         source.changed=true;
       }else{
         source.checked=day;

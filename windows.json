@@ -388,5 +388,147 @@
         "cat": "University admission"
       }
     ]
+  },
+  {
+    "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
+    "org": "Shandong University",
+    "posted": "",
+    "hash": "864756255bbba0f59a6c8b26ea89e9d94b3a231eecb54cda6be4147324d81cb2",
+    "imageGuide": true,
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdu-phd-self-27",
+        "title": "Shandong University · PhD · Self-funded admission",
+        "date": "2027-05-31",
+        "desc": "Tuition and living costs are self-funded. Scholarship dates differ. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
+        "cat": "University admission"
+      },
+      {
+        "id": "sdu-phd-csc-27",
+        "title": "Shandong University · PhD · CSC Type B",
+        "date": "2027-02-06",
+        "desc": "Chinese Government Scholarship via the university. Type A deadlines depend on your dispatching agency. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-phd-new-27",
+        "title": "Shandong University · PhD · New Sinology Program",
+        "date": "2027-02-28",
+        "desc": "Doctoral route under the 新汉学计划 programme. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-phd-jinan-27",
+        "title": "Shandong University · PhD · Jinan Sister Cities Scholarship",
+        "date": "2027-03-01",
+        "desc": "Check the participating cities before applying for 济南市友城奖学金. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-phd-merit-27",
+        "title": "Shandong University · PhD · Excellent International Students Scholarship",
+        "date": "2027-04-01",
+        "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://www.istudy.sdu.edu.cn/info/1282/4052.htm",
+    "org": "Shandong University",
+    "posted": "",
+    "hash": "d4663d7c719428ba81086f022c98bcd55c26bf6791913a5a5de224fff5f84c5b",
+    "imageGuide": true,
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdu-ma-self-27",
+        "title": "Shandong University · Master’s · Self-funded admission",
+        "date": "2027-05-31",
+        "desc": "Tuition and living costs are self-funded. Scholarship dates differ. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "University admission"
+      },
+      {
+        "id": "sdu-ma-csc-27",
+        "title": "Shandong University · Master’s · CSC Type B",
+        "date": "2027-02-06",
+        "desc": "Chinese Government Scholarship via the university. Type A deadlines depend on your dispatching agency. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ma-clt-27",
+        "title": "Shandong University · Master’s · International Chinese Language Teachers Scholarship",
+        "date": "2027-05-15",
+        "desc": "For the designated Chinese language education programme. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ma-ica-27",
+        "title": "Shandong University · Master’s · International Confucian Association Scholars Program",
+        "date": "2027-04-01",
+        "desc": "Check the programme-specific requirements for 国际儒联学者计划. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ma-jinan-27",
+        "title": "Shandong University · Master’s · Jinan Sister Cities Scholarship",
+        "date": "2027-03-01",
+        "desc": "Check the participating cities before applying for 济南市友城奖学金. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ma-merit-27",
+        "title": "Shandong University · Master’s · Excellent International Students Scholarship",
+        "date": "2027-04-01",
+        "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
+    "org": "Shandong University",
+    "posted": "",
+    "hash": "ec7362ef1c135fbcb14908a2bbf5bc751822ee848647e54f1f1b0e5a53e16af4",
+    "imageGuide": true,
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdu-ba-self-27",
+        "title": "Shandong University · Bachelor’s · Self-funded admission",
+        "date": "2027-05-31",
+        "desc": "Tuition and living costs are self-funded. Scholarship dates differ. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
+        "cat": "University admission"
+      },
+      {
+        "id": "sdu-ba-csc-27",
+        "title": "Shandong University · Bachelor’s · CSC Type B",
+        "date": "2027-02-06",
+        "desc": "Chinese Government Scholarship via the university. Type A deadlines depend on your dispatching agency. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ba-clt-27",
+        "title": "Shandong University · Bachelor’s · International Chinese Language Teachers Scholarship",
+        "date": "2027-05-15",
+        "desc": "For the designated Chinese language education programme. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ba-jinan-27",
+        "title": "Shandong University · Bachelor’s · Jinan Sister Cities Scholarship",
+        "date": "2027-03-01",
+        "desc": "Check the participating cities before applying for 济南市友城奖学金. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "sdu-ba-merit-27",
+        "title": "Shandong University · Bachelor’s · Excellent International Students Scholarship",
+        "date": "2027-04-01",
+        "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
+        "cat": "Scholarship"
+      }
+    ]
   }
 ]
