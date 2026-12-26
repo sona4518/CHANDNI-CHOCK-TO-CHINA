@@ -530,5 +530,57 @@
         "cat": "Scholarship"
       }
     ]
+  },
+  {
+    "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
+    "org": "Shandong University",
+    "posted": "",
+    "hash": "9140fa55befbc8bab5a0375a36b6b19ff2a3635674df13f7a789db8f49fda7de",
+    "imageGuide": true,
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdu-chinese-fa27",
+        "title": "Shandong University · Chinese language study · Autumn 2027",
+        "cat": "University admission",
+        "start": "2027-03-15",
+        "date": "2027-06-15",
+        "desc": "Check the language course and placement process. See the application period in the 2027 programme guide."
+      },
+      {
+        "id": "sdu-chinese-sp28",
+        "title": "Shandong University · Chinese language study · Spring 2028",
+        "cat": "University admission",
+        "start": "2027-10-15",
+        "date": "2027-12-31",
+        "desc": "Check the language course and placement process. See the application period in the 2027 programme guide."
+      }
+    ]
+  },
+  {
+    "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
+    "org": "Shandong University",
+    "posted": "",
+    "hash": "9207a4a12cc1d2afb9a69271c77e49c8608b919a9bf6cd4f60114172fea955e9",
+    "imageGuide": true,
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdu-prep-fa27",
+        "title": "Shandong University · Pre-university programme · Autumn 2027",
+        "cat": "University admission",
+        "start": "2027-03-15",
+        "date": "2027-06-15",
+        "desc": "One academic year from September 2027. See the application period in the 2027 programme guide."
+      },
+      {
+        "id": "sdu-prep-sp28",
+        "title": "Shandong University · Pre-university programme · Spring 2028",
+        "cat": "University admission",
+        "start": "2027-10-15",
+        "date": "2027-12-31",
+        "desc": "One semester from February 2028. Check HSK requirements. See the application period in the 2027 programme guide."
+      }
+    ]
   }
 ]
