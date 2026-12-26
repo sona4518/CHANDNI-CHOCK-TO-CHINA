@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         family: [iPhone, iPad]
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.family == 'iPad' && 'macos-26' || 'macos-15-intel' }}
     timeout-minutes: 25
     env:
       FAMILY: ${{ matrix.family }}
@@ -28,7 +28,20 @@ jobs:
         timeout-minutes: 3
         run: |
           set -euo pipefail
-          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if d["name"].startswith(sys.argv[1])))' "$FAMILY")
+          # The first iPad in the registry may be the largest Pro. Prefer a
+          # compact tablet framebuffer for the capture and recognition steps.
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          id=$(python3 - "$RUNNER_TEMP/devices.json" "$FAMILY" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as source:
+              devices = json.load(source)["devices"]
+          choices = [d for runtime, group in devices.items() if "iOS" in runtime
+                     for d in group if d["name"].startswith(sys.argv[2])]
+          selected = min(choices, key=lambda d: "mini" not in d["name"].lower())
+          print("Simulator:", selected["name"], file=sys.stderr)
+          print(selected["udid"])
+          PY
+          )
           echo "DEVICE_ID=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id" || xcrun simctl list devices booted | grep -F "$id"
       - name: Compile iOS app and check bundled content
@@ -39,7 +52,7 @@ jobs:
           unzip -q xcodegen.zip
           ./xcodegen/bin/xcodegen generate
           xcodebuild -project CCTC.xcodeproj -scheme CCTC -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          for file in index.html interface.json brief.js brief.css live-data.js; do
+          for file in index.html interface.json brief.js brief.css live-data.js edition.css; do
             cmp "../../docs/$file" "$APP/docs/$file"
           done
           cmp ../../manual/CCTC-Guide.pdf "$APP/CCTC-Guide.pdf"
