@@ -59,8 +59,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [android, win32, winarm, arm64, x64]
-    runs-on: ${{ (matrix.target == 'arm64' || matrix.target == 'x64') && (github.event_name == 'workflow_dispatch' && 'macos-26' || 'macos-15') || 'ubuntu-latest' }}
+        target: [android, win32, winarm, mac]
+    runs-on: ${{ matrix.target == 'mac' && (github.event_name == 'workflow_dispatch' && 'macos-26' || 'macos-15') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,8 +79,21 @@ jobs:
         run: bash native/android.sh
       - if: matrix.target == 'win32' || matrix.target == 'winarm'
         run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine nsis
-      - if: matrix.target != 'android'
+      - if: matrix.target == 'win32' || matrix.target == 'winarm'
         run: bash native/desktop.sh ${{ matrix.target }}
+      - if: matrix.target == 'mac'
+        name: Package both Mac architectures on one runner
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for arch in arm64 x64; do
+            build="$RUNNER_TEMP/cctc-$arch"
+            mkdir "$build"
+            git archive HEAD | tar -x -C "$build"
+            (cd "$build" && bash native/desktop.sh "$arch")
+            test -s "$build/dist/CCTC-Mac-$arch.zip"
+            cp "$build/dist/CCTC-Mac-$arch.zip" dist/
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: cctc-${{ matrix.target }}
