@@ -22,7 +22,8 @@
         "desc": "Undergraduate funding for the 2027 intake. Check the Chinese or English programme catalogue before you apply.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
@@ -39,7 +40,8 @@
         "desc": "Master’s and doctoral applicants for 2027–28. Follow both university and CSC application steps.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://gjjy.jlau.edu.cn/info/1039/1733.htm",
@@ -56,7 +58,8 @@
         "desc": "First application for 2027–28. Use agency 10193. The March document step is for shortlisted applicants.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -89,14 +92,15 @@
         "desc": "Three-year master’s route for self-funded international students. Check programme and language requirements.",
         "cat": "University admission"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
     "org": "Northwestern Polytechnical University",
     "posted": "2026-10-13",
     "hash": "988ba5ae2f847d61a0a9c4de033b2dc804f0efe85315b17f6eaafc2bd6db9991",
-    "checked": "2026-12-26",
+    "checked": "2026-12-27",
     "calls": [
       {
         "id": "npu-xian-ug-27-1",
@@ -183,7 +187,8 @@
         "desc": "This window is for preparatory study only. The degree programme uses a separate deadline.",
         "cat": "University admission"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
@@ -200,7 +205,8 @@
         "desc": "",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
@@ -217,7 +223,8 @@
         "desc": "",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
@@ -234,14 +241,15 @@
         "desc": "",
         "cat": "University admission"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm",
     "org": "Hainan University",
     "posted": "2026-11-06",
     "hash": "60ce2518e122734d634e090f0f7ebd4390347952b6ef7a4e92f1360c45762fc6",
-    "checked": "2026-12-26",
+    "checked": "2026-12-27",
     "calls": [
       {
         "id": "hnu-culture27",
@@ -258,7 +266,7 @@
     "org": "Hainan University",
     "posted": "2026-10-28",
     "hash": "0971e819864fe626c3298371397b9e5afeeecc1bc878fa35ac93f1866c845547",
-    "checked": "2026-12-26",
+    "checked": "2026-12-27",
     "calls": [
       {
         "id": "hnu-prov27",
@@ -275,7 +283,7 @@
     "org": "Hainan University",
     "posted": "2026-11-09",
     "hash": "25c9f13c3c7c840da63210bce347807e381cdc8c9de62dd7cccd437ac92cd8dd",
-    "checked": "2026-12-26",
+    "checked": "2026-12-27",
     "calls": [
       {
         "id": "hnu-typeb27",
@@ -302,7 +310,8 @@
         "desc": "English-taught master’s and doctoral study. Restricted to the countries listed in the call.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419230/page.htm",
@@ -319,7 +328,8 @@
         "desc": "English-taught master’s and doctoral study. Check the programme directory.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://cie.xsyu.edu.cn/info/1052/3163.htm",
@@ -336,7 +346,8 @@
         "desc": "Master’s and doctoral applications for 2027–28. Check agency number 10705 and all university application steps.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
@@ -353,7 +364,8 @@
         "desc": "University application stage. Check the language pairs, HSK 6 score and submission time before applying.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
@@ -370,7 +382,8 @@
         "desc": "Check language and tuition for your chosen programme.",
         "cat": "University admission"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
@@ -387,7 +400,8 @@
         "desc": "Check language and tuition for your chosen programme.",
         "cat": "University admission"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
@@ -432,7 +446,8 @@
         "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 PhD guide. Confirm closing time and eligibility.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4052.htm",
@@ -484,7 +499,8 @@
         "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 Master’s guide. Confirm closing time and eligibility.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
@@ -529,7 +545,8 @@
         "desc": "University scholarship for outstanding international students. See the application period in the second panel of the 2027 Bachelor’s guide. Confirm closing time and eligibility.",
         "cat": "Scholarship"
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
@@ -555,7 +572,8 @@
         "date": "2027-12-31",
         "desc": "Check the language course and placement process. See the application period in the 2027 programme guide."
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
@@ -581,6 +599,7 @@
         "date": "2027-12-31",
         "desc": "One semester from February 2028. Check HSK requirements. See the application period in the 2027 programme guide."
       }
-    ]
+    ],
+    "unavailable": "2026-12-27"
   }
 ]
