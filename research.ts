@@ -134,9 +134,14 @@ const stamp = (d?: Data) => Date.parse(d?.logs?.[0]?.time || "") || 0;
 function updateAvailable() {
   return stamp(newest) > stamp(data) ? "A newer catalogue is ready. Reopen Research to use it." : "";
 }
+window.addEventListener("radar-sync",()=>{
+  if(!host.open)return;
+  checkedAt=0;
+  catalogue().catch(()=>{const note=root.getElementById("catalogueUpdate");if(note)note.textContent="Refresh failed. Showing the last loaded research catalogue."});
+});
 async function catalogue() {
   if (loading) return loading;
-  if (newest && Date.now()-checkedAt < 3600000) return newest;
+  if (newest && Date.now()-checkedAt < 840000) return newest;
   const load = async (url: string) => {
     const response = await fetch(url, {cache:"no-cache", signal:AbortSignal.timeout(5000)});
     if (!response.ok) throw Error("No catalogue");

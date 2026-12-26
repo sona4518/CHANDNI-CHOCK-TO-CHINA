@@ -105,10 +105,10 @@ for (const [i, r] of results.entries())
     console.error("::warning::Unable to refresh " + names[i]);
     console.error(r.reason);
   }
-if (results.every((r) => r.status === "rejected"))
-  throw Error("All sources failed");
+const failedAll=results.every(r=>r.status==="rejected");
 const first = new Map(old.items.map(x=>[editions.key({...x,country:x.country||"CN"}),x.discovered]));
 const data = {
+  attemptedAt:now.toISOString(),
   checks,
   failed: names.filter((_, i) => results[i].status === "rejected"),
   items: [...items.values()]
@@ -122,3 +122,4 @@ const data = {
 };
 fs.writeFileSync("updates.json", JSON.stringify(data, null, 2) + "\n");
 console.log(checks, data.items.length);
+if(failedAll)throw Error("All sources failed");

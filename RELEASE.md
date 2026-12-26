@@ -1,23 +1,13 @@
-# CCTC 1.12.8
+# CCTC 1.12.9
 
-## Theme Explorer
+## Daily briefing
 
-Browse 18 illustrated domains and compare eight weeks of publication activity. Select multiple topics to find shared papers or a wider reading list. Jump directly to the timeline or matching papers. Search, language and publication filters update the gallery and results together. The counts cover indexed records and may change after a sync.
+Open Daily briefing under the three Explore cards or in Latest updates. Read current university headlines, compare application windows in deadline order, search the research index and follow calls or topics. Following is saved in this browser for the current profile and destination. Mark viewed sets a local checkpoint for newly indexed papers and headlines. Copy a source citation or export the filtered list as text.
 
-## Explore by application period
+## Evidence and freshness
 
-The 26 December 2026 review covers 28 application routes and rounds across 18 institutional pages. Of these, 20 fall inside their listed windows on that date and eight start later. The count changes with campus time and the selected filters. Check the original for programme eligibility, closing hours and available places.
+Sources distinguishes the last successful comparison from a later failed attempt or a changed page. Matching text or image paths cannot establish eligibility. Always confirm the exact dates with the institution. The current application window collection covers selected Chinese institutions. Eight source notes separate three campus reports and five earlier intake guides from current applications. The originals remain available in Sources.
 
-Open, Upcoming, Check dates and Closed separate the application stages. Select one or more publication periods across opportunities, news and research. All dates includes undated records. Closed remains available separately. Saved work stays on the device.
+The scheduled university notice and window check runs four times daily. An active app requests new snapshots every 15 minutes and checks on network recovery. Large research indexes follow their own publishing schedule. The interface retains usable public data when a response fails validation and indicates saved results. This is periodic retrieval, not a direct connection to admissions portals.
 
-The app checks the published dataset on launch, on return, on request and at 15-minute intervals. Scheduled checks compare the reviewed notices twice a day. A modified page needs review and a failed check retains the last observed date. This is not a live connection to admission systems.
-
-## Student centre
-
-Jump to a campus by name, track vocabulary progress, narrow posts, search announcements, sort local activity, see approaching deadlines, jump to settings sections and search Help. Navigate Find a tool with the arrow keys. Matches shows results in batches.
-
-## Evidence
-
-Four more external institutional references corroborate doctoral supervision roles. A role does not establish current intake. The public directory preserves earlier evidence when new campus checks fail. Research desk includes seven publisher scope notes. Editorial review remains in progress.
-
-Windows packages are unsigned. Mac packages use ad hoc signing and are not notarized. The reference manuals predate these controls.
+Windows installers are unsigned. Mac packages use ad hoc signing and are not notarized. Bundled PDF guides predate Daily briefing.

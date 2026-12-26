@@ -1,6 +1,7 @@
 // Publication age is independent of the application window, observation date and current user.
 const Fresh=(()=>{
   const selected=new Set(), controls=new Set();
+  let accepted;
   let remoteStamp=0,version=0, sequence=0, loading=false, state="Checking application windows…", snapshot="", reviewed=[], timer;
   const bands=[["1","Past month"],["3","1–3 months"],["6","3–6 months"],["older","Over 6 months"],["unknown","Undated"]];
   const stamp=()=>version;
@@ -14,7 +15,7 @@ const Fresh=(()=>{
   };
   const news=x=>applies(x.date||x.posted,(x.country||place)===place?dayForBatch():campusDay(x.country),true);
   function include(x,scope,day,status=Catalog.status(x,day)){
-    if(scope==="All"&&status==="Closed")return false;
+    if(scope==="All"&&(status==="Closed"||LiveData.review(x)))return false;
     return applies(x.posted,day,scope==="All"&&status!=="Open");
   }
   function change(){
@@ -60,6 +61,8 @@ const Fresh=(()=>{
       const get=async(url,ms)=>{
         const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(ms)});
         if(!response.ok)throw Error();
+        const sources=LiveData.choose("windows",await response.clone().json());
+        if(!LiveData.windows(sources)||LiveData.older("windows",sources,accepted))throw Error();
         return response;
       };
       let r;
@@ -67,7 +70,10 @@ const Fresh=(()=>{
         try{r=await get("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/windows.json",6500)}
         catch{backup=true}
       }
-      r??=await get("windows.json",10000);
+      if(!r)try{r=await get("windows.json",10000)}catch{
+        backup=true;
+        r=new Response(JSON.stringify(LiveData.choose("windows",null)));
+      }
       if(backup&&remoteStamp)throw Error();
       const sources=await r.json(),rows=[],ids=new Set();
       if(!Array.isArray(sources)||!sources.length)throw Error();
@@ -78,25 +84,26 @@ const Fresh=(()=>{
           ids.add(c.id);
           const base=listings.find(x=>x.id===c.id);
           if(!base&&!c.title)throw Error();
-          rows.push({...c,...base,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
+          rows.push({...base,...c,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
             changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
         }
       }
       const newest=Math.max(...sources.map(s=>Date.parse(s.checked)));
       if(newest<remoteStamp||!["anso","ucas","grad"].every(id=>ids.has(id)))throw Error();
       if(live&&!backup)remoteStamp=newest;
+      accepted=sources;LiveData.store("windows",sources);
       const warnings=sources.filter(s=>s.changed||s.unavailable).length;
-      state=backup?"Live check failed · bundled dates":r.headers.get("X-CCTC-Cache")?"Offline · saved application dates":warnings?warnings+" source checks need review":"";
+      state=backup?"Live check failed · saved dates":r.headers.get("X-CCTC-Cache")?"Offline · saved application dates":warnings?warnings+" source checks need review":"";
       const next=JSON.stringify(rows);
       if(snapshot!==next){
         snapshot=next;reviewed=rows;catalogCache=null;version++;render();clock();
       }
     }catch{state="Application date refresh failed · check the official pages"}
-    finally{loading=false;window.hub?.sync()}
+    finally{loading=false;window.hub?.sync();window.brief?.sync()}
   }
   function merge(base){
     const ids=new Set(reviewed.map(x=>x.id));
     return [...base.filter(x=>!ids.has(x.id)).map(x=>!snapshot&&["anso","ucas","grad"].includes(x.id)?{...x,reviewed:true}:x),...reviewed];
   }
-  return {stamp,applies,include,news,mount,reset,refresh,merge,state:()=>state};
+  return {stamp,applies,include,news,mount,reset,refresh,merge,sources:()=>accepted||[],state:()=>state};
 })();

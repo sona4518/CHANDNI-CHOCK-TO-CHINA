@@ -1,7 +1,8 @@
-const version = "cctc-v1128-gallery";
+importScripts("live-data.js");
+const version = "cctc-v1129-brief";
 const files = [
   "./",
-  "index.html", "windows.json","fresh.js","courtyard.css","hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "windows.json","live-data.js","brief.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",
@@ -163,9 +164,15 @@ self.addEventListener("fetch", (event) => {
       const research = url.pathname.endsWith("/research.json");
       // Inspect a separate stream. The cached response may already be on screen
       // when a slow or out-of-date mirror sends its reply.
-      const previous = research && cached ? cached.clone().json().catch(()=>null) : null;
+      const kind = url.pathname.match(/\/(windows|updates)\.json$/)?.[1];
+      const previous = (research || kind) && cached ? cached.clone().json().catch(()=>null) : null;
       const network = fetch(r,{signal:AbortSignal.timeout(18000)})
         .then(async (res) => {
+          if (kind) {
+            if (!res.ok) return cached ? fallback() : res;
+            const body=await res.clone().json().catch(()=>null), prior=await previous;
+            if(!LiveData[kind](body)|| (LiveData[kind](prior)&&LiveData.older(kind,body,prior)))return fallback();
+          }
           if (research) {
             if (!res.ok) return cached ? fallback() : res;
             const body = await res.clone().json().catch(()=>null);

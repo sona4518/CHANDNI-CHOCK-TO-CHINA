@@ -1,0 +1,59 @@
+/* Compact front page and a reading room, shared by browser and installed app */
+body #dispatch:not([hidden]), #dailyBulletinDesk header {
+  color:#fffbec;background:linear-gradient(100deg,#08252d 1%,#103941f0 40%,#10262d64 88%),url(moon-bridge.png) 50% 68% / cover;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+body #dispatch {width:100%;text-align:left;min-width:0;margin:14px 0;padding:15px clamp(16px,3vw,32px);border:1px solid #b48b5559;border-radius:17px;box-shadow:0 5px 17px #10262d14}
+body #dispatch[hidden],body[data-browse] #dispatch,#dailyBulletinDesk [hidden]{display:none!important}
+#dispatch strong,#dailyBulletinDesk h2,#dailyBulletinDesk h3{font-family:Georgia,"Noto Serif SC",serif;letter-spacing:-.025em;line-height:1.2}
+#dispatch strong{color:#fff9e6;font-size:23px;font-weight:500}
+#dispatch small{display:block;margin-top:4px;color:#e2f1ec;font-size:13px}
+body #dispatch span+span,#dailyBulletinDesk header button{color:#fff4d5;border:1px solid #ffebba88;background:#092936c9;border-radius:32px;font-size:14px;padding:10px 16px;flex:none}
+#dailyBulletinDesk{position:fixed;inset:0;margin:auto;padding:0;width:min(1030px,96vw);max-width:100%;height:90vh;height:90dvh;max-height:98dvh;overflow:auto;background:var(--surface);color:inherit;border:1px solid var(--edge);border-radius:25px;overscroll-behavior:contain;box-shadow:0 30px 100px #03192266}
+#dailyBulletinDesk::backdrop{background:#041926a6;backdrop-filter:blur(5px)}
+#dailyBulletinDesk header{position:relative;padding:clamp(20px,3.6vw,40px);align-items:flex-start;background-position:center,center 57%}
+#dailyBulletinDesk header small{font-size:12px;letter-spacing:.16em;color:#ffd993;font-weight:700}
+#dailyBulletinDesk h2{font-size:clamp(35px,5vw,60px);font-weight:500;color:#fff6e5;margin:10px 0}
+.dispatchStats{font-size:14px;color:#e9f4ec}
+.dispatchPanel{padding:0 clamp(15px,3vw,38px) 35px}
+#dailyBulletinDesk :is(.dispatchTabs,.dispatchTools,.dispatchActions,form,.dispatchMeta){display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#dailyBulletinDesk .dispatchTabs{padding:14px 0 12px}
+#dailyBulletinDesk :is(button,input),.dispatchEvidence button,button.dispatchLink{padding:9px 14px;min-height:42px;font:600 14px/1.4 system-ui;color:inherit;border:1px solid var(--edge);border-radius:12px;background:var(--surface);box-shadow:none}
+#dailyBulletinDesk .dispatchTabs button[aria-pressed=true],#dailyBulletinDesk form button:enabled{background:#096356;color:white;border-color:transparent}
+#dailyBulletinDesk input{flex:1;min-width:145px;font-weight:400;font-size:16px}
+#dailyBulletinDesk button:disabled{opacity:.55}
+#dailyBulletinDesk :is(button,a,input):focus-visible,#dispatch:focus-visible{outline:3px solid #e3a53d;outline-offset:2px}
+#dailyBulletinDesk :is(button,a):hover,.dispatchEvidence button:hover{border-color:#b89052;text-decoration:underline;text-underline-offset:4px}
+#dailyBulletinDesk :is(.dispatchNote,article p),.dispatchEvidence p{font-size:14px;line-height:1.6;margin:9px 0;color:var(--muted)}
+#dailyBulletinDesk .dispatchTools{border-block:1px solid var(--edge);padding:10px 0;margin:12px 0}
+#dailyBulletinDesk .dispatchTools strong{margin-right:auto}
+#dailyBulletinDesk .dispatchList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+#dailyBulletinDesk article,.dispatchEvidence{min-width:0;padding:20px;overflow-wrap:anywhere;border:1px solid var(--edge);border-radius:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--tint) 38%,var(--surface)),var(--surface) 80%);box-shadow:0 6px 15px #0a323609}
+#dailyBulletinDesk article{display:flex;flex-direction:column;gap:5px;margin:0}
+#dailyBulletinDesk h3{font-size:22px;font-weight:500;margin:9px 0 0;color:inherit}
+#dailyBulletinDesk .dispatchMeta{font-size:13px;line-height:1.4}
+#dailyBulletinDesk .dispatchMeta b{border-radius:6px;color:#fff;background:#365367;padding:4px 8px}
+#dailyBulletinDesk [data-kind=open] b{background:#076053}
+#dailyBulletinDesk [data-kind=warn] b{background:#953f20}
+#dailyBulletinDesk .dispatchMeta small{font-size:13px}
+#dailyBulletinDesk .dispatchMeta strong{margin-left:auto}
+#dailyBulletinDesk .dispatchActions{margin-top:auto}
+#dailyBulletinDesk article a{font-size:14px;font-weight:600;margin-right:auto;text-decoration:underline;text-underline-offset:3px}
+#dailyBulletinDesk textarea{max-width:100%}
+.dispatchEvidence{margin-block:14px}
+.dispatchEvidence button{margin:3px}
+@media(prefers-reduced-motion:no-preference){
+  #dailyBulletinDesk[open]{animation:unfoldDesk .24s ease-out}
+  @keyframes unfoldDesk{from{opacity:.3;transform:translateY(10px)}}
+}
+@media(max-width:720px){
+ #dailyBulletinDesk .dispatchList{grid-template-columns:1fr}
+ #dailyBulletinDesk{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+ #dailyBulletinDesk header{padding-top:max(20px,env(safe-area-inset-top))}
+ #dailyBulletinDesk header button{white-space:nowrap;padding:9px}
+ #dailyBulletinDesk .dispatchTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dailyBulletinDesk :is(.dispatchTabs,.dispatchTools,.dispatchActions) button{padding-inline:5px;font-size:13px}
+ #dailyBulletinDesk article{padding:15px}
+ body #dispatch span+span{font-size:0;padding:4px 11px}
+ body #dispatch span+span::after{content:"→";font-size:20px}
+}

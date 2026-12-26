@@ -10,6 +10,8 @@ const byHost=Map.groupBy(sources,s=>new URL(s.url).hostname);
 await Promise.all([...byHost].map(async ([host,rows])=>{
   for(const source of rows){
     if(source.calls.every(x=>x.date<day))continue;
+    const checkedAt=new Date().toISOString();
+    source.attemptedAt=checkedAt;
     try{
       const page=await request(new URL(source.url),host);
       const $=load(page.text);
@@ -21,15 +23,21 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
       const evidence=source.imageGuide?text+'\n'+panels.join('\n'):text;
       if(createHash('sha256').update(evidence).digest('hex')!==source.hash){
         source.changed=true;
+        delete source.unavailable;
+        delete source.issue;
       }else{
         source.checked=day;
+        source.confirmedAt=checkedAt;
+        delete source.issue;
         delete source.changed;
         delete source.unavailable;
       }
-    }catch{
+    }catch(error){
+      const code=error?.cause?.code||error?.message||'';
+      source.issue=/^HTTP [0-9]{3}$|^Site policy$|^Review redirect$|^ENOTFOUND$|^ECONNRESET$|^ETIMEDOUT$|^Empty response$/.test(code)?code:/timeout/i.test(error?.name+code)?'Timed out':'Unable to read';
       source.unavailable=day;
     }
-    if(source.changed||source.unavailable)console.warn('::warning::Check application window '+source.url);
+    if(source.changed||source.unavailable) console.warn('::warning::Check application window '+source.url);
   }
 }));
 fs.writeFileSync('windows.json',JSON.stringify(sources,null,2)+'\n');

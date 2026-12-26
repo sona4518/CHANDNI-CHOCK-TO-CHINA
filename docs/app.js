@@ -386,7 +386,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
         window.planFrom?.(x);
-        window.study?.detail(x); $("detail").showModal();
+        window.study?.detail(x); window.brief?.detail($("body"),x); $("detail").showModal();
       }),
     );
     window.study?.trust(card,x,bottom);
@@ -569,22 +569,15 @@ async function refresh(){
   const live=window.cctcNative||location.hostname==="sona4518.github.io";
   const urls=live?["https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json","updates.json"]:["updates.json"];
   try{
-    for(const url of urls){
+    for(const url of [...urls,null]){
       try{
-        const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(18000)});
-        if(!r.ok)throw Error();
-        const data=await r.json();
-        if(!Array.isArray(data.items)||!data.items.length||!data.checks||!data.items.every(x=>x?.title&&/^https:\/\//i.test(x.url)))throw Error();
-        if(!Object.values(data.checks).some(t=>Number.isFinite(Date.parse(t))))throw Error("Invalid refresh date");
-        const checks={...rawFeed.checks};
-        const newest=times=>Math.max(...Object.values(times).map(Date.parse).filter(Number.isFinite));
-        const older=newest(data.checks)<newest(checks);
-        for(const [name,time] of Object.entries(data.checks)){
-          if(Number.isFinite(Date.parse(time))&&(!checks[name]||Date.parse(time)>Date.parse(checks[name])))checks[name]=time;
-        }
-        if(!Object.keys(checks).length)throw Error();
-        rawFeed={...data,checks,failed:older?rawFeed.failed:Array.isArray(data.failed)?data.failed:[],items:CCTCEditions.ordered(CCTCEditions.merge(data.items,rawFeed.items))};
-        updateState=older?"Older response · keeping newer results":url!==urls[0]||r.headers.get("X-CCTC-Cache")?"Live refresh failed · stored copy":"";
+        const r=url&&await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(18000)});
+        if(url&&!r.ok)throw Error();
+        const data=LiveData.choose('updates',url?await r.json():null);
+        if(!LiveData.updates(data)||LiveData.older("updates",data,rawFeed))throw Error("Invalid or older bulletin");
+        rawFeed={...data,failed:Array.isArray(data.failed)?data.failed:[],items:CCTCEditions.ordered(CCTCEditions.merge(data.items))};
+        if(url)LiveData.store("updates",data);
+        updateState=!url||url!==urls[0]||r.headers.get("X-CCTC-Cache")?"Live refresh failed · stored copy":"";
         CCTCView.index(loadNotices.rows,rawFeed.items);
         window.filterCountry?.();
         render();
@@ -595,17 +588,12 @@ async function refresh(){
     updateState="Refresh failed · last available results";
   }finally{
     updating=false;$("refresh").disabled=false;$("refresh").textContent="Refresh ↻";
-    window.hub?.health();
+    window.hub?.health();window.brief?.sync();
   }
 }
 let posts = [],
   editing = null;
-$("refresh").onclick = () => {
-  Fresh.refresh();
-  refresh();
-  loadNotices();
-  loadPosts();
-};
+$("refresh").onclick = ()=>refreshAll(true);
 loadPosts();
 setInterval(loadPosts, 120000);
 navigate(tab);
@@ -622,9 +610,16 @@ request("me")
   .catch((e) => ($("message").textContent = e.message));
 refresh();
 Fresh.refresh();
-setInterval(()=>{Fresh.refresh();refresh();loadNotices()},900000);
-addEventListener("online",()=>{Fresh.refresh();refresh()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){Fresh.refresh();refresh();render()}});
+let lastRefresh=Date.now();
+function refreshAll(manual=false){
+  if(!manual&&Date.now()-lastRefresh<60000)return;
+  lastRefresh=Date.now();
+  Fresh.refresh();refresh();loadNotices();if(manual)loadPosts();
+  dispatchEvent(new Event("radar-sync"));
+}
+setInterval(()=>{if(!document.hidden)refreshAll()},900000);
+addEventListener("online",()=>refreshAll(true));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshAll();render()}});
 
 async function loadPosts() {
   if (!window.radarStore) return;
@@ -823,22 +818,35 @@ form.onsubmit = async (e) => {
 };
 
 async function loadNotices(){
-  const groups=await Promise.allSettled(["discovery","field","portals"].map(async name=>{
-    const response=await fetch(name+".json");
-    if(!response.ok)throw Error(name);
-    const data=await response.json();
-    const rows=name==="portals"?data.flatMap(x=>x.notices||[]):data.notes||data.notices;
-    if(!Array.isArray(rows)||!rows.length)throw Error(name);
-    return rows;
+  if(loadNotices.busy)return;
+  loadNotices.busy=true;
+  const names=["discovery","field","portals"], snapshots=loadNotices.snapshots??={};
+  const groups=await Promise.allSettled(names.map(async name=>{
+    const paths=[name+".json"];
+    if(window.cctcNative||location.hostname==="sona4518.github.io")paths.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/"+name+".json");
+    for(const path of paths){
+      try{
+        const response=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(12000)});
+        if(!response.ok)continue;
+        const data=await response.json();
+        const rows=name==="portals"?data.flatMap(x=>x.notices||[]):data.notes||data.notices;
+        if(!rows?.length||!rows.every(x=>x?.title&&/^https:\/\//i.test(x.url)))continue;
+        const time=LiveData.time(name,data);
+        if(!time||time<(snapshots[name]?.time||0))continue;
+        snapshots[name]={time,rows};
+        return path===paths[0]&&!response.headers.get("X-CCTC-Cache");
+      }catch{}
+    }
+    return false;
   }));
-  const rows=groups.flatMap(r=>r.status==="fulfilled"?r.value:[])
-    .filter(x=>x?.title&&/^https:\/\//i.test(x.url));
-  // Keep the previous public snapshot if any provider is late or only partly available.
-  loadNotices.rows=CCTCEditions.merge(loadNotices.rows, rows);
+  loadNotices.busy=false;
+  loadNotices.failed=names.filter((_,i)=>!groups[i].value);
+  const rows=Object.values(snapshots).flatMap(s=>s.rows);
+  loadNotices.rows=CCTCEditions.merge(rows);
   notices=CCTCEditions.ordered(loadNotices.rows).map(CCTCEditions.opportunity);
   dispatchEvent(new Event("catalog-ready"));
   CCTCView.index(loadNotices.rows,rawFeed.items);
-  if(groups.some(r=>r.status==="rejected"))$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
+  if(loadNotices.failed.length)$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
   render();
 }
 loadNotices();
