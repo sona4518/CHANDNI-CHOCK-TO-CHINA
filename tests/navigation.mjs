@@ -9,7 +9,9 @@ try{
   const p=await b.newPage({viewport:{width,height:900},serviceWorkers:"block"});
   const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(7000);
   await p.goto(process.argv[2]||"http://127.0.0.1:4296/",{waitUntil:"domcontentloaded"});
-  await p.waitForTimeout(1800);
+  // A fresh profile launches the opening film before navigation is interactive.
+  await p.locator(".film button").first().click();
+  await p.locator(".film").waitFor({state:"detached"});
   const snap=async name=>{if(process.env.CCTC_PREVIEW)await p.screenshot({path:"qa/"+name+width+".png"})};
   await snap("home");
   await p.click("#findTool");
@@ -37,4 +39,5 @@ try{
   assert.deepEqual(errors,[]);
   await p.close();
  }
+ console.log("Desktop and narrow navigation passed");
 }finally{await b.close();s.kill()}

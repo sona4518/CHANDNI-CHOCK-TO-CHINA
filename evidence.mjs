@@ -1,3 +1,4 @@
+import {reviewedAttachment} from "./attachment-review.mjs";
 import editions from "./editions.js";
 import fs from "node:fs";
 import { load } from "cheerio";
@@ -92,6 +93,7 @@ async function worker() {
         const u = new URL(x.url),
           page = await request(u, u.hostname),
           $ = load(page.text);
+        let reviewed=null;
         let files = [...$("a[href]")].flatMap((a) => {
           try {
             const t = new URL($(a).attr("href"), page.url);
@@ -124,6 +126,13 @@ async function worker() {
                 ? page.bytes
                 : (await request(new URL(url), u.hostname)).bytes;
             if (b.subarray(0, 4).toString() !== "%PDF") continue;
+            const note=reviewedAttachment(x,url,b);
+            if(note){
+              reviewed=note;
+              rec.info=note.Deadline+" · "+note.Funding+" · "+note.Degree;
+              pdfs.set(url, rec);
+              continue;
+            }
             const o = spawnSync("python", ["-X", "utf8", "circular.py"], {
               input: b,
               encoding: "utf8",
@@ -144,7 +153,9 @@ async function worker() {
           continue;
         }
         $("script,style,nav,footer,header,noscript").remove();
-        const values = signals($("body").text());
+        const extracted = signals($("body").text());
+        // A new deadline in the notice itself needs fresh editorial comparison.
+        const values = reviewed && !extracted.Deadline ? reviewed : extracted;
         if (!Object.keys(values).length) {
           check.state = "No clauses";
           continue;
