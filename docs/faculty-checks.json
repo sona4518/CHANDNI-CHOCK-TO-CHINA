@@ -2016,11 +2016,16 @@
     "url": "https://xmtxy.xjtu.edu.cn/info/1223/10021.htm",
     "org": "Xi’an Jiaotong University · School of Journalism and New Media",
     "date": "2026-12-25",
-    "info": "Doctoral supervisor / Master’s supervisor · Same name on multiple school lists. Check both profiles and confirm current intake.",
+    "info": "Doctoral supervisor / Master’s supervisor · Doctoral supervisor role corroborated by another institution · Same name on multiple school lists. Check both profiles and confirm current intake.",
     "links": [
       {
         "label": "Doctoral supervisor list",
         "url": "https://xmtxy.xjtu.edu.cn/szdw/dsxx/bssds.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://stao.imust.edu.cn/info/1061/3091.htm",
+        "note": "Inner Mongolia University of Science and Technology confirms the doctoral role only."
       },
       {
         "label": "Other profile",
@@ -2037,11 +2042,16 @@
         "url": "https://xmtxy.xjtu.edu.cn/info/1223/10021.htm",
         "org": "Xi’an Jiaotong University · School of Journalism and New Media",
         "date": "2026-12-25",
-        "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+        "info": "Doctoral supervisor · Inner Mongolia University of Science and Technology confirms the doctoral role only. · Role listed in the school directory · Confirm current intake.",
         "links": [
           {
             "label": "School directory",
             "url": "https://xmtxy.xjtu.edu.cn/szdw/dsxx/bssds.htm"
+          },
+          {
+            "label": "External role evidence",
+            "url": "https://stao.imust.edu.cn/info/1061/3091.htm",
+            "note": "Inner Mongolia University of Science and Technology confirms the doctoral role only."
           }
         ]
       },
@@ -2490,11 +2500,16 @@
     "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0608/c7648a182618/page.htm",
     "org": "Communication University of China · School of Journalism",
     "date": "2026-12-25",
-    "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+    "info": "Doctoral supervisor · Historical role only. Qinghai Normal University describes this professor as retired. Do not assume availability. · Role listed in the school directory · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://xinwenxueyuan.cuc.edu.cn/7495/list.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://soj.qhnu.edu.cn/info/1055/1843.htm",
+        "note": "Historical role only. Qinghai Normal University describes this professor as retired. Do not assume availability."
       }
     ]
   },
@@ -3320,11 +3335,16 @@
     "url": "https://journal.whu.edu.cn/intro/faculty/chengeng",
     "org": "Wuhan University · School of Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral and master’s supervisor · School directory and named profile · Confirm current intake with the department.",
+    "info": "Doctoral and master’s supervisor · Shenzhen University journal confirms the doctoral role only. · School directory and named profile · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
         "url": "https://journal.whu.edu.cn/intro/faculty"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://xb.szu.edu.cn/CN/abstract/abstract1376.shtml",
+        "note": "Shenzhen University journal confirms the doctoral role only."
       }
     ]
   },
@@ -3333,11 +3353,16 @@
     "url": "https://journal.whu.edu.cn/intro/faculty/caiwj",
     "org": "Wuhan University · School of Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral and master’s supervisor · School directory and named profile · Confirm current intake with the department.",
+    "info": "Doctoral and master’s supervisor · Huanggang Normal University confirms the doctoral role only. · School directory and named profile · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
         "url": "https://journal.whu.edu.cn/intro/faculty"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://zhengfa.hgnu.edu.cn/2025/1107/c4772a119739/page.htm",
+        "note": "Huanggang Normal University confirms the doctoral role only."
       }
     ]
   },
@@ -3346,11 +3371,16 @@
     "url": "https://journal.whu.edu.cn/intro/faculty/xiaob",
     "org": "Wuhan University · School of Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Doctoral and master’s supervisor · School directory and named profile · Confirm current intake with the department.",
+    "info": "Doctoral and master’s supervisor · Wuhan Donghu University confirms the doctoral role in 2023 only. · School directory and named profile · Confirm current intake with the department.",
     "links": [
       {
         "label": "School directory",
         "url": "https://journal.whu.edu.cn/intro/faculty"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.wdu.edu.cn/gljg/cmxy/xyxw/202312/t4665981.shtml",
+        "note": "Wuhan Donghu University confirms the doctoral role in 2023 only."
       }
     ]
   },

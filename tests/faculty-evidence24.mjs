@@ -34,3 +34,14 @@ test("A refresh retains a matching external role without transferring it to anot
       assert.ok(!has(mergeProfiles([old],[{...fresh,...change}])[0]));
   }
 });
+
+test("Directory refresh preserves limitations on historical evidence",()=>{
+ const note="Retired. Doctoral role only.";
+ const fresh={title:"Person",org:"Example University",info:"Doctoral supervisor · Check intake.",url:"https://example.edu/person",links:[]};
+ const old={...fresh,links:[{label:"External role evidence",url:"https://other.edu/event",note}]};
+ const [once]=mergeProfiles([old],[fresh]);
+ const [twice]=mergeProfiles([once],[fresh]);
+ assert.ok(twice.info.includes(note));
+ assert.equal(once.info,twice.info);
+ assert.equal(mergeProfiles([twice],[{...fresh,title:"Replacement"}])[0].info,fresh.info);
+});

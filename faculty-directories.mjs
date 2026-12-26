@@ -132,7 +132,7 @@ export function mergeProfiles(existing,additional){
       if(external && old.title===entry.title && old.org===entry.org &&
           old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
           !entry.links.some(x=>x.label==="External role evidence")){
-        rows.set(entry.url,{...entry,info:entry.info+" · Role corroborated by another institution",
+        rows.set(entry.url,{...entry,info:entry.info+" · "+(external.note||"Role corroborated by another institution"),
           links:[...entry.links,external]});
       }else rows.set(entry.url,entry);
     }
