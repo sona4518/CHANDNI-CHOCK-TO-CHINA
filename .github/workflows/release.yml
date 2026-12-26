@@ -26,6 +26,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           filter: blob:none
+          sparse-checkout: .github/workflows/release.yml
+          sparse-checkout-cone-mode: false
       - id: resolve
         name: Pin all packages to one release commit
         env:
