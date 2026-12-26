@@ -1,13 +1,17 @@
-# CCTC 1.12.9
+# CCTC 1.13.0
 
-## Daily briefing
+## Keep your place while sources refresh
 
-Open Daily briefing under the three Explore cards or in Latest updates. Read current university headlines, compare application windows in deadline order, search the research index and follow calls or topics. Following is saved in this browser for the current profile and destination. Mark viewed sets a local checkpoint for newly indexed papers and headlines. Copy a source citation or export the filtered list as text.
+Explore retains expanded results when feeds refresh. Changes in the publication filter still start a new list. Reopening a tab checks application boundaries. Identical bulletins and notices skip the list rebuild. The library now shows loading progress and yields during indexing.
 
-## Evidence and freshness
+## Reading and access
 
-Sources distinguishes the last successful comparison from a later failed attempt or a changed page. Matching text or image paths cannot establish eligibility. Always confirm the exact dates with the institution. The current application window collection covers selected Chinese institutions. Eight source notes separate three campus reports and five earlier intake guides from current applications. The originals remain available in Sources.
+Updated the sidebar, update status, reading cards, research results, keyboard focus and small-screen controls. Minimalist mode skips automatic currency polling while the chart is hidden. Rebuilt the illustrated guide, quick start and student review from their page templates. Some examples retain earlier screenshots.
 
-The scheduled university notice and window check runs four times daily. An active app requests new snapshots every 15 minutes and checks on network recovery. Large research indexes follow their own publishing schedule. The interface retains usable public data when a response fails validation and indicates saved results. This is periodic retrieval, not a direct connection to admissions portals.
+## Coverage
 
-Windows installers are unsigned. Mac packages use ad hoc signing and are not notarized. Bundled PDF guides predate Daily briefing.
+Updated the Bengbu Medical University address after checking the Ministry of Education rename notice and the university site. Added an external institutional reference for Li Zhi at the Communication University of China. A past supervisor role does not establish current openings. Missing pages or attachments still need review. Confirm eligibility, dates and available places at the source.
+
+## Updating
+
+Reopen an installed web app online after the new interface is ready. In Settings, check App updates. Download the appropriate installer for a new native runtime. Windows installers are unsigned. Keep your saved work before changing devices.

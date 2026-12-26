@@ -17,9 +17,9 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.12.1')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.13.0')
 c.setAuthor('CCTC   /   Product and design')
-paper='#FCFAF4';ink='#102F36';red='#A03931';gold='#FFC584';teal='#07675E';white='#FFFFFF';pale='#DFEFEA'
+paper='#F9F8F3';ink='#102D40';red='#994024';gold='#FFC584';teal='#006860';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
  c.setFillColor(HexColor(col));c.roundRect(x,y,w,h,r,fill=1,stroke=0)
 def txt(x,y,t,f='S',s=12,col=ink):
@@ -159,8 +159,10 @@ def qr(u,x,y,s):
  q=QrCodeWidget(u,barLevel='M',barBorder=5)
  a=q.getBounds()[2];d=Drawing(s,s,transform=[s/a,0,0,s/a,0,0]);d.add(q);renderPDF.draw(d,c,x,y);c.linkURL(u,(x,y,x+s,y+s),relative=0)
 def footer(n):
+ box(38,50,524,1,pale)
+ box(38,50,62,2,teal)
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.12.1','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.13.0','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<125:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -206,7 +208,7 @@ def page(title,body,keys='Open CCTC|Install & share',pic='',caption='',cat=None)
  n=top(cat or chapter,title);y=680
  if cat and cat.startswith("Review only"):
   box(38,648,524,29,ink,7)
-  txt(49,658,"STUDENT REVIEW   /   20 DEC 2026        •        NO NEW AUTOMATIC FILTER","B",10,white)
+  txt(49,658,"STUDENT REVIEW   /   27 DEC 2026        •        REVIEW THE DATE RULES","B",10,white)
   y=634
  if pic=='announcements':
   framedpic('qa/guide-announcements.png',38,y-263,288,263)
@@ -272,7 +274,7 @@ def plate(end=False):
  if not end:
   txt(48,218,'STUDENT FIELD GUIDE    /    OPERATIONS & HANDOVER','B',11,C[2])
   txt(46,167,'Chandni Chowk','G',43,white);txt(46,118,'to China','I',43,white)
-  txt(48,89,'Illustrated edition     •     23 December 2026','S',12,C[4])
+  txt(48,89,'Illustrated edition     •     27 December 2026','S',12,C[4])
   linklabel(54,53,'Open CCTC',home,s=13);linklabel(181,53,'Browse contents','p2',s=13,internal=True)
   qr(home,402,57,155)
  else:
@@ -295,7 +297,7 @@ for i,(a,b) in enumerate(toc):
 para('Blue underlined labels open a page or website. You can also tap a QR code or scan it with your phone. Screenshots are illustrations. Console links require owner access.',38,146,520,12)
 photo('seasons.png',22,53,556,33,True);footer(n)
 n=top('01    /    From the creator','A desk for the next student')
-box(34,491,135,180,brass,11);photo('creator.jpeg',38,495,127,172,True,10);txt(188,631,'21 December 2026','B',12,teal);txt(188,592,'Dear students and future custodians,','I',17);para('A scholarship can turn on a single line in a notice. A deadline changes, a document needs a translation, or an office publishes an update in another language.',188,567,368,13)
+box(34,491,135,180,brass,11);photo('creator.jpeg',38,495,127,172,True,10);txt(188,631,'27 December 2026','B',12,teal);txt(188,592,'Dear students and future custodians,','I',17);para('A scholarship can turn on a single line in a notice. A deadline changes, a document needs a translation, or an office publishes an update in another language.',188,567,368,13)
 y=469
 for t in ['My hope for Chandni Chowk to China is that a student opening it after a long day can answer three questions. What changed today? Which source can I trust? What should I do tomorrow?','Start with one city and one opportunity. Follow the original notice, record the date and leave a note for your future self. Keep a manual watch on the offices that matter most. Even a careful feed has blind spots.','In the next editions I would like to see more regional journals, clearer translations alongside original texts and reminders that respect quiet hours. The first measure of progress should be whether a student catches an important change in time.','To the next maintainer, please keep the sources visible, make corrections easy to find and test every release on a modest phone. Leave the desk ready for the next person.']:
  y=para(t,38,y,524,13);y-=14
@@ -340,7 +342,7 @@ If a click feels slow~Keep unsaved notes safe. Reload once with a network connec
 Community etiquette~Ask one precise question with a public source. Remove personal details from images. Report suspicious links and confirm advice with the institution.""",'Open CCTC|Privacy|Terms')
 chapter='04    /    Research desk'
 page('Two doors into the literature',"""Research Monitor~Choose the illustrated bar to browse articles. Try an English keyword and its Chinese equivalent separately. Inspect author, journal, publication date and DOI. Keep the original title in your notes.
-Theme Explorer~Start from a domain to see patterns across journals. Both desks share a catalogue. On 23 December, it held 1,028 papers across 212 tracked journals. A search with no results differs from a failed request. Check the last sync before citing.""",'Monitor|Themes|Research guide','portrait','Theme Explorer    /    Choose a topic below the opening film portrait.')
+Theme Explorer~Start from a domain to see patterns across journals. Both desks share a catalogue. On 27 December, it held 1,179 papers across 212 tracked journals. A search with no results differs from a failed request. Check the last sync before citing.""",'Monitor|Themes|Research guide','portrait','Theme Explorer    /    Choose a topic below the opening film portrait.')
 page('Find a paper you can cite',"""Search in stages~Start broad, then filter by date, journal or language. Search checks the supplied metadata. Chinese character normalization helps match simplified and traditional variants. Translated concepts can still need separate searches.
 Read before saving~Open a result. Check the abstract against the research question and follow the DOI or publisher link. Look for errata or retractions. Confirm access through your institution. CCTC does not provide restricted full texts.""",'Monitor|Research guide','paper','An article record   /   Follow its source before relying on an abstract.')
 page('Make a reading list',"""Record your reasoning~Save a paper. Give your list a useful name such as Thesis chapter two. Add a tag for method and a note describing the claim, the evidence and one weakness. Reopen the entry to check it saved.
@@ -355,7 +357,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.12.1 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.13.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -481,7 +483,7 @@ pair('Start here on a phone','Scan the code from a second screen. On the phone i
 pair('Windows and the web','The Windows application and the public website work side by side. Their sign-in sessions are separate.',[
  ('Windows x64','Windows Setup','Close CCTC, check the file and run Setup. Launch from Start. Remove via Settings, Apps, Installed apps. Use the browser if Windows blocks the unsigned publisher.'),
  ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
- 'Use Settings to check your version. Desktop 1.12.1 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
+ 'Use Settings to check your version. Desktop 1.13.0 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
 pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
  ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
  ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
@@ -728,11 +730,11 @@ assert len(review)==4
 from operations import chapters
 urls.update({'Hosting guide':'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages','Database plans':'https://supabase.com/pricing','Cost ledger':repo+'/blob/main/manual/costs.csv'})
 for title,body,keys,shot,cap in chapters:
- page(title,body,keys,shot,cap,'Student roadmap' if shot else 'Operations   /   20 Dec 2026')
+ page(title,body,keys,shot,cap,'Student roadmap' if shot else 'Operations   /   27 Dec 2026')
 for section in review:
  title,body=section.split("\n",1)
  page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
-chapter='Explore    /    Minimalist in 1.12.1'
+chapter='Explore    /    Minimalist in 1.13.0'
 page('Make Minimalist', '''01    Day view and greetings~The sun glows for one minute and rests for two. Tap Day view to restore daylight and stop the glow. A local voice can greet you by first name at sign-in and thank you when you tap.
 02    Make room to read~Turn on Make Minimalist beside Auto theme. The landscape fills the row. Currency and secondary shortcuts hide. Student tools keeps Scholarship Finder and Book Watch. Saved work stays intact.''','Open CCTC|Themes','Windows-minimal','Explore    /    Curled plum petals drift from the landscape across all three cards.')
 page('Get your tools back', '''01    Restore the switch~In Minimalist the switch hides itself. Open Settings and choose Show Minimalist Control. The menu comes into view. Turn off Make Minimalist there to restore Learn, Sanctuary, the exchange chart and the full tool set.
@@ -755,7 +757,7 @@ assert len(doc.pages)==125 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.12.1')
+c.setTitle('Chandni Chowk to China | Student quick start 1.13.0')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -766,7 +768,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.12.1','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.13.0','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

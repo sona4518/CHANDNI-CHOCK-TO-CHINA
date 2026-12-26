@@ -362,6 +362,7 @@
       if (
         !manual &&
         (low() ||
+          document.body.hasAttribute("data-minimal") ||
           document.hidden ||
           tab !== "Explore" ||
           pref("hidefx") ||
@@ -375,8 +376,8 @@
         "https://api.frankfurter.dev/v2/rates?from=" +
           from +
           "&base=INR&quotes=CNY,JPY",
-        { cache: "no-store", signal: AbortSignal.timeout(12000) },
-      ).then((r) => r.json());
+        { signal: AbortSignal.timeout(12000), credentials:"omit" },
+      ).then((r) => {if(!r.ok)throw Error("Rates unavailable");return r.json()});
       if (
         !["CNY", "JPY"].every(
           (c) =>

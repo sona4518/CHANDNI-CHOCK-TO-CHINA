@@ -1,3 +1,11 @@
+## 1.13.0 · 27 December 2026 · Reading and source review
+
+Run node tests/quiet-refresh.mjs, tests/daily-briefing.mjs and tests/offline.mjs separately with Playwright available. Rebuild research with npm run research. Generate current UI captures with manual/source/capture.mjs and tests/daily-briefing.mjs. Build manual/source/edition.py, student_review.py and briefing.py in order from the repository root with the local guide assets.
+
+The 305 campus retries include partial and inaccessible sites. Keep better earlier results. Of 655 universities, 351 now have complete index checks, 111 partial and 193 unread. Match each new address to the institution before changing it. There are 399 profiles with institutional records and 97 with external role evidence. The 1,000 goal is outstanding. A local recheck of 303 profile pages found 255 with name and role terms, 24 without matched role terms and 24 failed requests. Verify attribution and availability separately.
+
+The 241 undated cases yielded 233 pages. A Beihang bilateral programme has a typical season only. The other 240 require more evidence, including 127 with attachment candidates. No guessed deadlines were published. The duplicate-inclusive editorial scan covered 62,397 rows and flagged 571 for follow-up. It does not certify the papers or books. Retain the owner-deferred sender, physical Android and backup recovery tests.
+
 # CCTC 1.9.9 · Opening films and embroidered banners
 
 Opening films are on by default, including in browsers. Use Enable sound when prompted. In Settings, disable the opening with Continue and Yes, turn off. Skip only affects one showing.

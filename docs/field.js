@@ -56,6 +56,7 @@
     settings.open = false;
     message.textContent = "";
     generation++;
+    dialog.removeAttribute("aria-busy");
     data = null;
     shown = [];
     terms = [];
@@ -992,6 +993,7 @@
       forget();
       key = storageKey();
     }
+    if(dialog.open && dialog.hasAttribute("aria-busy") && refresh!==true)return;
     const epoch = ++generation;
     if (!dialog.open) {
       clearPreferences();
@@ -999,11 +1001,16 @@
     }
     if(location.hash==="#field/alerts") {opt.open=true; showTerms();}
     if (data) return;
-    $("#fdCount").textContent = "Reading catalogues…";
+    dialog.setAttribute("aria-busy","true");
+    const progress=$("#fdCount");
+    let completed=0;
+    progress.setAttribute("role","status");
+    progress.textContent = "Reading catalogues…";
     try {
       const unavailable=[],saved=[];
       let [d, r, f, alex, portals, shelf, updates, other, access, facultyChecks] =
         await Promise.all(Object.keys(defaults).map(async n=>{
+          try {
           async function read(url,remote){
             const res=await fetch(url,{cache:remote?"no-store":"default",signal:AbortSignal.timeout(remote?14000:18000)});
             if(!res.ok)throw Error(n);
@@ -1030,6 +1037,7 @@
           }
           unavailable.push(n);
           return defaults[n];
+          } finally {if(epoch===generation && dialog.open)progress.textContent="Reading catalogues · "+(++completed)+" / "+Object.keys(defaults).length}
         }));
       if(epoch!==generation||!dialog.open)return;
       const copies=[...new Set(saved)].filter(n=>!unavailable.includes(n));
@@ -1225,7 +1233,14 @@
         if(!warning.has(id))warning.set(id,[])
         warning.get(id).push(c)
       }
+      progress.textContent="Indexing library…";
+      let nextYield=performance.now()+24;
       for (const x of library) {
+        if(performance.now()>=nextYield){
+          await new Promise(resolve=>setTimeout(resolve,0));
+          if(epoch!==generation||!dialog.open)return;
+          nextYield=performance.now()+24;
+        }
         const c = warning.get(
           (x.doi || x.url?.replace("https://doi.org/", "") || "").toLowerCase(),
         );
@@ -1439,7 +1454,7 @@
       data=null;
       $("#fdCount").textContent =
         "Catalogue unavailable. Check your connection and choose Refresh public index in Workspace.";
-    }
+    } finally {if(epoch===generation)dialog.removeAttribute("aria-busy")}
   }
   function rememberDesk(){
     if(!dialog.open||!data?.[mode]||["Private","Matrix"].includes(mode))return;

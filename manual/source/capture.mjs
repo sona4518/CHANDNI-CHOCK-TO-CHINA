@@ -24,7 +24,7 @@ try {
         colorScheme: "light",
       });
       await p.addInitScript(() => localStorage.setItem("cctcFilm","false"));
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(24000);
       await p.route("**/main/research.json", (r) => r.abort());
       await p.goto("http://127.0.0.1:4818/", { waitUntil: "domcontentloaded" });
       const click = (s) => p.locator(s).first().click();
@@ -49,8 +49,9 @@ try {
         await p.waitForSelector("#results article");
         await p.evaluate(async()=>{const a=new Image();a.src="silk.png";await a.decode()});
         await shot("portrait");
-        await p.locator(".grid").evaluate((n) => n.scrollIntoView());
+        await p.locator("#topicMap").evaluate((n) => n.scrollIntoView());
         await shot("grid");
+        await click("[data-do=timeline]");
         await p.locator("#trends").evaluate((n) => n.scrollIntoView());
         await shot("graph");
         await p.locator(".scroll").evaluate((n) => n.scrollIntoView());

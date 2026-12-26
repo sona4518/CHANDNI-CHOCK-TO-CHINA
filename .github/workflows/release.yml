@@ -62,7 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [android, win32, winarm, mac]
-    runs-on: ${{ matrix.target == 'mac' && (github.event_name == 'workflow_dispatch' && 'macos-26' || 'macos-15') || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.target == 'mac' && 'macos-26' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:

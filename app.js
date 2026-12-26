@@ -238,7 +238,7 @@ function patchCards(parent, nodes) {
     old.remove();
   }
 }
-function render() { window.dispatchEvent(new Event("cctc-user-changed"));
+function render() {
   window.dispatchEvent(new Event("radar-render"));
   renderAlerts();
   $("admin").hidden = !account.editor;
@@ -258,7 +258,9 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   }
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   expanded.hidden=more.hidden=true;
-  const search=JSON.stringify([Fresh.stamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
+  // Do not rebuild off-screen lists or collapse expanded results on a data refresh.
+  if(tab==="Explore" && window.hub && !document.body.hasAttribute("data-browse"))return;
+  const search=JSON.stringify([Fresh.filterStamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
   if (updates || tracking) cards.replaceChildren();
@@ -560,7 +562,7 @@ document
   .forEach((n) => (n.onclick = () => navigate(n.dataset.tab)));
 $("q").oninput = render;
 $("category").onchange = render;
-let updating=false, updateState="Checking sources…";
+let bulletinSnapshot="", updating=false, updateState="Checking sources…";
 async function refresh(){
   if(updating)return;
   updating=true;
@@ -575,9 +577,13 @@ async function refresh(){
         if(url&&!r.ok)throw Error();
         const data=LiveData.choose('updates',url?await r.json():null);
         if(!LiveData.updates(data)||LiveData.older("updates",data,rawFeed))throw Error("Invalid or older bulletin");
-        rawFeed={...data,failed:Array.isArray(data.failed)?data.failed:[],items:CCTCEditions.ordered(CCTCEditions.merge(data.items))};
-        if(url)LiveData.store("updates",data);
+        const snapshot=JSON.stringify(data);
+        const changed=bulletinSnapshot!==snapshot;
+        if(changed)rawFeed={...data,failed:Array.isArray(data.failed)?data.failed:[],items:CCTCEditions.ordered(CCTCEditions.merge(data.items))};
+        if(changed&&url)LiveData.store("updates",data);
         updateState=!url||url!==urls[0]||r.headers.get("X-CCTC-Cache")?"Live refresh failed · stored copy":"";
+        if(!changed)return;
+        bulletinSnapshot=snapshot;
         CCTCView.index(loadNotices.rows,rawFeed.items);
         window.filterCountry?.();
         render();
@@ -619,7 +625,7 @@ function refreshAll(manual=false){
 }
 setInterval(()=>{if(!document.hidden)refreshAll()},900000);
 addEventListener("online",()=>refreshAll(true));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshAll();render()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){Fresh.resume();refreshAll()}});
 
 async function loadPosts() {
   if (!window.radarStore) return;
@@ -642,12 +648,13 @@ async function loadPosts() {
   }
 }
 function alerts() {
+  const day=today();
   const deadlines = guides().filter(
     (x) =>
       ["Shortlisted", "Applying"].includes(applicationStage(x)) &&
       x.date &&
-      Catalog.status(x,today())==="Open" &&
-      Date.parse(x.date) - Date.parse(today()) <= 14 * 86400000,
+      Catalog.status(x,day)==="Open" &&
+      Date.parse(x.date) - Date.parse(day) <= 14 * 86400000,
   );
   return [
     ...deadlines.map((x) => ({
@@ -820,6 +827,7 @@ form.onsubmit = async (e) => {
 async function loadNotices(){
   if(loadNotices.busy)return;
   loadNotices.busy=true;
+  let changed=false;
   const names=["discovery","field","portals"], snapshots=loadNotices.snapshots??={};
   const groups=await Promise.allSettled(names.map(async name=>{
     const paths=[name+".json"];
@@ -833,7 +841,11 @@ async function loadNotices(){
         if(!rows?.length||!rows.every(x=>x?.title&&/^https:\/\//i.test(x.url)))continue;
         const time=LiveData.time(name,data);
         if(!time||time<(snapshots[name]?.time||0))continue;
-        snapshots[name]={time,rows};
+        const signature=JSON.stringify(rows);
+        if(snapshots[name]?.signature!==signature){
+          snapshots[name]={time,rows,signature};
+          changed=true;
+        }else snapshots[name].time=time;
         return path===paths[0]&&!response.headers.get("X-CCTC-Cache");
       }catch{}
     }
@@ -841,12 +853,15 @@ async function loadNotices(){
   }));
   loadNotices.busy=false;
   loadNotices.failed=names.filter((_,i)=>!groups[i].value);
+  const warning="Some source notices could not load. Reconnect and refresh for the full list.";
+  if(loadNotices.failed.length)$("message").textContent=warning;
+  else if($("message").textContent===warning)$("message").textContent="";
+  if(!changed)return;
   const rows=Object.values(snapshots).flatMap(s=>s.rows);
   loadNotices.rows=CCTCEditions.merge(rows);
   notices=CCTCEditions.ordered(loadNotices.rows).map(CCTCEditions.opportunity);
   dispatchEvent(new Event("catalog-ready"));
   CCTCView.index(loadNotices.rows,rawFeed.items);
-  if(loadNotices.failed.length)$("message").textContent="Some source notices could not load. Reconnect and refresh for the full list.";
   render();
 }
 loadNotices();

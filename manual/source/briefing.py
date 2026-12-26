@@ -1,6 +1,6 @@
-"""Create the 1.12.9 reading supplement from the two live browser checks.
+"""Create the 1.13.0 reading supplement from the two live browser checks.
 Run tests/daily-briefing.mjs with the published URL first, then run this from project root.
-The previous guides are retained with their original page labels and bookmarks.
+Build edition.py and student_review.py first. Only newly typeset pages are included.
 """
 from pathlib import Path
 from io import BytesIO
@@ -14,7 +14,7 @@ from reportlab.lib.utils import simpleSplit
 out=Path('output/pdf')
 out.mkdir(exist_ok=True,parents=True)
 app='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
-release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.12.9'
+release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.13.0'
 buf=BytesIO()
 c=Canvas(buf,pagesize=(600,850))
 c.setTitle("CCTC | A reader's guide to Daily briefing")
@@ -38,7 +38,7 @@ def para(x,y,s,width=500,size=13,spacing=18):
 def start(n,title,subtitle):
     rect(0,0,600,850,paper)
     rect(0,721,600,129,ink)
-    label(36,813,"C C T C     /     READER'S GUIDE                                   27 DEC 2026     /     1.12.9",11,'Helvetica-Bold','#FFD58D')
+    label(36,813,"C C T C     /     READER'S GUIDE                                   27 DEC 2026     /     1.13.0",11,'Helvetica-Bold','#FFD58D')
     label(35,769,title,33,'Times-Bold',paper)
     label(37,740,subtitle,12,'Helvetica',paper)
     rect(37,49,526,1,'#D2CABC')
@@ -60,7 +60,7 @@ def tip(x,y,num,title,body,w):
     label(x+27,y-1,title,17,'Times-Bold')
     return para(x+27,y-23,body,w-27,12.5,17)
 start(1,'Where to start','Find the latest calls, research and source checks in one place.')
-shot('chromiumLiveLanding',36,364,528,338)
+shot('chromiumLanding',36,364,528,338)
 tip(37,337,'01','Open Explore','Choose Daily briefing just below the three illustrated cards. The strip shows open calls and those due within 14 days.',525)
 tip(37,254,'02','Set up a quieter home screen','Make Minimalist hides secondary tools and the currency chart. To bring them back, restore the switch in Settings and turn it off in the menu.',525)
 rect(36,66,528,106,'#E4F1EC')
@@ -69,7 +69,7 @@ link(148,141,'Open CCTC online',app)
 para(148,117,'The screenshots show one live check. Counts, time zones and account menus can differ on your device.',397,12,16)
 c.showPage()
 start(2,'Before you apply','Review the application window and the evidence behind it.')
-shot('webkitLiveOpen',36,148,222,526)
+shot('webkitOpen',36,148,222,526)
 tip(280,669,'01','Check the round','Open lists reviewed calls in deadline order. Upcoming shows a future start date. Different degree levels or rounds can have separate cutoffs.',280)
 tip(280,503,'02','Read the source','Check eligibility, the application portal and the exact campus closing time. If no hour is listed, avoid counting on a midnight cutoff.',280)
 tip(280,341,'03','Keep a reference','Use Follow call to keep the entry in Following. Copy citation includes the source link and listed deadline. Export notes saves your filtered list as text.',280)
@@ -77,7 +77,7 @@ rect(36,68,528,63,'#F6E9D4')
 para(49,106,'A failed connection is a reason to recheck. A changed page needs review. Neither alone proves an application closed.',497,12.5,17)
 c.showPage()
 start(3,'Before you cite','A short verification routine for students, teachers and newsrooms.')
-shot('webkitLiveSources',350,205,211,498)
+shot('webkitSources',350,205,211,498)
 tip(36,667,'01','Find a topic','Search Research by title, author, journal or DOI. Choose Follow topic. A keyword matches headlines, application calls and papers on this browser.',296)
 tip(36,515,'02','Separate the dates','Latest sorts by publication. Research sorts by addition to the index. Mark viewed in Following sets a local checkpoint for new headlines and papers.',296)
 tip(36,354,'03','Check what changed','In Sources, compare the last successful match and the latest attempt. Matched refers to page text or tracked image links. Check the original article for corrections and retractions.',296)
@@ -93,17 +93,23 @@ for i,page in enumerate(front):
     assert len(page.get_text())>360
     page.get_pixmap().save(f'qa/brief-page-{i+1}.png')
     if i!=1:page.get_pixmap(matrix=pdf.Matrix(3,3)).save(f'qa/brief-qr-{i+1}.png')
-for file in Path("manual").glob('CCTC-*.pdf'):
+for base in ("CCTC-Illustrated-Guide","CCTC-Quick-Start","CCTC-Student-Review"):
+    file=out/(base+".pdf")
     doc=pdf.open(file)
     toc=doc.get_toc()
     n=len(doc)
     doc.insert_pdf(front,start_at=0)
-    doc.set_toc([[1,"Daily briefing | 1.12.9",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
+    doc.set_toc([[1,"Daily briefing | 1.13.0",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
     doc.set_page_labels([{'startpage':0,'prefix':'Brief ','style':'D','firstpagenum':1},{'startpage':3,'style':'D','firstpagenum':1}])
-    new=out/(file.stem+'-1.12.9.pdf')
+    new=out/(file.stem+'-1.13.0.pdf')
     doc.save(new,garbage=3,deflate=True)
     with pdf.open(new) as check:
         assert len(check)==3+n
         assert {item['uri'] for i in range(3) for item in check[i].get_links() if 'uri' in item}=={app,release}
         assert check[3].get_text()==pdf.open(file)[0].get_text()
+        if "Student" in base:assert len(list(check[-1].widgets()))==4
+        for page in check:
+            assert page.get_text().strip(), (base,page.number)
+            for ref in page.get_links():
+                if ref.get("kind")==pdf.LINK_GOTO:assert 0<=ref["page"]<len(check)
         print(new.name,len(check))

@@ -43,12 +43,18 @@ const Fresh=(()=>{
     }
     controls.add(update);update();return root;
   }
+  let clockDay, boundary=Infinity;
+  function resume(){
+    if(clockDay!==today()||Date.now()>=boundary){version++;render()}
+    clock()
+  }
   function clock(){
     clearTimeout(timer);
     const now=Date.now(),next=Math.min(...guides().flatMap(x=>[Date.parse(x.deadlineAt),...([x.start,x.date].map((d,i)=>Date.parse(d+"T00:00:00"+(place==="JP"?"+09:00":"+08:00"))+i*86400000))]).filter(v=>v>now));
-    const before=today();
+    clockDay=today();boundary=next;
     timer=setTimeout(()=>{
-      if(!document.hidden&&(next<=Date.now()||before!==today())){version++;render()}
+      if(document.hidden)return;
+      if(next<=Date.now()||clockDay!==today()){version++;render()}
       clock();
     },Math.min(60000,next-now+60));
   }
@@ -105,5 +111,5 @@ const Fresh=(()=>{
     const ids=new Set(reviewed.map(x=>x.id));
     return [...base.filter(x=>!ids.has(x.id)).map(x=>!snapshot&&["anso","ucas","grad"].includes(x.id)?{...x,reviewed:true}:x),...reviewed];
   }
-  return {stamp,applies,include,news,mount,reset,refresh,merge,sources:()=>accepted||[],state:()=>state};
+  return {stamp,resume,filterStamp:()=>[...selected].sort(),applies,include,news,mount,reset,refresh,merge,sources:()=>accepted||[],state:()=>state};
 })();

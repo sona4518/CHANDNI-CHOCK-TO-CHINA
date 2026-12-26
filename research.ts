@@ -906,6 +906,20 @@ article,.filter{background:var(--surface);border-radius:18px;border:1px solid va
 dialog{background:var(--paper);color:inherit;border:none;border-radius:18px 0 0 18px;width:min(670px,100vw);max-width:100%;margin:0 0 0 auto;height:100%;max-height:100%;padding:clamp(18px,3vw,36px);overscroll-behavior:contain}dialog::backdrop{background:#05192399}dialog button{margin:3px}dialog p{white-space:pre-wrap}
 .scroll,.bars{overflow:auto;max-height:430px}.bars{display:flex;align-items:end;gap:8px;font-size:12px;text-align:center;padding:12px 0}.bars div{min-width:80px}.bars i{display:block;border-radius:5px;background:#269086}th{text-align:left;min-width:32px;font-size:12px}th:first-child{min-width:180px}td button{padding:5px;min-height:33px;min-width:32px;text-align:center}
 @media(max-width:600px){nav button{padding:7px;font-size:12px}.row select{flex:1;min-width:120px}.grid{grid-template-columns:1fr 1fr}.grid button{padding:10px}.grid strong{font-size:16px}header small{font-size:12px}}
+
+/* Keep the independent research workspace in the reading palette. */
+main nav{background:var(--surface);border-bottom:1px solid var(--edge);padding:10px 6px;box-shadow:0 8px 20px -18px #062c38a6}
+main :is(a,button,summary,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main :is(article,.filter,.audit){box-shadow:0 10px 24px -18px #062c3859}
+main #results article{background:linear-gradient(110deg,color-mix(in srgb,var(--surface) 70%,var(--tint)),var(--surface) 55%);border-inline-start:3px solid var(--primary);padding:clamp(16px,2vw,26px)}
+main #results h3 button{font:normal clamp(1.1rem,1.8vw,1.43rem)/1.34 Georgia,serif;letter-spacing:-.012em;text-wrap:pretty;overflow-wrap:anywhere}
+main #results article :is(p,small){line-height:1.65}
+main :is(table,.number,#topicStatus){font-variant-numeric:tabular-nums}
+main .scroll thead th{position:sticky;top:0;background:var(--surface)}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+main #results article{transition:border-color .17s,box-shadow .17s}
+main #results article:hover{border-color:var(--primary);box-shadow:0 10px 22px -16px #062c3866}
+}
 `;
 
 declare global {

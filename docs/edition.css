@@ -1,0 +1,72 @@
+/* A shared reading surface. Keep theme colours and the user's type size. */
+body {
+  --folio-line:color-mix(in srgb,var(--primary) 23%,var(--edge));
+  --folio-wash:color-mix(in srgb,var(--tint) 40%,var(--surface));
+  --folio-shadow:0 6px 22px -10px color-mix(in srgb,var(--ink) 16%,transparent);
+}
+body :where(button,summary,a,select,input,textarea):focus-visible{
+  outline:3px solid var(--primary); outline-offset:3px;
+  box-shadow:0 0 0 4px var(--surface);
+}
+body :is(button,summary,select){touch-action:manipulation}
+body :is(button,select,a,summary){scroll-margin-block:7rem}
+body>header{border-bottom:1px solid var(--folio-line);box-shadow:var(--folio-shadow)}
+body #rail{
+  background:linear-gradient(155deg,var(--folio-wash),var(--surface) 48%);
+  border:1px solid var(--folio-line);box-shadow:var(--folio-shadow);
+  scrollbar-width:thin;scrollbar-color:var(--folio-line) transparent;
+}
+#rail :is(#routes,#dock) button{border-radius:12px;text-align:start}
+#rail #findTool{background:var(--surface);border-color:var(--folio-line)}
+body :is(#cards,#extended) article,body .layout aside,body #advancedAwards,body #searchResults details{
+  border:1px solid var(--folio-line);box-shadow:var(--folio-shadow);
+  border-radius:20px;background:var(--surface);
+}
+body :is(#cards,#extended) article{
+  background:linear-gradient(115deg,var(--folio-wash),var(--surface) 48%);
+  padding:clamp(17px,2vw,28px);
+}
+body :is(#cards,#extended) article h3{
+  font:normal clamp(1.23rem,1.8vw,1.68rem)/1.25 Georgia,serif;
+  letter-spacing:-.018em; text-wrap:pretty;overflow-wrap:anywhere;
+}
+body :is(#cards,#extended) article p{line-height:1.67;max-width:75ch}
+body :is(#syncHealth,.sourceLine,#fdCount){
+  background:var(--folio-wash);font-variant-numeric:tabular-nums;
+  padding:.65em .9em;border-radius:4px 12px 12px 4px;
+  border-inline-start:3px solid var(--accent);color:var(--ink);line-height:1.5;
+}
+body #syncHealth:empty{display:none}
+body #title,body .layout aside h2,body dialog h2{
+  font-family:Georgia,"Times New Roman",serif;line-height:1.18;
+  text-wrap:balance;letter-spacing:-.02em;
+}
+body #tabs{display:flex;flex-wrap:wrap;gap:.28rem;padding-block:6px}
+body #tabs button[aria-pressed=true]{background:var(--primary);color:var(--surface);border-radius:14px}
+body dialog:not(:fullscreen){
+  border:1px solid var(--folio-line);box-shadow:0 20px 80px #041c2940;
+  scrollbar-width:thin;overscroll-behavior:contain;
+}
+body dialog::backdrop{background:#061b29a3}
+body dialog :where(input[type=search],textarea,select){border-color:var(--folio-line);border-radius:12px}
+body dialog :where(legend,summary){font-weight:650}
+body dialog :where(summary){cursor:pointer;padding-block:.42em}
+body dialog :where(article):not([class]){border-color:var(--folio-line);box-shadow:var(--folio-shadow)}
+body dialog :where(th){background:var(--folio-wash);color:var(--ink)}
+body dialog :where(td){font-variant-numeric:tabular-nums}
+body dialog[aria-busy=true] #fdCount{background:linear-gradient(105deg,var(--folio-wash),var(--tint),var(--folio-wash));background-size:220% 100%}
+@media(hover:hover){
+  #rail :is(#routes,#dock) button:hover:not([aria-pressed=true]):not(.unread){box-shadow:inset 3px 0 var(--accent)}
+  body :is(#cards,#extended) article:is(:hover,:focus-within){border-color:var(--primary)}
+}
+@media(prefers-reduced-motion:no-preference){
+  body :is(#cards,#extended) article,#rail button{transition:border-color .16s,box-shadow .16s}
+  body dialog[aria-busy=true] #fdCount{animation:folioReading 2s ease infinite alternate}
+  @keyframes folioReading{to{background-position:100% 0}}
+}
+@media(max-width:600px){
+  body :is(#tabs,dialog) :where(button,select,summary){min-height:42px}
+  body #tabs{gap:4px}
+  body #tabs button{padding-inline:10px}
+  body dialog:where([open]){scroll-padding-block:3rem calc(2rem + env(safe-area-inset-bottom))}
+}

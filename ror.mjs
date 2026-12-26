@@ -32,6 +32,12 @@ for (let page = 1; page <= 130 && dir.size < 650; page++) {
 }
 if (dir.size < 600)
   throw Error("Incomplete directory. Keep the previous index.");
+// ROR may retain the historic name and bbmc.edu.cn address until the next update.
+// https://www.moe.gov.cn/srcsite/A03/s181/202312/t20231214_1094624.html
+for(const school of dir.values()){
+  if(school.ror==="https://ror.org/01f8qvj05" && new URL(school.url).hostname==="www.bbmc.edu.cn")
+    Object.assign(school,{org:"Bengbu Medical University",zh:"蚌埠医科大学",url:"https://www.bbmu.edu.cn/"});
+}
 fs.writeFileSync(
   "institutions.json",
   JSON.stringify([...dir.values()], null, 2),
