@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import Catalog from '../catalog.js';
+
+test('Publication bands use calendar months, clamp month ends and exclude impossible dates',()=>{
+ const age=d=>Catalog.age(d,'2024-08-31');
+ for(const [day,band] of [['2024-08-31','1'],['2024-07-31','1'],['2024-07-30','3'],['2024-05-31','3'],['2024-05-30','6'],['2024-02-29','6'],['2024-02-28','older'],['2024-09-01','unknown'],['2024-02-30','unknown'],['','unknown']])assert.equal(age(day),band);
+});
+test('Review state, campus date and exact closing hour',()=>{
+ const call={reviewed:true,start:'2026-12-26',date:'2026-12-31',checked:'2026-12-26',deadlineAt:'2026-12-31T17:00:00+08:00'};
+ const when=Date.parse('2026-12-31T09:00:00Z');
+ assert.equal(Catalog.status(call,'2026-12-25',when-1),'Upcoming');
+ assert.equal(Catalog.status(call,'2026-12-31',when-1),'Open');
+ assert.equal(Catalog.status(call,'2026-12-31',when),'Closed');
+ for(const patch of [{changed:true},{checked:'2026-12-23'},{deadlineAt:'2026-12-31T17:00'},{deadlineAt:'bad'}])
+   assert.equal(Catalog.status({...call,...patch},'2026-12-31',when-1),'Check dates');
+});
+test('Official windows have stable unique IDs and valid boundaries',()=>{
+ const ids=new Set();
+ for(const s of JSON.parse(fs.readFileSync('windows.json'))){
+   assert.match(s.url,/^https:\/\/[^/]+\.(?:edu|ac)\.cn\//);
+   assert(Catalog.valid(s.checked));
+   assert(!s.posted||Catalog.valid(s.posted));
+   for(const x of s.calls){
+     assert(!ids.has(x.id));ids.add(x.id);
+     assert(Catalog.valid(x.date));
+     assert(!x.start||Catalog.valid(x.start)&&x.start<=x.date);
+     if(x.deadlineAt)assert.equal(x.date,x.deadlineAt.slice(0,10));
+   }
+ }
+ assert(ids.size>=28);
+});

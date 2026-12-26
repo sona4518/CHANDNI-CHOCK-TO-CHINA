@@ -673,8 +673,8 @@
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-    const hits = guides()
-      .filter((x) => !x.date || x.date >= today())
+    const day=today();const hits = guides()
+      .filter((x) => !["Closed","Upcoming","Check dates"].includes(Catalog.status(x,day)))
       .map((x) => {
         const txt = [x.title, x.desc, x.more, x.org].join(" ").toLowerCase(),
           reasons = terms.filter((t) => txt.includes(t));
@@ -978,6 +978,7 @@
       const [word, roman, meaning] = words[cursor],
         hint = el("p", "Choose the meaning"),
         quiz = row();
+      const progress=el("progress");progress.max=words.length;progress.value=known.length;progress.ariaLabel="Words learned";
       const pronounce = btn("▷ Listen", () => {
         if (!window.speechSynthesis) {
           hint.textContent = "Speech unavailable on this device";
@@ -1001,7 +1002,7 @@
             words.length +
             " learned on this device",
         ),
-        el("strong", word, "glyph"),
+        progress,el("strong", word, "glyph"),
         el("p", roman),
         pronounce,
         hint,
@@ -1025,7 +1026,7 @@
                   : "答对了！ Correct."
                 : "Try again · listen for the sounds.";
             if (choice === meaning && !known.includes(word)) {
-              known.push(word);
+              known.push(word);progress.value=known.length;
               savePref(key, known);
               deck.firstChild.textContent =
                 known.length + " / " + words.length + " learned";
@@ -1048,9 +1049,13 @@
       map,
       info,
     );
+    const jump=el("select");jump.ariaLabel="Choose a city or university";
+    cities.forEach(([city,uni],i)=>jump.add(new Option(city+" · "+uni,String(i))));
+    jump.onchange=()=>visit(cities[jump.selectedIndex]);map.before(jump);
     const lat = cities.map((x) => x[2]),
       lon = cities.map((x) => x[3]);
     function visit([city, uni, y, x, url]) {
+      jump.selectedIndex=cities.findIndex(c=>c[0]===city&&c[1]===uni);
       info.replaceChildren(
         el("h3", city + " · " + uni),
         row(

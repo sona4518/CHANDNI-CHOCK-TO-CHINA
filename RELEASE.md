@@ -1,9 +1,19 @@
-# CCTC 1.12.6
+# CCTC 1.12.7
 
-The supervisor directory now preserves additional institutional evidence across matching School of Television refreshes. A new historical source supports the doctoral role of Zhang Fang at Sichuan University. Confirm intake directly with the department.
+## Explore by application period
 
-The campus directory includes another round of checks. Unavailable sites and partial reads remain visible.
+The 26 December 2026 review covers 28 application routes and rounds across 18 institutional pages. Of these, 20 fall inside their listed windows on that date and eight start later. The count changes with campus time and the selected filters. Check the original for programme eligibility, closing hours and available places.
 
-Private name audio requires both device consent and a short-lived single-use permission issued to a signed-in account. Until the operator enables the database function, expect the standard greeting. Earlier clients need the updated interface to request personalized audio.
+Open, Upcoming, Check dates and Closed separate the application stages. Select one or more publication periods across opportunities, news and research. All dates includes undated records. Closed remains available separately. Saved work stays on the device.
 
-Windows packages are unsigned. Mac packages are ad hoc signed and not notarized.
+The app checks the published dataset on launch, on return, on request and at 15-minute intervals. Scheduled checks compare the reviewed notices twice a day. A modified page needs review and a failed check retains the last observed date. This is not a live connection to admission systems.
+
+## Student centre
+
+Jump to a campus by name, track vocabulary progress, narrow posts, search announcements, sort local activity, see approaching deadlines, jump to settings sections and search Help. Navigate Find a tool with the arrow keys. Matches shows results in batches.
+
+## Evidence
+
+Four more external institutional references corroborate doctoral supervision roles. A role does not establish current intake. The public directory preserves earlier evidence when new campus checks fail. Research desk includes seven publisher scope notes. Editorial review remains in progress.
+
+Windows packages are unsigned. Mac packages use ad hoc signing and are not notarized. The reference manuals predate these controls.

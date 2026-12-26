@@ -181,6 +181,13 @@
       (e) => (status.textContent = e.message),
     );
     window.polish?.(key, panel);
+    if(key==="Settings"){
+      const jumps=el("nav","","settingLinks");jumps.ariaLabel="Jump to settings";
+      for(const h of panel.querySelectorAll("h3")){
+        const jump=btn(h.textContent,()=>{h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"center"})});jumps.append(jump);
+      }
+      if(jumps.childElementCount)panel.prepend(jumps);
+    }
     modal.scrollTop = 0;
   }
   modal.addEventListener("close", () => {
@@ -269,7 +276,7 @@
       ["Applying", "Shortlisted"].includes(applicationStage(x)),
     );
     const due = active
-      .filter((x) => x.date >= today())
+      .filter((x) => Catalog.status(x,today())==="Open")
       .sort((a, b) => a.date.localeCompare(b.date));
     const metrics = el("div", "", "metrics");
     for (const [label, value] of [
@@ -284,6 +291,8 @@
       box.append(el("b", String(value)), el("small", label));
       metrics.append(box);
     }
+    const thisWeek=items.filter(x=>Catalog.status(x,today())==="Open"&&x.date&&Date.parse(x.date)-Date.parse(today())<=7*86400000&&["Shortlisted","Applying"].includes(applicationStage(x)));
+    if(thisWeek.length){const week=el("section","","dueWeek");week.append(el("h3","Due in the next seven days"));for(const x of thisWeek.sort((a,b)=>a.date.localeCompare(b.date)))week.append(link(fmt(x.date)+" · "+x.title,x.url));panel.append(week)}
     panel.append(el("h3","Application overview"),metrics);
     if (!account.name)
       panel.append(
@@ -834,9 +843,10 @@
     lastFeed = ids;
   });
   async function help(_, token) {
+    const faq=el("input");faq.type="search";faq.ariaLabel=faq.placeholder="Search help";panel.append(faq);faq.oninput=()=>{for(const d of panel.querySelectorAll("details"))d.hidden=!d.textContent.toLowerCase().includes(faq.value.toLowerCase().trim())};
     for (const [q, a] of [
       [
-        "How do I apply?",
+        "Why is an opportunity missing?", "Reset publication dates and advanced filters, then check Upcoming, Closed and Check dates. Verify the original notice for your specific route."],["How do I apply?",
         "Open Details, check the official source and submit there. Changing your stage only updates your own tracker.",
       ],
       [
@@ -1059,7 +1069,7 @@
     status.textContent=results.childElementCount ? results.childElementCount+" available · Enter opens the first result" : "No matching tool. Try a shorter name.";
     results.scrollTop=0;
   }
-  search.oninput=populate;
-  search.onkeydown=e=>{if(e.key==="Enter" && !e.isComposing){e.preventDefault();results.firstElementChild?.click()}};
+  search.oninput=populate;results.onkeydown=e=>{if(!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();if(e.key==="ArrowUp")(e.target.previousElementSibling||search).focus();else e.target.nextElementSibling?.focus()};
+  search.onkeydown=e=>{if(e.key==="ArrowDown"){e.preventDefault();results.firstElementChild?.focus()}if(e.key==="Enter" && !e.isComposing){e.preventDefault();results.firstElementChild?.click()}};
   document.getElementById("findTool").onclick=()=>{search.value="";populate();picker.showModal();search.focus()};
 })();

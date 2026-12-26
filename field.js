@@ -204,7 +204,40 @@
   ];
   const canFile=x=>mode!=="Private" && x.title && /^https:\/\//i.test(x.url);
   addEventListener("activities-updated",()=>{if(dialog.open && data?.[mode])draw()});
+  const ageContainer=document.createElement("div");$("#fdCount").before(ageContainer);
+  Fresh.mount(ageContainer);window.addEventListener("publication-filter",()=>{if(dialog.open&&data){limit=25;draw()}});
+  const publisherNotes={
+  "10.4324/9781003617259": {
+    "note": "Three British television documentaries and the framing of China.",
+    "url": "https://www.routledge.com/Images-of-China-in-British-Television-Documentaries-Power-Perception-and-Media-Narrative/Wang/p/book/9781041017073"
+  },
+  "10.4324/9781003658450": {
+    "note": "How journalists in mainland China, Hong Kong and Taiwan adapt to YouTube.",
+    "url": "https://www.routledge.com/Chinese-Journalists-Turned-YouTubers-Cases-from-Mainland-China-Hong-K/Luqiu-Zhao/p/book/9781041111344"
+  },
+  "10.4324/9781003405962": {
+    "note": "Digital media and changing social ties in China.",
+    "url": "https://www.routledge.com/Chinese-Social-Networks-in-an-Age-of-Digitalization-Liquid-Guanxi/Au/p/book/9781032522913"
+  },
+  "10.4324/9781003261056": {
+    "note": "Short video platforms and the Chinese screen industry.",
+    "url": "https://www.routledge.com/Douyin-TikTok-and-Chinas-Online-Screen-Industry-The-Rise-of-Short-Vi/Su/p/book/9781003261056"
+  },
+  "10.1007/978-3-031-40530-3": {
+    "note": "Popular journalism in China across political and cultural change.",
+    "url": "https://link.springer.com/book/10.1007/978-3-031-40530-3"
+  },
+  "10.1075/japc.26042.cai": {
+    "note": "Corpus analysis of China Daily coverage of rural elites from 2003 to 2025.",
+    "url": "https://www.benjamins.com/catalog/japc.26042.cai"
+  },
+  "10.18848/2470-9247/cgp/a170": {
+    "note": "Survey of 715 respondents on resistance to social media censorship in China.",
+    "url": "https://cgscholar.com/publishers/articles/breaking-through-social-media-censorship"
+  }
+};
   function draw() {
+    ageContainer.hidden=!["Briefing","Library","Books","Notices","WeChat","Dossiers"].includes(mode);
     let needle = q.value.trim().toLowerCase();
     let match = (x, t) =>
       [
@@ -225,7 +258,7 @@
     const fits = lens.query(needle);
     shown = data[mode].filter(
       (x) =>
-        (!canFile(x)||!activities.hidden(x,"Research")) && fits(x) &&
+        (!canFile(x)||!activities.hidden(x,"Research")) && fits(x) && (ageContainer.hidden||Fresh.applies(x.posted||x.date)) &&
         (!["Briefing","Library","Books","Notices","WeChat","Dossiers","Upcoming"].includes(mode)||window.study?.match(x)!==false) &&
         (mode !== "Briefing" ||
           !terms.length ||
@@ -265,6 +298,12 @@
           .join("   /   "),
         card,
       );
+      const review=publisherNotes[String(x.doi||"").toLowerCase()];
+      if(review){
+        el("p",review.note,card);
+        const source=el("a","Publisher summary checked · 26 Dec 2026 ↗",card);
+        source.href=review.url;source.target="_blank";source.rel="noopener noreferrer";
+      }
       const link = el(
         /^https:\/\//.test(x.url) ? "a" : "strong",
         x.title,

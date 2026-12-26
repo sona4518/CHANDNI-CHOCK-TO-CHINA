@@ -1,0 +1,392 @@
+[
+  {
+    "url": "https://sie.dlut.edu.cn/English/Scholarship1/DUT_Scholarship/DUT_Scholarship.htm",
+    "org": "Dalian University of Technology",
+    "posted": "",
+    "hash": "7fe1cdf9734f14155dc15fc0a35c95b76e2cc69a6f76eb8c247d990a63b95b13",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "dut-grad-27",
+        "title": "DUT Scholarship · Master’s and PhD",
+        "start": "2026-11-01",
+        "date": "2027-02-15",
+        "desc": "Apply for graduate study in 2027. Check the document list for your degree and teaching language.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "dut-ba-27",
+        "title": "DUT Scholarship · Bachelor’s",
+        "start": "2026-11-01",
+        "date": "2027-05-30",
+        "desc": "Undergraduate funding for the 2027 intake. Check the Chinese or English programme catalogue before you apply.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
+    "org": "Northeast Normal University",
+    "posted": "2026-10-26",
+    "hash": "805cf76f29b102307bcb657c8d7749a20e5e4facf93d612450c7d8354fe72dba",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "nenu-b-27",
+        "title": "Chinese Government Scholarship · Graduate Type B",
+        "start": "2026-10-26",
+        "date": "2027-02-28",
+        "desc": "Master’s and doctoral applicants for 2027–28. Follow both university and CSC application steps.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://gjjy.jlau.edu.cn/info/1039/1733.htm",
+    "org": "Jilin Agricultural University",
+    "posted": "2026-10-15",
+    "hash": "d7c6f50a7cf848cf7c67c9979d135b85aa6ea77c93658d3e6ba84d3f149e65c7",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "jlau-b-27",
+        "title": "CSC Type B · Postgraduate scholarship",
+        "start": "2026-10-15",
+        "date": "2027-02-10",
+        "desc": "First application for 2027–28. Use agency 10193. The March document step is for shortlisted applicants.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
+    "org": "Jilin Normal University",
+    "posted": "2026-10-23",
+    "hash": "c0444b6fc8c822fcbcc279326df7fc12d0e2e588112be75501defd5073944d9b",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "jlnu-csc-27",
+        "title": "Chinese Government Scholarship · Master’s",
+        "start": "2026-10-23",
+        "date": "2026-12-31",
+        "desc": "Three-year master’s route. Check the subject attachment and HSK requirements.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "jlnu-prov-27",
+        "title": "Jilin Provincial Government Scholarship · Master’s",
+        "start": "2026-10-23",
+        "date": "2027-03-31",
+        "desc": "Two-year master’s route. See the university notice for the form and supporting documents.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "jlnu-self-27",
+        "title": "Self-funded master’s admission",
+        "start": "2026-10-23",
+        "date": "2027-03-31",
+        "desc": "Three-year master’s route for self-funded international students. Check programme and language requirements.",
+        "cat": "University admission"
+      }
+    ]
+  },
+  {
+    "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
+    "org": "Northwestern Polytechnical University",
+    "posted": "2026-10-13",
+    "hash": "988ba5ae2f847d61a0a9c4de033b2dc804f0efe85315b17f6eaafc2bd6db9991",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "npu-xian-ug-27-1",
+        "title": "Xi’an Belt and Road Scholarship · Bachelor’s · Round 1",
+        "start": "2026-11-01",
+        "date": "2026-12-31",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Autumn intake only.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-xian-ug-27-2",
+        "title": "Xi’an Belt and Road Scholarship · Bachelor’s · Round 2",
+        "start": "2027-01-01",
+        "date": "2027-02-28",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Autumn intake only.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-xian-ug-27-3",
+        "title": "Xi’an Belt and Road Scholarship · Bachelor’s · Round 3",
+        "start": "2027-03-01",
+        "date": "2027-04-15",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Autumn intake only.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-xian-ug-27-4",
+        "title": "Xi’an Belt and Road Scholarship · Bachelor’s · Round 4",
+        "start": "2027-04-16",
+        "date": "2027-05-20",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Autumn intake only.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-xian-pg-27-1",
+        "title": "Xi’an Belt and Road Scholarship · Master’s and PhD · Round 1",
+        "start": "2026-11-01",
+        "date": "2026-12-31",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2026-12-31T17:00:00+08:00"
+      },
+      {
+        "id": "npu-xian-pg-27-2",
+        "title": "Xi’an Belt and Road Scholarship · Master’s and PhD · Round 2",
+        "start": "2027-01-01",
+        "date": "2027-02-28",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-02-28T17:00:00+08:00"
+      },
+      {
+        "id": "npu-xian-pg-27-3",
+        "title": "Xi’an Belt and Road Scholarship · Master’s and PhD · Round 3",
+        "start": "2027-03-01",
+        "date": "2027-03-31",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-03-31T17:00:00+08:00"
+      },
+      {
+        "id": "npu-xian-pg-27-4",
+        "title": "Xi’an Belt and Road Scholarship · Master’s and PhD · Round 4",
+        "start": "2027-04-01",
+        "date": "2027-04-30",
+        "desc": "Check nationality and programme eligibility. Places can fill early. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-04-30T17:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "url": "https://gjjiaoyu.sdutcm.edu.cn/info/1158/2261.htm",
+    "org": "Shandong University of Traditional Chinese Medicine",
+    "posted": "2026-01-21",
+    "hash": "3a6cc2e168ca6e32b3da3b088a0c8be0e871b39b0e12b4f0e4ab2768c9a47d84",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "sdutcm-spring-27",
+        "title": "Preparatory programme · Spring 2027",
+        "start": "2026-09-15",
+        "date": "2026-12-31",
+        "desc": "This window is for preparatory study only. The degree programme uses a separate deadline.",
+        "cat": "University admission"
+      }
+    ]
+  },
+  {
+    "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
+    "org": "UCAS",
+    "posted": "",
+    "hash": "285f582a7f9d4028f837d7e7bb128dc3105059a8eef2088935554cf5bf91103c",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "anso",
+        "title": "",
+        "start": "2026-11-17",
+        "date": "2027-02-28",
+        "desc": "",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
+    "org": "UCAS",
+    "posted": "",
+    "hash": "1a792308c69196e9438f8dbff5f12d27fe3f15a39b79a401d1abf814c5eb3e7a",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "ucas",
+        "title": "",
+        "start": "",
+        "date": "2027-02-28",
+        "desc": "",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://english.ucas.ac.cn/index.php/admission/international-students/notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
+    "org": "UCAS",
+    "posted": "",
+    "hash": "784eaed2a7af65d32bfa85ea8d1fd14fcfc2b5f19584223245fa5b6c73613d31",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "grad",
+        "title": "",
+        "start": "2026-11-15",
+        "date": "2027-04-15",
+        "desc": "",
+        "cat": "University admission"
+      }
+    ]
+  },
+  {
+    "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm",
+    "org": "Hainan University",
+    "posted": "2026-11-06",
+    "hash": "60ce2518e122734d634e090f0f7ebd4390347952b6ef7a4e92f1360c45762fc6",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "hnu-culture27",
+        "title": "Overseas Chinese Language and Culture Scholarship",
+        "start": "",
+        "date": "2027-06-30",
+        "desc": "For applicants of overseas Chinese descent. Check the programme and supporting documents.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://sie.hainanu.edu.cn/info/1569/10564.htm",
+    "org": "Hainan University",
+    "posted": "2026-10-28",
+    "hash": "0971e819864fe626c3298371397b9e5afeeecc1bc878fa35ac93f1866c845547",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "hnu-prov27",
+        "title": "Hainan Government Scholarship for International Students",
+        "start": "",
+        "date": "2027-05-01",
+        "desc": "Tuition, medical insurance and on-campus accommodation. Check the list of eligible programmes.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://sie.hainanu.edu.cn/info/1559/10644.htm",
+    "org": "Hainan University",
+    "posted": "2026-11-09",
+    "hash": "25c9f13c3c7c840da63210bce347807e381cdc8c9de62dd7cccd437ac92cd8dd",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "hnu-typeb27",
+        "title": "Chinese Government Scholarship · High-level postgraduates",
+        "start": "",
+        "date": "2027-02-28",
+        "desc": "Graduate funding for 2027–28. Read the university instructions for submitting your supporting documents.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419233/page.htm",
+    "org": "Nanjing University of Aeronautics and Astronautics",
+    "posted": "2026-11-30",
+    "hash": "d2bf6efa4929c62e86de5205f1652d63eae88c727989efca333d8b40864651b7",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "nuaa-27-0",
+        "title": "CSC Silk Road Programme",
+        "start": "2026-11-01",
+        "date": "2027-02-25",
+        "desc": "English-taught master’s and doctoral study. Restricted to the countries listed in the call.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419230/page.htm",
+    "org": "Nanjing University of Aeronautics and Astronautics",
+    "posted": "2026-11-30",
+    "hash": "3a8b5dfc657338ab9a9750aafff9479e9c6619ec5839d78295701f9c35ae0c58",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "nuaa-27-1",
+        "title": "CSC High-level Postgraduate Programme",
+        "start": "2026-11-01",
+        "date": "2027-02-25",
+        "desc": "English-taught master’s and doctoral study. Check the programme directory.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://cie.xsyu.edu.cn/info/1052/3163.htm",
+    "org": "Xi’an Shiyou University",
+    "posted": "2026-11-20",
+    "hash": "d223134c9bfa242da2c302523a7f80ddeb6bccc69ec94daf25ba9fbdb2d329fe",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "xsyu-b27",
+        "title": "Chinese Government Scholarship · Graduate Type B",
+        "start": "",
+        "date": "2027-01-15",
+        "desc": "Master’s and doctoral applications for 2027–28. Check agency number 10705 and all university application steps.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
+    "org": "Tianjin Foreign Studies University",
+    "posted": "2026-12-25",
+    "hash": "ef6b62678c06dab8c7a64441b18fc5a89e276e999555cc893d8aa8327fd81210",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "tjfsu-27",
+        "title": "New Sinology Programme · Master’s in translation",
+        "start": "",
+        "date": "2027-02-23",
+        "desc": "University application stage. Check the language pairs, HSK 6 score and submission time before applying.",
+        "cat": "Scholarship"
+      }
+    ]
+  },
+  {
+    "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
+    "org": "Anhui University of Chinese Medicine",
+    "posted": "2026-11-03",
+    "hash": "c6b84a29ba0d99b860d03b760ee0ebb2e1cf260770dcc2e5817c399d6aa7cb43",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "ahucm-27-pg",
+        "title": "International graduate admission · 2027",
+        "start": "2027-01-01",
+        "date": "2027-06-01",
+        "desc": "Check language and tuition for your chosen programme.",
+        "cat": "University admission"
+      }
+    ]
+  },
+  {
+    "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
+    "org": "Anhui University of Chinese Medicine",
+    "posted": "2026-11-03",
+    "hash": "ad39cd9ff834335d56d3c43f150d98ec5786d3b9736001d91a78137fe3d82eb4",
+    "checked": "2026-12-26",
+    "calls": [
+      {
+        "id": "ahucm-27-ug",
+        "title": "International undergraduate admission · 2027",
+        "start": "2027-01-01",
+        "date": "2027-06-01",
+        "desc": "Check language and tuition for your chosen programme.",
+        "cat": "University admission"
+      }
+    ]
+  }
+]

@@ -7,14 +7,14 @@ async function load(name){
  if(!res.ok)throw Error(name);
  const data=await res.json(),rows=[];
  if(name==="updates16")data.dossiers=Object.entries(data.dossiers||{}).map(([url,d])=>({
-    url,title:"Application dossier · "+new URL(url).hostname,info:Object.values(d.values||{}).join(" "),date:d.day
+    url,title:"Application dossier · "+new URL(url).hostname,info:Object.values(d.values||{}).join(" "),date:d.posted
  }));
  for(const [key,group] of Object.entries(files[name]))for(const x of data[key]||[]){
    const title=x.title||x.name,url=x.url||x.home||(x.doi&&"https://doi.org/"+x.doi);
    if(!title||!/^https?:\/\//i.test(url))continue;
    const org=x.org||x.publisher||x.scope||x.journal;
    const text=clean([title,org,x.authors,x.editors,x.issns,x.isbn,x.doi,x.date,x.abstract,x.info,x.description,x.subject,x.translatedTitle,x.keywords].join(" "));
-   rows.push({text,group,title,url,org,date:x.date});
+   rows.push({text,group,title,url,org,date:x.posted||x.date});
  }
  return rows;
 }

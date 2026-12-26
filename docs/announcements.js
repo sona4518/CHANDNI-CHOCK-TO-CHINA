@@ -46,15 +46,15 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <section><p id="newsVoice" role="status"></p><button id="newsReplay">Replay audio</button>
     <aside id="bulletinBoard" class="roadCard"></aside>
     <p class="roadDate">20 December 2026 · Student roadmap</p>
-    <p>Feed policy par pehle aapki rai. No new automatic filtering is active.</p>
+    <p>Find current calls by deadline, or select several publication periods together.</p>
     <article class="roadCard">
     <small>01　 STUDENT REQUEST　 •　 REVIEW OPEN</small>
     <h3>Open opportunities first</h3>
-    <strong>Original target · 25 December 2026 · On hold for feedback</strong>
-    <p>Purani post bhi open ho sakti hai. We will not hide anything just because it is six months old.</p>
-    <details id="freshPlan"><summary>Read the proposed rules · Pehle proof, phir faisla</summary>
+    <strong>Now available · Publication date and application windows</strong>
+    <p>Purani post bhi open ho sakti hai. Open keeps current application windows. Choose Closed for past deadlines and Over 6 months for the archive.</p>
+    <details id="freshPlan"><summary>Original proposal · Pehle proof, phir faisla</summary>
     <p><a href="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Student-Review.pdf" target="_blank" rel="noopener noreferrer">Download the student review · 5-page PDF ↗</a><br>Last page par apni rai likhein. Save a copy and share it yourself. Nothing is submitted automatically.</p>
-    <p><b>Safest first step</b> · Keep every entry visible. Add a readable status with evidence before considering optional filters. Nothing will change automatically on 25 December.</p>
+    <p><b>Safest first step</b> · Open the official notice to check dates, applicant routes and extensions.</p>
     <p><b>What changed now</b> · Pehle Finder mein 185 din ki limit thi. Collection mein 120, 365 ya 370 din, year aur count limits bhi mili. Inhe hataya hai. Old records ka comparison alag se hua hai. Missing record ko bina source check ke open nahi batayenge.</p>
     <div id="reviewSteps"></div></details></article>
     <article class="roadCard localPlan">
@@ -98,6 +98,14 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     <p><small>Shown in your local time. Checks may start late and may find no new records. Feature release dates will appear here once confirmed.</small></p>
     <details><summary>Read the audio summary</summary><p>${summary}</p></details>
     <p><a href="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest" target="_blank" rel="noopener">Release notes & downloads ↗</a></p></section>`;
+  const search=document.createElement("input");
+  search.type="search";search.ariaLabel=search.placeholder="Search announcements and plans";
+  panel.querySelector("#newsReplay").after(search);
+  search.oninput=()=>{
+    const term=search.value.trim().toLowerCase();
+    for(const item of panel.querySelectorAll("section > article,section > details"))item.hidden=!!term&&!item.textContent.toLowerCase().includes(term);
+  };
+  panel.addEventListener("close",()=>{search.value="";search.oninput()});
   const steps=panel.querySelector("#reviewSteps");
   for(const part of reviewText.split("\n\n")){
     const [title,...rows]=part.split("\n");

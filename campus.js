@@ -577,7 +577,7 @@
       let n = 0;
       for (const [x, line] of items) {
         line.hidden = !!(
-          (filter.selectedIndex && x.topic !== filter.value) ||
+          (!review&&!Fresh.applies(x.created?.slice(0,10))) || (filter.selectedIndex && x.topic !== filter.value) ||
           ![x.topic, x.campus, x.message, x.alias]
             .join(" ")
             .toLowerCase()
@@ -588,6 +588,7 @@
       count.textContent = n + " visible of " + list.length + " recent posts";
     };
     filter.onchange = search.oninput = renderPosts;
+    if(!review){const range=el("div");panel.append(range);Fresh.mount(range,"Post date");range.addEventListener("change",renderPosts);range.addEventListener("click",e=>{if(e.target.closest("button"))renderPosts()})}
     if (!review) {
       const tips = [
         "Ask anonymously. Leave the pen name blank.",
@@ -1131,9 +1132,13 @@
           ),
         );
     };
+    const range=el("div");panel.append(range);Fresh.mount(range);
     filter.onchange = search.oninput = () => {
       list.replaceChildren();
-      for (const { x, reasons } of hits) {
+      let offset=0;
+      const more=btn("Show more suggestions",()=>{more.remove();appendPage()});
+      function appendPage(){let n=0;
+      while(offset<hits.length){const {x,reasons}=hits[offset++];if(!Fresh.applies(x.posted))continue;
         if (
           ![true, x.cat === "Scholarship", x.date, reasons.length][
             filter.selectedIndex
@@ -1158,17 +1163,20 @@
             btn("View in Explore", () => {
               host.close();
               navigate("Explore");
-              window.hub.open("All",x.title);
+              window.hub.open(Catalog.status(x,today()),x.title);
               render();
               $("cards").scrollIntoView();
             }),
           ),
         );
-        list.append(tile);
+        list.append(tile);if(++n===24)break;
       }
-      if (!list.children.length)
-        list.append(el("p", "No matches. Try a broader subject."));
+      if(offset<hits.length)list.append(more);
+      if(!list.children.length)list.append(el("p","No matches. Try a broader subject."));
+      }
+      appendPage();
     };
+    range.addEventListener("change",filter.onchange);range.addEventListener("click",e=>{if(e.target.closest("button"))filter.onchange()});
     panel.append(row(filter, search), comparison, list);
     filter.onchange();
   };

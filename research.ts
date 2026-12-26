@@ -345,12 +345,14 @@ const localActivities = (window as Window & {activities?: {
 window.addEventListener("activities-updated",()=>{
   if(host.open && root.getElementById("results")) results();
 });
+declare const Fresh:{applies:(d:string)=>boolean,mount:(root:HTMLElement)=>HTMLElement};
+window.addEventListener("publication-filter",()=>{if(host.open&&root.getElementById("results")){count=15;results()}});
 function results() {
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
   filtered = data.articles.filter(
     (a) =>
-      (page === "library" || (study?.match(a)!==false && !localActivities?.hidden(a,"Research"))) && matches(a, f) &&
+      (page === "library" || (Fresh.applies(a.date) && study?.match(a)!==false && !localActivities?.hidden(a,"Research"))) && matches(a, f) &&
       (page !== "library" ||
         (book(a) &&
           (f.folder === "All lists" || f.folder === book(a)?.folder))),
@@ -389,7 +391,7 @@ function filters() {
   return `<div class="filter">${input("q", "Title, author, journal, DOI or tag", f.q, "search")}<div class="row">${["All languages", "English", "Chinese (original)", "Other"].map((l) => b("lang:" + l, l, l === f.language)).join("")}</div><div class="row">${select("date", ["All dates", "Today", "7 days", "30 days", "Custom"], f.date)}${f.date === "Custom" ? input("from", "From", f.from, "date") + input("to", "Until", f.to, "date") : ""}${select("journal", ["All journals", ...data.journals.map((j) => j.name)], f.journal)}${select("scope", ["All scopes", "Chinese language", "International", "China studies"], f.scope)}${select("order", ["Newest", "Relevance", "Most overlap"], f.order)}${page === "library" ? select("folder", ["All lists", ...new Set(books.map((x) => x.folder))], f.folder) : ""}${b("oa", "Open access", f.oa)}${b("clear", "Reset")}</div><div class="row">${select("topic", ["Add theme", ...topics], "Add theme")}${b("mode", f.all ? "Match ALL" : "Match ANY", f.all)}${f.tags.map((t) => b("tag:" + t, topics[t] + " ×", true)).join("")}</div></div>`;
 }
 function hub() {
-  const base = data.articles.filter((a) => study?.match(a)!==false && matches(a, { ...f, tags: [] }));
+  const base = data.articles.filter((a) => Fresh.applies(a.date) && study?.match(a)!==false && matches(a, { ...f, tags: [] }));
   return `<div class="grid">${topics
     .map((t, i) => {
       const list = base.filter((a) => tags(a).includes(i));
@@ -524,12 +526,13 @@ main .grid button{border-radius:16px;min-height:82px;padding:16px;border:1px sol
 main .grid button small{letter-spacing:.07em}
 main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-height:1.5}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){main .grid button{transition:transform .2s,box-shadow .2s}main .grid button:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px);box-shadow:0 12px 26px #132f4624}}
-</style><main data-section="${page}"><nav>${Object.keys(pages)
+ .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}</style><main data-section="${page}"><nav>${Object.keys(pages)
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
     )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
+    if(page!=="library"){const box=document.createElement("div");root.querySelector("header")?.after(box);Fresh.mount(box)}
     if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
     results();
     if (page === "themes") $("trends").innerHTML = trends();

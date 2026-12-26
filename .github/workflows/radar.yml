@@ -18,13 +18,15 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --omit=dev --ignore-scripts
+      - run: node review-windows.mjs
       - run: npm run refresh
       - run: node --test editions.test.mjs && node notice-audit.mjs --check
       - run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           cp updates.json docs/updates.json
-          git add updates.json docs/updates.json
+          cp windows.json docs/windows.json
+          git add windows.json docs/windows.json updates.json docs/updates.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh official education notices"
           git pull --rebase origin main

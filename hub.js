@@ -44,8 +44,11 @@
   field("term","Keyword",null,"search");field("org","Institution",[]);
   field("degree","Degree",Object.keys(Catalog.levels));field("award","Funding",Object.keys(Catalog.awards));
   field("by","Deadline on or before",null,"date");
-  grid.append(btn("Reset filters",()=>open("Open")));
-  $("tabs").after(filters);
+  grid.append(btn("Reset filters",()=>{Fresh.reset();open(filter)}));
+  const dates=el("div","","ageBar"), count=el("strong");count.id="windowCount";count.setAttribute("role","status");
+  $("tabs").after(dates,filters);Fresh.mount(dates);dates.append(count);
+  const newsDate=el("div");$("newsLens").before(newsDate);Fresh.mount(newsDate);
+  const searchDate=el("div");
   const hint=el("p");hint.id="awardHint";filters.after(hint);
   const back=btn("← Explore",()=>{navigate("Explore");$("awardsOpen").focus()});
   back.id="backHome";$("title").parentElement.before(back);
@@ -73,14 +76,20 @@
     if(tab==="Updates")$("mast").append(el("p",info,"syncNote"));
   }
   function sync(){
-    appearance();health();
+    appearance();health();dates.hidden=tab==="Explore"&&!browsing;count.hidden=tab!=="Explore";
     if(tab==="Explore"&&browsing){
       if(lastRows!==catalogCache){
         const orgs=[...new Set(guides().map(a=>a.org).filter(Boolean))].sort();
         lastRows=catalogCache;opts(fields.org,["Any",...orgs]);
         if(options.org&&orgs.includes(options.org))fields.org.value=options.org;else options.org="";
       }
-      hint.textContent=filter==="Open"?"Open through the listed date, local campus time. Check the exact hour and any extensions. Undated calls are under Programme guides and Source notices.":filter==="Closed"?"Past the listed deadline. Check the original for extensions.":"Check the official deadline. A publication date is not an application deadline.";
+      hint.textContent=([Fresh.state(),{
+        Open:"Within the published application window. Check the closing hour and remaining places at the university.",
+        All:"Current listings and undated guides. Choose Over 6 months for older notices, or Closed for past deadlines.",
+        Upcoming:"Future application rounds. Each opens on its own start date.",
+        "Check dates":"The source changed or needs a new check. Confirm the dates before applying.",
+        Closed:"Past the listed deadline. Check the official notice for extensions."
+      }[filter]||"Publication dates do not establish application deadlines."]).filter(Boolean).join(" · ");
     }
   }
   const currency=btn("Exchange rate ▾",()=>{
@@ -94,7 +103,7 @@
   $("money").before(currency);
   const results=el("dialog");results.id="searchResults";results.setAttribute("aria-label","Search CCTC");
   const title=el("h2"),status=el("p"),groups=el("div");
-  status.setAttribute("role","status");results.append(btn("Close ×",()=>results.close()),title,status,groups);body.append(results);
+  status.setAttribute("role","status");results.append(btn("Close ×",()=>results.close()),title,status,searchDate,groups);body.append(results);Fresh.mount(searchDate);addEventListener("publication-filter",()=>{if(results.open)search()});
   let worker,serial=0;
   function section(label,rows,make){
     if(!rows.length)return;
@@ -116,14 +125,14 @@
     title.textContent="Results for “"+text+"”";groups.replaceChildren();results.showModal();
     const match=s=>{const v=Catalog.clean(s);return terms.every(t=>v.includes(t))};
     const external=x=>link(x.title+" · "+(x.org||x.date||"Source"),x.url);
-    section("Opportunities",[...guides(),...catalogueFor(place==="CN"?"JP":"CN")].filter(x=>!activities.hidden(x,"Opportunity")&&match([x.title,x.org,x.desc,x.more,x.cat].join(" "))),
+    section("Opportunities",[...guides(),...catalogueFor(place==="CN"?"JP":"CN")].filter(x=>Fresh.applies(x.posted)&&!activities.hidden(x,"Opportunity")&&match([x.title,x.org,x.desc,x.more,x.cat].join(" "))),
       x=>{
         const country=x.country||"CN";
         return btn(x.title+" · "+country+" · "+Catalog.status(x,campusDay(country)),()=>{
-          results.close();if(country!==place)trip.switchTo(country);open("All",x.title)
+          results.close();if(country!==place)trip.switchTo(country);open(Catalog.status(x,campusDay(country)),x.title)
         });
       });
-    section("Updates",publicHeadlines().filter(x=>!activities.hidden(x,"News")&&match(x.title+" "+x.org)),external);
+    section("Updates",publicHeadlines().filter(x=>Fresh.applies(x.date)&&!activities.hidden(x,"News")&&match(x.title+" "+x.org)),external);
     section("Research themes",Catalog.topics.filter(match),t=>btn(t,()=>{
       results.close();window.openTheme(Catalog.topics.indexOf(t))
     }));
@@ -137,7 +146,7 @@
       worker.onerror=()=>{status.textContent="Research search unavailable. Retry when online.";worker?.terminate();worker=null};
       worker.onmessage=({data})=>{
         if(data.id!==serial)return;
-        for(const [key,rows] of Object.entries(data.groups))section(key,rows,external);
+        for(const [key,rows] of Object.entries(data.groups))section(key,rows.filter(x=>key==="Journals"||Fresh.applies(x.date)),external);
         status.textContent=[groups.children.length?"Open a group to browse its results.":"No matches. Try fewer words.",data.errors.length?"Unavailable · "+data.errors.join(", "):""].join(" ");
       };
       worker.postMessage({id,terms});

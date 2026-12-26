@@ -135,7 +135,7 @@ let place = "CN",
   rawFeed = { items: [], checks: {} };
 const inPlace = (x) => (x.country || "CN") === place;
 let notices=[],limitCards=10, lastSearch="";
-const originals=(country=place)=>[...posts.filter(x=>x.published),...listings,...notices].filter(x=>(x.country||"CN")===country);
+const originals=(country=place)=>[...posts.filter(x=>x.published),...Fresh.merge(listings),...notices].filter(x=>(x.country||"CN")===country);
 let catalogCache;
 function catalogueFor(country){
   if(country===place)return guides();
@@ -258,7 +258,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   }
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   expanded.hidden=more.hidden=true;
-  const search=JSON.stringify([window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
+  const search=JSON.stringify([Fresh.stamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
   if (updates || tracking) cards.replaceChildren();
@@ -266,7 +266,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     ? ["All", ...stages]
     : updates
       ? []
-      : ["All", "Open", "Programme guides", "Source notices", "Closed"];
+      : ["All", "Open", "Programme guides", "Source notices", "Upcoming", "Check dates", "Closed"];
   $("tabs").replaceChildren(
     ...tabs.map((t) => {
       let b = btn(t, () => {
@@ -280,13 +280,13 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
   );
   if (updates) {
     if (window.newsroom)
-      return window.newsroom(cards, feed.items.filter(x=>matches(x)&&window.study?.match(x)!==false));
+      return window.newsroom(cards, feed.items.filter(x=>Fresh.news(x)&&matches(x)&&window.study?.match(x)!==false));
     cards.append(
       el(
         "p",
         "Official announcements by publication date. Check the source for application availability.",
       ),
-      ...feed.items.filter(x=>matches(x)&&window.study?.match(x)!==false).map(news),
+      ...feed.items.filter(x=>Fresh.news(x)&&matches(x)&&window.study?.match(x)!==false).map(news),
     );
     if (cards.children.length === 1)
       cards.append(el("p", "No matching updates."));
@@ -327,7 +327,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     const stage = applicationStage(x),
       status = Catalog.status(x,day);
     if (
-      (!tracking && (window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
+      (!tracking && (!Fresh.include(x,filter,day,status)||window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
       !matches(x) ||
       (tracking && !stage) ||
       ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
@@ -358,13 +358,13 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     const card = el("article"),
       top = el("div", "", "row"),
       bottom = el("div", "", "actions");
-    const date = x.deadlineAt && /T.*(Z|[+-]\\d\\d:\\d\\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)) ? (status==="Closed"?"Closed ":"Due ")+new Date(x.deadlineAt).toLocaleString()+" · your time" : ["Closed","Open"].includes(status)
+    const date = status==="Upcoming"?"Opens "+fmt(x.start):status==="Check dates"?"Recheck original notice":x.deadlineAt && /T.*(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)) ? (status==="Closed"?"Closed ":"Due ")+new Date(x.deadlineAt).toLocaleString()+" · your time" : ["Closed","Open"].includes(status)
       ? (status === "Closed" ? "Closed " : "Due ") +
         fmt(x.date) +
         (place === "JP" ? " · Tokyo" : " · Beijing")
       : x.notice ? "Source notice · Verify dates" : "Guide · Check dates";
     top.append(el("span", x.cat, "tag"), el("small", date));
-    card.dataset.record=x.id;
+    card.dataset.record=x.id; card.dataset.window=status;
     card.append(
       top,
       el("h3", x.title),
@@ -420,6 +420,7 @@ function render() { window.dispatchEvent(new Event("cctc-user-changed"));
     if (!tracking) cardCache.set(x, { key, node: card });
     batch.push(card);
   }
+  if(!tracking&&$("windowCount"))$("windowCount").textContent=total+" "+(total===1?"result":"results")+(window.study?.enabled?.()?" · Personalised":"");
   patchCards(cards, tracking?batch:batch.slice(0,20));
   if(!tracking){
     patchCards(expanded,batch.slice(20));
@@ -600,6 +601,7 @@ async function refresh(){
 let posts = [],
   editing = null;
 $("refresh").onclick = () => {
+  Fresh.refresh();
   refresh();
   loadNotices();
   loadPosts();
@@ -619,9 +621,10 @@ request("me")
   })
   .catch((e) => ($("message").textContent = e.message));
 refresh();
-setInterval(()=>{refresh();loadNotices()},900000);
-addEventListener("online",refresh);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();render()}});
+Fresh.refresh();
+setInterval(()=>{Fresh.refresh();refresh();loadNotices()},900000);
+addEventListener("online",()=>{Fresh.refresh();refresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){Fresh.refresh();refresh();render()}});
 
 async function loadPosts() {
   if (!window.radarStore) return;
@@ -648,7 +651,7 @@ function alerts() {
     (x) =>
       ["Shortlisted", "Applying"].includes(applicationStage(x)) &&
       x.date &&
-      x.date >= today() &&
+      Catalog.status(x,today())==="Open" &&
       Date.parse(x.date) - Date.parse(today()) <= 14 * 86400000,
   );
   return [
@@ -665,7 +668,7 @@ function alerts() {
         date: x.updated_at.slice(0, 10),
         key: x.id + x.updated_at,
       })),
-    ...feed.items.filter(x=>window.study?.match(x)!==false).map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
+    ...feed.items.filter(x=>Fresh.news(x)&&window.study?.match(x)!==false).map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
   ];
 }
 function seen() {

@@ -560,17 +560,17 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
     country = place;
   const rule =
     /scholar|application|admission|exchange|programme|program\b|fellowship|enrol|tuition|internship|summer school|research grant|call for|registration|deadline|opportunit|apply|training|workshop|招生|申请|奨学金|奖学金|募集/i;
-  let lastHeadlines, lastLens, lastRevision;
+  let ageStamp,lastHeadlines, lastLens, lastRevision;
   function headlines() {
-    if (lastRevision===activities.revision && lastHeadlines === feed.items && country === place && lastLens === lens)
+    if (ageStamp===Fresh.stamp() && lastRevision===activities.revision && lastHeadlines === feed.items && country === place && lastLens === lens)
       return;
-    lastRevision=activities.revision;lastHeadlines = feed.items;
+    ageStamp=Fresh.stamp();lastRevision=activities.revision;lastHeadlines = feed.items;
     if (country !== place) {
       country = place;
       lens = "Recent";
     }
     lastLens = lens;
-    let data = feed.items.filter(x=>window.study?.match(x)!==false&&!activities.hidden(x,"News"));
+    let data = feed.items.filter(x=>Fresh.news(x)&&window.study?.match(x)!==false&&!activities.hidden(x,"News"));
     const focused = data.filter((x) => rule.test(x.title));
     const bar = $("newsLens");
     bar.replaceChildren(
@@ -588,7 +588,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
       const row=el("div","","actHeadline");
       row.append(news(x),activities.button(x,"News"));return row;
     }));
-    if (lens !== "Recent" && !data.length)
+    if (!data.length)
       $("news").append(
         el(
           "p",

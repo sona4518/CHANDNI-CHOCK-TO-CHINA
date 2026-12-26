@@ -149,11 +149,16 @@
     "url": "https://tvs.cuc.edu.cn/2018/1025/c238a5786/page.htm",
     "org": "Communication University of China · School of Television",
     "date": "2026-12-26",
-    "info": "Doctoral supervisor · Role also listed in the school directory · 新闻传播 · 纪录片 · 广播电视 · 新媒体 · 国际传播 · Confirm current intake.",
+    "info": "Doctoral supervisor · Huazhong University of Science and Technology Press corroborates the doctoral role only. Confirm current intake. · Role also listed in the school directory · 新闻传播 · 纪录片 · 广播电视 · 新媒体 · 国际传播 · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://tvs.cuc.edu.cn/238/list2.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://press.hust.edu.cn/info/1039/3769.htm",
+        "note": "Huazhong University of Science and Technology Press corroborates the doctoral role only. Confirm current intake."
       }
     ]
   },
@@ -920,11 +925,16 @@
     "url": "https://xinwen.nwu.edu.cn/info/1093/2012.htm",
     "org": "Northwest University · School of Journalism and Communication",
     "date": "2026-12-26",
-    "info": "Doctoral supervisor / Master’s supervisor · 网络新媒体系 · Profile also lists Doctoral supervisor · Confirm current intake.",
+    "info": "Doctoral supervisor / Master’s supervisor · Xi’an Polytechnic University corroborates the doctoral role only. Confirm current intake. · 网络新媒体系 · Profile also lists Doctoral supervisor · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://xinwen.nwu.edu.cn/jzyg1/wlxmtx.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://xmtysxy.xpu.edu.cn/info/1058/4167.htm",
+        "note": "Xi’an Polytechnic University corroborates the doctoral role only. Confirm current intake."
       }
     ]
   },
@@ -1967,11 +1977,16 @@
     "url": "https://xmtxy.xjtu.edu.cn/info/1223/11063.htm",
     "org": "Xi’an Jiaotong University · School of Journalism and New Media",
     "date": "2026-12-26",
-    "info": "Doctoral supervisor / Master’s supervisor · Same name on multiple school lists. Check both profiles and confirm current intake.",
+    "info": "Doctoral supervisor / Master’s supervisor · Doctoral supervisor role corroborated by another institution · Same name on multiple school lists. Check both profiles and confirm current intake.",
     "links": [
       {
         "label": "Doctoral supervisor list",
         "url": "https://xmtxy.xjtu.edu.cn/szdw/dsxx/bssds.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www5.zzu.edu.cn/xinwen/info/1031/9645.htm",
+        "note": "Zhengzhou University corroborates the doctoral role only. Confirm current intake."
       },
       {
         "label": "Other profile",
@@ -1988,11 +2003,16 @@
         "url": "https://xmtxy.xjtu.edu.cn/info/1223/11063.htm",
         "org": "Xi’an Jiaotong University · School of Journalism and New Media",
         "date": "2026-12-26",
-        "info": "Doctoral supervisor · Profile also lists Doctoral supervisor · Confirm current intake.",
+        "info": "Doctoral supervisor · Zhengzhou University corroborates the doctoral role only. Confirm current intake. · Profile also lists Doctoral supervisor · Confirm current intake.",
         "links": [
           {
             "label": "School directory",
             "url": "https://xmtxy.xjtu.edu.cn/szdw/dsxx/bssds.htm"
+          },
+          {
+            "label": "External role evidence",
+            "url": "https://www5.zzu.edu.cn/xinwen/info/1031/9645.htm",
+            "note": "Zhengzhou University corroborates the doctoral role only. Confirm current intake."
           }
         ]
       },
@@ -2487,11 +2507,16 @@
     "url": "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182527/page.htm",
     "org": "Communication University of China · School of Journalism",
     "date": "2026-12-26",
-    "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+    "info": "Doctoral supervisor · Hubei University of Education corroborates the doctoral role only. Confirm current intake. · Role listed in the school directory · Confirm current intake.",
     "links": [
       {
         "label": "School directory",
         "url": "https://xinwenxueyuan.cuc.edu.cn/7495/list.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.hue.edu.cn/2025/1102/c31493a192179/page.htm",
+        "note": "Hubei University of Education corroborates the doctoral role only. Confirm current intake."
       }
     ]
   },

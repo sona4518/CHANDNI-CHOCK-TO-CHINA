@@ -67,6 +67,11 @@ window.study = (() => {
  }
  new MutationObserver(focus).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
  function status(x,isNews=false){
+   if(x.reviewed&&!isNews){
+     const s=Catalog.status(x,campusDay(x.country||place));
+     return [s==="Check dates"?"Needs review":s==="Closed"?"Past deadline":s==="Upcoming"?"Future round":x.deadlineAt?"Closing time specified":"Check closing hour",
+       x.posted?"Published "+x.posted:"", "Source checked "+x.checked,x.unavailable?"Latest check failed":""].filter(Boolean).join(" · ");
+   }
    const raw=CCTCView.raw(x), hint=CCTCView.signal(raw);
    const past=!isNews&&Catalog.status(x,campusDay(x.country||place))==="Closed";
    const date=raw.checked||raw.last;

@@ -1,0 +1,80 @@
+/* Shared reading controls and section artwork */
+body #rail {
+  border:1px solid var(--edge);border-radius:23px;
+  background:linear-gradient(162deg,color-mix(in srgb,var(--tint) 65%,var(--surface)),var(--surface) 42%);
+  box-shadow:0 9px 32px #0d343810,inset 0 1px 0 #fff2;
+}
+body #rail :is(#routes,#dock){background:transparent;gap:3px}
+#rail :is(#routes,#dock) button {
+  min-height:41px; border-radius:12px;gap:11px;
+  transition:background-color .21s,box-shadow .21s,transform .21s
+}
+#rail :is(#routes,#dock) button svg{color:var(--primary);stroke-width:1.7}
+#rail #findTool{border:1px solid var(--edge);border-radius:13px;min-height:44px}
+#rail #destinations .country{background:linear-gradient(116deg,#741d32cc,#2818379c),url(fuji.png) 65% 44%/cover;color:white;border-radius:12px}
+#rail #appearance{padding-bottom:9px}
+#rail #appearance :is(button,summary){border-radius:12px}
+body :is(#studio,#toolFinder,#activities,#bulletin,#journey){
+  --scene:url(jade.png);border-radius:22px;box-shadow:0 26px 95px #031c3066;
+  border:1px solid var(--edge);scroll-padding-top:15px;overscroll-behavior:contain;
+}
+body :is(#studio,#toolFinder,#activities,#bulletin,#journey)::backdrop{background:rgba(4,23,34,.64);backdrop-filter:blur(4px)}
+body :is(#studio[data-page="Dashboard"],#activities,#journey[data-page*="Campus"]){--scene:url(moon-bridge.png)}
+body :is(#journey[data-page*="practice"],#studio[data-page="Help"],#bulletin){--scene:url(seasons.png)}
+body[data-place="JP"] :is(#studio,#toolFinder,#activities,#bulletin,#journey){--scene:url(fuji.png)}
+body :is(#studio #toolTitle,#toolFinder #finderTitle,#journey[data-page*="Campus"] h2,#journey[data-page*="practice"] h2,#journey[data-page="Student common room"] h2,#bulletin>header,#activities>header){
+  color:#fff9ed;background:linear-gradient(90deg,#092938fa,#102f3fcc 43%,#19374735),var(--scene) 70% 46%/cover;
+  padding:clamp(20px,3vw,34px) 60px clamp(20px,3vw,34px) clamp(16px,3vw,30px);
+  text-shadow:0 2px 8px #1025327a;line-height:1.14;letter-spacing:-.025em;
+  border-radius:15px;margin:0 0 20px;overflow-wrap:anywhere;border:0;border-bottom:3px solid #ce9857;
+}
+body :is(#bulletin,#activities)>header{border-radius:0;margin:0}
+body :is(#bulletin,#activities)>header :is(h2,small){color:inherit}
+body :is(#studio #toolTitle,#toolFinder #finderTitle,#journey[data-page*="Campus"] h2,#journey[data-page*="practice"] h2,#journey[data-page="Student common room"] h2){
+  font:normal clamp(1.55rem,3vw,2.5rem)/1.2 Georgia,serif
+}
+body :is(#studio,#journey)>.close,body #toolFinder form button,body :is(#bulletin,#activities)>header button{
+  z-index:3;min-width:42px;min-height:42px;border-radius:50%;border:1px solid #ffffff88;
+  background:#102c39;color:#fff
+}
+body :is(#studio,#journey,#activities,#bulletin,#toolFinder) :is(select,input[type="search"]){max-width:100%;border-radius:12px;min-height:43px}
+body #journey .deck progress{display:block;margin:8px auto 15px;accent-color:var(--primary);height:8px;width:min(270px,90%)}
+body #journey select:has(+.atlas){width:100%;margin:0 0 14px}
+#panel .settingLinks,.ageBar,.publication>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#panel .settingLinks{margin-bottom:15px}
+#panel .settingLinks button,#panel[data-view="Help"] details,#panel .dueWeek{border-radius:14px;padding:12px 15px;background:var(--tint);margin-block:4px}
+#panel .dueWeek a{display:block;padding-block:7px}
+#panel[data-view="Help"] summary{cursor:pointer;font-weight:600}
+#panel[data-view="Help"] input[type=search]{width:100%;margin-bottom:10px}
+#toolFinder>div>button{border-radius:12px;border-inline-start:3px solid var(--primary)}
+body #tabs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+body #tabs button{min-height:40px;border-radius:12px;padding:8px 12px}
+.ageBar{justify-content:space-between;margin:12px 0}.ageBar[hidden]{display:none}
+#windowCount{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.publication{border:1px solid var(--edge);background:var(--surface);color:var(--ink);border-radius:14px;max-width:100%;margin:6px 0}
+.publication[open]{width:100%;padding:0 13px 12px}
+.publication summary{padding:10px 14px;cursor:pointer;font-size:.94rem;font-weight:650;overflow-wrap:anywhere}
+.publication[open] summary{padding-inline:0}
+.publication label{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;min-height:42px;border-radius:12px;border:1px solid var(--edge);cursor:pointer;font-size:.9rem}
+.publication label:has(:checked){background:var(--tint);border-color:var(--primary)}
+body .publication input[type=checkbox]{width:17px;height:17px;min-width:17px;min-height:0;margin:0;accent-color:var(--primary)}
+.publication small{display:block;line-height:1.5;margin-top:10px}
+body article[data-window="Open"] .sourceLine{border-color:#368675}
+body article[data-window="Closed"]{border-inline-start:4px solid var(--muted)}
+body article[data-window="Upcoming"]{border-inline-start:4px solid #ad7642}
+body :is(#rail,dialog,.publication,#tabs) :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  #rail :is(#routes,#dock) button:hover,#toolFinder>div>button:hover{background-color:var(--tint);transform:translateX(3px)}
+  .publication label:hover{border-color:var(--primary)}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(#studio,#journey,#activities,#bulletin,#toolFinder)[open]{animation:unroll .22s cubic-bezier(.2,.75,.3,1)}
+  @keyframes unroll{from{opacity:.5;translate:0 8px}to{opacity:1;translate:0 0}}
+}
+@media(max-width:620px){
+  body #tabs button{min-height:44px;font-size:14px;padding:8px}
+  .publication label{flex:1 1 112px;min-height:44px}
+  .ageBar .publication{width:100%}
+  body :is(#studio,#journey,#activities,#bulletin,#toolFinder){max-width:96vw}
+}
+@media(forced-colors:active){.publication label:has(:checked){outline:2px solid Highlight}}

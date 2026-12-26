@@ -1,8 +1,30 @@
 const Catalog=(()=>{
   const clean=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-  function status(x,day){
+  function valid(day){
+    return typeof day==="string" && /^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day;
+  }
+  const cutoffs=new Map();
+  function age(date,day){
+    if(!valid(date)||date>day)return "unknown";
+    if(!cutoffs.has(day)){
+      const [y,m,d]=day.split("-").map(Number);
+      cutoffs.set(day,[1,3,6].map(n=>{
+        const end=new Date(Date.UTC(y,m-n,0));
+        end.setUTCDate(Math.min(d,end.getUTCDate()));
+        return end.toISOString().slice(0,10);
+      }));
+    }
+    const [one,three,six]=cutoffs.get(day);
+    return date>=one?"1":date>=three?"3":date>=six?"6":"older";
+  }
+  function status(x,day,now=Date.now()){
+    if(x.changed)return "Check dates";
+    if(x.start&&(!valid(x.start)||x.start>x.date))return "Check dates";
+    if(x.start&&x.start>day)return "Upcoming";
+    if(x.deadlineAt&&(!valid(x.deadlineAt.slice?.(0,10))||!Number.isFinite(Date.parse(x.deadlineAt))||!/T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)))return "Check dates";
+    if(x.reviewed&&x.date>=day&&(!valid(x.checked)||x.checked>day||Date.parse(day)-Date.parse(x.checked)>7*86400000))return "Check dates";
     if(typeof x.deadlineAt==="string" && /T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)))
-      return Date.parse(x.deadlineAt)<Date.now()?"Closed":"Open";
+      return Date.parse(x.deadlineAt)<=now?"Closed":"Open";
     const d=x.date;
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)
       return x.notice?"Source notices":"Programme guides";
@@ -72,6 +94,6 @@ const Catalog=(()=>{
   "Misinformation & verification",
   "Interdisciplinary & comparative studies",
 ];
-  return {clean,status,unique,filter,levels,awards,topics};
+  return {clean,age,valid,status,unique,filter,levels,awards,topics};
 })();
 if(typeof module!=="undefined")module.exports=Catalog;

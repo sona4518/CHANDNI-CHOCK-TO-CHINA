@@ -124,6 +124,12 @@
   dialog.querySelector(".cp-head").insertBefore(previous,dialog.querySelector("#cpLabel"));
   document.body.append(dialog);
   const $ = (id) => dialog.querySelector("#" + id);
+  function addDates(target,refresh){
+    const block=document.createElement("div");
+    $(target).before(block);Fresh.mount(block);
+    block.onchange=()=>refresh();
+    block.onclick=e=>{if(e.target.closest("button"))refresh()};
+  }
   const panel = $("cpMain");
   const number = (x) =>
     new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(x);
@@ -485,6 +491,7 @@
       btn("libMore", "Show 16 more");
     let n = 16,
       results = [];
+    addDates("libStats",draw);
     function draw(reset = true) {
       if (reset) n = 16;
       const q = val("libTerm")
@@ -514,7 +521,7 @@
           bookIndex.set(a,[blob,title,...expanded].join(" "));
         }
         return (
-          q.every((w) => (bookIndex.get(a)||blob).includes(w)) &&
+          (val("libSet")==="Saved"||Fresh.applies(a.posted||a.date)) && q.every((w) => (bookIndex.get(a)||blob).includes(w)) &&
           (!$("libType") ||
             val("libType") === cats[0] ||
             classify(a) === val("libType")) &&
@@ -693,6 +700,7 @@
       btn("cpPin", "Save search", true) +
       btn("cpMatches", "Export shortlist") +
       '<span role="status" id="cpSaved"></span></div><div id="cpHits"></div>';
+    addDates("cpHits",render);
     const degree=Catalog.levels,awards=Catalog.awards;
     const pinKey=a=>a.editionKey||CCTCEditions.key(a);
     const legacy = new Set(get("awards", []));
@@ -711,7 +719,7 @@
       const source=guides();
       pinned.clear();
       for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.set(pinKey(a),a);
-      matches=source.filter(a=>Catalog.status(a,today())!=="Closed"&&!activities.hidden(a,"Opportunity"))
+      matches=source.filter(a=>Fresh.applies(a.posted)&&!["Closed","Upcoming","Check dates"].includes(Catalog.status(a,today()))&&!activities.hidden(a,"Opportunity"))
         .filter(
           (a) =>
             a.cat === "Scholarship" || a.cat==="Research funding" ||
@@ -1385,7 +1393,7 @@
       '</div><p id="paperStatus" role="status"></p></article>';
     function search() {
       const q = words(val("paperQuery"));
-      const hits = data.articles.filter((a) =>
+      const hits = data.articles.filter((a) => Fresh.applies(a.date)&&
         q.every((w) =>
           [a.title, a.authors.join(" "), a.doi]
             .join(" ")
@@ -1476,7 +1484,7 @@
       pick(k);
       $("workList").scrollIntoView({ block: "nearest" });
     };
-    $("paperQuery").oninput = search;
+    addDates("paperList",search);$("paperQuery").oninput = search;
     $("paperDownload").onclick = () => {
       if (!Object.keys(work).length)
         return note("paperStatus", "Add at least one paper.");
@@ -1579,7 +1587,7 @@
     function render() {
       const rows = data.filter(
         (a) =>
-          (a.alumni_verified || val("storyTrust") === "All published") &&
+          Fresh.applies(a.created?.slice(0,10)) && (a.alumni_verified || val("storyTrust") === "All published") &&
           [a.campus, a.topic, a.message]
             .join(" ")
             .toLowerCase()
@@ -1609,7 +1617,7 @@
           "Try All published or another campus. You can submit a first-hand account for editorial review.",
         );
     }
-    $("storyTrust").onchange = $("storyQuery").oninput = render;
+    addDates("storyResults",render);$("storyTrust").onchange = $("storyQuery").oninput = render;
     render();
   }
   async function health(id) {

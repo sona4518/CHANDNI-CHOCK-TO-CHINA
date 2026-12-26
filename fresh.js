@@ -1,0 +1,102 @@
+// Publication age is independent of the application window, observation date and current user.
+const Fresh=(()=>{
+  const selected=new Set(), controls=new Set();
+  let remoteStamp=0,version=0, sequence=0, loading=false, state="Checking application windows…", snapshot="", reviewed=[], timer;
+  const bands=[["1","Past month"],["3","1–3 months"],["6","3–6 months"],["older","Over 6 months"],["unknown","Undated"]];
+  const stamp=()=>version;
+  let dayCache;
+  function dayForBatch(){if(!dayCache){dayCache=today();queueMicrotask(()=>dayCache=null)}return dayCache}
+  const applies=(date,day,recent=false)=>{
+    if(!selected.size&&!recent)return true;
+    day??=dayForBatch();
+    const band=Catalog.age(date,day);
+    return selected.size?selected.has(band):!recent||band!=="older";
+  };
+  const news=x=>applies(x.date||x.posted,(x.country||place)===place?dayForBatch():campusDay(x.country),true);
+  function include(x,scope,day,status=Catalog.status(x,day)){
+    if(scope==="All"&&status==="Closed")return false;
+    return applies(x.posted,day,scope==="All"&&status!=="Open");
+  }
+  function change(){
+    version++;
+    for(const c of controls)c();
+    render();
+    dispatchEvent(new Event("publication-filter"));
+  }
+  function reset(){if(selected.size){selected.clear();change()}}
+  function mount(target,label="Publication date"){
+    const root=el("details","","publication"),summary=el("summary"),box=el("div");
+    const id="age"+(++sequence);root.id=id;
+    root.append(summary,box);target.append(root);
+    const fields=bands.map(([key,text])=>{
+      const input=el("input"),wrap=el("label");input.type="checkbox";input.value=key;
+      input.onchange=()=>{if(input.checked)selected.add(key);else selected.delete(key);change()};
+      wrap.append(input,document.createTextNode(text));box.append(wrap);return input;
+    });
+    box.append(btn("All dates",()=>{for(const [key] of bands)selected.add(key);change()}),btn("Reset",reset));
+    root.append(el("small","Shared across discovery lists. Pick any combination. Reset keeps older news in the archive and includes open calls of any age."));
+    function update(){
+      if(!root.isConnected){controls.delete(update);return}
+      summary.textContent=label+" · "+(selected.size===bands.length?"All dates":selected.size?bands.filter(([k])=>selected.has(k)).map(([,v])=>v).join(", "):"Default");
+      fields.forEach(f=>f.checked=selected.has(f.value));
+    }
+    controls.add(update);update();return root;
+  }
+  function clock(){
+    clearTimeout(timer);
+    const now=Date.now(),next=Math.min(...guides().flatMap(x=>[Date.parse(x.deadlineAt),...([x.start,x.date].map((d,i)=>Date.parse(d+"T00:00:00"+(place==="JP"?"+09:00":"+08:00"))+i*86400000))]).filter(v=>v>now));
+    const before=today();
+    timer=setTimeout(()=>{
+      if(!document.hidden&&(next<=Date.now()||before!==today())){version++;render()}
+      clock();
+    },Math.min(60000,next-now+60));
+  }
+  async function refresh(){
+    if(loading)return;
+    loading=true;
+    try{
+      const live=window.cctcNative||location.hostname==="sona4518.github.io";
+      let backup=false;
+      const get=async(url,ms)=>{
+        const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(ms)});
+        if(!response.ok)throw Error();
+        return response;
+      };
+      let r;
+      if(live){
+        try{r=await get("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/windows.json",6500)}
+        catch{backup=true}
+      }
+      r??=await get("windows.json",10000);
+      if(backup&&remoteStamp)throw Error();
+      const sources=await r.json(),rows=[],ids=new Set();
+      if(!Array.isArray(sources)||!sources.length)throw Error();
+      for(const s of sources){
+        if(!Catalog.valid(s.checked)||!/^https:\/\/[^/]+\.(?:edu|ac)\.cn\//.test(s.url)||!s.calls?.length)throw Error();
+        for(const c of s.calls){
+          if(!c.id||ids.has(c.id)||!Catalog.valid(c.date))throw Error();
+          ids.add(c.id);
+          const base=listings.find(x=>x.id===c.id);
+          if(!base&&!c.title)throw Error();
+          rows.push({...c,...base,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
+            changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
+        }
+      }
+      const newest=Math.max(...sources.map(s=>Date.parse(s.checked)));
+      if(newest<remoteStamp||!["anso","ucas","grad"].every(id=>ids.has(id)))throw Error();
+      if(live&&!backup)remoteStamp=newest;
+      const warnings=sources.filter(s=>s.changed||s.unavailable).length;
+      state=backup?"Live check failed · bundled dates":r.headers.get("X-CCTC-Cache")?"Offline · saved application dates":warnings?warnings+" source checks need review":"";
+      const next=JSON.stringify(rows);
+      if(snapshot!==next){
+        snapshot=next;reviewed=rows;catalogCache=null;version++;render();clock();
+      }
+    }catch{state="Application date refresh failed · check the official pages"}
+    finally{loading=false;window.hub?.sync()}
+  }
+  function merge(base){
+    const ids=new Set(reviewed.map(x=>x.id));
+    return [...base.filter(x=>!ids.has(x.id)).map(x=>!snapshot&&["anso","ucas","grad"].includes(x.id)?{...x,reviewed:true}:x),...reviewed];
+  }
+  return {stamp,applies,include,news,mount,reset,refresh,merge,state:()=>state};
+})();

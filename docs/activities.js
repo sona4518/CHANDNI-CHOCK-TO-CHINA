@@ -616,7 +616,7 @@
       tabsBar.append(b);
     }
     q.type = "search";
-    q.placeholder = "Search title or source";
+    q.placeholder = "Search title or source";const order=el("select");order.ariaLabel="Order activities";order.add(new Option("Newest first","new"));order.add(new Option("Oldest first","old"));order.onchange=()=>{limit=30;draw()};
     q.value = search;
     q.ariaLabel = q.placeholder;
     day.type = "date";
@@ -632,7 +632,7 @@
         paint();
       }),
     );
-    body.append(tabsBar, row, list);
+    row.append(order);body.append(tabsBar, row, list);
     function draw() {
       search = q.value;
       date = day.value;
@@ -664,6 +664,7 @@
           Removed: e.hidden,
         }[view];
       });
+      items.sort((a,b)=>(order.value==="new"?-1:1)*(new Date(a.at)-new Date(b.at)));
       list.append(
         el(
           "p",
