@@ -1,4 +1,8 @@
-# CCTC 1.12.7
+# CCTC 1.12.8
+
+## Theme Explorer
+
+Browse 18 illustrated domains and compare eight weeks of publication activity. Select multiple topics to find shared papers or a wider reading list. Jump directly to the timeline or matching papers. Search, language and publication filters update the gallery and results together. The counts cover indexed records and may change after a sync.
 
 ## Explore by application period
 

@@ -1,3 +1,5 @@
+import {miniature, profileBars} from "./theme-art";
+import {galleryCSS} from "./theme-style";
 import {
   topics,
   exportRefs,
@@ -343,10 +345,10 @@ const localActivities = (window as Window & {activities?: {
   button:(x:Article,kind:string)=>HTMLButtonElement
 }}).activities;
 window.addEventListener("activities-updated",()=>{
-  if(host.open && root.getElementById("results")) results();
+  if(host.open && root.getElementById("results")) {results();refreshMap()}
 });
-declare const Fresh:{applies:(d:string)=>boolean,mount:(root:HTMLElement)=>HTMLElement};
-window.addEventListener("publication-filter",()=>{if(host.open&&root.getElementById("results")){count=15;results()}});
+declare const Fresh:{reset:()=>void,applies:(d:string)=>boolean,mount:(root:HTMLElement)=>HTMLElement};
+window.addEventListener("publication-filter",()=>{if(host.open&&root.getElementById("results")){count=15;results();refreshMap()}});
 function results() {
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
@@ -387,32 +389,70 @@ function results() {
   });
   updateDesk();
 }
+let refineOpen=false;
 function filters() {
-  return `<div class="filter">${input("q", "Title, author, journal, DOI or tag", f.q, "search")}<div class="row">${["All languages", "English", "Chinese (original)", "Other"].map((l) => b("lang:" + l, l, l === f.language)).join("")}</div><div class="row">${select("date", ["All dates", "Today", "7 days", "30 days", "Custom"], f.date)}${f.date === "Custom" ? input("from", "From", f.from, "date") + input("to", "Until", f.to, "date") : ""}${select("journal", ["All journals", ...data.journals.map((j) => j.name)], f.journal)}${select("scope", ["All scopes", "Chinese language", "International", "China studies"], f.scope)}${select("order", ["Newest", "Relevance", "Most overlap"], f.order)}${page === "library" ? select("folder", ["All lists", ...new Set(books.map((x) => x.folder))], f.folder) : ""}${b("oa", "Open access", f.oa)}${b("clear", "Reset")}</div><div class="row">${select("topic", ["Add theme", ...topics], "Add theme")}${b("mode", f.all ? "Match ALL" : "Match ANY", f.all)}${f.tags.map((t) => b("tag:" + t, topics[t] + " ×", true)).join("")}</div></div>`;
+  const fields=`<div class="row">${["All languages", "English", "Chinese (original)", "Other"].map((l) => b("lang:" + l, l, l === f.language)).join("")}</div><div class="row">${select("date", ["All dates", "Today", "7 days", "30 days", "Custom"], f.date)}${f.date === "Custom" ? input("from", "From", f.from, "date") + input("to", "Until", f.to, "date") : ""}${select("journal", ["All journals", ...data.journals.map((j) => j.name)], f.journal)}${select("scope", ["All scopes", "Chinese language", "International", "China studies"], f.scope)}${select("order", ["Newest", "Relevance", "Most overlap"], f.order)}${page === "library" ? select("folder", ["All lists", ...new Set(books.map((x) => x.folder))], f.folder) : ""}${b("oa", "Open access", f.oa)}`;
+  const search=`<div class="filter">${input("q", "Title, author, journal, DOI or tag", f.q, "search")}`;
+  if(page==="themes") return search+`<details id="refine" ${refineOpen?"open":""}><summary>Filters &amp; dates${(f.oa||f.date!=="All dates"||f.journal!=="All journals"||f.scope!=="All scopes"||f.language!=="All languages")?" · On":""}</summary>${fields}</div><div id="ageSlot"></div></details></div>`;
+  return search+fields+`${b("clear", "Reset")}</div><div class="row">${select("topic", ["Add theme", ...topics], "Add theme")}${b("mode", f.all ? "Match ALL" : "Match ANY", f.all)}${f.tags.map((t) => b("tag:" + t, topics[t] + " ×", true)).join("")}</div></div>`;
 }
-function hub() {
-  const base = data.articles.filter((a) => Fresh.applies(a.date) && study?.match(a)!==false && matches(a, { ...f, tags: [] }));
-  return `<div class="grid">${topics
-    .map((t, i) => {
-      const list = base.filter((a) => tags(a).includes(i));
-      return `<button data-do="tag:${i}" aria-pressed="${f.tags.includes(i)}"><small>${String(i + 1).padStart(2, "0")}  /  ${list.length} papers</small><strong>${h(t)}</strong><small>${list.filter((a) => lang(a) === "English").length} EN　${list.filter((a) => lang(a) === "Chinese (original)").length} 中文　+${list.filter((a) => a.date >= day(6)).length} this week</small></button>`;
-    })
-    .join("")}</div>`;
+function hub(){
+  // Count independent matches only once per article, using the same filters as the paper list.
+  const base = {...f,tags:[]};
+  const today=day();
+  const bins=topics.map(()=>({n:0,en:0,zh:0,weeks:Array<number>(8).fill(0)}));
+  for(const a of data.articles){
+    if(!Fresh.applies(a.date)||study?.match(a)===false||localActivities?.hidden(a,"Research")||!matches(a,base))continue;
+    const age=Math.floor((Date.parse(today)-Date.parse(a.date))/86400000);
+    const language=lang(a);
+    for(const i of new Set(tags(a))){
+      const bin=bins[i];if(!bin)continue;
+      bin.n++;if(language==="English")bin.en++;
+      if(language==="Chinese (original)")bin.zh++;
+      if(age>=0&&age<56)bin.weeks[7-Math.floor(age/7)]++;
+    }
+  }
+  return topics.map((title,i)=>{
+    const x=bins[i],active=f.tags.includes(i);
+    return `<button data-do="tag:${i}" aria-pressed="${active}" style="--pos:${[42,86,69,58,34,73][i%6]}% ${[65,52,42,70,53,76][i%6]}%">
+      ${miniature(i)}<span class="number">${String(i+1).padStart(2,"0")} <em>${x.n} ${x.n===1?"paper":"papers"}</em></span>
+      <strong>${h(title)}</strong>
+      <span class="domainMeta">${profileBars(x.weeks)}<span>${x.en} EN · ${x.zh} 中文${x.n>x.en+x.zh?" · "+(x.n-x.en-x.zh)+" other":""}</span></span>
+      <span class="picked" aria-hidden="true">${active?"✓":"+"}</span></button>`;
+  }).join("");
 }
+function refreshMap(){
+  if(page!=="themes"||!$("topicMap"))return;
+  $("topicMap").innerHTML=hub();
+  $("trends").innerHTML=trends();
+  $("matchCount").textContent=filtered.length+" papers ↓";
+  $("mix").textContent=f.tags.length?f.tags.length+" selected":"Select themes";
+  $("topicStatus").textContent=f.tags.length?(filtered.length?f.tags.map(i=>topics[i]).join(f.all?" ∩ ":" + "):"No papers match. Try Match ANY or reset the filters."):"Select one or more themes. Each chart shows eight weeks of publications.";
+}
+function themeGallery(){
+  return `<div class="mixBar">
+    <div><small>主题  /  18 DOMAINS</small><h2 id="mix"></h2></div>
+    <div class="controls">${b("mode",f.all?"Match ALL":"Match ANY",f.all)}${b("clear","Reset")}<button data-do="timeline">Trends ↓</button><button data-do="papers" id="matchCount"></button></div>
+  </div><p id="topicStatus" role="status"></p><div class="grid" id="topicMap"></div>
+  <section id="trends" tabindex="-1"></section>`;
+}
+
 function trends() {
   const map = new Map<string, number>(),
     sources = new Map<string, number>(),
     matrix = topics.map(() => topics.map(() => 0));
   for (const a of filtered) {
+    sources.set(journal(a), (sources.get(journal(a)) || 0) + 1);
+    const domains = new Set(tags(a));
+    for (const i of domains) for (const j of domains) matrix[i][j]++;
     const d = new Date(a.date);
+    if (!Number.isFinite(d.getTime())) continue;
     d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
     const k =
       period === "Week"
         ? d.toISOString().slice(0, 10)
         : a.date.slice(0, period === "Day" ? 10 : period === "Month" ? 7 : 4);
     map.set(k, (map.get(k) || 0) + 1);
-    sources.set(journal(a), (sources.get(journal(a)) || 0) + 1);
-    for (const i of tags(a)) for (const j of tags(a)) matrix[i][j]++;
   }
   const max = Math.max(1, ...map.values()),
     peak = Math.max(1, ...matrix.flat());
@@ -429,7 +469,7 @@ function trends() {
     .map(([j, n]) => `<p>${h(j)} · ${n}</p>`)
     .join(
       "",
-    )}<h2>Shared themes</h2><p>Choose a square to see papers in both fields. Numbers follow the domain cards.</p><div class="scroll"><table><tr><th></th>${topics.map((_, i) => "<th>" + (i + 1) + "</th>").join("")}</tr>${matrix.map((r, i) => `<tr><th>${i + 1} ${h(topics[i])}</th>${r.map((n, j) => `<td><button data-do="pair:${i},${j}" title="${h(topics[i] + " × " + topics[j])}" style="background:rgba(23,151,139,${0.06 + 0.55 * Math.sqrt(n / peak)})">${n}</button></td>`).join("")}</tr>`).join("")}</table></div></article>`;
+    )}<h2>Shared themes</h2><p>Choose a square to see papers in both fields. Numbers follow the domain cards.</p><div class="scroll"><table><tr><th></th>${topics.map((_, i) => "<th>" + (i + 1) + "</th>").join("")}</tr>${matrix.map((r, i) => `<tr><th>${i + 1} ${h(topics[i])}</th>${r.map((n, j) => `<td><button aria-label="${h(topics[i]+" × "+topics[j])} · ${n} papers" data-do="pair:${i},${j}" title="${h(topics[i] + " × " + topics[j])}" style="background:rgba(23,151,139,${0.06 + 0.55 * Math.sqrt(n / peak)})">${n}</button></td>`).join("")}</tr>`).join("")}</table></div></article>`;
 }
 let gapsOnly = false;
 const indexed = new Map<string, { count: number; last: string }>();
@@ -526,16 +566,23 @@ main .grid button{border-radius:16px;min-height:82px;padding:16px;border:1px sol
 main .grid button small{letter-spacing:.07em}
 main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-height:1.5}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){main .grid button{transition:transform .2s,box-shadow .2s}main .grid button:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px);box-shadow:0 12px 26px #132f4624}}
- .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}</style><main data-section="${page}"><nav>${Object.keys(pages)
+ .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}${galleryCSS}</style><main data-section="${page}"><nav>${Object.keys(pages)
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Pick two themes. Use Match ALL for their intersection or Match ANY for a wider reading list.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? hub() + '<div id="trends"></div>' : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
-    if(page!=="library"){const box=document.createElement("div");root.querySelector("header")?.after(box);Fresh.mount(box)}
+    if(page==="themes"){
+      const nav=root.querySelector("nav")!;
+      const current=nav.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if(current && nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,current.getBoundingClientRect().left-nav.getBoundingClientRect().left);
+      Fresh.mount($("ageSlot"));
+      const refine=$<HTMLDetailsElement>("refine");
+      refine.ontoggle=()=>{if(refine.isConnected)refineOpen=refine.open};
+    }else if(page!=="library"){const box=document.createElement("div");root.querySelector("header")?.after(box);Fresh.mount(box)}
     if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
     results();
-    if (page === "themes") $("trends").innerHTML = trends();
+    refreshMap();
   }
   if (page === "directory") journals();
 }
@@ -596,6 +643,13 @@ async function act(key: string) {
     (a) => a.id === (k === "read" || k === "save" ? v : openId),
   )!;
   msg = "";
+  if(k==="timeline"||k==="papers"){
+    const target=$(k==="papers"?"results":"trends");
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+    return;
+  }
   if(k==="personal"){study.toggle();render();return}
   if (k === "gaps") {
     gapsOnly = !gapsOnly;
@@ -714,9 +768,10 @@ async function act(key: string) {
   else if (k === "lang") f.language = v;
   else if (k === "mode") f.all = !f.all;
   else if (k === "oa") f.oa = !f.oa;
-  else if (k === "clear") f = defaults();
+  else if (k === "clear") { clearTimeout(timer); f = defaults(); if(page==="themes") Fresh.reset(); }
   count = 15;
   render();
+  if(page==="themes"&&["tag","mode","clear","lang","oa"].includes(k))root.querySelector<HTMLButtonElement>('[data-do="'+key+'"]')?.focus({preventScroll:true});
   if (k === "pair") $("results").scrollIntoView();
 }
 root.addEventListener("click", (e) => {

@@ -153,3 +153,7 @@ body[data-browse] .layout>section,body[data-browse] .layout article,body[data-br
 .greetLine{position:fixed;z-index:9999;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:18px;max-width:92vw;width:max-content;background:#103c3c;color:#ffedc6;box-shadow:0 5px 24px #081b293d;line-height:1.4;overflow-wrap:anywhere}
 .greetLine button{background:#fff3d2;color:#143a38}
 @media(prefers-reduced-motion:reduce){#dayView.sunlit .sunCore{animation:none!important}}
+
+/* Preserve the continuous panorama under all three entrances. */
+body[data-space=explore] #researchLaunch button[data-rs=themes] small{letter-spacing:.13em;color:#ffdb9a}
+@media(min-width:741px){body[data-space=explore] #researchLaunch button[data-rs=themes] span:last-child{background:linear-gradient(115deg,#261a25ec,#522031d9)!important;border:1px solid #f9ce8b9c;box-shadow:0 2px 10px #301a2621;color:#fff5da}}

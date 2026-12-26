@@ -1,4 +1,4 @@
-const version = "cctc-v1127-courtyard";
+const version = "cctc-v1128-gallery";
 const files = [
   "./",
   "index.html", "windows.json","fresh.js","courtyard.css","hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
