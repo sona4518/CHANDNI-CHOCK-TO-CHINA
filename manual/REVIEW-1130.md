@@ -12,7 +12,15 @@ Of 241 unresolved dossiers, 233 page requests succeeded. Of 48 same-host attachm
 
 The [Ministry of Education decision](https://www.moe.gov.cn/srcsite/A03/s181/202312/t20231214_1094624.html) confirms the name change from Bengbu Medical College to [Bengbu Medical University](https://www.bbmu.edu.cn/). Its four public index pages were readable. No matching opportunity was found in that scan. Of 655 institutions, 351 had a complete check of the targeted pages, 111 had partial checks and 193 still lacked a successful read. These figures preserve earlier successful reads across outages.
 
-[Heilongjiang University](https://hdxw.hlju.edu.cn/info/1053/24388.htm) identifies Li Zhi as a doctoral supervisor at Communication University of China. [Neijiang Normal University](https://mks.njtc.edu.cn/info/1023/13641.htm) corroborates the role of [Tian Jianping at Hebei University](https://jc.hbu.edu.cn/info/1054/1593.htm). External references now cover 98 of 399 profiles. Ask the department about current intake and the degree offered.
+[Heilongjiang University](https://hdxw.hlju.edu.cn/info/1053/24388.htm) identifies Li Zhi as a doctoral supervisor at Communication University of China. [Neijiang Normal University](https://mks.njtc.edu.cn/info/1023/13641.htm) corroborates the role of [Tian Jianping at Hebei University](https://jc.hbu.edu.cn/info/1054/1593.htm). External references now cover 101 of 399 profiles. Ask the department about current intake and the degree offered.
+
+Three Hunan Normal University profiles have evidence for different degrees. The school roster lists master’s supervision. A second institution and the individual profile document a doctoral role. The additional evidence applies to doctoral supervision only.
+
+| Faculty profile | Independent publication |
+| --- | --- |
+| [蔡骐](https://xwxy.hunnu.edu.cn/info/1087/2028.htm) | [Hunan University](https://xinwen.hnu.edu.cn/info/1242/8809.htm) |
+| [肖燕雄](https://xwxy.hunnu.edu.cn/info/1087/2027.htm) | [Shaoyang University](https://www.hnsyu.edu.cn/info/1065/100061.htm) |
+| [燕道成](https://xwxy.hunnu.edu.cn/info/1087/2017.htm) | [Hunan University](https://xinwen.hnu.edu.cn/info/1242/8956.htm) |
 
 ## Publication checks
 
