@@ -1,3 +1,11 @@
+## 1.13.2 · 27 December 2026 · Source reconciliation after release
+
+Release 61228fa passed the clean Windows VM and iPhone and iPad simulator workflows. All 18 assets checked on D. The live reader passed Edge and WebKit checks. See [the review](manual/REVIEW-1130.md) and [deadline decisions](manual/DEADLINE-REVIEW-1132.md) for scope. The tagged distribution contains an earlier snapshot. Scheduled data continues to change.
+
+Merged the 27 December local and scheduled campus scans by ROR and page identity. 191 complete, 253 partial, 211 unread today. Comparing today's combined evidence with 25 December leaves 108 partial and 190 unread. Preserved 1,293 notice editions. Resume an interrupted retry with node portals.mjs --retry-failed --resume in the original working directory. Start a new pass without --resume.
+
+173 of 241 deadline dossiers have a decision, two JXNU cases conflict and 66 need more evidence. 104 of 399 supervisors have additional public role evidence, 295 need corroboration. Neither confirms intake. Keep the unresolved SSRN title and independent editorial work open. See the local P0-131 comparison files on D for the next review. No payments, Resend, physical Android or personal backup recovery testing.
+
 ## 1.13.2 · 27 December 2026 · Reader navigation and selected references
 
 Use tests/reader.mjs for paged reading, keyboard focus and browser history with filters. Use tests/references.mjs for cross-collection selection, CSV scope, undo and sign-out. Both passed along with navigation, quiet-refresh, daily-briefing and offline. The guides render at 128, 19 and 8 pages with 286, 34 and 10 linked QR codes. The previous 1.13.1 release passed Windows clean VM and Apple simulator checks. Verify the new tag independently.

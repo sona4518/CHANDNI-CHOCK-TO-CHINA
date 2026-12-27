@@ -1,3 +1,4 @@
+import { publicationTitle, retainByline } from "./publication-title.mjs";
 import fs from "node:fs";
 import { coalesce, crossBook } from "./discovery.mjs";
 const file = "shelf.json",
@@ -94,7 +95,7 @@ for (let { book, term } of queries) {
       continue;
     }
     for (let x of (await res.json()).message.items) {
-      let title = x.title?.[0]?.replaceAll("&amp;", "&"),
+      let title = publicationTitle(x.title?.[0]),
         org = x["container-title"]?.[0]?.replaceAll("&amp;", "&"),
         dt = x.published?.["date-parts"]?.[0],
         doi = x.DOI?.toLowerCase();
@@ -107,7 +108,7 @@ for (let { book, term } of queries) {
       )
         continue;
       if (book) {
-        let b = crossBook(x);
+        let b = crossBook({ ...x, title: [title] });
         if (b && b.publisher) {
           books.push({ ...b, seen: day });
           log.count++;
@@ -120,7 +121,7 @@ for (let { book, term } of queries) {
         x.ISSN?.length
       ) {
         let url = "https://doi.org/" + doi;
-        records.set(url, {
+        records.set(url, retainByline(records.get(url), {
           title,
           url,
           org,
@@ -134,7 +135,7 @@ for (let { book, term } of queries) {
           volume: x.volume,
           issue: x.issue,
           seen: records.get(url)?.seen || day,
-        });
+        }));
         log.count++;
       }
     }

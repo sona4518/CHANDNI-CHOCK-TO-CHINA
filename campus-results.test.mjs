@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { combineAttempts as combine } from "./campus-results.mjs";
+import { completedSites, combineAttempts as combine } from "./campus-results.mjs";
 const a = {
   date: "2026-12-01",
   ror: "a",
@@ -53,4 +53,21 @@ test("legacy incomplete reads stay conservative", () => {
   });
   assert.equal(result.read, 3);
   assert.equal(result.state, "Partial");
+});
+
+test("Resume a retry without revisiting completed attempts or skipping a changed institution", () => {
+  const day = "2026-12-01";
+  const rows = [
+    ["read", 2, "Matched"], ["clear", 1, "No match"],
+    ["timeout", 0, "ETIMEDOUT"], ["partial", 2, "Partial"],
+    ["old", 1, "Matched"], ["moved", 2, "Matched"], ["pending", 0, "HTTP 503"]
+  ].map(([ror,read,state]) => ({ror, read, state, date:ror==="old"?"2026-11-30":day, url:"https://"+ror+".example/"}));
+  const schools = rows.map(({ror,url}) => ({ror,url:ror==="moved"?url+"new":url}));
+  const prev = new Map(rows.map(x => [x.ror,x]));
+  const checkpoint = ["timeout", "partial", "old", "moved", "absent"];
+  const list = opts => [...completedSites(schools, prev, day, opts)];
+  assert.deepEqual(list({}), []);
+  assert.deepEqual(list({retry:true}), ["read","clear"]);
+  assert.deepEqual(list({checkpoint}), ["timeout","partial"]);
+  assert.deepEqual(list({retry:true,checkpoint}), ["read","clear","timeout","partial"]);
 });

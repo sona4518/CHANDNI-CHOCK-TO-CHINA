@@ -1,5 +1,5 @@
 import editions from "./editions.js";
-import { combineAttempts } from "./campus-results.mjs";
+import { combineAttempts, completedSites } from "./campus-results.mjs";
 import { load } from "cheerio";
 import fs from "node:fs";
 const allow = (url, domain) =>
@@ -22,20 +22,13 @@ import { request } from "./campus-http.mjs";
 import { write } from "./acquire.mjs";
 const progress = "portals-progress.local.json",
   resume = process.argv.includes("--resume");
-let done = new Set(
-  resume && fs.existsSync(progress)
+const retry = process.argv.includes("--retry-failed");
+const done = completedSites(schools, previous, today, {
+  retry,
+  checkpoint: resume && fs.existsSync(progress)
     ? JSON.parse(fs.readFileSync(progress))
     : [],
-);
-if (process.argv.includes("--retry-failed")) {
-  // Retry only failed reads from this UTC day. Do not skip a new day.
-  done = new Set(
-    [...previous.values()]
-      .filter((x) => x.date === today && x.read > 0 && x.state !== "Partial")
-      .map((x) => x.ror),
-  );
-}
-const retry = process.argv.includes("--retry-failed");
+});
 const remaining = schools
   .filter((x) => !done.has(x.ror))
   .sort(
@@ -179,7 +172,7 @@ async function worker() {
     }
     previous.set(s.ror, combineAttempts(old, item));
     done.add(s.ror);
-    if (++completed % 40 === 0) {
+    if (++completed % (resume ? 10 : 40) === 0) {
       flush();
       console.log(completed);
     }

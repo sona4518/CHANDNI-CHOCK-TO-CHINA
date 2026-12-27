@@ -45,3 +45,13 @@ test("Directory refresh preserves limitations on historical evidence",()=>{
  assert.equal(once.info,twice.info);
  assert.equal(mergeProfiles([twice],[{...fresh,title:"Replacement"}])[0].info,fresh.info);
 });
+
+test("Intake caution appears once when the external reference also carries it",()=>{
+  const fresh={title:"One",org:"University",info:"Doctoral supervisor · Confirm current intake with the department.",url:"https://example.edu/one",links:[]};
+  const note="Role documented in 2022. Confirm current intake.";
+  const existing={...fresh,links:[{label:"External role evidence",url:"https://other.edu/event",note}]};
+  const [profile]=mergeProfiles([existing],[fresh]);
+  assert.equal(profile.info,"Doctoral supervisor · Role documented in 2022. · Confirm current intake with the department.");
+  assert.equal(profile.links[0].note,note);
+  assert.deepEqual(mergeProfiles([profile],[fresh]),[profile]);
+});

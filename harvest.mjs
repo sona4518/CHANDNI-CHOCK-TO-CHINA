@@ -1,3 +1,4 @@
+import { publicationTitle } from "./publication-title.mjs";
 import { get, doi, unique, write, read, safeMessage } from "./acquire.mjs";
 import { coalesce, crossBook } from "./discovery.mjs";
 import { load } from "cheerio";
@@ -62,10 +63,7 @@ function save() {
   );
 }
 function add(x, check, kind = "article") {
-  let t = String(x.title || "")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = publicationTitle(x.title);
   if (
     t.length < 6 ||
     t.length > 360 ||

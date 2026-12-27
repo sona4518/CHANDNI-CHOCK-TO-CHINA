@@ -46,3 +46,15 @@ export function combineAttempts(previous, current) {
   ];
   return item;
 }
+
+// A new retry skips only today's complete reads. An explicit resume also
+// preserves failed attempts in this pass, so slow sites cannot starve later ones.
+export function completedSites(schools, previous, day, { retry = false, checkpoint = [] } = {}) {
+  const saved = new Set(checkpoint);
+  return new Set(schools.filter(({ror, url}) => {
+    const row = previous.get(ror);
+    if (!row || row.date !== day || row.url !== url) return false;
+    return saved.has(ror) || (retry && row.read > 0 &&
+      (row.state === "Matched" || row.state === "No match"));
+  }).map(school => school.ror));
+}

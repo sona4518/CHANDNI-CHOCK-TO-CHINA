@@ -120,6 +120,14 @@ export async function collectDirectories(fetchPage,log=console.log){
   }));
   return lists.flat();
 }
+function intakeReminderOnce(profile) {
+  // Retain the full note on its link. Avoid repeating the caution on the card.
+  const reminders = profile.info.match(/Confirm current intake(?: with the department)?\./g);
+  if (!reminders || reminders.length < 2) return profile;
+  const info = profile.info.replace(/(?: · | )Confirm current intake(?: with the department)?\./g, "");
+  const reminder = reminders.find(x=>x.includes("department")) || reminders[0];
+  return { ...profile, info: info + " · " + reminder };
+}
 export function mergeProfiles(existing,additional){
   // This school lists the same name on two degree pages. Group listings for display
   // without inferring identity from a name, or discarding the evidence for either role.
@@ -138,7 +146,8 @@ export function mergeProfiles(existing,additional){
     }
   }
   const groups=new Map();
-  for(const r of rows.values()){
+  for(const original of rows.values()){
+    const r = intakeReminderOnce(original);
     const key=new URL(r.url).hostname==="xmtxy.xjtu.edu.cn" ? r.org+"|"+r.title : r.url;
     if (!groups.has(key))groups.set(key,[]);
     groups.get(key).push(r);
