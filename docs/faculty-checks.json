@@ -343,11 +343,16 @@
     "url": "https://tvs.cuc.edu.cn/2018/1025/c238a5793/page.htm",
     "org": "Communication University of China · School of Television",
     "date": "2026-12-26",
-    "info": "Doctoral supervisor · Role also listed in the school directory · 新闻传播 · 新闻学 · Confirm current intake.",
+    "info": "Doctoral supervisor · Role also listed in the school directory · 新闻传播 · 新闻学 · Confirm current intake. · Role corroborated by another institution",
     "links": [
       {
         "label": "School directory",
         "url": "https://tvs.cuc.edu.cn/238/list3.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www3.xzmu.edu.cn/xw/getcontent?id=96240&url=show",
+        "note": "Doctoral role corroborated by another institution. Historical evidence only."
       }
     ]
   },

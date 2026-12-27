@@ -675,5 +675,85 @@
     "confirmedAt": "2026-12-26T21:32:07.512Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-27"
+  },
+  {
+    "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1422/11608.htm",
+    "org": "Northwestern Polytechnical University",
+    "posted": "2026-10-13",
+    "hash": "2889fa3b98d777b00280d31622711578f79dd01bf1a76f4cbd8a85f26d09f99f",
+    "checked": "2026-12-27",
+    "calls": [
+      {
+        "id": "npu-pres-ug-27-1",
+        "title": "NPU President’s Scholarship · Bachelor’s · Round 1",
+        "start": "2026-11-01",
+        "date": "2026-12-31",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Full majors may close early.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-pres-ug-27-2",
+        "title": "NPU President’s Scholarship · Bachelor’s · Round 2",
+        "start": "2027-01-01",
+        "date": "2027-02-28",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Full majors may close early.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-pres-ug-27-3",
+        "title": "NPU President’s Scholarship · Bachelor’s · Round 3",
+        "start": "2027-03-01",
+        "date": "2027-04-15",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Full majors may close early.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-pres-ug-27-4",
+        "title": "NPU President’s Scholarship · Bachelor’s · Round 4",
+        "start": "2027-04-16",
+        "date": "2027-05-20",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Full majors may close early.",
+        "cat": "Scholarship"
+      },
+      {
+        "id": "npu-pres-pg-27-1",
+        "title": "NPU President’s Scholarship · Master’s and PhD · Round 1",
+        "start": "2026-11-01",
+        "date": "2026-12-31",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2026-12-31T17:00:00+08:00"
+      },
+      {
+        "id": "npu-pres-pg-27-2",
+        "title": "NPU President’s Scholarship · Master’s and PhD · Round 2",
+        "start": "2027-01-01",
+        "date": "2027-02-28",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-02-28T17:00:00+08:00"
+      },
+      {
+        "id": "npu-pres-pg-27-3",
+        "title": "NPU President’s Scholarship · Master’s and PhD · Round 3",
+        "start": "2027-03-01",
+        "date": "2027-03-31",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-03-31T17:00:00+08:00"
+      },
+      {
+        "id": "npu-pres-pg-27-4",
+        "title": "NPU President’s Scholarship · Master’s and PhD · Round 4",
+        "start": "2027-04-01",
+        "date": "2027-04-30",
+        "desc": "Autumn 2027. Funding varies by award tier. Confirm places with the programme. Submit before 17:00 Beijing time.",
+        "cat": "Scholarship",
+        "deadlineAt": "2027-04-30T17:00:00+08:00"
+      }
+    ],
+    "reviewedOn": "2026-12-27",
+    "attemptedAt": "2026-12-27T13:29:54.472Z",
+    "confirmedAt": "2026-12-27T13:29:54.472Z"
   }
 ]

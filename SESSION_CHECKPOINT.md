@@ -1,3 +1,7 @@
+## After 1.14.0 · Live data update on 27 December 2026
+
+[Evidence review](manual/DEADLINE-REVIEW-1140.md) covers the NWPU President’s Scholarship and XUST guide pair. 176 decisions, 63 pending, 2 JXNU conflicts. 105 of 399 profiles have additional institutional role evidence. 294 remain unconfirmed. See Deadline-evidence-140.csv in the D review folder. The tagged package is a snapshot. The online windows and faculty index update separately.
+
 ## 1.14.0 · 27 December 2026 · Reader workspace
 
 My workspace keeps searches, topic queues, indexed daily or weekly digests, supervisor matches and the last 250 observed changes on this browser for the current account and destination. Watch a reviewed deadline from Details. Dates are compared on refresh, with uncertain sources marked for rechecking. No background email delivery. Eligibility questions are temporary self-checks. See tests/workroom.mjs for the Chromium and WebKit flows including reload and reading position. Rebuilt the three guides with 128, 19 and 8 pages including reference examples. Continue the evidence queues below independently of publication.

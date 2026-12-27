@@ -1,15 +1,21 @@
-# CCTC 1.13.2
+# CCTC 1.14.0
 
-## Read a shortlist of opportunities
+## Pick up your work
 
-Open Details from a filtered list. Use Previous and Next to keep reading across pages. Closing the reader returns you to the current card. Browser Back and Forward restore recent searches, filters and positions during the session. Long lists now use measured card heights so your place stays steady.
+Open My workspace on Explore. Save filters from Scholarships, Updates, Research Monitor or Theme Explorer. Run a saved search against the latest available index. Continue takes you back to a recent reading position on this browser.
 
-## Make a bibliography for one assignment
+## Follow a deadline
 
-In Research desk choose references from different collections. View the selection before exporting. Only the selected references go into the file. Personal notes and private imports stay out. You can undo a cleared selection. Export before signing out or reloading.
+In Details, expand Source evidence & eligibility. Check what the source says, mark requirements to verify and watch a reviewed deadline. The eligibility checklist is temporary. The institution decides eligibility.
 
-## Check a deadline before relying on it
+Deadline alerts compares reviewed records when data refreshes. It shows earlier dates, extensions and reopenings when evidence supports them. A failed check is a reason to revisit the source. History includes prior source comparisons and up to 250 local changes. Keep your own calendar reminders. No email is sent.
 
-A new round of university checks preserves earlier notices on failed attempts. Six NUAA scholarship records were reviewed separately. None established a fresh closing date. Check the original announcement for your intake. See the [source review](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.13.2/manual/REVIEW-1130.md).
+## Organise research
 
-The illustrated guide, quick start and student review include updated reading and citation guidance. Older illustrations show examples. Use the app for current dates. Windows installers are unsigned.
+Queue papers by topic. Open My digest for a day or a week of indexed papers. Search supervisor profiles by topic and institution, then follow the supporting links. Confirm current openings with the department.
+
+Searches, queue and local comparisons stay on this browser, separated by account and destination. Clearing browser data removes them. The live index can advance after installation.
+
+## Guides and installation
+
+Use the illustrated guide for the full tour, Quick Start for a short introduction and Student Review for feedback. Choose the installer for your operating system and processor. Windows builds are unsigned. The web app is available at [CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).
