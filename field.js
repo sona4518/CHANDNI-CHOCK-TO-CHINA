@@ -54,6 +54,7 @@
     generation = 0;
   function forget() {
     settings.open = false;
+    basket.clear();refreshBasket();picks.open=false;
     message.textContent = "";
     generation++;
     dialog.removeAttribute("aria-busy");
@@ -85,7 +86,8 @@
       $("#fdCount").textContent = "Storage unavailable. Export before closing.";
     }
   };
-  function download() {
+  function download(selection) {
+    const picked=Array.isArray(selection);
     const f = $("#fdFormat").value,
       clean = (s) => String(s || "").replace(/[\r\n]/g, " "),
       csv = (s) =>
@@ -94,7 +96,7 @@
           .replace(/^\s*[=+@-]/, "'$&")
           .replaceAll('"', '""') +
         '"';
-    const lines = shown.map((x, i) => {
+    const lines = (picked ? selection : shown).map((x, i) => {
       const a = x.authors?.length ? x.authors : x.editors || [],
         name = a.join(", "),
         year = (x.date || "").slice(0, 4) || "n.d.",
@@ -113,7 +115,7 @@
           [x.info, ...Object.values(x.evidence?.values || {})]
             .filter(Boolean)
             .join(" | "),
-          ...fields.map((k) => (mode === "Private" ? "" : matrix[url]?.[k])),
+          ...(picked?[]:fields.map((k) => (mode === "Private" ? "" : matrix[url]?.[k]))),
         ]
           .map(csv)
           .join(",");
@@ -175,7 +177,7 @@
           "DOI",
           "ISBN",
           "Details",
-          ...fields,
+          ...(picked ? [] : fields),
         ].join(","),
       );
     let a = document.createElement("a");
@@ -186,7 +188,7 @@
     );
     a.download =
       "CCTC-" +
-      mode +
+      (picked ? "Selected" : mode) +
       "." +
       ({ RIS: "ris", BibTeX: "bib", CSV: "csv" }[f] || "txt");
     a.click();
@@ -203,6 +205,46 @@
     "Quotation and page",
     "Notes",
   ];
+  // A temporary bibliography. No private imports or reading-matrix notes.
+  const basket=new Map(), picks=el("details","",$("section"));
+  picks.id="fdSelected";
+  $("#fdCount").before(picks);
+  const tally=el("summary","",picks);
+  tally.setAttribute("aria-live","polite");
+  el("p","Select publications from different searches. Check the source before citing. This selection stays in this tab until you clear it, refresh the index, leave the account or reload.",picks);
+  const send=button("Export selected",()=>download([...basket.values()]),picks);
+  const clear=button("Clear selection",()=>{
+    const old=new Map(basket);
+    basket.clear();refreshBasket();
+    const undo=button("Undo clear",()=>{
+      for(const [key,item] of old)basket.set(key,item);
+      refreshBasket();
+    },pickedRows);
+    undo.focus({preventScroll:true});
+  },picks);
+  const pickedRows=el("ol","",picks);
+  const pickKey=x=>JSON.stringify([x.url,x.doi,x.date,x.title]);
+  const controls=new WeakMap();
+  function refreshBasket(){
+    tally.textContent="Selected references · "+basket.size;
+    send.disabled=clear.disabled=!basket.size;
+    pickedRows.replaceChildren();
+    for(const [key,x] of basket){
+      const item=el("li","",pickedRows);
+      const source=el("a",x.title,item);
+      source.href=x.url;source.target="_blank";source.rel="noopener noreferrer";
+      el("small",[x.org||x.publisher,x.date,x.date>new Date().toISOString().slice(0,10)&&"Forthcoming",x.doi,x.flagged&&"Check publisher notice"].filter(Boolean).join(" · "),item);
+      const remove=button("Remove",()=>{basket.delete(key);refreshBasket();tally.focus({preventScroll:true})},item);
+      remove.setAttribute("aria-label","Remove "+x.title);
+    }
+    for(const b of rows.querySelectorAll(".fdPick")){
+      const on=basket.has(controls.get(b));
+      b.setAttribute("aria-pressed",String(on));
+      b.textContent=on?"Selected ✓":"Select reference";
+      b.nextElementSibling.hidden=!on;
+    }
+  }
+  refreshBasket();
   const canFile=x=>mode!=="Private" && x.title && /^https:\/\//i.test(x.url);
   addEventListener("activities-updated",()=>{if(dialog.open && data?.[mode])draw()});
   const ageContainer=document.createElement("div");$("#fdCount").before(ageContainer);
@@ -238,6 +280,7 @@
   }
 };
   function draw() {
+    picks.hidden=mode==="Private" || !(basket.size || ["Library","Books","Citation checks","Upcoming"].includes(mode));
     ageContainer.hidden=!["Briefing","Library","Books","Notices","WeChat","Dossiers"].includes(mode);
     let needle = q.value.trim().toLowerCase();
     let match = (x, t) =>
@@ -329,6 +372,17 @@
         card,
       );
       if(canFile(x))card.append(activities.button(x,"Research"));
+      if(["Library","Books","Citation checks","Upcoming"].includes(mode)&&canFile(x)){
+        const key=pickKey(x),on=basket.has(key);
+        const pick=button(on?"Selected ✓":"Select reference",()=>{
+          if(basket.has(key))basket.delete(key);else basket.set(key,x);
+          refreshBasket();
+        },card);
+        pick.className="fdPick";controls.set(pick,key);
+        const jump=button("View selection ↑",()=>{picks.open=true;tally.focus({preventScroll:true});picks.scrollIntoView({block:"start"})},card);
+        jump.hidden=!on;
+        pick.setAttribute("aria-pressed",String(on));
+      }
       if(x.isbn?.length){
         const bad=x.isbn.filter(code=>!CCTCLens.validISBN(code))
         if(bad.length)el("strong","Check ISBN transcription with the publisher · "+bad.join(", "),card)
@@ -760,6 +814,7 @@
     $("#fdTabs").replaceChildren();
     q.value = "";
     mode = "Briefing";
+    basket.clear();refreshBasket();picks.open=false;
     await open(true);
   });
 

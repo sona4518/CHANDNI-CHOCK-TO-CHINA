@@ -231,11 +231,12 @@ window.study = (() => {
    if(document.querySelector("dialog[open]")&&!$("detail").open)return;
    const browsing=tab==="Explore"&&document.body.hasAttribute("data-browse");
    if(!browsing&&tab!=="Updates")return;
-   const cards=[...document.querySelectorAll("article[data-record]")];
+   const cards=[...document.querySelectorAll("#cards article[data-record],#extended article[data-record]")];
    const first=cards.find(n=>n.getBoundingClientRect().bottom>96);
    const id=readingId||first?.dataset.record;
    save({tab,label:browsing?"Scholarships · "+filter:"Updates",filter,options:{...hub.options},q:$("q").value,
      expanded:$("advancedAwards").open,category:$("category").value,sort:$("order").selectedIndex,limit:limitCards,
+     dates:Fresh.filterStamp(),news:tab==="Updates"?window.dispatchState?.get():undefined,
      id,offset:first?.getBoundingClientRect().top,y:scrollY,detail:!!readingId,inner:$("detail").scrollTop});
  }
  function detail(x,news=false){
@@ -256,16 +257,17 @@ window.study = (() => {
    if(s.mode==="desk")return window.resumeDesk?.(s);
    if(s.mode==="monitor")return window.resumeMonitor?.(s);
    navigate(s.tab);
+   Fresh.restore(s.dates);
    if(s.tab==="Explore")hub.restore(s);
-   else {$("q").value=s.q||"";render()}
+   else {$("q").value=s.q||"";window.dispatchState?.restore(s.news);render()}
    const k=local("visit");
    for(let i=0;i<25;i++){
      if(k!==local("visit")||tab!==s.tab||tab==="Explore"&&!document.body.hasAttribute("data-browse"))return;
-     const node=[...document.querySelectorAll("article[data-record]")].find(n=>n.dataset.record===s.id);
+     const node=[...document.querySelectorAll("#cards article[data-record],#extended article[data-record]")].find(n=>n.dataset.record===s.id);
      if(node||!s.id){
        scrollTo({top:node?scrollY+node.getBoundingClientRect().top-(s.detail?100:s.offset||100):s.y,behavior:"instant"});
        if(s.detail&&node){
-         [...node.querySelectorAll("button")].find(b=>/^(Details →|Source details)$/.test(b.textContent))?.click();
+         node.querySelector("[data-reader]")?.click();
          $("detail").scrollTop=s.inner||0;
        }
        return;
@@ -276,5 +278,64 @@ window.study = (() => {
  }
  addEventListener("radar-render",()=>queueMicrotask(refresh));
  addEventListener("DOMContentLoaded",()=>{profileChanged();render()});
- return {interestGroups,interests,profileChanged,stamp,enabled,match,toggle,trust,compare,save,quiet,detail,refresh};
+ // Keep an explicit place in the current filtered list, including expanded pages.
+ const dialog=$("detail"), nav=el("nav","","readerTrail");
+ nav.ariaLabel="Read filtered results";
+ const position=el("span"), prev=btn("← Previous",()=>step(-1)), next=btn("Next →",()=>step(1));
+ const back=btn("Back to results",()=>dialog.close());
+ position.setAttribute("role","status");nav.append(prev,position,next,back);
+ nav.hidden=true;
+ $("body").before(nav);
+ const entries=()=>[...document.querySelectorAll("#cards article[data-record] [data-reader], #extended:not([hidden]) article[data-record] [data-reader]")];
+ let record, moved=false;
+ function index(list){return list.findIndex(b=>b.closest("article").dataset.record===record)}
+ function more(){
+   const b=tab==="Updates"?document.querySelector("#cards .moreHeadlines"):$("goMore");
+   return b?.isConnected&&!b.hidden&&b.getClientRects().length?b:null;
+ }
+ function browse(origin){
+   const card=origin?.closest("article[data-record]");
+   if(!card){nav.hidden=true;return}
+   if(!dialog.open)moved=false;
+   record=card.dataset.record;
+   const list=entries(),i=index(list);
+   nav.hidden=i<0;
+   prev.disabled=i<=0;
+   next.disabled=i===list.length-1&&!more();
+   position.textContent=(i+1)+" / "+list.length+(more()?"+":"");
+   dialog.scrollTop=0;
+ }
+ function step(direction){
+   let list=entries(),i=index(list);
+   if(i<0){position.textContent="List changed";return}
+   if(direction===1 && i===list.length-1 && more()){
+     more().click();list=entries();i=index(list);
+   }
+   const target=i>=0&&list[i+direction];
+   if(!target)return;
+   moved=true;
+   target.click();
+   const button=direction>0?next:prev;
+   (button.disabled?back:button).focus({preventScroll:true});
+ }
+ dialog.addEventListener("keydown",e=>{
+   if(nav.hidden||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||
+     e.target.closest("input,textarea,select,summary,[contenteditable=true],[role=slider]"))return;
+   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+     e.preventDefault();if(!e.repeat)step(e.key==="ArrowLeft"?-1:1);
+   }
+ });
+ dialog.addEventListener("close",()=>{
+   if(dialog.open)return;
+   nav.hidden=true;
+   if(moved){
+     const list=entries(),button=list[index(list)];
+     if(button?.getClientRects().length){
+       button.focus({preventScroll:true});
+       button.closest("article").scrollIntoView({block:"center",behavior:"instant"});
+     }
+   }
+   record=null;moved=false;
+ });
+ return {browse,interestGroups,interests,profileChanged,stamp,enabled,match,toggle,trust,compare,save,quiet,detail,refresh};
 })();

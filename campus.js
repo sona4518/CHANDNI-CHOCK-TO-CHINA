@@ -55,10 +55,36 @@
   }
   new MutationObserver(icons).observe($("routes"), { childList: true });
   icons();
+  // Opaque IDs only in browser history. Search text and account data stay in this page.
+  const visits=new Map();
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
+  function newVisit(){return Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-")}
+  let active=newVisit(), restoring=false, movement=0;
+  const visitCards=()=>[...document.querySelectorAll("#cards article[data-record],#extended:not([hidden]) article[data-record]")];
+  function remember(){
+    if(!window.hub)return;
+    const anchor=body.hasAttribute("data-browse")||tab!=="Explore"?visitCards().find(n=>n.getBoundingClientRect().bottom>100):null;
+    visits.set(active,{
+      record:anchor?.dataset.record,offset:anchor?.getBoundingClientRect().top,
+      owner:who(),place,tab,browse:body.hasAttribute("data-browse"),filter,
+      options:{...hub.options},category:$("category").value,sort:$("order").selectedIndex,
+      expanded:$("advancedAwards").open,limit:limitCards,q:q.value,dates:Fresh.filterStamp(),
+      news:{source,savedOnly,issueWindow},y:scrollY
+    });
+    if(visits.size>40)visits.delete(visits.keys().next().value);
+  }
+  function clearVisits(){visits.clear();movement++}
+  addEventListener("radar-out",clearVisits);
+  addEventListener("cctc-user-changed",clearVisits);
   const push = (t) => {
-    if (tab !== t) {
+    if(restoring)return;
+    movement++;
+    if (tab !== t || body.hasAttribute("data-browse")) {
+      remember();
+      history.replaceState({...history.state,visit:active},"");
+      active=newVisit();
       history.pushState(
-        { cctc: t },
+        { cctc: t, visit:active },
         "",
         location.pathname + location.search + "#" + encodeURIComponent(t),
       );
@@ -67,8 +93,46 @@
     }
   };
   window.routeChange = push;
-  function route() {
+  function route(event) {
     window.speechSynthesis?.cancel();
+    if(event && window.hub){
+      const routeName=location.hash;
+      if(routeName&&!["#Explore","#Scholarships","#Updates","#My%20applications"].includes(routeName))return;
+      const target=event.state?.visit;
+      if(target && active===target)return;
+      remember();
+      active=target||newVisit();
+      const s=visits.get(active);
+      const serial=++movement;
+      if($("detail").open)$("detail").close();
+      restoring=true;
+      try{
+        const base=routeName==="#Updates"?"Updates":routeName==="#My%20applications"?"My applications":"Explore";
+        navigate(base);
+        if(s&&s.owner===who()&&s.place===place&&s.tab===base){
+          Fresh.restore(s.dates);
+          if(s.browse)hub.restore(s);
+          else{
+            q.value=s.q;
+            filter=s.filter;
+            if(base==="Updates")window.dispatchState.restore(s.news);
+            if(base==="My applications"){
+              $("category").value=s.category;
+              $("order").selectedIndex=s.sort;
+            }
+            render();
+          }
+          // A different header height or refreshed list can shift every item.
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            if(serial!==movement)return;
+            const anchor=s.record&&visitCards().find(n=>n.dataset.record===s.record);
+            scrollTo({top:anchor?scrollY+anchor.getBoundingClientRect().top-s.offset:s.y,behavior:"instant"});
+          }));
+        }else if(routeName==="#Scholarships")hub.open();
+        else scrollTo({top:0,behavior:"instant"});
+      }finally{restoring=false}
+      return;
+    }
     const t =
       ["Updates", "My applications"].find(
         (x) => location.hash === "#" + encodeURIComponent(x),
@@ -243,7 +307,16 @@
     utter.rate = 0.87;
     speechSynthesis.speak(utter);
   }
-  let lastIssue, issueWindow=24, issueFilter='';
+  let lastIssue, issueWindow=24, issueFilter='', restoredWindow;
+  window.dispatchState={
+    get:()=>({source,savedOnly,issueWindow}),
+    restore(s){
+      if(!s)return;
+      source=String(s.source||"");savedOnly=!!s.savedOnly;
+      restoredWindow=Math.max(24,Math.min(10000,Number(s.issueWindow)||24));
+      lastIssue=null;
+    }
+  };
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
       bookmarks = feed.items.filter(x=>activities.stateFor(x,"News")?.saved),
@@ -253,6 +326,7 @@
     if(!institutions.has(source))source="";
     const scope=JSON.stringify([place,who(),source,savedOnly,q.value,Fresh.filterStamp()]);
     if(issueFilter!==scope){issueWindow=24;issueFilter=scope}
+    if(restoredWindow){issueWindow=restoredWindow;restoredWindow=0}
     const stamp = JSON.stringify([scope,Fresh.stamp(),window.study?.stamp(),activities.revision,saved]);
     if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
       if(cards.firstElementChild!==lastIssue.nodes[0])cards.replaceChildren(...lastIssue.nodes);
@@ -325,9 +399,9 @@
       a.append(
         news(x),
         activities.button(x,"News"),
-        btn("Source details",()=>{
+        btn("Source details",(e)=>{
           $("body").replaceChildren(el("h2",x.title),link("Official source",x.url));
-          window.study?.detail(x,true); CCTCView.append($("body"),x);
+          window.study?.detail(x,true); CCTCView.append($("body"),x);window.study?.browse(e.currentTarget);
           $("detail").showModal();
         }),
         btn("Make a note", () =>
@@ -338,6 +412,8 @@
       if(savedOnly&&pref(key,[]).some(y=>y.url===x.url))a.append(btn("Remove legacy bookmark",()=>{
         savePref(key,pref(key,[]).filter(y=>CCTCEditions.key(y)!==CCTCEditions.key(x)));render();
       }));
+        const read=[...a.querySelectorAll("button")].find(b=>b.textContent==="Source details");
+        if(read)read.dataset.reader="";
         list.append(a);
       }
       if(shown<data.length){

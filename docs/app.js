@@ -207,8 +207,8 @@ function news(x) {
   return a;
 }
 function navigate(next) {
-  window.hub?.leave();
   window.routeChange?.(next);
+  window.hub?.leave();
   tab = next;
   filter = next==="Explore"?"Open":"All";
   $("q").value = "";
@@ -384,7 +384,7 @@ function render() {
       bottom,
     );
     bottom.append(
-      btn("Details →", () => {
+      btn("Details →", (e) => {
         $("body").replaceChildren(
           el("small", x.org + " · " + x.cat),
           el("h2", x.title),
@@ -397,9 +397,10 @@ function render() {
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
         window.planFrom?.(x);
-        window.study?.detail(x); window.brief?.detail($("body"),x); $("detail").showModal();
+        window.study?.detail(x); window.brief?.detail($("body"),x); window.study?.browse(e.currentTarget); $("detail").showModal();
       }),
     );
+    bottom.firstElementChild.dataset.reader="";
     window.study?.trust(card,x,bottom);
     if(x.notice) CCTCView.summary(card,x,bottom);
     if (stage) {

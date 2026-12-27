@@ -24,6 +24,14 @@ const Fresh=(()=>{
     render();
     dispatchEvent(new Event("publication-filter"));
   }
+  function restore(keys){
+    if(!Array.isArray(keys))return;
+    const valid=bands.map(([k])=>k).filter(k=>keys.includes(k));
+    if(valid.length===selected.size && valid.every(k=>selected.has(k)))return;
+    selected.clear();
+    for(const k of valid)selected.add(k);
+    change();
+  }
   function reset(){if(selected.size){selected.clear();change()}}
   function mount(target,label="Publication date"){
     const root=el("details","","publication"),summary=el("summary"),box=el("div");
@@ -119,5 +127,5 @@ const Fresh=(()=>{
     const ids=new Set(reviewed.map(x=>x.id));
     return [...base.filter(x=>!ids.has(x.id)).map(x=>!snapshot&&["anso","ucas","grad"].includes(x.id)?{...x,reviewed:true}:x),...reviewed];
   }
-  return {stamp,resume,filterStamp:()=>[...selected].sort(),applies,include,news,mount,reset,refresh,merge,sources:()=>accepted||[],state:()=>state};
+  return {stamp,resume,filterStamp:()=>[...selected].sort(),applies,include,news,mount,reset,restore,refresh,merge,sources:()=>accepted||[],state:()=>state};
 })();

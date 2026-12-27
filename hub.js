@@ -97,6 +97,7 @@
     filters.open=false;
   }
   function open(scope="Open",term=""){
+    if(tab==="Explore"&&!browsing)window.routeChange?.("Scholarships");
     leave();browsing=true;body.setAttribute("data-browse","");
     $("q").value="";$("category").selectedIndex=0;$("order").selectedIndex=0;
     filter=scope;options.term=fields.term.value=term;filters.open=!!term;
@@ -223,6 +224,10 @@
   }
   window.hub={restore,open,leave,settings,sync,health,options,search};
   sync();
+  if(location.hash==="#Scholarships"){
+    const change=window.routeChange;window.routeChange=null;
+    try{open()}finally{window.routeChange=change}
+  }
 })();
 
 // One coordinate system spans all three buttons, including the two negative spaces.

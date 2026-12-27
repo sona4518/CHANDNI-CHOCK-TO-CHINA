@@ -1,3 +1,9 @@
+## 1.13.2 · 27 December 2026 · Reader navigation and selected references
+
+Use tests/reader.mjs for paged reading, keyboard focus and browser history with filters. Use tests/references.mjs for cross-collection selection, CSV scope, undo and sign-out. Both passed along with navigation, quiet-refresh, daily-briefing and offline. The guides render at 128, 19 and 8 pages with 286, 34 and 10 linked QR codes. The previous 1.13.1 release passed Windows clean VM and Apple simulator checks. Verify the new tag independently.
+
+The first new campus retry checkpoint includes 35 complete and 91 partial reads, 529 unread in this snapshot and 1,284 preserved notices. More attempts are in progress separately. Keep later improvements only after checking all ROR IDs and notice keys. NUAA review reduces the 138 remaining initial decisions to 132. Preserve the two conflicts separately. D workspace Research-24-Dec/P0-131 contains the new review queues. Do not mark a failed read closed. Keep the outstanding 297 second-source role checks and publication reviews open.
+
 ## 1.13.1 · 27 December 2026 · Reading, filters and responsiveness
 
 Preserve names and descriptions for UCAS date-only payloads (anso, ucas, grad). Keep the raw snapshot intact. Use tests/interaction.mjs for the small-screen header, preserved focus, publication ranges, alert search, scope translation, settings and global search. Run tests/hub.mjs, tests/reload.mjs and tests/desk.mjs separately. The publication filter affects Updates and saved headlines. The awards browser uses removable chips. Updates show 24 stories at a time, Scholarship Finder shows 18 leads at a time and its shortlist spans all loaded leads. Research Desk builds a per-journal latest date and counts editions once. Preserve per-edition checks for reused URLs. The reload check expects a single decorative river canvas and no hanging pennants.

@@ -1,19 +1,15 @@
-# CCTC 1.13.1
+# CCTC 1.13.2
 
-## Find an opportunity and keep your place
+## Read a shortlist of opportunities
 
-Three UCAS listings now keep their names and descriptions when a deadline check supplies only dates. This also restores keyword matching for CAS-ANSO.
+Open Details from a filtered list. Use Previous and Next to keep reading across pages. Closing the reader returns you to the current card. Browser Back and Forward restore recent searches, filters and positions during the session. Long lists now use measured card heights so your place stays steady.
 
-Remove individual filters from a scholarship search, refine a global search in the results window, and browse funding leads 18 at a time. The Finder still ranks the full eligible list. A wording match is a lead to check with the institution.
+## Make a bibliography for one assignment
 
-## A quieter reading experience
+In Research desk choose references from different collections. View the selection before exporting. Only the selected references go into the file. Personal notes and private imports stay out. You can undo a cleared selection. Export before signing out or reloading.
 
-Updates start with 24 headlines. More updates keeps the date and institution filters in place. Search the alerts inbox, see how many items are unread and clear a search without losing the list. Keyboard users can open Find a tool from Explore with Ctrl + K or Command + K. Settings has its own search and the compact navigation leaves more room for reading on phones.
+## Check a deadline before relying on it
 
-## Research and reference
+A new round of university checks preserves earlier notices on failed attempts. Six NUAA scholarship records were reviewed separately. None established a fresh closing date. Check the original announcement for your intake. See the [source review](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.13.2/manual/REVIEW-1130.md).
 
-University checks now distinguish a temporary outage from a site with no successful check. The dated notice history remains available. The exchange chart waits for a visible panel before contacting the rate provider and retains earlier data if newer quotes are incomplete. Research Desk looks up recent journal activity and counts repeated notice addresses in a single pass per collection. The illustrated guide, quick start and student feedback form have been rebuilt. Check application dates, the exact closing hour and supervision availability with the issuing institution. A catalogue match alone cannot confirm them.
-
-## Updating
-
-Reopen an installed web app online after the new interface is ready. In Settings, check App updates. Download the appropriate installer for a new native runtime. Windows installers are unsigned. Keep your saved work before changing devices.
+The illustrated guide, quick start and student review include updated reading and citation guidance. Older illustrations show examples. Use the app for current dates. Windows installers are unsigned.

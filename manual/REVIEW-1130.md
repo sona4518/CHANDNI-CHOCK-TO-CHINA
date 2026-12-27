@@ -40,3 +40,18 @@ The automated inventory includes 62,397 source rows across six datasets. Repeate
 * The [Crossref record deposited by Brill](https://api.crossref.org/works/10.1163/9789004777057) identifies 9789004777040 as the print ISBN and 9789004777057 as the electronic ISBN of Revolutionary Photojournalism. Use the identifier for the format being cited.
 
 Across the flagged rows, Crossref returned all 178 distinct DOI records. Normalising punctuation, case and spacing gave 255 full-title matches and 264 main-title matches that omit a subtitle. The remaining 52 title differences need individual review. A title match does not verify the content or rule out a correction.
+
+## 27 December 2026 · NUAA follow-up
+
+Six more records now have a disposition. Of the original 241, 107 have been classified, two need clarification from JXNU and 132 await an initial decision. No closing date was inferred from these pages.
+
+| NUAA record | Evidence and use |
+| --- | --- |
+| [Jiangsu Government](https://cie.nuaa.edu.cn/16511/list.htm) | Programme description without a dated cutoff. Request the current call before using the application route. |
+| [Nanjing Government](https://cie.nuaa.edu.cn/16512/list.htm) | The landing page supplied no application period. This leaves the status unknown. |
+| [NUAA awards](https://cie.nuaa.edu.cn/16513/list.htm) | Directory spanning multiple years. Read the individual notice for the relevant intake. |
+| [Academic Scholarship](https://cie.nuaa.edu.cn/16531/list.htm) | Academic assessment for enrolled self-financed international undergraduates. Keep separate from new admissions. |
+| [Freshman Scholarship](https://cie.nuaa.edu.cn/2022/0330/c16513a278870/page.htm) | 30 March 2022 is a publication date. No current cutoff was established. |
+| [FLY-HIGH](https://cie.nuaa.edu.cn/2025/1121/c16513a388291/page.htm) | The 21 November 2025 article describes 2026 first-year benefits. No closing date was established for that intake or a later one. |
+
+The first retry snapshot for 1.13.2 preserves all 1,284 notices. Of 655 university checks, 35 completed and 91 returned partial results. Of 529 unread records, 344 have evidence from an earlier read. A successful page read alone cannot establish an open application.
