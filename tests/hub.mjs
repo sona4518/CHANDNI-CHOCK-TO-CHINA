@@ -49,6 +49,13 @@ try{
  await click('#chooseTools [data-view=funding]');
  await p.selectOption("#cpFunding","Tuition support");assert.match(await p.locator("#cpHits article").first().innerText(),/Tuition support/);
  await p.fill('#cpNation','India');await p.fill('#cpField','media');
+ await p.waitForFunction(()=>document.querySelector("#cpHits article")?.innerText.toLowerCase().includes("india"));
+ assert(await p.locator("#cpHits article").count()<=18);
+ if(await vis("#cpMoreFunding")){
+   await click("#cpMoreFunding");
+   assert(await p.locator("#cpHits article").count()>18);
+   assert.equal(await p.locator("#cpHits [data-pin]").nth(18).getAttribute("data-pin"),"18");
+ }
  await click('#cpClose');await click('#tool4');
  await p.getByText("Show Minimalist Control",{exact:true}).click();
  assert(!await vis('#learn'));await click('#minimalSwitch');assert(await vis('#learn'));assert(await vis(width<=760?'#rateToggle':'#money'));

@@ -33,7 +33,8 @@ try {
       await art();
       assert.equal(await page.getAttribute("body","data-theme"),"Snow white");
       await page.waitForSelector("#researchLaunch button");
-      assert.equal(await page.locator("#researchLaunch canvas,#researchLaunch .pennant").count(),0);
+      assert.equal(await page.locator("#researchLaunch canvas,#researchLaunch .pennant").count(),1);
+      assert.equal(await page.locator("#researchLaunch canvas#riverLight[aria-hidden=true]").count(),1);
       await page.emulateMedia({reducedMotion:"reduce"});
       for(const width of [1440,1024,820,390,320]){
         await page.setViewportSize({width,height:920});

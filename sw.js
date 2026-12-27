@@ -1,5 +1,5 @@
 importScripts("live-data.js");
-const version = "cctc-v1130-reading";
+const version = "cctc-v1131-navigation";
 const files = [
   "./",
   "index.html", "windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",

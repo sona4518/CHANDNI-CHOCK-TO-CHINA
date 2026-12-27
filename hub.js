@@ -32,27 +32,66 @@
         shown=true;appearance();control.focus();control.scrollIntoView({block:"center"});
       },"solid"));
   }
+  const labels={};
   const filters=el("details"), options={}, fields={};
   filters.id="advancedAwards";filters.append(el("summary","Filter opportunities"));
   const grid=el("div");filters.append(grid);
   function field(id,label,values,type){
     const input=el(values?"select":"input");
     if(values)opts(input,["Any",...values]);else input.type=type;
-    const wrap=el("label",label);wrap.append(input);grid.append(wrap);fields[id]=input;
+    const wrap=el("label",label);wrap.append(input);grid.append(wrap);fields[id]=input;labels[id]=label;
     input.oninput=()=>{options[id]=values&&!input.selectedIndex?"":input.value;render()};
   }
   field("term","Keyword",null,"search");field("org","Institution",[]);
   field("degree","Degree",Object.keys(Catalog.levels));field("award","Funding",Object.keys(Catalog.awards));
   field("by","Deadline on or before",null,"date");
-  grid.append(btn("Reset filters",()=>{Fresh.reset();open(filter)}));
+  function resetFilters(){
+    for(const [id,input] of Object.entries(fields)){
+      if(input.tagName==="SELECT")input.selectedIndex=0;else input.value="";
+      options[id]="";
+    }
+    $("category").selectedIndex=$("order").selectedIndex=0;
+    if(Fresh.filterStamp().length)Fresh.reset();else render();
+    filters.querySelector("summary").focus({preventScroll:true});
+  }
+  grid.append(btn("Reset filters",resetFilters));
+  const applied=el("div");
+  applied.id="appliedFilters";applied.setAttribute("role","group");applied.ariaLabel="Applied opportunity filters";
+  let appliedKey;
+  function chips(){
+    const key=JSON.stringify([options,$("category").selectedIndex,$("category").value,Fresh.filterStamp()]);
+    if(key===appliedKey)return;
+    appliedKey=key;
+    applied.replaceChildren();
+    function chip(label,remove){
+      const b=btn(label+" ×",()=>{
+        remove();
+        (applied.querySelector("button")||filters.querySelector("summary")).focus({preventScroll:true});
+      });
+      b.ariaLabel="Remove "+label;
+      applied.append(b);
+    }
+    if($("category").selectedIndex>0)chip($("category").value,()=>{$("category").selectedIndex=0;render()});
+    for(const [id,input] of Object.entries(fields))if(options[id]){
+      chip(labels[id]+" · "+options[id],()=>{
+        options[id]="";
+        if(input.tagName==="SELECT")input.selectedIndex=0;else input.value="";
+        render();
+      });
+    }
+    if(Fresh.filterStamp().length)chip("Dates · "+Fresh.filterStamp().length,Fresh.reset);
+    if(applied.children.length>1)applied.append(btn("Clear filters",resetFilters,"link"));
+    applied.hidden=!applied.childElementCount;
+  }
   const dates=el("div","","ageBar"), count=el("strong");count.id="windowCount";count.setAttribute("role","status");
-  $("tabs").after(dates,filters);Fresh.mount(dates);dates.append(count);
+  $("tabs").after(dates,filters,applied);Fresh.mount(dates);dates.append(count);
   const newsDate=el("div");$("newsLens").before(newsDate);Fresh.mount(newsDate);
   const searchDate=el("div");
   const hint=el("p");hint.id="awardHint";filters.after(hint);
   const back=btn("← Explore",()=>{navigate("Explore");$("awardsOpen").focus()});
   back.id="backHome";$("title").parentElement.before(back);
   function leave(){
+    applied.hidden=true;appliedKey=null;
     browsing=false;body.removeAttribute("data-browse");
     for(const id in fields){fields[id].value=fields[id].tagName==="SELECT"?"Any":"";options[id]=""}
     filters.open=false;
@@ -72,8 +111,11 @@
       latest>0&&Date.now()-latest>86400000?"Over 24 hours since the last check":"",
       failed.length?"Failed · "+failed.join(", "):""].filter(Boolean).join(" · ");
     $("syncHealth").textContent=info;
-    $("mast").querySelector(".syncNote")?.remove();
-    if(tab==="Updates")$("mast").append(el("p",info,"syncNote"));
+    if(tab==="Updates"){
+      let note=$("mast").querySelector(".syncNote");
+      if(!note){note=el("p","","syncNote");$("mast").append(note)}
+      if(note.textContent!==info)note.textContent=info;
+    }
   }
   function sync(){
     appearance();health();dates.hidden=tab==="Explore"&&!browsing;count.hidden=tab!=="Explore";
@@ -83,6 +125,7 @@
         lastRows=catalogCache;opts(fields.org,["Any",...orgs]);
         if(options.org&&orgs.includes(options.org))fields.org.value=options.org;else options.org="";
       }
+      chips();
       hint.textContent=([Fresh.state(),{
         Open:"Within the published application window. Check the closing hour and remaining places at the university.",
         All:"Current listings and undated guides. Choose Over 6 months for older notices, or Closed for past deadlines.",
@@ -104,6 +147,16 @@
   const results=el("dialog");results.id="searchResults";results.setAttribute("aria-label","Search CCTC");
   const title=el("h2"),status=el("p"),groups=el("div");
   status.setAttribute("role","status");results.append(btn("Close ×",()=>results.close()),title,status,searchDate,groups);body.append(results);Fresh.mount(searchDate);addEventListener("publication-filter",()=>{if(results.open)search()});
+  const refine=el("form","","refineSearch"),term=el("input");
+  term.type="search";term.required=true;term.ariaLabel="Refine your search";
+  term.placeholder="Title, subject, university or DOI";
+  const submit=el("button","Search","solid");submit.type="submit";
+  refine.append(term,submit);title.after(refine);
+  refine.onsubmit=e=>{
+    e.preventDefault();
+    if(!term.value.trim()){term.focus();return}
+    $("q").value=term.value.trim();search();
+  };
   let worker,serial=0;
   function section(label,rows,make){
     if(!rows.length)return;
@@ -120,9 +173,9 @@
   function search(){
     const text=$("q").value.trim(),terms=Catalog.clean(text).split(" ").filter(Boolean);
     if(!terms.length){$("q").focus();return}
-    const id=++serial;
+    const id=++serial;term.value=text;results.scrollTop=0;
 
-    title.textContent="Results for “"+text+"”";groups.replaceChildren();results.showModal();
+    title.textContent="Results for “"+text+"”";groups.replaceChildren();if(!results.open)results.showModal();
     const match=s=>{const v=Catalog.clean(s);return terms.every(t=>v.includes(t))};
     const external=x=>link(x.title+" · "+(x.org||x.date||"Source"),x.url);
     section("Opportunities",[...guides(),...catalogueFor(place==="CN"?"JP":"CN")].filter(x=>Fresh.applies(x.posted)&&!activities.hidden(x,"Opportunity")&&match([x.title,x.org,x.desc,x.more,x.cat].join(" "))),

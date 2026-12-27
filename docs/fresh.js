@@ -81,15 +81,23 @@ const Fresh=(()=>{
         r=new Response(JSON.stringify(LiveData.choose("windows",null)));
       }
       if(backup&&remoteStamp)throw Error();
-      const sources=await r.json(),rows=[],ids=new Set();
-      if(!Array.isArray(sources)||!sources.length)throw Error();
+      const raw=await r.json(),rows=[],ids=new Set();
+      if(!Array.isArray(raw)||!raw.length)throw Error();
+      // A window check can supply dates alone. Empty strings must not erase the
+      // matching notice in search, the briefing, citations or the funding finder.
+      const byId=new Map(listings.map(x=>[x.id,x]));
+      const sources=raw.map(s=>({...s,calls:s.calls.map(c=>{
+        const base=byId.get(c.id);
+        if(!base)return c;
+        return {...c,title:c.title?.trim()||base.title,desc:c.desc?.trim()||base.desc};
+      })}));
       for(const s of sources){
         if(!Catalog.valid(s.checked)||!/^https:\/\/[^/]+\.(?:edu|ac)\.cn\//.test(s.url)||!s.calls?.length)throw Error();
         for(const c of s.calls){
           if(!c.id||ids.has(c.id)||!Catalog.valid(c.date))throw Error();
           ids.add(c.id);
-          const base=listings.find(x=>x.id===c.id);
-          if(!base&&!c.title)throw Error();
+          const base=byId.get(c.id);
+          if(!c.title?.trim())throw Error();
           rows.push({...base,...c,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
             changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
         }
@@ -97,7 +105,7 @@ const Fresh=(()=>{
       const newest=Math.max(...sources.map(s=>Date.parse(s.checked)));
       if(newest<remoteStamp||!["anso","ucas","grad"].every(id=>ids.has(id)))throw Error();
       if(live&&!backup)remoteStamp=newest;
-      accepted=sources;LiveData.store("windows",sources);
+      accepted=sources;LiveData.store("windows",raw);
       const warnings=sources.filter(s=>s.changed||s.unavailable).length;
       state=backup?"Live check failed · saved dates":r.headers.get("X-CCTC-Cache")?"Offline · saved application dates":warnings?warnings+" source checks need review":"";
       const next=JSON.stringify(rows);

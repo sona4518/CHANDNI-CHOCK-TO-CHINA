@@ -17,7 +17,7 @@ pm.registerFont(TTFont('Chinese','C:/Windows/Fonts/msyh.ttc',subfontIndex=0))
 W,H=600,850
 file='output/pdf/CCTC-Illustrated-Guide.pdf'
 c=Canvas(file,pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.13.0')
+c.setTitle('Chandni Chowk to China   /   Field guide & handover   •   1.13.1')
 c.setAuthor('CCTC   /   Product and design')
 paper='#F9F8F3';ink='#102D40';red='#994024';gold='#FFC584';teal='#006860';white='#FFFFFF';pale='#DFEFEA'
 def box(x,y,w,h,col,r=0):
@@ -162,7 +162,7 @@ def footer(n):
  box(38,50,524,1,pale)
  box(38,50,62,2,teal)
  y=32 if rich(n) else 22
- txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.13.0','B',9,ink)
+ txt(38,y,'C C T C     /     ILLUSTRATED EDITION     •     1.13.1','B',9,ink)
  linklabel(350,y,'Contents','p2',s=10,internal=True)
  if n>2:linklabel(421,y,'Previous','p'+str(n-1),s=10,internal=True)
  if n<125:linklabel(488,y,'Next','p'+str(n+1),s=10,internal=True)
@@ -357,7 +357,7 @@ Authoring tools~The project brief names ChatGPT Business as the planning workspa
 Hosting and automation~GitHub stores source history, runs Actions, hosts the public Pages site and distributes tagged release assets. The browser loads the static site from docs. Native packages ship a copy of that interface.
 Identity and data~Supabase Auth handles accounts. Postgres and row-level policies protect personal records. Google Cloud supplies the OAuth client for Google sign-in. An SMTP service handles authentication mail. Push delivery has a separate worker and schedule.
 Operating boundary~A student needs a browser or package and a network for current data. A ChatGPT subscription is unnecessary for normal app use. Maintain a list of service owners, recovery routes, quotas and billing contacts separately.""",'Source code|Codex|Workflows')
-page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.13.0 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
+page('Build a clean local copy',"""01   Pin a known revision~Use a clean folder, Git and Node 24. Clone the repository using the Source code link. Check out tag v1.13.1 for this edition. For a change, branch from current main. Keep an untouched working version for comparison.
 02   Build from source~In the repository run npm ci followed by npm run bundle and npm run research. The latter checks TypeScript, bundles the research desk and runs build.mjs. Compare generated docs with the expected files. Avoid editing only the generated copy.
 03   Preview~Run npm start and open http://localhost:4187/ on the same computer. Check Explore, change destination and open both painted research cards. Stop the server with Ctrl+C. A local web server can still point at production services. Use separate test configuration for writes.
 04   Run checks~Run node --test scholar.test.mjs. Install the Playwright browser engines used by the tests before running node research.test.mjs, node explore.test.mjs and node platform.test.mjs. Review the scripts for server and platform prerequisites.
@@ -483,7 +483,7 @@ pair('Start here on a phone','Scan the code from a second screen. On the phone i
 pair('Windows and the web','The Windows application and the public website work side by side. Their sign-in sessions are separate.',[
  ('Windows x64','Windows Setup','Close CCTC, check the file and run Setup. Launch from Start. Remove via Settings, Apps, Installed apps. Use the browser if Windows blocks the unsigned publisher.'),
  ('Open CCTC','Any supported browser','Follow the public address for the current web edition. Choose Install & share for an icon. Check your account before relying on saved work.')],
- 'Use Settings to check your version. Desktop 1.13.0 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
+ 'Use Settings to check your version. Desktop 1.13.1 stages compatible interface updates after a release check. Quit and reopen to apply. Use Setup for program upgrades.')
 pair('Choose a Mac download','Open Apple menu and choose About This Mac. Look for Chip or Processor. Use the description below to pick a ZIP.',[
  ('Apple silicon','M-series chip','Choose the arm64 build for an Apple M-series Mac. Extract the app from the ZIP and move it to Applications.'),
  ('Intel Mac','Intel processor','Choose the x64 Mac ZIP for an Intel Mac. Extract the app and keep your previous copy until your work has been checked.')],
@@ -734,7 +734,7 @@ for title,body,keys,shot,cap in chapters:
 for section in review:
  title,body=section.split("\n",1)
  page(title,body,'Open CCTC|China notices',cat='Review only   /   Feed policy')
-chapter='Explore    /    Minimalist in 1.13.0'
+chapter='Explore    /    Minimalist in 1.13.1'
 page('Make Minimalist', '''01    Day view and greetings~The sun glows for one minute and rests for two. Tap Day view to restore daylight and stop the glow. A local voice can greet you by first name at sign-in and thank you when you tap.
 02    Make room to read~Turn on Make Minimalist beside Auto theme. The landscape fills the row. Currency and secondary shortcuts hide. Student tools keeps Scholarship Finder and Book Watch. Saved work stays intact.''','Open CCTC|Themes','Windows-minimal','Explore    /    Curled plum petals drift from the landscape across all three cards.')
 page('Get your tools back', '''01    Restore the switch~In Minimalist the switch hides itself. Open Settings and choose Show Minimalist Control. The menu comes into view. Turn off Make Minimalist there to restore Learn, Sanctuary, the exchange chart and the full tool set.
@@ -757,7 +757,7 @@ assert len(doc.pages)==125 and len(out)>28
 from quick import spreads
 urls['Full guide']=dl+'CCTC-Illustrated-Guide.pdf'
 c=Canvas('output/pdf/CCTC-Quick-Start.pdf',pagesize=(W,H),pageCompression=1)
-c.setTitle('Chandni Chowk to China | Student quick start 1.13.0')
+c.setTitle('Chandni Chowk to China | Student quick start 1.13.1')
 assert len(spreads)==16
 for section,title,screen,first,second,left,right in spreads:
  n=top(section,title)
@@ -768,7 +768,7 @@ for section,title,screen,first,second,left,right in spreads:
  for x,label in [(163,left),(437,right)]:
   qr(urls[label],x-82,102,164)
   linklabel(x-pm.stringWidth(label,'B',13)/2,70,label,urls[label],s=13)
- txt(38,32,'CCTC    /    QUICK START     •     1.13.0','B',10,ink)
+ txt(38,32,'CCTC    /    QUICK START     •     1.13.1','B',10,ink)
  linklabel(246,32,'Source code',repo,s=10)
  if n>1:linklabel(340,32,'Start','p1',s=10,internal=True)
  if n>1:linklabel(394,32,'Previous','p'+str(n-1),s=10,internal=True)

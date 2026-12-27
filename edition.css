@@ -70,3 +70,150 @@ body dialog[aria-busy=true] #fdCount{background:linear-gradient(105deg,var(--fol
   body #tabs button{padding-inline:10px}
   body dialog:where([open]){scroll-padding-block:3rem calc(2rem + env(safe-area-inset-bottom))}
 }
+/* Reading, navigation and feedback */
+body {
+  --wash:color-mix(in srgb,var(--primary) 7%,var(--surface));
+  --muted-ink:color-mix(in srgb,var(--ink) 74%,var(--surface));
+  --hairline:color-mix(in srgb,var(--ink) 16%,var(--surface));
+  --soft-edge:color-mix(in srgb,var(--primary) 32%,var(--edge));
+}
+body:not([data-theme=Contrast],[data-theme=Lite]) main.wrap {
+  isolation:isolate;
+}
+body :is(#listingStatus,#appliedFilters,.settingLinks,.alertFilters) [hidden],
+body :is(#listingStatus,#appliedFilters,.settingLinks,#tabs)[hidden],
+body:not([data-browse]) #appliedFilters,
+body:not([data-space=explore]) :is(#fdLaunch,#deadlineOpen),
+body[data-guest-list] :is(#tabs,#order,#category,.ageBar),
+body[data-space=news] #tabs,
+body #inbox [hidden] {display:none!important}
+body header .bar nav button {border:1px solid transparent;border-radius:11px}
+body header .bar nav button[aria-pressed=true] {
+  background:var(--wash);box-shadow:inset 0 -3px var(--primary);
+  color:var(--ink);font-weight:700
+}
+body header .bar #garden {background:transparent;color:var(--ink);border-color:transparent}
+body header .bar #toolsOpen {background:var(--wash);gap:6px;justify-content:center}
+body header .brand {gap:9px}
+body header .tools #alerts {border-radius:12px;font-variant-numeric:tabular-nums}
+body header .tools #login {border-radius:12px}
+body #rail :is(#cycle,#minimalSwitch) {background:var(--wash);color:var(--ink);padding:11px;gap:4px}
+body #rail svg {stroke-width:1.6}
+body #finder {box-shadow:0 5px 20px #0617212b}
+body #finder #goSearch {border-radius:50%;height:38px;width:38px;min-width:38px}
+body #mast .syncNote {color:inherit;font-size:.86rem;margin:10px 0 0;max-width:60ch;line-height:1.5;overflow-wrap:anywhere}
+body:not([data-space=explore]) #listingStatus {display:none}
+body #listingStatus {
+  grid-column:-2/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border:1px solid var(--hairline);background:var(--surface);padding:5px 12px;
+  border-radius:12px;color:var(--muted-ink);font-size:.9rem;margin-block:10px;
+}
+body #listingStatus button {color:var(--primary);flex:none;text-decoration:underline}
+body #backHome {display:inline-flex;align-items:center;color:var(--primary);background:var(--wash);border-radius:30px;padding:9px 16px;margin-bottom:14px}
+body .layout #title {font-size:clamp(1.52rem,2.2vw,2.15rem);font-weight:normal;letter-spacing:-.03em}
+body .layout #tabs:not(:empty) {background:var(--wash);border-radius:16px;padding:5px;gap:3px;margin-block:16px 12px}
+body .layout #tabs button{flex:1 0 auto;min-height:40px;border-radius:12px;padding:8px 10px}
+body .layout #tabs button[aria-pressed=true]{box-shadow:0 2px 7px #07172e1c}
+body #awardHint {font-size:.92rem;color:var(--muted-ink);line-height:1.55;margin:12px 0 16px}
+body #advancedAwards,body .publication {padding:8px 15px;border-radius:14px;box-shadow:none}
+body .publication summary,body #advancedAwards summary {line-height:1.35;min-height:30px;padding-block:7px;overflow-wrap:anywhere}
+body .publication label:has(input:checked){background:var(--wash);border-color:var(--primary);color:var(--ink)}
+body :is(#advancedAwards,.publication)[open] {border-color:var(--soft-edge);padding-bottom:16px}
+body #appliedFilters {display:flex;flex-wrap:wrap;gap:6px}
+body #appliedFilters button {max-width:100%;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--soft-edge);background:var(--wash);border-radius:30px;padding:7px 13px;font-size:.9rem}
+body #cards.guestList {text-align:center;background:linear-gradient(155deg,var(--surface),var(--wash));border:1px solid var(--folio-line);border-radius:20px;padding:clamp(22px,4vw,50px);margin-top:16px}
+body #cards.guestList h3 {font:normal 1.55rem/1.3 Georgia,serif;margin:0 0 10px}
+body #cards.guestList p {max-width:46ch;margin:0 auto 12px;line-height:1.55}
+body #cards.guestList button {margin:6px}
+body :is(#cards,#extended) article[data-window] {position:relative;border-radius:18px}
+body :is(#cards,#extended) article[data-window]>.row:first-child small {font-variant-numeric:tabular-nums;}
+body :is(#cards,#extended) article[data-window=Open]>.row:first-child small {color:var(--primary);font-weight:650}
+body :is(#cards,#extended) article[data-window=Closed]>.row:first-child small {color:var(--accent)}
+body :is(#cards,#extended) .actions button {border-radius:12px}
+body :is(#cards,#extended) article[data-record] {scroll-margin-block:5rem}
+body #cards .dispatchFilters {padding:12px;gap:7px;border:1px solid var(--folio-line);background:var(--wash);border-radius:16px;margin:1rem 0}
+body #cards .dispatchFilters small {font-variant-numeric:tabular-nums}
+body #cards .dispatchFilters select {min-width:0;max-width:100%}
+body #cards .dispatch article {background:var(--surface);box-shadow:var(--folio-shadow);border-radius:16px;padding:16px}
+body #cards .dispatch article .news {font:normal 1.2rem/1.4 Georgia,serif;padding-top:0;border:0}
+body #cards .dispatch article .news :is(small,.sourceLine) {font:normal .88rem/1.5 system-ui,sans-serif}
+body #cards .dispatch article>button {border-radius:10px}
+body #cards .dispatch .moreHeadlines {grid-column:1/-1;min-height:50px;width:100%;background:var(--wash);color:var(--primary);border:1px solid var(--soft-edge)}
+body #inbox .inboxSummary,body #inbox .alertFilters {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+body #inbox .inboxSummary {padding:15px 0 12px}
+body #inbox .inboxSummary>strong {font:normal 1.38rem Georgia,serif}
+body #inbox .inboxSummary>span {font-size:.9rem;color:var(--muted-ink)}
+body #inbox .inboxSummary button {margin-left:auto}
+body #inbox .alertFilters {background:var(--wash);border-radius:16px;padding:12px;margin-bottom:12px}
+body #inbox .alertFilters input {flex:1 1 54%;min-width:min(100%,185px);margin:0}
+body #inbox .alertFilters select {flex:1 0 auto;max-width:100%}
+body #inbox .alertFilters small {font-variant-numeric:tabular-nums;padding:0 3px}
+body #inbox .alertFilters button:last-child {margin-inline-start:auto}
+body #inbox .news {display:block;margin:8px 0;border:1px solid var(--hairline);border-radius:14px;padding:16px;line-height:1.5;background:var(--surface)}
+body #inbox .news.unread {background:linear-gradient(105deg,var(--wash),var(--surface));border-inline-start:4px solid var(--primary)}
+body #inbox .news.unread>small:first-child::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--primary)}
+body #inbox .emptyInbox {text-align:center;padding:25px 15px}
+body #searchResults .refineSearch {display:flex;gap:8px;align-items:stretch}
+body #searchResults .refineSearch input {min-width:0;flex:1;margin:0}
+body #searchResults .refineSearch button {flex:none;width:auto}
+body #searchResults h2 {overflow-wrap:anywhere}
+body #searchResults details[open]>summary {margin-bottom:8px;color:var(--primary)}
+body #searchResults details> :is(button,a) {border-radius:10px;padding:12px 10px}
+body #panel .settingHits {display:grid;gap:5px}
+body #panel .settingHits button {text-align:start;padding:10px 14px;background:var(--wash);border-radius:10px}
+body #panel .settingLinks {max-width:100%;flex-wrap:wrap}
+body #panel[data-view=Settings]>input[type=search] {width:100%;padding:14px;border-color:var(--soft-edge)}
+body #panel[data-view=Settings]>h3 {line-height:1.42}
+body #panel[data-view=Settings]>h3:focus {border-left:3px solid var(--primary);padding-left:10px}
+body :is(#studio,#inbox,#detail,#toolFinder,#auth,#chooseTools,#searchResults) {border-radius:24px}
+body :is(#studio,#inbox,#detail,#toolFinder,#auth,#chooseTools,#searchResults) :is(input[type=search],select,textarea):focus {border-color:var(--primary)}
+body #toolFinder>div {display:grid;gap:6px;max-height:52dvh}
+body #toolFinder>div button {border-left:0;background:var(--surface);border-radius:12px;border:1px solid var(--hairline);padding:12px 14px}
+body #toolFinder>div button:first-child {background:var(--wash);border-color:var(--primary)}
+body #toolFinder>div button small {font-weight:500;color:var(--muted-ink)}
+@media(hover:hover){
+ body #toolFinder>div button:hover,body #searchResults details>:is(button,a):hover,body #rail :is(#dock,#routes) button:not(.unread):hover,body #tabs button[aria-pressed=false]:hover {background:var(--wash);box-shadow:inset 3px 0 var(--primary)}
+ body :is(#cards,#extended,#inbox) :is(article,.news):hover {border-color:var(--soft-edge)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-motion=false],[data-lite],[data-quiet]) :is(#studio,#inbox,#detail,#auth,#toolFinder,#chooseTools,#searchResults)[open] {animation:riseIn .19s ease-out}
+ body:not([data-motion=false],[data-lite],[data-quiet]) :is(button,summary,select,.news) {transition:background-color .15s,border-color .15s,box-shadow .18s}
+ body:not([data-motion=false],[data-lite],[data-quiet]) :is(#toolFinder,#rail,#panel,header) button:active {transform:scale(.98)}
+ @keyframes riseIn {from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:1050px){
+ body header .bar {height:auto;min-height:0;gap:6px;padding:8px 0;flex-wrap:wrap}
+ body header .bar nav {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;flex:1 0 100%;order:3;width:100%;padding:0;margin:0}
+ body[data-minimal] header .bar nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+ body header .bar nav button:nth-child(n) {grid-column:auto;width:100%;min-width:0;max-width:none;margin:0;flex:auto;padding:7px 3px;font-size:.84rem;line-height:1.2;min-height:40px;overflow-wrap:anywhere}
+ body header .bar .tools {margin-inline-start:auto}
+}
+@media(max-width:680px){
+ body header .bar nav,body[data-minimal] header .bar nav {grid-template-columns:1fr 1fr 1.3fr}
+ body[data-minimal] header .bar nav {grid-template-columns:1fr 1fr 1.32fr .86fr}
+ body header .bar nav button {font-size:clamp(.74rem,3.15vw,.86rem)}
+ body header .bar #toolsOpen svg {width:16px}
+ body .bar .tools button {min-height:39px;padding-inline:7px}
+ body .bar .tools :is(#getApp,#dayView) {min-width:34px}
+ body .bar .brand {font-size:1.04rem;padding:0;gap:5px}
+ body .bar .brand img {width:31px;height:31px}
+ body #mast .tripRow {gap:6px}
+ body #mast .syncNote {font-size:.79rem}
+ body #windowCount {font-size:.92rem}
+ body #cards .dispatchFilters select {flex:1 1 100%;width:100%}
+ body #inbox .alertFilters {gap:6px}
+ body #inbox .alertFilters input {flex-basis:100%}
+ body #inbox .inboxSummary button {margin:0}
+ body #inbox .inboxSummary {gap:8px}
+ body .layout #tabs button {font-size:.84rem;padding-inline:7px}
+ body .layout #tabs {margin-top:10px}
+ body :is(#toolFinder,#studio,#inbox,#chooseTools,#auth,#detail,#searchResults) {width:calc(100vw - 16px);max-width:calc(100vw - 16px);padding:14px;border-radius:20px;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media(max-width:365px) {
+ body header .bar .brand {font-size:0;gap:0}
+ body header .bar .tools button {font-size:.74rem;padding-inline:5px}
+ body[data-minimal] header .bar #toolsOpen svg {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ body :is(button,dialog,a,summary) {transition:none!important}
+}

@@ -1,3 +1,11 @@
+## 1.13.1 · 27 December 2026 · Reading, filters and responsiveness
+
+Preserve names and descriptions for UCAS date-only payloads (anso, ucas, grad). Keep the raw snapshot intact. Use tests/interaction.mjs for the small-screen header, preserved focus, publication ranges, alert search, scope translation, settings and global search. Run tests/hub.mjs, tests/reload.mjs and tests/desk.mjs separately. The publication filter affects Updates and saved headlines. The awards browser uses removable chips. Updates show 24 stories at a time, Scholarship Finder shows 18 leads at a time and its shortlist spans all loaded leads. Research Desk builds a per-journal latest date and counts editions once. Preserve per-edition checks for reused URLs. The reload check expects a single decorative river canvas and no hanging pennants.
+
+At ca9d576 the campus snapshot included 613 connection timeouts. See the new Research-24-Dec/P0-131 retry directory on D. Reconcile by ROR and UTC day, never count an old read as fresh.
+
+Rebuilt the three guides from the 1.13.1 source. Checked 128, 19 and 8 pages and decoded 286, 34 and 10 linked QR codes respectively. Use a Python environment with compatible PyMuPDF, ReportLab and zxing-cpp. Confirm external availability separately. Cai Song has a second institutional source for doctoral supervision only. This brings the external role evidence count to 102 out of 399. Keep the remaining 297 in review. The prior university, supervisor and deadline review remains open. See manual/REVIEW-1130.md and the D-drive P0-130 evidence folder. Do not count metadata matches as independent editorial verification.
+
 ## 1.13.0 · 27 December 2026 · Reading and source review
 
 Run node tests/quiet-refresh.mjs, tests/daily-briefing.mjs and tests/offline.mjs separately with Playwright available. Rebuild research with npm run research. Generate current UI captures with manual/source/capture.mjs and tests/daily-briefing.mjs. Build manual/source/edition.py, student_review.py and briefing.py in order from the repository root with the local guide assets.

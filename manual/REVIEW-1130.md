@@ -12,16 +12,21 @@ Of 241 unresolved dossiers, 233 page requests succeeded. Of 48 same-host attachm
 
 Jiangxi Normal University embeds the scholarship guide in a viewer. Page 1 in both editions gives a calendar date in Chinese and uses “before” in English. For [2026–27](https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf) the date was 13 March 2026. For [2027–28](https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf) it is 12 March 2027. Confirm the exact last day and hour before relying on either wording. The records stay separate. A general admissions brochure, a different year or a changed PDF cannot supply this deadline.
 
+## Latest attempt and previous evidence
+
+The scheduled scan in commit ca9d576 inherited 613 connection timeouts. Only 18 of 655 university indexes were readable on that pass, including 16 partial results. Of the 637 unavailable sites, 452 had an earlier successful read. The scan retained all 1,284 earlier notice entries. Those entries need source checks before use. The earlier counts below describe the 1.13.0 review, not the availability of sites today.
+
 ## Institutional evidence
 
-The [Ministry of Education decision](https://www.moe.gov.cn/srcsite/A03/s181/202312/t20231214_1094624.html) confirms the name change from Bengbu Medical College to [Bengbu Medical University](https://www.bbmu.edu.cn/). Its four public index pages were readable. No matching opportunity was found in that scan. Of 655 institutions, 351 had a complete check of the targeted pages, 111 had partial checks and 193 still lacked a successful read. These figures preserve earlier successful reads across outages.
+The [Ministry of Education decision](https://www.moe.gov.cn/srcsite/A03/s181/202312/t20231214_1094624.html) confirms the name change from Bengbu Medical College to [Bengbu Medical University](https://www.bbmu.edu.cn/). Its four public index pages were readable. No matching opportunity was found in that scan. At the earlier checkpoint, of 655 institutions, 351 had a complete check of the targeted pages, 111 had partial checks and 193 still lacked a successful read. These figures preserve earlier successful reads across outages.
 
-[Heilongjiang University](https://hdxw.hlju.edu.cn/info/1053/24388.htm) identifies Li Zhi as a doctoral supervisor at Communication University of China. [Neijiang Normal University](https://mks.njtc.edu.cn/info/1023/13641.htm) corroborates the role of [Tian Jianping at Hebei University](https://jc.hbu.edu.cn/info/1054/1593.htm). External references now cover 101 of 399 profiles. Ask the department about current intake and the degree offered.
+[Heilongjiang University](https://hdxw.hlju.edu.cn/info/1053/24388.htm) identifies Li Zhi as a doctoral supervisor at Communication University of China. [Neijiang Normal University](https://mks.njtc.edu.cn/info/1023/13641.htm) corroborates the role of [Tian Jianping at Hebei University](https://jc.hbu.edu.cn/info/1054/1593.htm). External references now cover 102 of 399 profiles. Ask the department about current intake and the degree offered.
 
-Three Hunan Normal University profiles have evidence for different degrees. The school roster lists master’s supervision. A second institution and the individual profile document a doctoral role. The additional evidence applies to doctoral supervision only.
+Four Hunan Normal University profiles have evidence for different degrees. The school roster lists master’s supervision. A second institution and the individual profile document a doctoral role. The additional evidence applies to doctoral supervision only. [Cai Song’s faculty page](https://xwxy.hunnu.edu.cn/info/1087/6225.htm) and a [November 2023 visit by Changsha Preschool Education College](https://www.csysgz.com/info/1415/12414.htm) document that role. Neither establishes current places. The [Northwest University profile of Wang Xiaomei](https://xinwen.nwu.edu.cn/info/1090/1972.htm) also identifies doctoral supervision. An education portal profile was excluded from the independent institutional count.
 
 | Faculty profile | Independent publication |
 | --- | --- |
+| [蔡颂](https://xwxy.hunnu.edu.cn/info/1087/6225.htm) | [Changsha Preschool Education College](https://www.csysgz.com/info/1415/12414.htm) |
 | [蔡骐](https://xwxy.hunnu.edu.cn/info/1087/2028.htm) | [Hunan University](https://xinwen.hnu.edu.cn/info/1242/8809.htm) |
 | [肖燕雄](https://xwxy.hunnu.edu.cn/info/1087/2027.htm) | [Shaoyang University](https://www.hnsyu.edu.cn/info/1065/100061.htm) |
 | [燕道成](https://xwxy.hunnu.edu.cn/info/1087/2017.htm) | [Hunan University](https://xinwen.hnu.edu.cn/info/1242/8956.htm) |
@@ -32,4 +37,6 @@ The automated inventory includes 62,397 source rows across six datasets. Repeate
 
 * The [publisher record](https://www.tandfonline.com/doi/full/10.1080/10810730.2026.2777934) matches the indexed title and DOI for the China health information seeking article.
 * The [citation index record](https://www.citedrive.com/en/discovery/negotiating-the-task-relational-continuum-through-patient-initiated-small-talk-evidence-from-rural-medical-consultations-in-china/) matches the title and DOI of the rural consultations article. Full-text review remains separate.
-* The [bookshop listing](https://www.kinokuniya.co.jp/f/dsg-02-9789004777040) for Revolutionary Photojournalism has a different edition identifier from the [catalogue DOI](https://doi.org/10.1163/9789004777057). Keep the identifiers separate until format and edition are reconciled.
+* The [Crossref record deposited by Brill](https://api.crossref.org/works/10.1163/9789004777057) identifies 9789004777040 as the print ISBN and 9789004777057 as the electronic ISBN of Revolutionary Photojournalism. Use the identifier for the format being cited.
+
+Across the flagged rows, Crossref returned all 178 distinct DOI records. Normalising punctuation, case and spacing gave 255 full-title matches and 264 main-title matches that omit a subtitle. The remaining 52 title differences need individual review. A title match does not verify the content or rule out a correction.

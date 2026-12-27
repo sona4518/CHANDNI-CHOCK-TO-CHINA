@@ -1,4 +1,4 @@
-"""Create the 1.13.0 reading supplement from the two live browser checks.
+"""Create the 1.13.1 reading supplement from the two live browser checks.
 Run tests/daily-briefing.mjs with the published URL first, then run this from project root.
 Build edition.py and student_review.py first. Only newly typeset pages are included.
 """
@@ -14,7 +14,7 @@ from reportlab.lib.utils import simpleSplit
 out=Path('output/pdf')
 out.mkdir(exist_ok=True,parents=True)
 app='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
-release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.13.0'
+release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.13.1'
 buf=BytesIO()
 c=Canvas(buf,pagesize=(600,850))
 c.setTitle("CCTC | A reader's guide to Daily briefing")
@@ -38,7 +38,7 @@ def para(x,y,s,width=500,size=13,spacing=18):
 def start(n,title,subtitle):
     rect(0,0,600,850,paper)
     rect(0,721,600,129,ink)
-    label(36,813,"C C T C     /     READER'S GUIDE                                   27 DEC 2026     /     1.13.0",11,'Helvetica-Bold','#FFD58D')
+    label(36,813,"C C T C     /     READER'S GUIDE                                   27 DEC 2026     /     1.13.1",11,'Helvetica-Bold','#FFD58D')
     label(35,769,title,33,'Times-Bold',paper)
     label(37,740,subtitle,12,'Helvetica',paper)
     rect(37,49,526,1,'#D2CABC')
@@ -59,14 +59,14 @@ def tip(x,y,num,title,body,w):
     label(x,y,num,11,'Helvetica-Bold',rust)
     label(x+27,y-1,title,17,'Times-Bold')
     return para(x+27,y-23,body,w-27,12.5,17)
-start(1,'Where to start','Find the latest calls, research and source checks in one place.')
+start(1,'Reading on your own terms','Use Daily briefing for a quick check. Search Settings to tune your view.')
 shot('chromiumLanding',36,364,528,338)
-tip(37,337,'01','Open Explore','Choose Daily briefing just below the three illustrated cards. The strip shows open calls and those due within 14 days.',525)
+tip(37,337,'01','Start with Explore','Open Daily briefing below the illustrated cards for calls due soon. In Updates, combine date ranges and use More updates to keep reading.',525)
 tip(37,254,'02','Set up a quieter home screen','Make Minimalist hides secondary tools and the currency chart. To bring them back, restore the switch in Settings and turn it off in the menu.',525)
 rect(36,66,528,106,'#E4F1EC')
 qr(43,73,app)
 link(148,141,'Open CCTC online',app)
-para(148,117,'The screenshots show one live check. Counts, time zones and account menus can differ on your device.',397,12,16)
+para(148,117,'Use Ctrl + K or Command + K from Explore to find a tool. Counts and times reflect the data available on your device.',397,12,16)
 c.showPage()
 start(2,'Before you apply','Review the application window and the evidence behind it.')
 shot('webkitOpen',36,148,222,526)
@@ -99,9 +99,9 @@ for base in ("CCTC-Illustrated-Guide","CCTC-Quick-Start","CCTC-Student-Review"):
     toc=doc.get_toc()
     n=len(doc)
     doc.insert_pdf(front,start_at=0)
-    doc.set_toc([[1,"Daily briefing | 1.13.0",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
+    doc.set_toc([[1,"Daily briefing | 1.13.1",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
     doc.set_page_labels([{'startpage':0,'prefix':'Brief ','style':'D','firstpagenum':1},{'startpage':3,'style':'D','firstpagenum':1}])
-    new=out/(file.stem+'-1.13.0.pdf')
+    new=out/(file.stem+'-1.13.1.pdf')
     doc.save(new,garbage=3,deflate=True)
     with pdf.open(new) as check:
         assert len(check)==3+n

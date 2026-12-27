@@ -137,19 +137,21 @@
         );
         box.append(tools);
         mast.replaceChildren(box, stats);
+        if(news)window.hub?.health();
       }
     }
     if (!home) {
       q.placeholder = news
         ? "Search headlines or institutions"
         : "Search your shortlist";
-      const tracked = guides().filter((x) => applicationStage(x));
+      const tracked = news?[]:guides().filter((x) => applicationStage(x));
+      const clipKeys=new Set(news?pref("clips"+place,[]).map(x=>CCTCEditions.key(x)):[]);
       $("stats").replaceChildren(
         ...(news
           ? [
               [feed.items.length, "Headlines"],
               [new Set(feed.items.map((x) => x.org)).size, "Sources"],
-              [feed.items.filter(x=>activities.stateFor(x,"News")?.saved || pref("clips"+place,[]).some(y=>CCTCEditions.key(y)===CCTCEditions.key(x))).length,"Saved"],
+              [feed.items.filter(x=>activities.stateFor(x,"News")?.saved || clipKeys.has(CCTCEditions.key(x))).length,"Saved"],
             ]
           : [
               [tracked.length, "Tracked"],
@@ -241,20 +243,26 @@
     utter.rate = 0.87;
     speechSynthesis.speak(utter);
   }
-  let lastIssue;
+  let lastIssue, issueWindow=24, issueFilter='';
   window.newsroom = (cards, items) => {
     const key = "clips" + place,
-      saved = [...feed.items.filter(x=>activities.stateFor(x,"News")?.saved),...pref(key, []).filter(y=>!feed.items.some(x=>CCTCEditions.key(x)===CCTCEditions.key(y)&&activities.stateFor(x,"News")?.saved))],
-      stamp = JSON.stringify([window.study?.stamp(),activities.revision,place, who(), savedOnly, source, q.value, saved]);
+      bookmarks = feed.items.filter(x=>activities.stateFor(x,"News")?.saved),
+      savedKeys = new Set(bookmarks.map(x=>CCTCEditions.key(x))),
+      saved = [...bookmarks,...pref(key, []).filter(y=>!savedKeys.has(CCTCEditions.key(y)))],
+      institutions = new Set([...feed.items,...saved].map(x=>x.org));
+    if(!institutions.has(source))source="";
+    const scope=JSON.stringify([place,who(),source,savedOnly,q.value,Fresh.filterStamp()]);
+    if(issueFilter!==scope){issueWindow=24;issueFilter=scope}
+    const stamp = JSON.stringify([scope,Fresh.stamp(),window.study?.stamp(),activities.revision,saved]);
     if (lastIssue?.feed === feed.items && lastIssue.stamp === stamp) {
-      cards.append(...lastIssue.nodes);
+      if(cards.firstElementChild!==lastIssue.nodes[0])cards.replaceChildren(...lastIssue.nodes);
       return;
     }
     const list = el("div", "", "dispatch");
     const org = choose(
       [
         "All institutions",
-        ...new Set([...feed.items, ...saved].map((x) => x.org)),
+        ...institutions,
       ],
       source,
     );
@@ -265,7 +273,7 @@
     };
     const data = (
       savedOnly
-        ? saved.filter((x) =>
+        ? saved.filter((x) => Fresh.applies(x.date) &&
             [x.title, x.org, x.date]
               .join(" ")
               .toLowerCase()
@@ -297,11 +305,23 @@
         ),
         btn("Stop audio", () => speechSynthesis.cancel()),
       );
-    cards.append(actions, list);
+    actions.classList.add("dispatchFilters");
+    const hits=actions.querySelector("small");hits.role="status";
+    if(source||q.value||Fresh.filterStamp().length||savedOnly)actions.append(btn("Clear filters",()=>{
+      source="";q.value="";savedOnly=false;
+      if(Fresh.filterStamp().length)Fresh.reset();else render();
+      q.focus();
+    }));
+    cards.replaceChildren(actions,list);
     lastIssue = { feed: feed.items, stamp, nodes: [actions, list] };
-    for (const x of data) {
-      const a = el("article");
-      a.dataset.record=CCTCEditions.short(CCTCEditions.key(x));
+    let shown=0;
+    const more=btn("",()=>{issueWindow+=24;showPage(true)},"moreHeadlines");
+    function showPage(moveFocus){
+      const start=shown;
+      while(shown<Math.min(issueWindow,data.length)){
+        const x=data[shown++];
+        const a = el("article");
+        a.dataset.record=CCTCEditions.short(CCTCEditions.key(x));
       a.append(
         news(x),
         activities.button(x,"News"),
@@ -318,13 +338,23 @@
       if(savedOnly&&pref(key,[]).some(y=>y.url===x.url))a.append(btn("Remove legacy bookmark",()=>{
         savePref(key,pref(key,[]).filter(y=>CCTCEditions.key(y)!==CCTCEditions.key(x)));render();
       }));
-      list.append(a);
+        list.append(a);
+      }
+      if(shown<data.length){
+        more.textContent="More updates ↓  ·  "+shown+" of "+data.length;
+        list.append(more);
+      }else more.remove();
+      if(moveFocus){
+        const first=list.children[start];
+        if(first){first.tabIndex=-1;first.focus({preventScroll:true});first.scrollIntoView({block:"start"})}
+      }
     }
+    showPage(false);
     if (!data.length)
       list.append(
         el(
           "p",
-          savedOnly
+          source||q.value||Fresh.filterStamp().length ? "No headlines match these filters." : savedOnly
             ? "Save a headline to read it later on this device."
             : "No matching notices.",
         ),
@@ -336,7 +366,7 @@
     reverse = false,
     busy = false,
     amount = 1000,
-    lastRateCheck = 0;
+    lastRateCheck = 0, lastRateAttempt = 0;
   async function rates(manual = false) {
     if (busy) return;
     busy = true;
@@ -366,9 +396,11 @@
           document.hidden ||
           tab !== "Explore" ||
           pref("hidefx") ||
+          !$("money").getClientRects().length ||
           pref("quiet"))
       )
         return;
+      lastRateAttempt = Date.now();
       const from = new Date(Date.now() - 95 * 86400000)
         .toISOString()
         .slice(0, 10);
@@ -378,21 +410,16 @@
           "&base=INR&quotes=CNY,JPY",
         { signal: AbortSignal.timeout(12000), credentials:"omit" },
       ).then((r) => {if(!r.ok)throw Error("Rates unavailable");return r.json()});
-      if (
-        !["CNY", "JPY"].every(
-          (c) =>
-            data.filter(
-              (x) => x.quote === c && Number.isFinite(x.rate) && x.rate > 0,
-            ).length >= 2,
-        )
-      )
-        throw Error();
-      series = data
-        .filter(
-          (x) =>
-            Number.isFinite(x.rate) && x.rate > 0 && typeof x.date === "string",
-        )
-        .sort((a, b) => a.date.localeCompare(b.date));
+      // Keep the last complete series if the provider returns partial or older quotes.
+      const next=data.filter(x=>x && ["CNY","JPY"].includes(x.quote) &&
+        Catalog.valid(x.date) && x.date<=today() && Number.isFinite(x.rate) && x.rate>0)
+        .sort((a,b)=>a.date.localeCompare(b.date));
+      for(const code of ["CNY","JPY"]){
+        const quotes=next.filter(x=>x.quote===code);
+        const previous=series.filter(x=>x.quote===code).at(-1);
+        if(new Set(quotes.map(x=>x.date)).size<2 || quotes.at(-1).date<previous?.date) throw Error("Incomplete rate history");
+      }
+      series=next;
       offline = false;
       lastRateCheck = Date.now();
       try {
@@ -402,7 +429,9 @@
       offline = true;
     } finally {
       busy = false;
-      chart();
+      const editing=$("money").querySelector("input:focus");
+      if(editing)editing.addEventListener("blur",()=>setTimeout(()=>{if(editing.isConnected)chart()},0),{once:true});
+      else chart();
     }
   }
   function chart() {
@@ -528,6 +557,12 @@
     convert.classList.add("convert");
     convert.prepend(el("small", base));
     box.append(row(number, delta), area, axis, stamp, convert);
+  }
+  if ("IntersectionObserver" in window) {
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting && Date.now()-lastRateCheck>1800000 && Date.now()-lastRateAttempt>60000)rates();
+    });
+    observer.observe($("money"));
   }
   setInterval(() => rates(), 1800000);
   addEventListener("online", () => rates());
@@ -1007,28 +1042,39 @@
     s.ariaLabel = title;
     return s;
   }
-  window.controlAlerts = (list, items) => {
-    const tabs = choose(["All alerts", "Unread only", "Deadlines", "News"]),
-      find = searchBox("Search notifications");
-    tabs.ariaLabel = "Alert type";
-    find.oninput = tabs.onchange = () =>
-      list.querySelectorAll(".news").forEach((a, i) => {
-        a.hidden =
-          ![
-            true,
-            a.classList.contains("unread"),
-            items[i].title.startsWith("Due "),
-            !items[i].title.startsWith("Due "),
-          ][tabs.selectedIndex] ||
-          !a.textContent.toLowerCase().includes(find.value.toLowerCase());
+  window.controlAlerts = (list, items, state) => {
+    const tabs=choose(["All alerts","Unread only","Deadlines","News"]);
+    const find=searchBox("Search notifications");
+    const bar=el("div","","alertFilters"),count=el("small"),empty=el("p","","emptyInbox");
+    const links=[...list.querySelectorAll(".news")];
+    tabs.ariaLabel="Alert type";
+    tabs.selectedIndex=state.index;
+    find.value=state.text;
+    count.role="status";
+    const reset=btn("Clear filters",()=>{
+      tabs.selectedIndex=0;find.value="";apply();find.focus();
+    });
+    function apply(){
+      const term=find.value.trim().toLowerCase();
+      let n=0;
+      links.forEach((a,i)=>{
+        const due=items[i].title.startsWith("Due ");
+        a.hidden=![true,a.classList.contains("unread"),due,!due][tabs.selectedIndex]||
+          !a.textContent.toLowerCase().includes(term);
+        if(!a.hidden)n++;
       });
-    list.append(
-      row(tabs, find),
-      btn("Delivery & installation", () => {
-        $("inbox").close();
-        trip.delivery();
-      }),
-    );
+      count.textContent=n+" of "+items.length+" alerts";
+      reset.hidden=!tabs.selectedIndex&&!term;
+      empty.hidden=!!n;
+      empty.textContent=!items.length?"No alerts yet.":tabs.selectedIndex===1&&!term?"You’re all caught up.":"No matching alerts. Try another filter.";
+    }
+    find.oninput=tabs.onchange=apply;
+    const delivery=btn("Delivery & installation",()=>{ $("inbox").close();trip.delivery() });
+    bar.append(find,tabs,count,reset,delivery);
+    list.querySelector(".inboxSummary").after(bar,empty);
+    apply();
+    if(state.focus==="input"){find.focus({preventScroll:true});if(state.position!=null)find.setSelectionRange(state.position,state.position)}
+    if(state.focus==="select")tabs.focus({preventScroll:true});
   };
   window.controlDesk = () => {
     $("deskSearch")?.remove();

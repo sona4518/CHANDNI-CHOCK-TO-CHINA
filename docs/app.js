@@ -256,6 +256,8 @@ function render() {
       .map(([org, d]) => org + " checked " + new Date(d).toLocaleString())
       .join("\n");
   }
+  $("cards").classList.remove("guestList");
+  document.body.removeAttribute("data-guest-list");
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   expanded.hidden=more.hidden=true;
   // Do not rebuild off-screen lists or collapse expanded results on a data refresh.
@@ -263,23 +265,26 @@ function render() {
   const search=JSON.stringify([Fresh.filterStamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
-  if (updates || tracking) cards.replaceChildren();
+  if (tracking || (updates && !window.newsroom)) cards.replaceChildren();
   const tabs = tracking
     ? ["All", ...stages]
     : updates
       ? []
       : ["All", "Open", "Programme guides", "Source notices", "Upcoming", "Check dates", "Closed"];
-  $("tabs").replaceChildren(
+  // Retain the tab buttons while filtering so keyboard focus stays in place.
+  if (JSON.stringify([...$("tabs").children].map(b=>b.dataset.scope)) !== JSON.stringify(tabs))
+    $("tabs").replaceChildren(
     ...tabs.map((t) => {
       let b = btn(t, () => {
         if (filter === t) return;
         filter = t;
         render();
       });
-      b.setAttribute("aria-pressed", String(t === filter));
+      b.dataset.scope = t;
       return b;
     }),
   );
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",String(b.dataset.scope===filter));
   if (updates) {
     if (window.newsroom)
       return window.newsroom(cards, feed.items.filter(x=>Fresh.news(x)&&matches(x)&&window.study?.match(x)!==false));
@@ -294,13 +299,17 @@ function render() {
       cards.append(el("p", "No matching updates."));
     return;
   }
+  document.body.toggleAttribute("data-guest-list",tracking && !account.name);
   if (tracking && !account.name) {
+    cards.classList.add("guestList");
+    cards.append(el("h3","Start your shortlist"));
     cards.append(
       el(
         "p",
         "Sign in to keep a private shortlist and track your applications.",
       ),
       btn("Sign in", showAuth, "solid"),
+      btn("Browse opportunities →",()=>{navigate("Explore"); window.hub.open()}),
     );
     return;
   }
@@ -414,7 +423,7 @@ function render() {
       bottom.append(
         btn("＋ Shortlist", (e) =>
           activities.shortlist(x),
-        ),
+        "shortlistAction"),
       );
     bottom.append(activities.button(x,"Opportunity"));
     if (!tracking) window.enhanceGuide?.(card, x, day);
@@ -445,7 +454,10 @@ function render() {
           ? "No applications in this view. Shortlist a programme from Explore."
           : filter==="Open"?"No confirmed open deadlines match. Check programme guides and undated notices.":"No matching listings yet. Try another category or search.",
       ),
-      btn("Show all opportunities", () => window.hub.open("All"), "solid"),
+      btn("Show all opportunities", () => {
+        if(tab!=="Explore")navigate("Explore");
+        Fresh.reset();window.hub.open("All");
+      }, "solid"),
     );
 }
 async function request(action, data = {}) {
@@ -631,6 +643,7 @@ async function loadPosts() {
   if (!window.radarStore) return;
   try {
     const rows = await window.radarStore.posts();
+    $("listingStatus").hidden=true;
     const nextPosts = rows
       .filter((r) => /^https:\/\//.test(r.url))
       .map((r) => ({
@@ -644,7 +657,12 @@ async function loadPosts() {
     render();
     dispatchEvent(new Event("catalog-ready"));
   } catch (e) {
-    $("message").textContent = "Unable to refresh listings. " + e.message;
+    const notice=$("listingStatus");
+    notice.hidden=false;
+    notice.replaceChildren(el("span",posts.length?"Showing saved listings. New entries could not load.":"Some additional listings are unavailable."),btn("Try again",async e=>{
+      const retry=e.currentTarget;retry.disabled=true;retry.textContent="Retrying…";
+      await loadPosts();
+    }));
   }
 }
 function alerts() {
@@ -682,46 +700,48 @@ function seen() {
   }
 }
 function renderAlerts() {
-  const ids = new Set(seen()),
-    items = alerts(),
-    count = items.filter((x) => !ids.has(x.key)).length;
-  $("alerts").textContent = "Alerts" + (count ? " · " + count : "");
-  if (!$("inbox").open) return;
-  const list = $("notices");
-  list.replaceChildren(
-    el(
-      "p",
-      "Official updates and deadlines within 14 days for your active shortlist.",
-    ),
-  );
-  if (count)
-    list.append(
-      btn(
-        "Mark all as read",
-        async () => {
-          const keys = [...new Set([...ids, ...items.map((x) => x.key)])].slice(
-            -400,
-          );
-          try {
-            if (account.name) {
-              if (window.radarStore) await window.radarStore.read(keys);
-              account.seen = keys;
-            } else localStorage.setItem("readNotices", JSON.stringify(keys));
-            renderAlerts();
-          } catch {
-            list.prepend(el("p", "Unable to save. Try again."));
-          }
-        },
-        "solid",
-      ),
-    );
-  window.controlAlerts?.(list, items);
-  if (!items.length) list.append(el("p", "No alerts yet."));
-  for (const i of items) {
-    const a = news(i);
-    if (!ids.has(i.key)) a.classList.add("unread");
+  const ids=new Set(seen()),items=alerts();
+  const unread=items.filter(x=>!ids.has(x.key));
+  $("alerts").textContent="Alerts"+(unread.length?" · "+unread.length:"");
+  const inbox=$("inbox");
+  if(!inbox.open)return;
+  const list=$("notices");
+  const oldQuery=list.querySelector("input"),oldType=list.querySelector("select");
+  const focus=document.activeElement;
+  const state={text:oldQuery?.value||"",index:oldType?.selectedIndex||0,top:inbox.scrollTop,
+    position:oldQuery?.selectionStart,focus:focus===oldQuery?"input":focus===oldType?"select":""};
+  list.replaceChildren();
+  const summary=el("div","","inboxSummary");
+  summary.append(el("strong",unread.length+" unread"),el("span",items.filter(i=>i.title.startsWith("Due ")).length+" due in 14 days"));
+  const mark=btn("Mark all as read",async()=>{
+    if(mark.disabled)return;
+    const keys=[...new Set([...ids,...items.map(x=>x.key)])].slice(-400);
+    const owner=account;
+    mark.disabled=true;
+    try{
+      if(owner.name){
+        if(window.radarStore)await window.radarStore.read(keys);
+        if(owner!==account)return;
+        owner.seen=keys;
+      }else localStorage.setItem("readNotices",JSON.stringify(keys));
+      renderAlerts();
+      list.querySelector("select")?.focus({preventScroll:true});
+    }catch{
+      mark.disabled=false;
+      list.querySelector(".inboxError")?.remove();
+      const error=el("p","Unable to save. Try again.","inboxError");
+      error.role="alert";summary.after(error);
+    }
+  },"solid");
+  if(unread.length)summary.append(mark);
+  list.append(summary);
+  for(const i of items){
+    const a=news(i);
+    if(!ids.has(i.key))a.classList.add("unread");
     list.append(a);
   }
+  window.controlAlerts?.(list,items,state);
+  inbox.scrollTop=state.top;
 }
 $("alerts").onclick = () => {
   $("inbox").showModal();

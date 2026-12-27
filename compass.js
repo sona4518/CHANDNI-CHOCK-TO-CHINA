@@ -713,13 +713,16 @@
       subject:val("cpField"),nation:val("cpNation"),criteria:val("cpEligibility"),
       award: val("cpFunding"),
     });
-    let matches = [];
+    let matches = [], limit = 18, pending;
     function render() {
+      clearTimeout(pending);
       const {level,subject,award,nation,criteria}=state();
+      const day=today();
+      const terms=[...words(subject),...[nation,criteria].filter(Boolean).map(t=>t.toLowerCase())];
       const source=guides();
       pinned.clear();
       for(const a of source)if(activities.stateFor(a,"Opportunity")?.short||legacy.has(a.url))pinned.set(pinKey(a),a);
-      matches=source.filter(a=>Fresh.applies(a.posted)&&!["Closed","Upcoming","Check dates"].includes(Catalog.status(a,today()))&&!activities.hidden(a,"Opportunity"))
+      matches=source.filter(a=>Fresh.applies(a.posted)&&!["Closed","Upcoming","Check dates"].includes(Catalog.status(a,day))&&!activities.hidden(a,"Opportunity"))
         .filter(
           (a) =>
             a.cat === "Scholarship" || a.cat==="Research funding" ||
@@ -737,22 +740,24 @@
             (degree[level].test(corpus) ? passed : unknown).push(level);
           if (awards[award])
             (awards[award].test(corpus) ? passed : unknown).push(award);
-          for(const w of [...words(subject),...[nation,criteria].filter(Boolean).map(t=>t.toLowerCase())])
+          for(const w of terms)
             (corpus.includes(w) ? passed : unknown).push(w);
           return { a, passed, unknown };
         })
         .sort((a, b) => b.passed.length - a.passed.length);
-      $("cpHits").innerHTML =
-        "<h3>" +
-        matches.length +
-        " funding leads</h3>" +
-        matches
-          .map(
-            ({ a, passed, unknown }, i) =>
+      const hits=$("cpHits");
+      hits.innerHTML='<h3 role="status">'+matches.length+" funding leads</h3>";
+      let shown=0;
+      function addPage(){
+        const start=shown;
+        const slice=matches.slice(start,limit);
+        const page=document.createElement("div");
+        page.innerHTML=slice.map(
+            ({ a, passed, unknown }, offset) =>
               "<article><small>" +
               html(a.org) +
               " · " +
-              html(a.date ? (a.date<today()?"Past listed date · check for changes · ":"")+a.date : a.posted?"Posted "+a.posted+" · Verify dates":"Verify dates") +
+              html(a.date ? (a.date<day?"Past listed date · check for changes · ":"")+a.date : a.posted?"Posted "+a.posted+" · Verify dates":"Verify dates") +
               "</small><h3>" +
               html(a.title) +
               "</h3><p>" +
@@ -764,7 +769,7 @@
               '</p><div class="cp-row">' +
               link(a.url, "Read notice") +
               '<button data-pin="' +
-              i +
+              (start+offset) +
               '" aria-pressed="' +
               pinned.has(pinKey(a)) +
               '">' +
@@ -775,7 +780,20 @@
         (!matches.length
           ? "<p>Check Sources for calls outside the current list.</p>"
           : "");
-      $("cpHits").querySelectorAll("article .cp-row").forEach((row,i)=>row.append(activities.button(matches[i].a,"Opportunity")));
+        page.querySelectorAll("article .cp-row").forEach((row,i)=>row.append(activities.button(slice[i].a,"Opportunity")));
+        const first=page.firstElementChild;
+        hits.append(...page.childNodes);
+        shown+=slice.length;
+        if(shown<matches.length){
+          const more=document.createElement("button");
+          more.type="button";more.id="cpMoreFunding";
+          more.textContent="More funding leads · "+shown+" of "+matches.length;
+          more.onclick=()=>{more.remove();limit+=18;addPage()};
+          hits.append(more);
+        }
+        if(start && first){first.tabIndex=-1;first.focus({preventScroll:true});first.scrollIntoView({block:"nearest"})}
+      }
+      addPage();
     }
     $("cpHits").onclick = (e) => {
 
@@ -790,7 +808,13 @@
     addEventListener("catalog-ready",updateHits);
     dialog.addEventListener("close",()=>removeEventListener("catalog-ready",updateHits),{once:true});
     for(const id of ["cpLevel","cpField","cpFunding","cpNation","cpEligibility"])
-      $(id).oninput = render;
+      $(id).oninput = e=>{
+        limit=18;
+        clearTimeout(pending);
+        if(e.target.tagName==="SELECT") render();
+        else pending=setTimeout(updateHits,130);
+      };
+    dialog.addEventListener("close",()=>clearTimeout(pending),{once:true});
     $("cpPin").onclick = () => {
       if (save("preferences", state())) note("cpSaved", "Saved on this device");
     };

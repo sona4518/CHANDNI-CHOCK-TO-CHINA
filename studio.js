@@ -68,7 +68,7 @@
       "नया नोट",
       "शुरू करें",
       "रोकें",
-      "सभी श्रेणियाँ",
+      "सभी श्रेणियाँ", "स्रोत सूचनाएँ", "आगामी", "तारीखें जाँचें",
     ],
     中文: [
       "我的主页",
@@ -101,7 +101,7 @@
       "新笔记",
       "开始",
       "暂停",
-      "全部类别",
+      "全部类别", "来源公告", "即将开放", "核对日期",
     ],
   };
   const tr = (i, f) => dict[settings.lang]?.[i] || f;
@@ -127,22 +127,19 @@
       /^Alerts|^सूचनाएँ|^通知/,
       tr(16, "Alerts"),
     );
-    if (
-      settings.lang !== "English" ||
-      document.querySelector("#cards .actions button")?.textContent !==
-        "Details →"
-    ) {
-      document
-        .querySelectorAll("#cards .actions button:first-child")
-        .forEach((b) => (b.textContent = tr(19, "Details →")));
-      document
-        .querySelectorAll("#cards .actions button:nth-child(2)")
-        .forEach((b) => (b.textContent = tr(20, "＋ Shortlist")));
+    // Scope names are stable across reordered controls and newly added stages.
+    const labels = {All:21, Open:22, "Programme guides":23, Closed:24,
+      "Source notices":31, Upcoming:32, "Check dates":33};
+    for (const button of document.querySelectorAll("#tabs button[data-scope]")) {
+      const scope=button.dataset.scope;
+      const label=tr(labels[scope],scope);
+      if(button.textContent!==label)button.textContent=label;
     }
-    document.querySelectorAll("#tabs button").forEach((b, i) => {
-      if (i === 0 || tab === "Explore")
-        b.textContent = tr(i + 21, b.textContent);
-    });
+    for (const bar of document.querySelectorAll(":is(#cards,#extended) article[data-record] .actions")) {
+      const details=bar.firstElementChild,save=bar.querySelector(".shortlistAction");
+      if(details?.tagName==="BUTTON" && details.textContent!==tr(19,"Details →"))details.textContent=tr(19,"Details →");
+      if(save&&save.textContent!==tr(20,"＋ Shortlist"))save.textContent=tr(20,"＋ Shortlist");
+    }
     if ($("category").options[0])
       $("category").options[0].textContent = tr(30, "All categories");
   }
@@ -186,7 +183,37 @@
       for(const h of panel.querySelectorAll("h3")){
         const jump=btn(h.textContent,()=>{h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"center"})});jumps.append(jump);
       }
-      if(jumps.childElementCount)panel.prepend(jumps);
+      if(jumps.childElementCount){
+        const query=el("input");
+        query.type="search";query.ariaLabel="Find a setting";
+        query.placeholder="Find a setting, e.g. motion or updates";
+        const found=el("div","","settingHits");
+        const count=el("small");count.role="status";
+        function searchSettings(){
+          const text=query.value.trim().toLowerCase();
+          found.replaceChildren();count.textContent="";
+          jumps.hidden=!!text;
+          if(!text)return;
+          const seen=new Set();
+          for(const n of panel.querySelectorAll("h3,summary,label,button,.versionDesk strong")){
+            if(n.closest(".settingLinks,.settingHits,[hidden]")||n.closest("label")&&n.tagName!=="LABEL")continue;
+            const label=[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join(" ").trim()||n.innerText?.trim();
+            if(!label||!(label+" "+(/animation/i.test(label)?"motion":"")).toLowerCase().includes(text)||seen.has(label))continue;
+            seen.add(label);
+            found.append(btn(label,()=>{
+              query.value="";searchSettings();
+              for(let d=n.parentElement?.closest("details");d;d=d.parentElement?.closest("details"))d.open=true;
+              const control=n.control||n;
+              if(control.tabIndex<0)control.tabIndex=-1;
+              control.focus({preventScroll:true});control.scrollIntoView({block:"center"});
+            }));
+          }
+          count.textContent=seen.size?seen.size+" matching settings":"No matching setting. Try another word.";
+        }
+        query.oninput=searchSettings;
+        query.onkeydown=e=>{if(!e.isComposing&&e.key==="Enter"){e.preventDefault();found.firstChild?.click()}};
+        panel.prepend(query,count,found,jumps);
+      }
     }
     modal.scrollTop = 0;
   }
@@ -208,7 +235,10 @@
     const x = el("select");
     opts(x, values);
     x.value = value;
-    x.onchange = () => fn(x.value);
+    x.onchange = () => {
+      if(current==="Settings")x.focus({preventScroll:true});
+      fn(x.value);
+    };
     return field(title, x);
   }
   function download(text, name, type = "text/plain") {
@@ -736,11 +766,23 @@
   }
   function preferences() {
     const change = (k) => (v) => {
+      // Preferences can redraw the entire panel. Anchor the active control across a font or theme change.
+      const before = document.activeElement;
+      const selector = before?.tagName==="SELECT"?"select":"select,button,input";
+      const index = [...panel.querySelectorAll(selector)].indexOf(before);
+      const top = before?.getBoundingClientRect().top;
+      const scroll = modal.scrollTop;
       settings[k] = v;
       put("prefs", settings);
       apply();
       tick();
+      if (!modal.open || current!=="Settings") return;
       open("Settings");
+      const after = panel.querySelectorAll(selector)[index];
+      if (after && after.tagName===before.tagName) {
+        after.focus({preventScroll:true});
+        modal.scrollTop += after.getBoundingClientRect().top - top;
+      } else modal.scrollTop=scroll;
     };
     panel.append(
       el("h3","Language and appearance"),
@@ -1071,5 +1113,13 @@
   }
   search.oninput=populate;results.onkeydown=e=>{if(!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();if(e.key==="ArrowUp")(e.target.previousElementSibling||search).focus();else e.target.nextElementSibling?.focus()};
   search.onkeydown=e=>{if(e.key==="ArrowDown"){e.preventDefault();results.firstElementChild?.focus()}if(e.key==="Enter" && !e.isComposing){e.preventDefault();results.firstElementChild?.click()}};
-  document.getElementById("findTool").onclick=()=>{search.value="";populate();picker.showModal();search.focus()};
+  const launcher=document.getElementById("findTool");
+  launcher.title="Find a tool (Ctrl or ⌘ + K)";
+  launcher.setAttribute("aria-keyshortcuts","Control+k Meta+k");
+  document.addEventListener("keydown",e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=="k"||e.altKey||e.shiftKey||e.isComposing||e.repeat||
+      e.target.closest("input,textarea,select,[contenteditable]")||document.querySelector("dialog[open],.film")||$("rail").hidden)return;
+    e.preventDefault();launcher.click();
+  });
+  launcher.onclick=()=>{search.value="";populate();picker.showModal();search.focus()};
 })();

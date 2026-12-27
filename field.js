@@ -1099,7 +1099,8 @@
             people.set(url, p);
           }
         if (x.org && !x.book) {
-          let o = outlets.get(norm(x.org)) || {
+          const outletKey = norm(x.org);
+          let o = outlets.get(outletKey) || {
             title: x.org,
             url: x.url,
             count: 0,
@@ -1113,9 +1114,13 @@
             o.latest = x.date;
             o.url = x.url;
           }
-          outlets.set(norm(x.org), o);
+          outlets.set(outletKey, o);
         }
       }
+      // Let close, keyboard input and the loading message reach the screen between indexing passes.
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(epoch!==generation||!dialog.open)return;
+      progress.textContent="Organising books and journals…";
       const books = distinct([
         ...d.books,
         ...f.books,
@@ -1176,8 +1181,13 @@
             .join(" · "),
         };
       });
+      const latestByJournal = new Map();
+      for (const x of articles) {
+        const latest = latestByJournal.get(x.journal);
+        if (!latest || (x.date || "") > (latest.date || "")) latestByJournal.set(x.journal, x);
+      }
       for (let j of r.journals) {
-        let first = articles.find((x) => x.journal === j.id);
+        const first = latestByJournal.get(j.id);
         let gaps = [];
         for (let [k, set] of groups)
           if (k.startsWith(j.id + " "))
@@ -1196,22 +1206,29 @@
             (gaps.length ? " · Check volume/issue " + gaps.join(", ") : ""),
         });
       }
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(epoch!==generation||!dialog.open)return;
+      progress.textContent="Connecting sources to application notices…";
       const rowsByEdition = CCTCEditions.merge([
         ...d.notices,
         ...portals.flatMap((p) => p.notices || []),
         ...f.notes,
       ]);
+      const editionCounts = new Map();
+      for (const x of rowsByEdition) editionCounts.set(x.url, (editionCounts.get(x.url) || 0) + 1);
       const dossierFor=x=>{
         const latest=updates.dossiers[x.url];
         if(latest?.edition===CCTCEditions.key(x))return latest;
-        if(latest&&!latest.edition&&rowsByEdition.filter(a=>a.url===x.url).length===1)return latest;
+        if(latest&&!latest.edition&&editionCounts.get(x.url)===1)return latest;
         return updates.history?.[x.url]?.findLast(v=>v.edition===CCTCEditions.key(x));
       };
-      const notices=rowsByEdition.map((x) => ({
+      const notices=rowsByEdition.map((x) => {
+        const evidence = dossierFor(x);
+        return {
         ...x,
         editionKey: CCTCEditions.key(x), date: x.posted,
-        evidence: dossierFor(x),
-        links: dossierFor(x)?.links,
+        evidence,
+        links: evidence?.links,
         info: [
           x.type,
           x.candidate
@@ -1224,7 +1241,8 @@
         ]
           .filter(Boolean)
           .join(" · "),
-      }));
+        };
+      });
       const library = unique([...articles, ...books, ...d.toc, ...f.papers]);
       const warning = new Map()
       for (const c of updates.corrections){
@@ -1234,13 +1252,15 @@
         warning.get(id).push(c)
       }
       progress.textContent="Indexing library…";
-      let nextYield=performance.now()+24;
+      const topicTitles = [];
+      let nextYield=performance.now()+16;
       for (const x of library) {
         if(performance.now()>=nextYield){
           await new Promise(resolve=>setTimeout(resolve,0));
           if(epoch!==generation||!dialog.open)return;
           nextYield=performance.now()+24;
         }
+        topicTitles.push((x.title||"").toLowerCase());
         const c = warning.get(
           (x.doi || x.url?.replace("https://doi.org/", "") || "").toLowerCase(),
         );
@@ -1250,6 +1270,8 @@
           x.links = [...(x.links||[]),...c.map(n=>({ label: "Read publisher notice · "+n.org, url: n.url }))];
         }
       }
+      // The latest crawl and historical evidence answer different questions.
+      const lastFull=p=>(p.history||[]).findLast(h=>["Matched","No match"].includes(h.state))?.date;
       const university = portals.map((p) => ({
         title: p.org + " · " + p.zh,
         url: p.url,
@@ -1257,6 +1279,8 @@
         date: p.date,
         info: [
           p.last ? "Last readable " + p.last : "No successful check",
+          (!p.read||p.state==="Partial")&&lastFull(p) ? "Last complete scan "+lastFull(p) : "",
+          !p.read&&p.notices?.length ? p.notices.length+" retained notices · recheck at source" : "",
           p.sectionFailure,
           p.readPages?.length ? p.readPages.length+" individual pages read" : "",
           p.failedPages?.length ? p.failedPages.length+" unresolved pages" : "",
@@ -1286,8 +1310,11 @@
       }));
       const partial=portals.filter(p=>p.read&&p.state==="Partial").length;
       const unread=portals.filter(p=>!p.read).length;
+      const prior=portals.filter(p=>!p.read&&p.last).length;
+      const batchDate=portals.reduce((d,p)=>p.date>d?p.date:d,"");
       const coverage=portals.length
-        ? (portals.length-unread)+" of "+portals.length+" campuses readable, including "+partial+" partial. "+unread+" unreadable. "
+        ? "Checks through "+batchDate+" · "+(portals.length-unread)+" of "+portals.length+" campuses readable on their latest check, including "+partial+" partial. "+unread+" unavailable. "+
+          (unread ? prior+" of those have an earlier successful read. "+(unread-prior)+" have no successful read on record. " : "")
         : "Campus data unavailable. ";
       Object.assign(hints,{
         Universities:coverage+"Check the official page for deadlines. A readable page may have no relevant notices.",
@@ -1379,9 +1406,7 @@
         ].map((title) => ({
           title,
           info:
-            library.filter((x) =>
-              x.title.toLowerCase().includes(title.toLowerCase()),
-            ).length + " title matches",
+            topicTitles.reduce((count,t)=>count+Number(t.includes(title.toLowerCase())),0) + " title matches",
         })),
         Matrix: library.filter((x) => matrix[x.url]),
         Sources: [

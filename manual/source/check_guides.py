@@ -1,7 +1,7 @@
 import pymupdf as fitz,sys,json,re
 from PIL import Image
 from pathlib import Path
-sys.path.insert(0,'qa/decoder172')
+sys.path.append('qa/decoder172')
 import zxingcpp
 urls=set()
 for title,count in [('Quick-Start',16),('Illustrated-Guide',125)]:

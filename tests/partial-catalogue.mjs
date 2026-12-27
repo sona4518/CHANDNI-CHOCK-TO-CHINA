@@ -19,7 +19,15 @@ try {
     for(const key of missing)assert(msg.includes(key),msg);
     if(!missing.length)assert.equal(msg,'');
     await page.locator('#fdTabs [data-section="Universities"]').click();
-    if(!missing.includes('portals'))assert.match(await page.innerText('#fdHint'),/655 campuses/);
+    if(!missing.includes('portals')){
+      const hint=await page.innerText('#fdHint');
+      assert.match(hint,/655 campuses readable on their latest check/);
+      const counts=hint.match(/([0-9]+) unavailable[.] ([0-9]+) of those have an earlier successful read[.] ([0-9]+) have no successful read/);
+      if(!hint.includes(" 0 unavailable.")){
+        assert(counts,hint);
+        assert.equal(+counts[1], +counts[2]+ +counts[3]);
+      }
+    }
     await page.locator('#fdTabs [data-section="Library"]').click();
     await page.waitForSelector('#fdRows article');
     assert.deepEqual(errors,[]);
