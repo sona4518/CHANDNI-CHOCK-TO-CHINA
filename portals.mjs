@@ -1,3 +1,4 @@
+import {directPages} from "./campus-routes.mjs";
 import editions from "./editions.js";
 import { combineAttempts, completedSites } from "./campus-results.mjs";
 import { load } from "cheerio";
@@ -85,6 +86,7 @@ async function worker() {
       }
       item.failedPages = [];
       item.readPages = [];
+      queue.splice(retry ? 0 : 1, 0, ...directPages(s.url));
       while (queue.length && seen.size < (retry ? 7 : 4)) {
         const u = queue.shift();
         if (seen.has(u.href)) continue;
@@ -158,6 +160,7 @@ async function worker() {
             queue.push(new URL(a.url));
           }
       }
+      if (!item.read) throw Error(item.sectionFailure || "No public index");
       item.state = item.sectionFailure
         ? "Partial"
         : item.notices.some((x) => x.last === today)
