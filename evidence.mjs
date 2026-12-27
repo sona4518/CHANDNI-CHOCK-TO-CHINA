@@ -1,4 +1,4 @@
-import {reviewedAttachment} from "./attachment-review.mjs";
+import {embeddedBrochure, reviewedAttachment} from "./attachment-review.mjs";
 import editions from "./editions.js";
 import fs from "node:fs";
 import { load } from "cheerio";
@@ -111,6 +111,8 @@ async function worker() {
             return [];
           }
         });
+        const embedded = embeddedBrochure(x, $);
+        if (embedded) files.unshift(embedded);
         if (page.bytes.subarray(0, 4).toString() === "%PDF") files = [x.url];
         for (let url of [...new Set(files)].slice(0, 3)) {
           const rec = {
@@ -153,7 +155,11 @@ async function worker() {
           continue;
         }
         $("script,style,nav,footer,header,noscript").remove();
-        const extracted = signals($("body").text());
+        // The JXNU surrounding menu contains generic tuition, insurance and
+        // other labels that do not describe this particular notice.
+        const article = u.hostname === "laihua.jxnu.edu.cn" && $(".wp_articlecontent").length
+          ? $(".wp_articlecontent") : $("body");
+        const extracted = signals(article.text());
         // A new deadline in the notice itself needs fresh editorial comparison.
         const values = reviewed && !extracted.Deadline ? reviewed : extracted;
         if (!Object.keys(values).length) {

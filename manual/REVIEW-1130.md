@@ -6,7 +6,11 @@ The [CUST scholarship notice](https://sie.cust.edu.cn/Notice/9d48aab44dce401783c
 
 The campus check compares the institution, type, original title, page URL, attachment URL and exact brochure bytes. A revised attachment needs another reading. A deadline in the HTML takes precedence over an annotation from the previous brochure. Failed reads retain the last dated evidence.
 
-Of 241 unresolved dossiers, 233 page requests succeeded. Of 48 same-host attachment candidates checked, 19 returned PDF documents. Review assigned a disposition to 101 cases, including historical intakes, forms, campus events and five Shandong notices already covered by separate programme dates. 140 remain unresolved. A disposition can mean that an application deadline does not belong on the record. It is not a count of confirmed deadlines.
+Of 241 unresolved dossiers, 233 page requests succeeded. Of 48 same-host attachment candidates checked, 19 returned PDF documents. Review assigned a disposition to 101 cases, including historical intakes, forms, campus events and five Shandong notices already covered by separate programme dates. A follow-up found two more notices with embedded JXNU brochures. This leaves 138 without a disposition, plus two with conflicting wording to confirm with the institution. A disposition can mean that an application deadline does not belong on the record. It is not a count of confirmed deadlines.
+
+### When the PDF is displayed inside the page
+
+Jiangxi Normal University embeds the scholarship guide in a viewer. Page 1 in both editions gives a calendar date in Chinese and uses “before” in English. For [2026–27](https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf) the date was 13 March 2026. For [2027–28](https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf) it is 12 March 2027. Confirm the exact last day and hour before relying on either wording. The records stay separate. A general admissions brochure, a different year or a changed PDF cannot supply this deadline.
 
 ## Institutional evidence
 
