@@ -1,4 +1,4 @@
-"""Create the 1.14.0 reading supplement from the two live browser checks.
+"""Create the 1.14.1 reading supplement from the two live browser checks.
 Run tests/daily-briefing.mjs with the published URL first, then run this from project root.
 Build edition.py and student_review.py first. Only newly typeset pages are included.
 """
@@ -14,13 +14,13 @@ from reportlab.lib.utils import simpleSplit
 out=Path('output/pdf')
 out.mkdir(exist_ok=True,parents=True)
 app='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
-release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.14.0'
+release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.14.1'
 buf=BytesIO()
 c=Canvas(buf,pagesize=(600,850))
 c.setTitle("CCTC | A reader's guide to Daily briefing")
 ink='#0A303A'
 green='#006858'
-paper='#FFFCF6'
+paper='#FFFEFA'
 rust='#9B4527'
 def rect(x,y,w,h,colour):
     c.setFillColor(colour)
@@ -38,10 +38,14 @@ def para(x,y,s,width=500,size=13,spacing=18):
 def start(n,title,subtitle):
     rect(0,0,600,850,paper)
     rect(0,721,600,129,ink)
-    label(36,813,"C C T C     /     READER'S GUIDE                                   27 DEC 2026     /     1.14.0",11,'Helvetica-Bold','#FFD58D')
+    rect(0,717,600,4,'#D9A25F')
+    for i in range(3):
+        rect(478+i*29,772,22,4,'#FFD58D' if i<n else '#54737A')
+    label(36,813,"C C T C     /     READER'S GUIDE                                   28 DEC 2026     /     1.14.1",11,'Helvetica-Bold','#FFD58D')
     label(35,769,title,33,'Times-Bold',paper)
     label(37,740,subtitle,12,'Helvetica',paper)
     rect(37,49,526,1,'#D2CABC')
+    rect(37,49,526*n/3,2,rust)
     label(37,28,'CHANDNI CHOWK TO CHINA     /     DAILY BRIEFING',10,'Helvetica-Bold',green)
     label(505,28,'0'+str(n)+'  /  03',11,'Helvetica-Bold')
 def link(x,y,title,url):
@@ -61,7 +65,7 @@ def tip(x,y,num,title,body,w):
     return para(x+27,y-23,body,w-27,12.5,17)
 start(1,'Your research workspace','Explore a supervisor profile, save a search and compare new information.')
 c.drawImage('qa/room-chromiumSupervisors.png',36,364,528,338,preserveAspectRatio=True,anchor='c')
-tip(37,337,'01','Find a supervisor','In My workspace, search Supervisors by topic, name or university. Open the profile and any further evidence. Confirm the next intake with the department.',525)
+tip(37,337,'01','Find a supervisor','In My workspace, search Supervisors by topic, name or university. Filter for additional institutional evidence. Confirm the next intake with the department.',525)
 tip(37,254,'02','Return to your results','Choose Save this search in Filter opportunities, Updates or the research window. Open Searches to run it again. Continue restores your place on this device.',525)
 rect(36,66,528,106,'#E4F1EC')
 qr(43,73,app)
@@ -99,9 +103,9 @@ for base in ("CCTC-Illustrated-Guide","CCTC-Quick-Start","CCTC-Student-Review"):
     toc=doc.get_toc()
     n=len(doc)
     doc.insert_pdf(front,start_at=0)
-    doc.set_toc([[1,"Daily briefing | 1.14.0",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
+    doc.set_toc([[1,"Daily briefing | 1.14.1",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
     doc.set_page_labels([{'startpage':0,'prefix':'Brief ','style':'D','firstpagenum':1},{'startpage':3,'style':'D','firstpagenum':1}])
-    new=out/(file.stem+'-1.14.0.pdf')
+    new=out/(file.stem+'-1.14.1.pdf')
     doc.save(new,garbage=3,deflate=True)
     with pdf.open(new) as check:
         assert len(check)==3+n

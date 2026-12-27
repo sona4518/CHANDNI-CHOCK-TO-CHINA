@@ -7,7 +7,7 @@ body #studyBar .roomLaunch,#workroom button[aria-pressed=true],#workroom button.
 body #studyBar .roomLaunch.hasChange{background:#883c27;color:white}
 body #workroom {box-sizing:border-box;width:min(870px,96vw);max-width:96vw;max-height:88dvh;padding:0;border:1px solid #87999766;border-radius:23px;overflow:auto;overscroll-behavior:contain;background:var(--paper,#fff);color:var(--ink,#18373a);box-shadow:0 24px 90px #051f2890}
 #workroom::backdrop{background:#051f29a8}
-body #workroom .roomHead{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:28px clamp(14px,4vw,34px);background:linear-gradient(100deg,#061f29 4%,#13373cce 50%,#3014072e),url(moon-bridge.png) center 68%/cover;color:white}
+body #workroom .roomHead{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:28px clamp(14px,4vw,34px);background:linear-gradient(100deg,#061f29 4%,#13373cce 50%,#3014072e),url(moon-bridge.webp) center 68%/cover;color:white}
 body #workroom .roomHead h2{font:normal clamp(25px,5vw,39px)/1.1 Georgia,serif;color:#fffae9;margin:0}
 body #workroom .roomHead button{color:white;background:#06232be0;border:1px solid #ffffff80;white-space:nowrap}
 body #workroom nav{display:flex;flex-wrap:wrap;gap:6px;padding:16px 3% 6px;position:static;background:transparent}

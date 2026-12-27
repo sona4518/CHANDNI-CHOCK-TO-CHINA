@@ -3,9 +3,9 @@ from pathlib import Path
 src=pdf.open('output/pdf/CCTC-Illustrated-Guide.pdf')
 out=pdf.open()
 out.insert_pdf(src,from_page=116,to_page=119,links=False)
-navy=(0.12,0.19,0.29)
+navy=(.04,.19,.23)
 rust=(.62,.23,.1)
-bg=(.966,.974,.982)
+bg=(1,.996,.98)
 teal=(.015,.32,.31)
 gold=(.94,.68,.35)
 target='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf'
@@ -14,6 +14,7 @@ p.draw_rect(p.rect,fill=bg,color=None)
 p.show_pdf_page(pdf.Rect(0,0,600,87),src,116,clip=pdf.Rect(0,0,600,87))
 def txt(x,y,t,size,c=navy,f="helv"):
  p.insert_text((x,y),t,fontsize=size,fontname=f,color=c)
+p.draw_rect(pdf.Rect(38,98,101,101),fill=rust,color=None)
 txt(38,134,"05   Aapki rai",30,teal,"tiro")
 txt(38,158,"Apna example dekar batayein ki kis rule se ek useful notice chhup sakta hai.",12)
 p.draw_rect(pdf.Rect(38,177,562,209),fill=navy,color=None)
@@ -49,7 +50,7 @@ for i in range(5):
    if a.get("uri"):
     p.insert_link(dict(kind=pdf.LINK_URI,uri=a["uri"],**{"from":a["from"]}))
  p.draw_line((38,810),(562,810),width=.6,color=gold)
- txt(38,832,"C C T C    /    STUDENT REVIEW     1.14.0",9,navy,"hebo")
+ txt(38,832,"C C T C    /    STUDENT REVIEW     1.14.1",9,navy,"hebo")
  for x,cap,d in [(251,"Full guide",target),(335,"Previous",i-1),(410,"Next",i+1),(462,"Your notes",4)]:
   if isinstance(d,int) and (d<0 or d>4 or d==i):continue
   txt(x,832,cap,10,teal,"hebo")

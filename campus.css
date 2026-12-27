@@ -1164,7 +1164,7 @@ body[data-finish="Ink"] #cards article {
 body:not([data-space="explore"]) #salute {
   display: none !important;
 }
-.lesson .studyScene {background:linear-gradient(105deg,#082c37f5,#153d4c8f),url(jade.png) center 52% / cover;color:#fff7df;border-radius:18px;padding:22px;text-align:left}
+.lesson .studyScene {background:linear-gradient(105deg,#082c37f5,#153d4c8f),url(jade.webp) center 52% / cover;color:#fff7df;border-radius:18px;padding:22px;text-align:left}
 .lesson .studyScene h2 {color:inherit;font:normal clamp(25px,4vw,40px) Georgia,serif;margin:10px 0}
 .lesson .studyScene small{color:#ffda91;letter-spacing:2px}
 .lesson progress{width:100%;accent-color:#0a876d;height:10px}

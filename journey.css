@@ -98,7 +98,7 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
 [data-place="JP"] .hero:before {
   background:
     linear-gradient(90deg, #07152bea, transparent 82%),
-    url(fuji.png) center 55% / cover;
+    url(fuji.webp) center 55% / cover;
 }
 [data-place="JP"]:is([data-theme="Jade"], [data-theme="Light"]) {
   --primary: #8a2b49;
@@ -296,14 +296,14 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
   border-radius: 18px;
   background:
     linear-gradient(#113742ae, #082a3aea),
-    url(jade.png) center/cover;
+    url(jade.webp) center/cover;
   position: relative;
   overflow: hidden;
 }
 [data-place="JP"] .atlas {
   background:
     linear-gradient(#12244782, #082a3ade),
-    url(fuji.png) center/cover;
+    url(fuji.webp) center/cover;
 }
 .journey .atlas button:not(.solid) {
   position: absolute;
@@ -323,7 +323,7 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
   overflow: hidden;
   background:
     linear-gradient(#00172390, #031827dc),
-    url(jade.png) center/cover;
+    url(jade.webp) center/cover;
   color: #fff7df;
   perspective: 800px;
 }
@@ -474,7 +474,7 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
   [data-place="JP"] .hero:before {
     background:
       linear-gradient(0deg, #0d2f37 3%, transparent 70%),
-      url(fuji.png) 84% center/cover;
+      url(fuji.webp) 84% center/cover;
   }
   .hero input {
     font-size: 16px;
@@ -547,7 +547,7 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
   color: white;
   background:
     linear-gradient(#001a29b0, #031822ce),
-    url(jade.png) center/cover;
+    url(jade.webp) center/cover;
   border-radius: 18px;
 }
 .tourSample strong {
@@ -562,7 +562,7 @@ body:is([data-finish="Glass"], [data-finish="Liquid crystal"]):not(
 [data-place="JP"] .tourSample {
   background:
     linear-gradient(#1914349a, #181632cf),
-    url(fuji.png) center/cover;
+    url(fuji.webp) center/cover;
 }
 #salute button {
   font-size: 13px;

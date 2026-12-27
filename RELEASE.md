@@ -1,21 +1,17 @@
-# CCTC 1.14.0
+# CCTC 1.14.1
 
-## Pick up your work
+## Read deadlines at a glance
 
-Open My workspace on Explore. Save filters from Scholarships, Updates, Research Monitor or Theme Explorer. Run a saved search against the latest available index. Continue takes you back to a recent reading position on this browser.
+Choose Compact list in Opportunities to keep the institution, dates, evidence and actions visible in less space. Your layout stays on this browser. Where matching calls close in the next 14 days, select the count to sort them by deadline. Clear the deadline chip to widen the date range.
 
-## Follow a deadline
+The CUST entry covers the university pre-admission letter only. Check the national dispatching authority separately. The scheduled check now compares both the linked PDF and the notice. [Read the 17 source decisions](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.1/manual/DEADLINE-REVIEW-1141.md).
 
-In Details, expand Source evidence & eligibility. Check what the source says, mark requirements to verify and watch a reviewed deadline. The eligibility checklist is temporary. The institution decides eligibility.
+## Check a supervisor
 
-Deadline alerts compares reviewed records when data refreshes. It shows earlier dates, extensions and reopenings when evidence supports them. A failed check is a reason to revisit the source. History includes prior source comparisons and up to 250 local changes. Keep your own calendar reminders. No email is sent.
+Open My workspace and choose Supervisors. Filter for additional institutional evidence. Secondary reports and author biographies have separate labels. Confirm availability and current intake with the department.
 
-## Organise research
+## Performance and guides
 
-Queue papers by topic. Open My digest for a day or a week of indexed papers. Search supervisor profiles by topic and institution, then follow the supporting links. Confirm current openings with the department.
+Three full-resolution landscape assets now use WebP. A reusable keyword index reduces repeated text processing while filtering. The illustrated guide, quick start and student review have been typeset again, with updated screen captures and tested QR destinations.
 
-Searches, queue and local comparisons stay on this browser, separated by account and destination. Clearing browser data removes them. The live index can advance after installation.
-
-## Guides and installation
-
-Use the illustrated guide for the full tour, Quick Start for a short introduction and Student Review for feedback. Choose the installer for your operating system and processor. Windows builds are unsigned. The web app is available at [CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).
+Web users can reopen after the browser finishes checking the update. For installed desktop packages, use the download for your operating system and processor.

@@ -150,7 +150,7 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.click(".country");
   await p.waitForFunction(
     () =>
-      document.querySelector("#painting").src.endsWith("fuji.png") &&
+      document.querySelector("#painting").src.endsWith("fuji.webp") &&
       document.querySelector("#painting").naturalWidth > 0,
   );
   assert.match(await p.innerText("#money"), /JPY/);
@@ -169,11 +169,11 @@ window.cctcDB={from(){return {select(){return this},maybeSingle(){return {data:{
   await p.click("#compareStrip button");
   assert.equal(await p.locator(".compareGrid section").count(),2);
   await p.keyboard.press("Escape");
-  await p.route("**/jade.png*", (route) => route.abort());
+  await p.route("**/jade.webp*", (route) => route.abort());
   await p.reload();
   await p.waitForSelector("#viewNotice button");
   assert.match(await p.innerText("#viewNotice"), /landscape/);
-  await p.unroute("**/jade.png*");
+  await p.unroute("**/jade.webp*");
   await p.getByText("Reload artwork", { exact: true }).click();
   await ready();
   assert(await p.isHidden("#viewNotice"));

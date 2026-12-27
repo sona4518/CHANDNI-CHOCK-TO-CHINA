@@ -85,7 +85,7 @@ app.whenReady().then(async () => {
         html: "text/html; charset=utf-8",
         css: "text/css",
         js: "application/javascript",
-        mp3: "audio/mpeg", png: "image/png",
+        mp3: "audio/mpeg", png: "image/png", webp: "image/webp",
         mp4: "video/mp4",
         jpeg: "image/jpeg",
         svg: "image/svg+xml",

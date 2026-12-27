@@ -1056,7 +1056,7 @@ body[data-space="explore"] #deadlineOpen {
 #researchLaunch button + button:before {
   background:
     linear-gradient(100deg, #22132ff7, #3d2c528f 42%, #4b223a15 65%, #211c3ac9),
-    url(fuji.png) 50% 40% / cover;
+    url(fuji.webp) 50% 40% / cover;
 }
 #researchLaunch button:after,
 #deadlineOpen:after {

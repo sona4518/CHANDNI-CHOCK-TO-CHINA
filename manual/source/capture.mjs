@@ -71,7 +71,7 @@ try {
         await shot("updates");
         await click('[data-tab="Explore"]');
         await click(".country");
-        await p.waitForSelector('#painting[src="fuji.png"]');
+        await p.waitForSelector('#painting[src="fuji.webp"]');
         await shot("japan");
       }
       if (name === "Windows") await click(".country");

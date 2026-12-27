@@ -1,6 +1,6 @@
 /* Compact front page and a reading room, shared by browser and installed app */
 body #dispatch:not([hidden]), #dailyBulletinDesk header {
-  color:#fffbec;background:linear-gradient(100deg,#08252d 1%,#103941f0 40%,#10262d64 88%),url(moon-bridge.png) 50% 68% / cover;
+  color:#fffbec;background:linear-gradient(100deg,#08252d 1%,#103941f0 40%,#10262d64 88%),url(moon-bridge.webp) 50% 68% / cover;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 body #dispatch {width:100%;text-align:left;min-width:0;margin:14px 0;padding:15px clamp(16px,3vw,32px);border:1px solid #b48b5559;border-radius:17px;box-shadow:0 5px 17px #10262d14}

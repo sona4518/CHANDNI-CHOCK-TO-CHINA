@@ -28,6 +28,11 @@ try{
  await click("#backHome");await click("#openWorkspace");await tab("Deadline alerts");
  assert((await p.innerText('#workroom')).includes('ANSO'));
  await tab("History");await p.waitForSelector("#workroom article");await tab("Supervisors");await p.waitForSelector('#workroom article');await shot("Supervisors");
+ const proofFilter=p.getByRole("button",{name:"With additional institutional evidence"});
+ await proofFilter.click();await p.waitForSelector("#workroom article");
+ assert.equal(await proofFilter.getAttribute("aria-pressed"),"true");
+ assert.equal(await p.locator('#workroom article').count(),await p.locator('#workroom article a').filter({hasText:'Additional role evidence'}).count());
+ await proofFilter.click();
  assert(await p.evaluate(()=>{const n=document.getElementById("workroom");return n.scrollWidth<=n.clientWidth+1}));
  await tab("My digest");await p.waitForSelector('#workroom .roomList p:has-text("papers")');
  await tab("Searches");await click('#workroom button:has-text("Run search")');

@@ -84,9 +84,10 @@ window.CCTCView=(()=>{
  function refresh(){
    const box=document.getElementById("sourceWatches");
    if(!box||!window.trip)return;
-   const names=watches(),found=[...groups.values()].flat().filter(x=>names.includes(x.org)&&inPlace(x));
+   const names=watches();
    box.hidden=!names.length;box.replaceChildren();
    if(!names.length)return;
+   const found=[...groups.values()].flat().filter(x=>names.includes(x.org)&&inPlace(x));
    box.append(el("summary","Following · "+names.length+" institutions · "+found.length+" source records"),
      el("p","On this browser · newest publications first. Following does not change the main feed or send alerts."));
    for(const name of names)box.append(btn("Unfollow "+name,()=>{trip.savePref("watchSchools",watches().filter(n=>n!==name));refresh()}));

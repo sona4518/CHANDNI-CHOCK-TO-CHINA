@@ -238,16 +238,20 @@ function patchCards(parent, nodes) {
     old.remove();
   }
 }
-function render() {
-  window.dispatchEvent(new Event("radar-render"));
-  renderAlerts();
+function render(reason) {
+  const localFilter=reason==="filters"&&tab==="Explore"&&document.body.hasAttribute("data-browse");
+  if(!localFilter){
+    window.dispatchEvent(new Event("radar-render"));
+    renderAlerts();
   $("admin").hidden = !account.editor;
-  window.hub?.sync();
+    window.hub?.sync();
+  }else window.hub?.syncFilters();
   const query = tab==="Explore"?"":$("q").value.toLowerCase().trim(),
     matches = (x) =>
       !query || Object.values(x).join(" ").toLowerCase().includes(query);
   const tracking = tab === "My applications",
     updates = tab === "Updates";
+  if(!localFilter){
   $("login").textContent = account.name ? "Account" : "Sign in";
   $("title").textContent = tab === "Explore" ? "Opportunities" : tab;
   if (lastChecks !== feed.checks) {
@@ -258,8 +262,9 @@ function render() {
   }
   $("cards").classList.remove("guestList");
   document.body.removeAttribute("data-guest-list");
+  }
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
-  expanded.hidden=more.hidden=true;
+  if(!localFilter)expanded.hidden=more.hidden=true;
   // Do not rebuild off-screen lists or collapse expanded results on a data refresh.
   if(tab==="Explore" && window.hub && !document.body.hasAttribute("data-browse"))return;
   const search=JSON.stringify([Fresh.filterStamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
@@ -278,7 +283,7 @@ function render() {
       let b = btn(t, () => {
         if (filter === t) return;
         filter = t;
-        render();
+        render("filters");
       });
       b.dataset.scope = t;
       return b;
@@ -316,14 +321,6 @@ function render() {
   const results = tracking ? [...new Map([...originals(),...guides()].map(x=>[x.id,x])).values()] : guides(),
     day = today(),
     batch = [];
-  if ($("order").selectedIndex === 1)
-    results.sort((a, b) =>
-      (a.date && a.date >= day ? a.date : "9999").localeCompare(
-        b.date && b.date >= day ? b.date : "9999",
-      ),
-    );
-  if ($("order").selectedIndex === 2)
-    results.sort((a, b) => a.title.localeCompare(b.title));
   // Preserve account records made before per-edition IDs without guessing their intake.
   if(tracking){
     const legacy=new Map();
@@ -333,21 +330,28 @@ function render() {
     }
     results.push(...legacy.values());
   }
-  let total=0;
-  for (const x of results) {
-    const status = Catalog.status(x,day);
-    if (!tracking && filter !== "All" && filter !== status) continue;
-    if (!tracking && !Fresh.include(x,filter,day,status)) continue;
-    const stage = applicationStage(x);
-    if (
-      (!tracking && (window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
-      !matches(x) ||
-      (tracking && !stage) ||
-      ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
-      (filter !== "All" && filter !== (tracking ? stage : status))
-    )
-      continue;
-    if(!tracking && ++total>limitCards) continue;
+  const category=$("category").selectedIndex>0 ? $("category").value : null;
+  const accepts=Catalog.predicate(window.hub?.options);
+  const entries=[];
+  const end=Date.parse(day)+14*86400000;
+  let soon=0;
+  for(const x of results){
+    if((category&&x.cat!==category)||!matches(x))continue;
+    const status=Catalog.status(x,day);
+    if(!tracking&&((filter!=="All"&&filter!==status)||!Fresh.include(x,filter,day,status)||!accepts(x)||
+      window.study?.match(x)===false||activities.hidden(x,"Opportunity")))continue;
+    const stage=tracking?applicationStage(x):null;
+    if(tracking&&(!stage||(filter!=="All"&&filter!==stage)))continue;
+    if(status==="Open"&&x.date>=day&&Date.parse(x.date)<=end)soon++;
+    entries.push({x,status,stage});
+  }
+  const total=entries.length,order=$("order").selectedIndex;
+  const due=x=>x.date&&x.date>=day?x.date:"9999";
+  if(order===1)entries.sort((a,b)=>due(a.x).localeCompare(due(b.x)));
+  if(order===2)entries.sort((a,b)=>a.x.title.localeCompare(b.x.title));
+  if(!tracking)window.hub?.listSummary?.(total,Math.min(limitCards,total),soon);
+  for(const entry of tracking?entries:entries.slice(0,limitCards)){
+    const {x,status}=entry,stage=tracking?entry.stage:applicationStage(x);
     const key = JSON.stringify([
       account.uid,
       account.name,
@@ -382,7 +386,7 @@ function render() {
       top,
       el("h3", x.title),
       el("small", x.org),
-      el("p", x.desc),
+      el("p", x.desc, "awardSummary"),
       bottom,
     );
     bottom.append(
@@ -395,6 +399,7 @@ function render() {
           el("p", x.more),
           link("Official source", x.url),
         );
+        if(x.attachment&&/^https:\/\//i.test(x.attachment))$("body").append(link("Official application guide (PDF)",x.attachment));
         for(const u of x.alternates||[])if(/^https:\/\//i.test(u))$("body").append(link("Additional source",u));
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
@@ -444,7 +449,7 @@ function render() {
     more.onclick=()=>{
       const next=limitCards;
       limitCards+=10;
-      render();
+      render("filters");
       const first=next<20?cards.children[next]:expanded.children[next-20];
       if(first){first.tabIndex=-1;first.focus({preventScroll:true});first.scrollIntoView({block:"start"});}
     };
@@ -576,7 +581,7 @@ document
   .querySelectorAll("[data-tab]")
   .forEach((n) => (n.onclick = () => navigate(n.dataset.tab)));
 $("q").oninput = render;
-$("category").onchange = render;
+$("category").onchange = ()=>render("filters");
 let bulletinSnapshot="", updating=false, updateState="Checking sources…";
 async function refresh(){
   if(updating)return;

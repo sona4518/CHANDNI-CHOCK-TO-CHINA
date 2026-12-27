@@ -249,3 +249,52 @@ body #cards .dispatch article:nth-child(n + 7) {
   content-visibility:visible;
   contain-intrinsic-size:none;
 }
+
+/* Place the reading controls in a single strip above the results. */
+body .listTools{display:none}
+body[data-browse][data-space=explore] .listTools{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;padding:10px 0;margin:0 0 6px;font-variant-numeric:tabular-nums;font-size:.9rem}
+.listTools progress{width:clamp(46px,6vw,90px);height:.55rem;accent-color:var(--primary)}
+.listTools span{margin-inline-end:auto}
+body .listTools button{min-height:42px;border:1px solid var(--folio-line);border-radius:14px;background:var(--surface);color:var(--ink);padding:8px 13px}
+body .listTools button[aria-pressed=true]{color:var(--surface);background:var(--primary)}
+body .listTools button[aria-pressed=true]::before{content:"✓  "}
+body[data-browse][data-compact-awards] :is(#cards,#extended) article[data-record]{padding:13px 17px;border-radius:14px;gap:5px}
+body[data-browse][data-compact-awards] article[data-record] .awardSummary{display:none}
+body[data-browse][data-compact-awards] article[data-record] h3{font-size:1.19rem;margin:.3rem 0}
+body[data-browse][data-compact-awards] article[data-record] .actions{margin-top:6px;padding-top:6px}
+body :is(#cards,#extended) article[data-window]{border-inline-start:4px solid var(--folio-line)}
+body :is(#cards,#extended) article[data-window="Open"]{border-inline-start-color:var(--primary)}
+body :is(#cards,#extended) article[data-window="Check dates"]{border-inline-start-color:#cc8339}
+body :is(#cards,#extended) article[data-window="Closed"]{border-inline-start-color:#967571}
+body :is(#cards,#extended) article[data-window] .row small{font-variant-numeric:tabular-nums;font-weight:600}
+body .layout #tabs{padding:5px;background:var(--folio-wash);border:1px solid var(--folio-line);border-radius:17px;gap:4px;flex-wrap:wrap}
+body .layout #tabs button{min-height:42px;border-radius:12px}
+body #advancedAwards[open] summary{padding-bottom:.8rem;border-bottom:1px solid var(--folio-line)}
+body #advancedAwards label{font-weight:600;font-size:.92rem}
+body #advancedAwards label :is(input,select){margin-top:6px;font-weight:400}
+body #goMore{border-radius:16px;box-shadow:var(--folio-shadow)}
+body #rail :is(#routes,#dock) button:not(.hasNew):hover{background-color:var(--folio-wash)}
+body #rail :is(#routes,#dock) button svg{padding:4px;box-sizing:content-box;background:var(--folio-wash);color:var(--primary);border-radius:9px}
+body #rail :is(#routes,#dock) button{min-height:44px}
+body .layout aside #news>article{padding-block:16px;border-block-end:1px solid var(--folio-line)}
+body .layout aside #news>article:last-child{border-block-end:none}
+body :is(#studio,#activities,#inbox,#searchResults,#detail,#auth,#journey,#toolFinder,#chooseTools,#bulletin,#workroom) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){border-radius:12px;border:1px solid var(--folio-line);min-height:42px;max-width:100%;box-sizing:border-box}
+body :is(#studio,#activities,#inbox,#searchResults,#detail,#auth,#journey,#toolFinder,#chooseTools,#bulletin,#workroom) :is(h2,h3){text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.02em}
+body dialog::backdrop{background:#051c28a6}
+body :is(#studio,#inbox,#journey,#activities,#bulletin,#workroom) article{border-radius:16px;border:1px solid var(--folio-line);box-shadow:var(--folio-shadow)}
+body :is(#detail,#searchResults,#inbox,#auth) {background:linear-gradient(160deg,var(--folio-wash),var(--surface) 165px);color:var(--ink)}
+body #detail #body>h2{font:normal clamp(1.65rem,3vw,2.35rem)/1.16 Georgia,serif;letter-spacing:-.03em}
+body #detail #body>p{max-width:68ch;line-height:1.69}
+body #detail #body>details{margin-block:12px;padding:12px 15px;background:var(--surface);border:1px solid var(--folio-line);border-radius:14px}
+body #detail #body>details summary{cursor:pointer;font-weight:650}
+@media(max-width:580px){
+ body[data-browse][data-space=explore] .listTools{gap:6px}
+ body .listTools button{font-size:.86rem;flex:auto}
+ body .listTools span{flex-basis:calc(100% - 100px)}
+ body .layout #tabs button{flex:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ body :is(#detail,#inbox,#auth,#toolFinder,#searchResults,#workroom)[open]{animation:sheetArrival .18s ease-out}
+ @keyframes sheetArrival{from{opacity:.45;translate:0 6px}to{opacity:1;translate:0 0}}
+}
+@media(forced-colors:active){body .listTools [aria-pressed=true]{outline:2px solid Highlight}}

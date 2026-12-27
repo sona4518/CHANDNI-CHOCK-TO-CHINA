@@ -66,12 +66,29 @@ const Catalog=(()=>{
       return {...best,alternates};
     });
   }
-  function filter(x,options){
-    const text=[x.title,x.desc,x.more,x.org,x.level,x.funding].join(" ");
-    return (!options.org||x.org===options.org)&&(!options.degree||levels[options.degree].test(text))&&
-      (!options.award||awards[options.award].test(text))&&(!options.by||!!x.date&&x.date<=options.by)&&
-      (!options.term||clean(text).includes(clean(options.term)));
+  // Build the normalised keyword once per query. Skip text work for structured filters.
+  const searchIndex=new WeakMap();
+  function searchText(x){
+    const prev=searchIndex.get(x);
+    if(prev && prev.title===x.title && prev.desc===x.desc && prev.more===x.more &&
+      prev.org===x.org && prev.level===x.level && prev.funding===x.funding)return prev;
+    const {title,desc,more,org,level,funding}=x;
+    const entry={title,desc,more,org,level,funding,text:[title,desc,more,org,level,funding].join(" ")};
+    searchIndex.set(x,entry);
+    return entry;
   }
+  function predicate(options={}){
+    const {org,by,degree,award,term}=options;
+    const word=term?clean(term):"";
+    return x=>{
+      if((org&&x.org!==org)||(by&&(!x.date||x.date>by)))return false;
+      if(!word&&!degree&&!award)return true;
+      const row=searchText(x),text=row.text;
+      return (!degree||levels[degree].test(text))&&(!award||awards[award].test(text))&&
+        (!word||(row.normalised??=clean(text)).includes(word));
+    };
+  }
+  const filter=(x,options)=>predicate(options)(x);
   const levels={Undergraduate:/本科|学士|undergrad|bachelor/i,Master:/硕士|master/i,PhD:/博士|ph\.?d|doctoral/i,Research:/研究|research|visiting/i};
   const awards={"Full funding":/full(y)? (fund|scholarship)|full ride|全额/i,"Tuition support":/tuition|fee waiver|学费/i,"Living allowance":/allowance|stipend|生活费/i};
   const topics=[
@@ -94,6 +111,6 @@ const Catalog=(()=>{
   "Misinformation & verification",
   "Interdisciplinary & comparative studies",
 ];
-  return {clean,age,valid,status,unique,filter,levels,awards,topics};
+  return {clean,age,valid,status,unique,filter,predicate,levels,awards,topics};
 })();
 if(typeof module!=="undefined")module.exports=Catalog;

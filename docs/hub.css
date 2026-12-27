@@ -11,7 +11,7 @@ body[data-space=explore]:not([data-browse]) .layout>aside{grid-column:1/-1;width
 #minimalSwitch[aria-checked=true]:after{background:radial-gradient(circle at 24px center,white 6px,transparent 7px),#08735f}
 body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]){
 display:flex!important;flex-flow:column;align-items:flex-start;justify-content:center;gap:5px;min-height:116px!important;margin:0!important;padding:14px clamp(16px,3vw,34px)!important;border-radius:18px}
-#researchLaunch #awardsOpen:before{background:linear-gradient(90deg,#082b31f7,#08363897 52%,#39190d24),url(jade.png) center 48%/cover}
+#researchLaunch #awardsOpen:before{background:linear-gradient(90deg,#082b31f7,#08363897 52%,#39190d24),url(jade.webp) center 48%/cover}
 #researchLaunch button[data-rs=monitor]:before{background:linear-gradient(90deg,#041f2ff7,#0525399c 52%,#0525351a),url(seasons.png) 0% 15%/200% auto}
 body #researchLaunch :is(#awardsOpen,button[data-rs]) small{display:block;position:static}
 body #researchLaunch :is(#awardsOpen,button[data-rs]) strong{padding:0!important;font:normal clamp(23px,2.2vw,34px)/1.1 Georgia,serif!important;text-shadow:0 2px 8px #0008}
@@ -69,7 +69,7 @@ body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) strong
 body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child{grid-area:1/2/3/3;align-self:center;background:#071f30a8!important;color:#fff!important;padding:8px 14px;border-radius:20px;border:1px solid #ffe4aa55}
 body[data-space=explore] #researchLaunch button:after{inset:0;background:linear-gradient(90deg,#081f32a8,transparent 61%,#07182255);opacity:1}
 body[data-space=explore] #researchLaunch button:before{transition:transform 1.4s ease}
-body[data-space=explore] #researchLaunch button[data-rs=themes]:before{background:linear-gradient(90deg,#2b1d39e8,transparent 77%),url(fuji.png) 50% 42%/cover}
+body[data-space=explore] #researchLaunch button[data-rs=themes]:before{background:linear-gradient(90deg,#2b1d39e8,transparent 77%),url(fuji.webp) 50% 42%/cover}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  body[data-space=explore]:not([data-motion=false]) #researchLaunch button:hover:before{transform:scale(1.045)}
 }
@@ -116,7 +116,7 @@ body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs]){
 }
 body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs])::before{
  content:"";position:absolute;inset:0;transform:none!important;animation:none!important;
- background-image:url(moon-bridge.png)!important;background-repeat:no-repeat;
+ background-image:url(moon-bridge.webp)!important;background-repeat:no-repeat;
  background-position:var(--river-origin,center)!important;background-size:var(--river-size,cover)!important;
 }
 body[data-space=explore] #researchLaunch :is(#awardsOpen,button[data-rs])::after{

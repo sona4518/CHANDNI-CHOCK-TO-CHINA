@@ -42,7 +42,7 @@ createServer(async (req, res) => {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
         ![
-          "index.html", "windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
+          "index.html", "windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
           "creator.jpeg",
           "launch.js",
           "research.js",
@@ -94,7 +94,7 @@ createServer(async (req, res) => {
           "compass.css",
           "desk.css",
           "journey.css",
-          "fuji.png",
+          "fuji.webp",
           "sw.js",
           "atlas.js",
           "privacy.html",
@@ -105,7 +105,7 @@ createServer(async (req, res) => {
           "style.css",
           "studio.js",
           "studio.css",
-          "jade.png",
+          "jade.webp",
           "manifest.webmanifest",
           "seal.svg",
           "app.js",
@@ -147,7 +147,7 @@ createServer(async (req, res) => {
               js: "text/javascript",
               json: "application/json",
               svg: "image/svg+xml",
-              mp3: "audio/mpeg", png: "image/png",
+              mp3: "audio/mpeg", png: "image/png", webp: "image/webp",
               jpeg: "image/jpeg",
               webmanifest: "application/manifest+json",
             }[file.split(".").pop()] + "; charset=utf-8",

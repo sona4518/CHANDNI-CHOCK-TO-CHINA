@@ -32,7 +32,7 @@
 }
 :is(#studentTools, #compass) [data-view],
 #compass {
-  --art: url(jade.png);
+  --art: url(jade.webp);
   --hue: #072e36;
   --pos: 45%;
 }
@@ -42,12 +42,12 @@
   --hue: #462837;
 }
 :is(#studentTools [data-view], #compass)[data-view="faculty"] {
-  --art: url(fuji.png);
+  --art: url(fuji.webp);
   --hue: #201e45;
   --pos: 29%;
 }
 :is(#studentTools [data-view], #compass)[data-view="academy"] {
-  --art: url(jade.png);
+  --art: url(jade.webp);
   --hue: #623025;
   --pos: 12%;
 }
@@ -57,12 +57,12 @@
   --pos: 83%;
 }
 :is(#studentTools [data-view], #compass)[data-view="stories"] {
-  --art: url(fuji.png);
+  --art: url(fuji.webp);
   --hue: #572948;
   --pos: 67%;
 }
 :is(#studentTools [data-view], #compass)[data-view="health"] {
-  --art: url(jade.png);
+  --art: url(jade.webp);
   --hue: #183637;
   --pos: 76%;
 }
@@ -72,12 +72,12 @@
   --pos: 49%;
 }
 :is(#studentTools [data-view], #compass)[data-view="notices"] {
-  --art: url(fuji.png);
+  --art: url(fuji.webp);
   --hue: #27354c;
   --pos: 90%;
 }
 :is(#studentTools [data-view], #compass)[data-view="cnki"] {
-  --art: url(jade.png);
+  --art: url(jade.webp);
   --hue: #10343b;
   --pos: 39%;
 }
@@ -229,7 +229,7 @@ dialog[aria-label="CCTC research desk"] nav button[aria-pressed="true"] {
   padding: 24px 22px;
   background:
     linear-gradient(100deg, #092835, #15344440),
-    url(jade.png) center 40% / cover;
+    url(jade.webp) center 40% / cover;
   color: white;
 }
 #lantern header button {

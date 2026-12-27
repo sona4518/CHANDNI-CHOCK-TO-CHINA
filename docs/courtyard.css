@@ -11,17 +11,17 @@ body #rail :is(#routes,#dock){background:transparent;gap:3px}
 }
 #rail :is(#routes,#dock) button svg{color:var(--primary);stroke-width:1.7}
 #rail #findTool{border:1px solid var(--edge);border-radius:13px;min-height:44px}
-#rail #destinations .country{background:linear-gradient(116deg,#741d32cc,#2818379c),url(fuji.png) 65% 44%/cover;color:white;border-radius:12px}
+#rail #destinations .country{background:linear-gradient(116deg,#741d32cc,#2818379c),url(fuji.webp) 65% 44%/cover;color:white;border-radius:12px}
 #rail #appearance{padding-bottom:9px}
 #rail #appearance :is(button,summary){border-radius:12px}
 body :is(#studio,#toolFinder,#activities,#bulletin,#journey){
-  --scene:url(jade.png);border-radius:22px;box-shadow:0 26px 95px #031c3066;
+  --scene:url(jade.webp);border-radius:22px;box-shadow:0 26px 95px #031c3066;
   border:1px solid var(--edge);scroll-padding-top:15px;overscroll-behavior:contain;
 }
 body :is(#studio,#toolFinder,#activities,#bulletin,#journey)::backdrop{background:rgba(4,23,34,.64);backdrop-filter:blur(4px)}
-body :is(#studio[data-page="Dashboard"],#activities,#journey[data-page*="Campus"]){--scene:url(moon-bridge.png)}
+body :is(#studio[data-page="Dashboard"],#activities,#journey[data-page*="Campus"]){--scene:url(moon-bridge.webp)}
 body :is(#journey[data-page*="practice"],#studio[data-page="Help"],#bulletin){--scene:url(seasons.png)}
-body[data-place="JP"] :is(#studio,#toolFinder,#activities,#bulletin,#journey){--scene:url(fuji.png)}
+body[data-place="JP"] :is(#studio,#toolFinder,#activities,#bulletin,#journey){--scene:url(fuji.webp)}
 body :is(#studio #toolTitle,#toolFinder #finderTitle,#journey[data-page*="Campus"] h2,#journey[data-page*="practice"] h2,#journey[data-page="Student common room"] h2,#bulletin>header,#activities>header){
   color:#fff9ed;background:linear-gradient(90deg,#092938fa,#102f3fcc 43%,#19374735),var(--scene) 70% 46%/cover;
   padding:clamp(20px,3vw,34px) 60px clamp(20px,3vw,34px) clamp(16px,3vw,30px);

@@ -16,6 +16,26 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
     source.attemptedAt=checkedAt;
     try{
       const page=await request(new URL(source.url),host);
+      // A stable landing page can silently replace a PDF. Require both its link and its exact bytes.
+      if(source.attachment){
+        const attachment=new URL(source.attachment,source.url);
+        if(attachment.host!==host||!page.text.includes(attachment.pathname)){
+          source.changed=true;
+          delete source.unavailable;
+          delete source.issue;
+          console.warn("::warning::Review linked application guide "+source.url);
+          continue;
+        }
+        const pdf=await request(attachment,host);
+        if(!pdf.bytes.subarray(0,5).equals(Buffer.from("%PDF-")))throw Error("Invalid attachment");
+        if(createHash("sha256").update(pdf.bytes).digest("hex")!==source.attachmentHash){
+          source.changed=true;
+          delete source.unavailable;
+          delete source.issue;
+          console.warn("::warning::Review linked application guide "+source.url);
+          continue;
+        }
+      }
       const $=load(page.text);
       $('script,style').remove();
       const text=$('body').text().replace(/\s+/g,'');

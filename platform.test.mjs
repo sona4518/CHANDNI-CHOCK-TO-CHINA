@@ -123,7 +123,7 @@ try {
         await fit();
       }
       await click(".country");
-      await p.waitForSelector('#painting[src="fuji.png"]');
+      await p.waitForSelector('#painting[src="fuji.webp"]');
       assert.match(await p.innerText("#destinationClock"), /Tokyo/);
       await click("#tool4");
       await click("#studio .close");

@@ -30,7 +30,7 @@
 .crossing .sky-haze {
   background:
     linear-gradient(180deg, #061d3296 0%, transparent 47%),
-    url(jade.png) left top / 190% auto;
+    url(jade.webp) left top / 190% auto;
   mix-blend-mode: luminosity;
   opacity: 0.42;
 }
@@ -60,19 +60,19 @@
   content: "";
   inset: 0;
   border-radius: inherit;
-  background: url(jade.png) 72% 25%/350% auto;
+  background: url(jade.webp) 72% 25%/350% auto;
   opacity: 0.18;
   mix-blend-mode: soft-light;
 }
 .crossing .valley {
   background:
     linear-gradient(0deg, #0317255e, #10243821),
-    url(jade.png) 57% 81% / cover;
+    url(jade.webp) 57% 81% / cover;
   mask-image: linear-gradient(transparent 25%, #0003 35%, black 64%);
   animation: liftScene 18s ease both;
 }
 .crossing.east .valley {
-  background-image: linear-gradient(#25193677, #0d1839a6), url(fuji.png);
+  background-image: linear-gradient(#25193677, #0d1839a6), url(fuji.webp);
 }
 .crossing .drifting {
   inset: 5% -40% -20%;

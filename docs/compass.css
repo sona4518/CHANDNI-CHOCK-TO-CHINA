@@ -68,7 +68,7 @@
   position: relative;
   background:
     linear-gradient(95deg, #072832f7, #0a2836ae 48%, #10191c12),
-    url(jade.png) center 52% / cover;
+    url(jade.webp) center 52% / cover;
   color: white;
   padding: clamp(20px, 3vw, 40px);
   border-radius: 0;
@@ -81,7 +81,7 @@
   )
   .cp-head {
   background-image:
-    linear-gradient(100deg, #281730f7, #30253c9a 48%, #10191c25), url(fuji.png);
+    linear-gradient(100deg, #281730f7, #30253c9a 48%, #10191c25), url(fuji.webp);
 }
 #compass h2,
 #compass h3 {
@@ -413,7 +413,7 @@
 #bulletinAudio button,#bulletin button {background:#e0f4ef;color:#05403f;border:1px solid #7dbbb3;min-height:42px}
 #bulletin{width:min(92vw,620px);max-height:85dvh;padding:0;overflow:auto;border-radius:24px;line-height:1.55}
 #bulletin::backdrop{background:#001b24ab;backdrop-filter:blur(6px)}
-#bulletin header{display:block;position:sticky;top:0;padding:22px 24px;background:linear-gradient(95deg,#052939ec,#04384944),url(jade.png) center 43%/cover;color:white}
+#bulletin header{display:block;position:sticky;top:0;padding:22px 24px;background:linear-gradient(95deg,#052939ec,#04384944),url(jade.webp) center 43%/cover;color:white}
 #bulletin header small,#bulletin header h2{color:white}
 #bulletin header h2{font:normal clamp(21px,5vw,34px) Georgia,serif;margin:6px 0 0}
 #bulletin header button{float:right;min-width:42px;font-size:20px}
@@ -475,7 +475,7 @@ body[data-motion="false"] #rail #routes #announcements.unheard::after {animation
 
 #activities{padding:0;width:min(710px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px;line-height:1.55;overflow-wrap:anywhere}
 #activities::backdrop{background:#031724ae;backdrop-filter:blur(6px)}
-#activities header{display:block;position:sticky;top:0;z-index:2;padding:23px;background:linear-gradient(100deg,#10313cf5,#0e343888),url(jade.png) center 50%/cover}
+#activities header{display:block;position:sticky;top:0;z-index:2;padding:23px;background:linear-gradient(100deg,#10313cf5,#0e343888),url(jade.webp) center 50%/cover}
 #activities header small{color:#ffe3a7;letter-spacing:.11em;font-size:11px;font-weight:700}
 #activities h2{margin:3px 0;color:white;font:normal clamp(24px,5vw,35px) Georgia,serif}
 #activities header button{float:right;color:#123c40;background:#f1fff7;border:1px solid white;border-radius:50%;min-width:44px;font-size:22px}

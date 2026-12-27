@@ -37,3 +37,15 @@ test("Overlapping collectors enrich one notice while retaining revisions and sav
  assert.equal(Catalog.unique([a,b],x=>Number(x.id===a.id))[0].id,a.id);
  assert.equal(Catalog.unique([a,{...a,quote:"Extended"}]).length,2);
 });
+
+test("Compiled search follows edits and normalises international keywords",()=>{
+  const row={title:"ＡＢＣ programme",org:"Beijing",desc:"Full funding",level:"PhD"};
+  const matches=Catalog.predicate({term:"abc",degree:"PhD",award:"Full funding"});
+  assert.equal(matches(row),true);
+  row.title="Chinese studies";
+  assert.equal(matches(row),false);
+  row.more="ABC";
+  assert.equal(matches(row),true);
+  row.desc="Tuition only";
+  assert.equal(matches(row),false);
+});

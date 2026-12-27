@@ -40,7 +40,7 @@
     const input=el(values?"select":"input");
     if(values)opts(input,["Any",...values]);else input.type=type;
     const wrap=el("label",label);wrap.append(input);grid.append(wrap);fields[id]=input;labels[id]=label;
-    input.oninput=()=>{options[id]=values&&!input.selectedIndex?"":input.value;render()};
+    input.oninput=()=>{options[id]=values&&!input.selectedIndex?"":input.value;render("filters")};
   }
   field("term","Keyword",null,"search");field("org","Institution",[]);
   field("degree","Degree",Object.keys(Catalog.levels));field("award","Funding",Object.keys(Catalog.awards));
@@ -126,15 +126,19 @@
         lastRows=catalogCache;opts(fields.org,["Any",...orgs]);
         if(options.org&&orgs.includes(options.org))fields.org.value=options.org;else options.org="";
       }
+      syncFilters();
+    }
+  }
+  function syncFilters(){
       chips();
-      hint.textContent=([Fresh.state(),{
+      const tip=([Fresh.state(),{
         Open:"Within the published application window. Check the closing hour and remaining places at the university.",
         All:"Current listings and undated guides. Choose Over 6 months for older notices, or Closed for past deadlines.",
         Upcoming:"Future application rounds. Each opens on its own start date.",
         "Check dates":"The source changed or needs a new check. Confirm the dates before applying.",
         Closed:"Past the listed deadline. Check the official notice for extensions."
       }[filter]||"Publication dates do not establish application deadlines."]).filter(Boolean).join(" · ");
-    }
+      if(hint.textContent!==tip)hint.textContent=tip;
   }
   const currency=btn("Exchange rate ▾",()=>{
     const expanded=currency.getAttribute("aria-expanded")==="true";
@@ -223,7 +227,35 @@
     limitCards=Math.min(guides().length+10, Math.max(10,s.limit||10));
     render();
   }
-  window.hub={restore,open,leave,settings,sync,health,options,search};
+  // Layout preference only. Keep filters, source notes and access to every action.
+  const toolbar=el("div","","listTools"), progress=el("span"), meter=el("progress");
+  meter.setAttribute("aria-label","Results displayed");
+  const compactList=btn("Compact list",()=>setCompact(!body.hasAttribute("data-compact-awards")));
+  function setCompact(enabled){
+    body.toggleAttribute("data-compact-awards",enabled);
+    compactList.setAttribute("aria-pressed",String(enabled));
+    try{localStorage.setItem("cctcCompactAwards",String(enabled))}catch{}
+  }
+  try{setCompact(localStorage.getItem("cctcCompactAwards")==="true")}catch{setCompact(false)}
+  const soonButton=btn("Due soon",()=>{
+    filter="Open";
+    $("order").selectedIndex=1;
+    const by=new Date(Date.parse(today())+14*86400000).toISOString().slice(0,10);
+    options.by=fields.by.value=options.by && options.by<by?options.by:by;
+    render("filters");
+    $("tabs").querySelector('[data-scope="Open"]').focus({preventScroll:true});
+  });
+  toolbar.append(meter,progress,soonButton,compactList);
+  $("cards").before(toolbar);
+  function listSummary(total,shown,soon){
+    meter.hidden=!total;
+    meter.max=total||1;meter.value=shown;
+    progress.textContent=total?"Showing "+shown+" of "+total:"No matches";
+    soonButton.hidden=!soon||!["All","Open"].includes(filter);
+    soonButton.textContent=soon+" due within 14 days";
+    soonButton.title="Show matching open calls by closing date";
+  }
+  window.hub={syncFilters,listSummary,restore,open,leave,settings,sync,health,options,search};
   sync();
   if(location.hash==="#Scholarships"){
     const change=window.routeChange;window.routeChange=null;

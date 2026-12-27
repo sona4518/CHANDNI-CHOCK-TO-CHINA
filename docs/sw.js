@@ -1,8 +1,8 @@
 importScripts("live-data.js");
-const version = "cctc-v1140-workspace";
+const version = "cctc-v1141-reading";
 const files = [
   "./",
-  "index.html", "windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.png","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",
@@ -62,8 +62,8 @@ const files = [
   "privacy.html",
   "terms.html",
   "seasons.png",
-  "landscape.svg", "jade.png",
-  "fuji.png",
+  "landscape.svg", "jade.webp",
+  "fuji.webp",
   "manifest.webmanifest",
   "cctc-192.png",
   "cctc-512.png",
@@ -148,7 +148,7 @@ self.addEventListener("fetch", (event) => {
         return cached;
       if (
         cached &&
-        /\.(png|svg)$|\/(three|writer)\.min\.js$|\/(strokes|cn|jp)\.json$/.test(
+        /\.(png|svg|webp)$|\/(three|writer)\.min\.js$|\/(strokes|cn|jp)\.json$/.test(
           url.pathname,
         )
       )

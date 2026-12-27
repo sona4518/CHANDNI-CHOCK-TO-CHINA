@@ -400,7 +400,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
     delete body.dataset.artError;
   };
   function paint() {
-    const next = place === "JP" ? "fuji.png" : "jade.png";
+    const next = place === "JP" ? "fuji.webp" : "jade.webp";
     $("loadArt").hidden = !campus.low();
     if (campus.low()) {
       if (notice.querySelector(".art-retry")) notice.hidden = true;

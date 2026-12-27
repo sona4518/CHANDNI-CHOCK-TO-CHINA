@@ -225,10 +225,16 @@ window.workroom=(()=>{
    const r=await fetch(file);if(!r.ok)throw Error();return r.json();
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
+ let corroboratedOnly=false;
  async function supervisors(id){
    note("Matches use the terms printed on the profile. A documented role does not confirm current vacancies.");
    subject??=trip.matchProfile()?.subject||"";
    form(subject,"Research keywords, name or school",v=>{subject=v;paint()});
+   const toggle=btn("With additional institutional evidence",()=>{
+     corroboratedOnly=!corroboratedOnly;paint();
+   });
+   toggle.setAttribute("aria-pressed",String(corroboratedOnly));
+   list.append(toggle);
    const loading=el("p","Checking profiles…");list.append(loading);
    faculty??=await index("faculty-checks.json");
    if(id!==generation)return;
@@ -237,13 +243,19 @@ window.workroom=(()=>{
    const matches=faculty.map(x=>{
      const text=[x.title,x.org,x.info].join(" ").toLowerCase();
      return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
-   }).filter(y=>!q.length||y.hits.length).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
+   }).filter(y=>(!corroboratedOnly||y.proof)&&(!q.length||y.hits.length)).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
    list.append(el("strong",matches.length+" profiles"));
    rows(matches,({x,hits,proof})=>{
      const row=card(x.title,x.info);
      if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
      source(row,x);if(proof&&urlOk(proof.url))row.append(link("Additional role evidence",proof.url));
-     else row.append(el("small","Second source still needed"));
+     else {
+       const extra=x.links.find(l=>["Secondary reference","Published author biography"].includes(l.label));
+       if(extra&&urlOk(extra.url)){
+         row.append(link(extra.label,extra.url),el("small",extra.note||"Historical author biography"));
+       }
+       row.append(el("small","Independent institutional confirmation pending"));
+     }
    },"Try a shorter term or a Chinese keyword such as 新闻 or 传播.");
  }
  async function digest(id){

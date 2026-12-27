@@ -136,6 +136,12 @@ export function mergeProfiles(existing,additional){
     for(let entry of r.listings || [r]){
       const old=rows.get(entry.url);
       // Preserve independent evidence only for the same person, institution and degree.
+      const context=old?.links?.find(l=>l.label==="Secondary reference");
+      if(context && old.title===entry.title && old.org===entry.org &&
+          old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
+          !entry.links.some(l=>l.label===context.label)){
+        entry={...entry,links:[...entry.links,context]};
+      }
       const priorBio=old?.links?.find(l=>l.label==="Published author biography");
       if(priorBio && old.title===entry.title && old.org===entry.org &&
           old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
@@ -168,7 +174,7 @@ export function mergeProfiles(existing,additional){
     return {...first, info:roles.join(" / ")+note+" · Same name on multiple school lists. Check both profiles and confirm current intake.",
       links:listings.flatMap(r=>[
         ...(r===first?[]:[{label:"Other profile",url:r.url}]),
-        ...r.links.map(link=>({...link,label:["External role evidence","Published author biography"].includes(link.label)?link.label:r.info.split(" · ")[0]+" list"}))
+        ...r.links.map(link=>({...link,label:["External role evidence","Published author biography","Secondary reference"].includes(link.label)?link.label:r.info.split(" · ")[0]+" list"}))
       ]),listings};
   });
 }

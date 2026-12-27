@@ -52,7 +52,7 @@ try {
     assert.equal(await cards.count(),3);
     assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>getComputedStyle(n,":before").backgroundPosition)).size),3);
     await p.waitForSelector("#riverLight");
-    assert(await cards.evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n,":before").backgroundImage.includes("moon-bridge.png"))));
+    assert(await cards.evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n,":before").backgroundImage.includes("moon-bridge.webp"))));
     const frame=()=>p.evaluate(()=>document.getElementById("riverLight").toDataURL());
     const before=await frame();await p.waitForTimeout(700);assert.notEqual(await frame(),before);
     assert(await p.evaluate(()=>{const c=document.querySelector("#riverLight"),b=document.querySelector("#awardsOpen");return c.getContext("2d").getImageData(0,Math.round((b.offsetHeight+5)*c.height/c.clientHeight),c.width,1).data.every(x=>!x)}));

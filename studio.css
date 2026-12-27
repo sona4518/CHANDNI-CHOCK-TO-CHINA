@@ -128,7 +128,7 @@ a:hover,
   inset: 0;
   background:
     linear-gradient(90deg, #031f2bc4, transparent 68%),
-    url(jade.png) center 53% / cover;
+    url(jade.webp) center 53% / cover;
   z-index: -2;
   animation: breathe 25s ease-in-out infinite alternate;
 }
@@ -395,7 +395,7 @@ details {
   .hero:before {
     background:
       linear-gradient(0deg, #0d2f37 5%, transparent 64%),
-      url(jade.png) 78% center/cover;
+      url(jade.webp) 78% center/cover;
     height: 218px;
   }
   .hero {
