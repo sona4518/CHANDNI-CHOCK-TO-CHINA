@@ -1,3 +1,13 @@
+## 1.14.0 · 27 December 2026 · Published and checked
+
+[Release](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.14.0) from 03cbacf. The alternate [build](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/actions/runs/52139060561) succeeded. Verified all 18 GitHub asset digests, the 17 entries in SHA256SUMS and archive integrity on D. The Windows [installation test](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/actions/runs/52141033885) and [iPhone and iPad simulators](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/actions/runs/52115427302) passed. No physical device claim.
+
+[Research publication](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/actions/runs/52138353698) recovered after a conflict with a reviewer edit. 8,364 articles, 222 books and 3,463 additional results in the supplement. One of 44 checks failed with HTTP 429. Twelve Semantic Scholar topics remain queued. Keep the historical title conflict for SSRN 2786687 open.
+
+Campus snapshot 84c9d27 covers 655 institutions. Best scope compared with the previous combined review is 359 complete within the scan limits, 109 partial, 187 unread. [Next pass](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/actions/runs/52138840877) includes ten additional routes and must be checked separately. See the comparison and review queues on D under Research-24-Dec/P0-131.
+
+105 of 399 profiles have external institutional role evidence. Two of the other 294 have [historical author biographies](https://ggglyzc.ruc.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=464#page=1) for a doctoral role. This neither establishes independent confirmation nor current vacancies. Follow up on the other 63 deadline records and two conflicting JXNU cases. Independent editorial review and the remaining visual redesign are open. No spending, Resend, physical Android or personal backup recovery testing.
+
 ## After 1.14.0 · Live data update on 27 December 2026
 
 [Evidence review](manual/DEADLINE-REVIEW-1140.md) covers the NWPU President’s Scholarship and XUST guide pair. 176 decisions, 63 pending, 2 JXNU conflicts. 105 of 399 profiles have additional institutional role evidence. 294 remain unconfirmed. See Deadline-evidence-140.csv in the D review folder. The tagged package is a snapshot. The online windows and faculty index update separately.

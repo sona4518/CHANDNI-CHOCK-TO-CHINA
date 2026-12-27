@@ -133,9 +133,15 @@ export function mergeProfiles(existing,additional){
   // without inferring identity from a name, or discarding the evidence for either role.
   const rows=new Map();
   for(const r of [...existing,...additional]){
-    for(const entry of r.listings || [r]){
+    for(let entry of r.listings || [r]){
       const old=rows.get(entry.url);
       // Preserve independent evidence only for the same person, institution and degree.
+      const priorBio=old?.links?.find(l=>l.label==="Published author biography");
+      if(priorBio && old.title===entry.title && old.org===entry.org &&
+          old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
+          !entry.links.some(l=>l.label===priorBio.label)){
+        entry={...entry,links:[...entry.links,priorBio]};
+      }
       const external=old?.links?.find(x=>x.label==="External role evidence");
       if(external && old.title===entry.title && old.org===entry.org &&
           old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&
@@ -157,11 +163,12 @@ export function mergeProfiles(existing,additional){
     const first=listings[0];
     const roles=[...new Set(listings.map(r=>r.info.split(" · ")[0]))];
     const verifiedRoles=listings.filter(x=>x.links.some(l=>l.label==="External role evidence")).map(x=>x.info.split(" · ")[0]);
-    const note=verifiedRoles.length?" · "+verifiedRoles.join(" / ")+" role corroborated by another institution":"";
+    const biography=listings.some(r=>r.links.some(l=>l.label==="Published author biography"));
+    const note=verifiedRoles.length?" · "+verifiedRoles.join(" / ")+" role corroborated by another institution":biography?" · Doctoral role in a historical author biography. Verify current status":"";
     return {...first, info:roles.join(" / ")+note+" · Same name on multiple school lists. Check both profiles and confirm current intake.",
       links:listings.flatMap(r=>[
         ...(r===first?[]:[{label:"Other profile",url:r.url}]),
-        ...r.links.map(link=>({...link,label:link.label==="External role evidence"?link.label:r.info.split(" · ")[0]+" list"}))
+        ...r.links.map(link=>({...link,label:["External role evidence","Published author biography"].includes(link.label)?link.label:r.info.split(" · ")[0]+" list"}))
       ]),listings};
   });
 }

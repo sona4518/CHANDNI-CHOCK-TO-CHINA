@@ -55,3 +55,17 @@ test("Intake caution appears once when the external reference also carries it",(
   assert.equal(profile.links[0].note,note);
   assert.deepEqual(mergeProfiles([profile],[fresh]),[profile]);
 });
+
+test("Published author biographies stay on the original role without becoming independent confirmations",()=>{
+ const base={title:"Test author",org:"Journalism",info:"Doctoral supervisor · Confirm current intake.",url:"https://xmtxy.xjtu.edu.cn/one"};
+ const profile={listings:[
+   {...base,links:[{label:"Published author biography",url:"https://example.org/paper"}]},
+   {...base,info:"Master’s supervisor · Confirm current intake.",url:"https://xmtxy.xjtu.edu.cn/two",links:[]}
+ ]};
+ const source=profile.listings.find(x=>x.info.startsWith("Doctoral supervisor"));
+ const incoming={...source,links:source.links.filter(l=>l.label==="School directory")};
+ const merged=mergeProfiles([profile],[incoming])[0];
+ assert.equal(merged.links.filter(l=>l.label==="Published author biography").length,1);
+ assert.ok(!merged.links.some(l=>l.label==="External role evidence"));
+ assert.ok(!mergeProfiles([profile],[{...incoming,title:"Another person"}]).some(r=>r.links.some(l=>l.label==="Published author biography")));
+});
