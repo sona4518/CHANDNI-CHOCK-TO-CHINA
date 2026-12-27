@@ -335,10 +335,12 @@ function render() {
   }
   let total=0;
   for (const x of results) {
-    const stage = applicationStage(x),
-      status = Catalog.status(x,day);
+    const status = Catalog.status(x,day);
+    if (!tracking && filter !== "All" && filter !== status) continue;
+    if (!tracking && !Fresh.include(x,filter,day,status)) continue;
+    const stage = applicationStage(x);
     if (
-      (!tracking && (!Fresh.include(x,filter,day,status)||window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
+      (!tracking && (window.study?.match(x)===false||activities.hidden(x,"Opportunity")||!Catalog.filter(x,window.hub?.options||{}))) ||
       !matches(x) ||
       (tracking && !stage) ||
       ($("category").selectedIndex > 0 && x.cat !== $("category").value) ||
@@ -397,7 +399,7 @@ function render() {
         window.radarExtras?.(x);
         CCTCView.append($("body"),x);
         window.planFrom?.(x);
-        window.study?.detail(x); window.brief?.detail($("body"),x); window.study?.browse(e.currentTarget); $("detail").showModal();
+        window.workroom?.evidence(x);window.study?.detail(x); window.brief?.detail($("body"),x); window.study?.browse(e.currentTarget); $("detail").showModal();
       }),
     );
     bottom.firstElementChild.dataset.reader="";

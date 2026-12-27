@@ -1,0 +1,300 @@
+// Account and destination specific, local-only workspace for public records.
+window.workroom=(()=>{
+ const scope=()=>JSON.stringify([place,account.uid||account.name||null]);
+ const key=()=>"cctc:workspace:1:"+scope();
+ let owner, data, page="Searches", generation=0, limit=12, busy=false;
+ const fresh=()=>({searches:[],queue:[],follow:[],events:[],last:{},range:7,topic:"",seen:0});
+ function read(){
+   if(owner===key())return;
+   owner=key();data=fresh();
+   try{
+    const v=JSON.parse(localStorage.getItem(owner));
+    if(v&&["events","queue","searches","follow"].every(k=>Array.isArray(v[k]))&&v.last&&typeof v.last==="object")Object.assign(data,v);
+   }catch{}
+ }
+ function save(){
+   try{localStorage.setItem(owner,JSON.stringify(data));return true}
+   catch{status.textContent="Browser storage is full or disabled. Changes are temporary.";return false}
+ }
+ const room=el("dialog"), head=el("div","","roomHead"), tabs=el("nav"), list=el("div","","roomList"), status=el("p","","roomNote");
+ const launch=btn("My workspace",()=>open(),"roomLaunch");
+ launch.id="openWorkspace";room.id="workroom";room.ariaLabel="My workspace";tabs.ariaLabel="Workspace sections";status.role="status";
+ head.append(el("h2","My workspace"),btn("Close ×",()=>room.close()));
+ room.append(head,tabs,status,list);document.body.append(room);
+ $("studyBar").prepend(launch);
+ const urlOk=x=>/^https:\/\//i.test(x||"");
+ const date=x=>x?new Date(x).toLocaleString():"Unknown";
+ function card(title,subtitle,container=list){
+   const node=el("article");node.append(el("h3",title),el("p",subtitle));container.append(node);return node;
+ }
+ function source(node,x){if(urlOk(x.url))node.append(link(x.org||"Original source",x.url))}
+ function rows(items,draw,empty){
+   if(!items.length)list.append(el("p",empty,"roomEmpty"));
+   items.slice(0,limit).forEach(draw);
+   if(items.length>limit)list.append(btn("Show more · "+(items.length-limit),()=>{limit+=12;paint()}));
+ }
+ function note(text){status.textContent=text}
+ const label=s=>[s.mode==="monitor"?s.label:s.tab==="Updates"?"Updates":"Scholarships",s.filter,s.options?.term||s.f?.q||s.q,s.options?.degree,s.options?.org,s.options?.award,s.options?.by].filter(Boolean).join(" · ");
+ function keep(s,message){
+   read();
+   const state=JSON.parse(JSON.stringify({...s,id:"",inner:0,y:0,offset:0,detail:false,count:15,limit:10}));
+   if(!data.searches.some(x=>JSON.stringify(x.state)===JSON.stringify(state))){
+     data.searches.unshift({state,time:Date.now()});
+     if(!save()){message.textContent="Only saved until this window closes";return}
+   }
+   message.textContent="Saved in My workspace ✓";
+ }
+ function saveCurrent(b){
+   const saved=study.snapshot();
+   if(saved)keep(saved,b);
+ }
+ const saveCall=btn("Save this search",e=>saveCurrent(e.currentTarget));
+ saveCall.id="storeFilters";$("advancedAwards").firstElementChild.nextElementSibling.append(saveCall);
+ const updateSave=btn("Save this search",e=>saveCurrent(e.currentTarget));
+ $("studyBar").append(updateSave);
+ function searches(){
+   note("Filters saved in this browser. Results use the latest available index and your current personalisation setting.");
+   rows(data.searches,x=>{
+     const s=x.state, row=card(label(s),[s.category,s.news?.mode,s.f?.language,s.f?.journal,s.f?.scope,s.f?.date,s.f?.oa?"Open access":"",s.f?.tags?.map(i=>Catalog.topics?.[i]).join(", "),s.dates?.length?"Date bands · "+s.dates.join(", "):"",date(x.time)].filter(Boolean).join(" · "));
+     row.append(btn("Run search",()=>{room.close();study.restore(s)},"solid"),btn("Remove",()=>{data.searches=data.searches.filter(t=>t!==x);paint();save()}));
+   },"Choose Filter opportunities → Save this search, or save filters in Updates, Research Monitor or Theme Explorer.");
+ }
+ function watched(x){
+   const live=calls.find(c=>c.id===x.id)||x;
+   return data.follow.includes(x.id)||brief.followsId(x.id)||!!applicationStage(live)||!!activities.stateFor(live,"Opportunity")?.saved;
+ }
+ // Keep evidence for dated public calls independently of private folder records.
+ function sample(x){
+   return {id:x.id,title:x.title,url:x.url,org:x.org,end:x.deadlineAt||x.date,start:x.start||"",status:Catalog.status(x,today()),checked:x.checked||"",warning:!!(x.changed||x.unavailable)};
+ }
+ function difference(a,b){
+   if(!a||a.url!==b.url)return "";
+   if(b.warning||b.status==="Check dates")return !a.warning&&a.status!=="Check dates"?"Recheck source":"";
+   if(a.status==="Closed"&&b.status==="Open"&&a.end!==b.end)return "Reopened";
+   if(b.end!==a.end){
+     if(b.end.slice(0,10)===a.end.slice(0,10)&&(!a.end.includes("T")||!b.end.includes("T")))return "Closing time revised";
+     return Date.parse(b.end)>Date.parse(a.end)?"Extended":"Earlier deadline";
+   }
+   if(a.start!==b.start)return "Opening date revised";
+   if(a.title!==b.title)return "Title revised";
+   if(a.status!==b.status)return b.status;
+   return a.warning?"Source restored":"";
+ }
+ let calls=[];
+ function sync(){
+   read();updateSave.hidden=tab!=="Updates";
+   const current=Fresh.sources().flatMap(s=>s.calls.map(c=>({...s,...c,reviewed:true}))).filter(inPlace);
+   calls=current;
+   let dirty=false;
+   for(const x of current){
+     const now=sample(x),prev=data.last[x.id];
+     if(JSON.stringify(now)===JSON.stringify(prev))continue;
+     if(prev?.checked>now.checked)continue;
+     const kind=difference(prev,now);
+     if(kind)data.events.unshift({kind,prev,now,time:Date.now()});
+     // An unavailable source may not replace the last confirmed dates.
+     data.last[x.id]=now.warning&&prev&&prev.url===now.url?{...prev,status:now.status,warning:true}:now;
+     dirty=true;
+   }
+   if(dirty){data.events.length=Math.min(data.events.length,250);save()}
+   const n=data.events.filter(e=>e.time>data.seen&&watched(e.now)).length;
+   launch.textContent="My workspace"+(n?" · "+n+" new alerts":"");
+   launch.classList.toggle("hasChange",n>0);
+ }
+ function follow(x){
+   const label=()=>data.follow.includes(x.id)?"Stop watching":"Watch deadline";
+   const b=btn(label(),()=>{
+     data.follow=data.follow.includes(x.id)?data.follow.filter(k=>k!==x.id):[...data.follow,x.id];
+     const ok=save();sync();
+     b.textContent=ok?label():"Storage unavailable";
+   });
+   return b;
+ }
+ async function events(history,id){
+   const items=history?[...data.events]:data.events.filter(e=>watched(e.now));
+   note("Compared on this device after successful index loads. Times show when changes were noticed. Last 250 events retained. No email or push.");
+   if(!history){
+     const active=calls.filter(watched);
+     list.append(el("h3","Watching · "+active.length));
+     for(const x of active){
+       const row=card(x.title,Catalog.status(x,today())+" · "+(x.deadlineAt||x.date));
+       if(data.follow.includes(x.id))row.append(btn("Stop watching",()=>{data.follow=data.follow.filter(k=>k!==x.id);save();sync();paint()}));
+       if(brief.followsId(x.id)||applicationStage(x)||activities.stateFor(x,"Opportunity")?.saved)row.append(el("small","Also followed, saved or tracked. Manage at the original record."));
+       source(row,x)
+     }
+     list.append(el("h3","Changes · "+items.length));
+     if(items.some(x=>x.time>data.seen))list.append(btn("Mark alerts seen",()=>{data.seen=Date.now();save();sync();paint()}));
+   }
+   if(history){
+     const index=await study.loadEvidence();
+     if(id!==generation)return;
+     const past=[...(index?.changes||[]),...(index?.corrections||[])].filter(x=>urlOk(x.url)&&x.title&&x.info&&inPlace(x));
+     if(index)items.push(...past.map(item=>({item})));else note("Source history unavailable. Showing local changes only.");
+   }
+   rows(items,e=>{
+     if(e.item){const x=e.item,row=card(x.title,x.info);row.append(el("small","Source comparison · "+(x.date||"Date unknown")));source(row,x);return;}
+     const row=card(e.kind+" · "+e.now.title,date(e.time)+" · Source check "+(e.now.checked||"unknown"));
+     const summary=x=>[x.status,x.start&&"From "+x.start,"Due "+x.end].filter(Boolean).join(" · ");
+     row.append(el("p",summary(e.prev)+" → "+summary(e.now)));
+     if(e.prev.title!==e.now.title)row.append(el("p","Earlier title · "+e.prev.title));
+     source(row,e.now);
+   },history?"Future revisions to reviewed calls will appear here after the first comparison.":"Use Watch deadline in a reviewed opportunity. Saved and tracked calls are also checked when accessible.");
+ }
+ function evidence(x){
+   read();
+   const panel=el("details","","roomProof"), raw=CCTCView.raw(x);
+   panel.append(el("summary","Source evidence & eligibility"));
+   const status=x.reviewed?LiveData.explain(x,today()):"Unconfirmed · check the current intake and closing hour.";
+   panel.append(el("p",status),el("p","Published · "+(x.posted||"Unknown")+"   /   Checked · "+(x.checked||raw.last||"Unknown")));
+   source(panel,x);
+   if(x.reviewed)panel.append(follow(x));
+   if(x.quote||raw.quote)panel.append(el("blockquote",x.quote||raw.quote));
+   panel.append(el("h3","Eligibility check"));
+   const profile=trip.matchProfile();
+   const text=[x.title,x.desc,x.more,x.eligibility,x.level].filter(Boolean).join(" ");
+   const degree=Object.keys(Catalog.levels).filter(k=>Catalog.levels[k].test(text));
+   const result=profile?.level&&degree.includes(profile.level)?"Your level is mentioned":"Confirm your degree with admissions";
+   panel.append(el("p",result+" · "+(degree.join(", ")||"No explicit level found")),el("p","Programme wording is a clue. Only the institution can determine eligibility."));
+   const extra=el("div");panel.append(extra);
+   function draw(d={}){
+     extra.replaceChildren();
+     const summary=el("strong","Self-check · 0 of 5 checked");summary.role="status";extra.append(summary);
+     for(const [k,v] of [["Eligibility",x.eligibility||d.Eligibility],["Language",x.language||d.Language],["Nationality",x.nationality||d.Nationality],["Supervisor",x.supervisor||d.Supervisor],["Documents",x.documents||d.Documents]]){
+       const line=el("label"), picker=el("select");
+       picker.ariaLabel=k+" self-check";opts(picker,["Check evidence","I meet this","Evidence needed","Does not fit","Not required"]);
+       picker.onchange=()=>{const all=[...extra.querySelectorAll("select")];summary.textContent="Self-check · "+all.filter(n=>n.selectedIndex>0).length+" of 5 checked · Gaps · "+all.filter(n=>n.selectedIndex===3).length+" · "+all.filter(n=>n.selectedIndex<1||n.selectedIndex===2).length+" to verify"};
+       const clean=typeof v==="string"&&!/[\u0000-\u0008\u000e-\u001f�]/.test(v)?v:"";
+       line.append(el("strong",k+" · "),document.createTextNode(clean||"Check original"),picker);extra.append(line);
+     }
+   }
+   draw();panel.ontoggle=async()=>{if(panel.open&&x.editionKey){panel.ontoggle=null;const values=study.dossier(x,await study.loadEvidence());if(![...extra.querySelectorAll("select")].some(n=>n.selectedIndex))draw(values)}};
+   extra.after(el("small","Your self-check clears when you leave this record."));
+   $("body").querySelector("h2")?.nextElementSibling?.after(panel);
+ }
+ let topic="All topics";
+ function queue(){
+   note("Public papers saved locally on this device. Assign a topic in the paper reader. Use the arrows to set reading order.");
+   const groups=["All topics",...new Set(data.queue.map(x=>x.topic))];
+   if(!groups.includes(topic))topic=groups[0];
+   const select=el("select");select.ariaLabel="Queue topic";opts(select,groups);select.value=topic;
+   select.onchange=()=>{topic=select.value;paint()};list.append(select);
+   const picked=data.queue.filter(x=>x.topic===topic||topic===groups[0]);
+   rows(picked,(x,i)=>{
+     const row=card(x.title,x.topic+" · "+x.date);
+     source(row,x);
+     for(const dir of [-1,1]){
+       const y=picked[i+dir],b=btn(dir<0?"↑":"↓",()=>{
+         const a=data.queue.indexOf(x),z=data.queue.indexOf(y);
+         [data.queue[a],data.queue[z]]=[y,x];paint();save()
+       });
+       b.disabled=!y;b.ariaLabel=dir<0?"Move up":"Move down";row.append(b);
+     }
+     row.append(btn(x.done?"Read again":"Mark finished",()=>{x.done=!x.done;paint();save()}),btn("Remove",()=>{data.queue=data.queue.filter(t=>t!==x);paint();save()}));
+     if(x.done)row.prepend(el("small","Finished ✓"))
+   },"Open a paper in Research Monitor and choose Add to queue.");
+ }
+ function researchButtons(row,s){
+   const b=btn("Save this search",()=>keep({...s,dates:Fresh.filterStamp()},b));
+   row.append(b);
+ }
+ function paper(node,x,org){
+   read();
+   const target=owner;
+   const box=el("div"),input=el("input");
+   input.maxLength=50;input.placeholder="Queue topic";input.ariaLabel="Queue topic";
+   const existing=data.queue.find(y=>y.id===x.id);
+   input.value=existing?.topic||"To read";
+   const button=btn(existing?"Update queue":"Add to queue",()=>{
+     if(target!==key())return;
+     const entry={id:x.id,url:x.url,org,title:x.title,date:x.date,topic:input.value.trim()||"To read"};
+     const prior=data.queue.find(y=>y.id===x.id);
+     if(prior)Object.assign(prior,entry);else data.queue.push(entry);
+     button.textContent=save()?"In reading queue ✓":"Storage unavailable";
+   });
+   input.oninput=()=>button.textContent=data.queue.some(y=>y.id===x.id)?"Update queue":"Add to queue";
+   box.append(input,button,btn("View queue",()=>open("Reading queue")));
+   node.querySelector("h2").after(box);
+ }
+ function form(value,placeholder,run){
+   const form=el("form"),input=el("input"),button=el("button","Apply","solid");
+   input.type="search";input.placeholder=placeholder;input.ariaLabel=placeholder;input.maxLength=90;input.value=value;
+   form.append(input,button);form.onsubmit=e=>{e.preventDefault();limit=12;run(input.value.trim())};list.append(form);
+ }
+ let faculty,subject;
+ async function index(file){
+   const r=await fetch(file);if(!r.ok)throw Error();return r.json();
+ }
+ const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
+ async function supervisors(id){
+   note("Matches use the terms printed on the profile. A documented role does not confirm current vacancies.");
+   subject??=trip.matchProfile()?.subject||"";
+   form(subject,"Research keywords, name or school",v=>{subject=v;paint()});
+   const loading=el("p","Checking profiles…");list.append(loading);
+   faculty??=await index("faculty-checks.json");
+   if(id!==generation)return;
+   loading.remove();
+   const q=[...new Set(terms(subject))];
+   const matches=faculty.map(x=>{
+     const text=[x.title,x.org,x.info].join(" ").toLowerCase();
+     return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
+   }).filter(y=>!q.length||y.hits.length).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
+   list.append(el("strong",matches.length+" profiles"));
+   rows(matches,({x,hits,proof})=>{
+     const row=card(x.title,x.info);
+     if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
+     source(row,x);if(proof&&urlOk(proof.url))row.append(link("Additional role evidence",proof.url));
+     else row.append(el("small","Second source still needed"));
+   },"Try a shorter term or a Chinese keyword such as 新闻 or 传播.");
+ }
+ async function digest(id){
+   note("Papers added to the available index over the last 24 hours or 7 days. Publication may be earlier. A custom topic overrides profile interests.");
+   const next=v=>{data.range=v;paint();save()};
+   for(const d of [1,7]){
+     const b=btn(d===1?"Daily":"Weekly",()=>next(d));b.setAttribute("aria-pressed",String(data.range===d));list.append(b)
+   }
+   form(data.topic,"Topic or author · clear to use profile",v=>{data.topic=v;paint();save()});
+   const loading=el("p","Reading the research index…");list.append(loading);
+   const papers=await index("research.json");
+   if(id!==generation)return;
+   const q=terms(data.topic), now=Date.now();
+   const filtered=papers.articles.filter(x=>{
+      const age=now-Date.parse(x.added);
+      if(!(age>=0&&age<=data.range*86400000)||activities.hidden(x,"Research"))return false;
+      const text=[x.title,x.authors,x.abstract].join(" ").toLowerCase();
+      return q.length?q.every(t=>text.includes(t)):study.match(x);
+   }).sort((a,b)=>Date.parse(b.added)-Date.parse(a.added));
+   loading.textContent=filtered.length+" papers · "+(q.length?data.topic:study.enabled()?"Your profile":"All subjects");
+   rows(filtered,x=>{
+     const row=card(x.title,"Indexed "+date(x.added)+" · "+x.authors.join(", "));
+     source(row,x);
+     const add=btn("Add to queue",()=>{
+       if(!data.queue.some(y=>y.id===x.id))data.queue.push({id:x.id,title:x.title,date:x.date,url:x.url,topic:data.topic||"To read"});
+       add.textContent=save()?"In queue ✓":"Storage unavailable";
+     });row.append(add);
+   },"No matching additions. Try Weekly or clear the topic.");
+ }
+ const pages={"Searches":searches,"Deadline alerts":()=>events(false),"Reading queue":queue,"My digest":digest,"Supervisors":supervisors,"History":id=>events(true,id)};
+ async function paint(){
+   const id=++generation;list.replaceChildren();
+   for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===page));
+   try{await pages[page](id)}catch{if(id===generation)note("The index could not be loaded. Select this tab to retry.")}
+ }
+ function open(name="Searches"){
+   read();page=name;limit=12;sync();paint();
+   if(!room.open)room.showModal();
+   room.scrollTop=0;
+ }
+ for(const name of Object.keys(pages))tabs.append(btn(name,()=>open(name)));
+ room.onclose=()=>{generation++;list.replaceChildren()};
+ addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;topic="All topics";owner=null;sync()});
+ addEventListener("radar-render",()=>{
+   if(busy)return;busy=true;queueMicrotask(()=>{
+    busy=false;
+    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics"}
+    sync();saveCall.textContent=updateSave.textContent="Save this search";
+   });
+ });
+ addEventListener("storage",e=>{if(e.key===key()){owner=null;sync();if(room.open)paint()}});
+ sync();
+ return {open,keep,researchButtons,paper,evidence,difference,sync};
+})();

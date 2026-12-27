@@ -203,5 +203,5 @@ window.brief=(()=>{
   for(const name of ["radar-render","catalog-ready","cctc-user-changed","offline","storage"])addEventListener(name,()=>{if(name==="storage")owner=null;sync()});
   addEventListener("radar-sync",()=>{if(desk.open&&["Research","Following"].includes(mode)){lastPull=0;research()}sync()});
   sync();
-  return {sync,detail};
+  return {sync,detail,followsId:id=>{restore();return prefs.ids.includes(id)}};
 })();

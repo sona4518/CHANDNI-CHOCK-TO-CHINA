@@ -1,3 +1,7 @@
+## 1.14.0 · 27 December 2026 · Reader workspace
+
+My workspace keeps searches, topic queues, indexed daily or weekly digests, supervisor matches and the last 250 observed changes on this browser for the current account and destination. Watch a reviewed deadline from Details. Dates are compared on refresh, with uncertain sources marked for rechecking. No background email delivery. Eligibility questions are temporary self-checks. See tests/workroom.mjs for the Chromium and WebKit flows including reload and reading position. Rebuilt the three guides with 128, 19 and 8 pages including reference examples. Continue the evidence queues below independently of publication.
+
 ## 1.13.2 · 27 December 2026 · Source reconciliation after release
 
 Release 61228fa passed the clean Windows VM and iPhone and iPad simulator workflows. All 18 assets checked on D. The live reader passed Edge and WebKit checks. See [the review](manual/REVIEW-1130.md) and [deadline decisions](manual/DEADLINE-REVIEW-1132.md) for scope. The tagged distribution contains an earlier snapshot. Scheduled data continues to change.

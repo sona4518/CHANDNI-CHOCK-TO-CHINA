@@ -219,6 +219,7 @@
     $("category").value=s.category;
     $("order").selectedIndex=s.sort;
     render();
+    if(!(s.limit>10))return;
     limitCards=Math.min(guides().length+10, Math.max(10,s.limit||10));
     render();
   }

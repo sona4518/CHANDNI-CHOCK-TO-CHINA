@@ -1,0 +1,40 @@
+/* Reading workspace */
+#studyBar {flex-wrap:wrap;gap:.55rem}
+body #studyBar .roomLaunch,#workroom button[aria-pressed=true],#workroom button.solid {
+ background:linear-gradient(112deg,#083941,#006354);color:#fffaeb;border:1px solid #488d80;
+ font-weight:650;letter-spacing:.01em;
+}
+body #studyBar .roomLaunch.hasChange{background:#883c27;color:white}
+body #workroom {box-sizing:border-box;width:min(870px,96vw);max-width:96vw;max-height:88dvh;padding:0;border:1px solid #87999766;border-radius:23px;overflow:auto;overscroll-behavior:contain;background:var(--paper,#fff);color:var(--ink,#18373a);box-shadow:0 24px 90px #051f2890}
+#workroom::backdrop{background:#051f29a8}
+body #workroom .roomHead{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:28px clamp(14px,4vw,34px);background:linear-gradient(100deg,#061f29 4%,#13373cce 50%,#3014072e),url(moon-bridge.png) center 68%/cover;color:white}
+body #workroom .roomHead h2{font:normal clamp(25px,5vw,39px)/1.1 Georgia,serif;color:#fffae9;margin:0}
+body #workroom .roomHead button{color:white;background:#06232be0;border:1px solid #ffffff80;white-space:nowrap}
+body #workroom nav{display:flex;flex-wrap:wrap;gap:6px;padding:16px 3% 6px;position:static;background:transparent}
+body #workroom :is(button,a,select,input),.roomProof button{min-height:42px;margin:2px;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.35}
+body #workroom a{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+body #workroom button:not([aria-pressed=true]):not(.solid):not(.roomHead button){background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;border:1px solid #84999760}
+body #workroom :is(button,a):focus-visible,body .roomProof summary:focus-visible{outline:3px solid #db9135;outline-offset:2px}
+body #workroom button:disabled{opacity:.4}
+.roomNote,.roomList{padding:4px 4%;overflow-wrap:anywhere}
+.roomNote{font-size:.94rem;margin:8px auto;line-height:1.55}
+.roomList{padding-bottom:25px}
+body #workroom .roomList article{display:block;box-shadow:none;border-radius:0;background:transparent;border:0;border-top:1px solid #8aa4a870;padding:17px 0;margin:10px auto;color:inherit}
+body #workroom h3{color:inherit;margin:0 0 6px;font:600 19px/1.4 Georgia,serif}
+body #workroom p{margin:8px 0 11px;color:inherit}
+body #workroom form{display:flex;gap:5px;margin:12px 0}
+body #workroom input{flex:1;min-width:0}
+.roomEmpty,.roomProof{background:#51a99612;border-inline-start:3px solid #ba8633;padding:15px;margin:14px 0;overflow-wrap:anywhere}
+.roomProof summary{cursor:pointer;font-weight:650}
+#studyBar details input,#studyBar details select{max-width:100%;min-height:42px;margin-block:6px}
+@media (prefers-reduced-motion:no-preference){
+ #workroom[open] .roomList{animation:inkReveal .2s ease-out}
+ @keyframes inkReveal{from{opacity:.55;transform:translateY(4px)}}
+}
+@media(max-width:530px){
+ body #workroom nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ body #workroom nav button{padding:7px 3px;font-size:13px}
+ body #workroom .roomHead{padding-block:18px}
+}
+.roomProof label{display:block;margin-block:12px;overflow-wrap:anywhere}
+.roomProof select{display:block;max-width:100%;padding:7px;margin-top:6px}

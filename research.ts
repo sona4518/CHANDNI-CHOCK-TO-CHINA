@@ -586,6 +586,10 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
       refine.ontoggle=()=>{if(refine.isConnected)refineOpen=refine.open};
     }else if(page!=="library"){const box=document.createElement("div");root.querySelector("header")?.after(box);Fresh.mount(box)}
     if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
+    if(page==="themes"||page==="monitor"){
+      const bar=document.createElement("div");bar.className="row";$("results").before(bar);
+      (window as any).workroom?.researchButtons(bar,{mode:"monitor",label:pages[page],page,f});
+    }
     results();
     refreshMap();
   }
@@ -612,6 +616,7 @@ ${ctx.editor ? `<details><summary>Curate labels</summary>${topics.map((t, i) => 
     .slice(0, 5)
     .map((x) => b("read:" + x.id, x.title))
     .join("")}`;
+  (window as any).workroom?.paper(d,a,journal(a));
   if (!d.open) d.showModal();
   d.scrollTop = 0;
 }
@@ -686,6 +691,8 @@ async function act(key: string) {
   if (k === "brief") return brief();
   if (k === "setbib") return download(selected(), "bib");
   if (k === "exit") {
+    rememberPaper();
+    history.replaceState(null, "", "#Explore");
     host.close();
     return;
   }
@@ -821,6 +828,7 @@ root.addEventListener("change", (e) => {
   render();
 });
 host.onclose = () => {
+  if (host.open) return;
   clearTimeout(timer);
   scroll[page] = host.scrollTop;
   history.replaceState(null, "", "#Explore");
@@ -839,7 +847,7 @@ addEventListener("radar-out", () => {
 function rememberPaper(){
   if(!host.open||!["monitor","themes"].includes(page)||!$("results")||ctx.user!==getContext().user)return;
   const d=$<HTMLDialogElement>("reader");
-  study?.save({mode:"monitor",label:pages[page],page,f,count,y:host.scrollTop,id:d?.open?openId:"",inner:d?.scrollTop||0});
+  study?.save({mode:"monitor",dates:(Fresh as any).filterStamp(),label:pages[page],page,f,count,y:host.scrollTop,id:d?.open?openId:"",inner:d?.scrollTop||0});
 }
 let savedTimer=0;
 function scheduleSave(){
