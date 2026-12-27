@@ -4,9 +4,11 @@ import {directPages} from "../campus-routes.mjs";
 import fs from "node:fs";
 test("Only the recorded institution can add its verified campus paths",()=>{
  const sites=JSON.parse(fs.readFileSync('institutions.json'));
+ assert.equal(directPages("https://gjxy.dgut.edu.cn/index.htm")[0].pathname,"/info/1252/3822.htm");
+ assert.equal(directPages("https://sie.cuz.edu.cn/rxsq/sqzn/bks.htm")[0].pathname,"/info/1096/5461.htm");
  const pages=sites.flatMap(s=>directPages(s.url));
- assert.equal(pages.length,10);
- assert.equal(new Set(pages.map(p=>p.href)).size,10);
+ assert.equal(pages.length,12);
+ assert.equal(new Set(pages.map(p=>p.href)).size,12);
  assert.equal(directPages("https://www.bnbu.edu.cn/en/").length,2);
  assert.deepEqual(directPages("https://www.bnbu.edu.cn.other.com/en/"),[]);
  assert.deepEqual(directPages("https://www.sxnu.edu.cn/").map(x=>x.hostname),["gjjyxy.sxnu.edu.cn"]);
