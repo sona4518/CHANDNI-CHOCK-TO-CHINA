@@ -6,6 +6,11 @@ on:
         description: Rebuild an existing release tag from main
         type: string
         required: true
+      mac_runner:
+        description: Mac build host for both processor types
+        type: choice
+        options: [macos-26, macos-15-intel]
+        default: macos-26
   push:
     tags: ['v*']
 permissions:
@@ -62,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [android, win32, winarm, mac]
-    runs-on: ${{ matrix.target == 'mac' && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.target == 'mac' && (inputs.mac_runner || 'macos-26') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
