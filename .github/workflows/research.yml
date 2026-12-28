@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs tests/journal-http.test.mjs tests/followup.test.mjs tests/guide-reviews.mjs tests/monitor-archive.mjs
+      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs tests/journal-http.test.mjs tests/followup.test.mjs tests/guide-reviews.mjs tests/publication-review.mjs tests/monitor-archive.mjs
       - name: Collect journal metadata
         if: github.event_name != 'push'
         run: node collect.mjs && node normalize.mjs
