@@ -61,7 +61,24 @@
       more:x.more||"This notice may be archived. Confirm deadlines and funding directly with the institution."};
   }
   function ordered(rows){return [...rows].sort((a,b)=>String(b.posted||b.date||b.seen||"").localeCompare(String(a.posted||a.date||a.seen||"")))}
-  const api={facts,key,merge,short,details,opportunity,ordered};
+  // Image-based admissions guides. Apply only to the exact edition reviewed.
+  const checks=new Map([
+    [key({url:"https://scs.dlufl.edu.cn/info/1032/1683.htm",org:"大连外国语学院",type:"Funding",title:"大连外国语大学2026年度辽宁省政府奖学金（"}),
+      ["Closed · 15 June 2026 · Liaoning doctoral scholarship. This date applies only to the 2026 round.",
+       "/__local/E/0D/46/0CF1031F0C084BE4A4464080697_ED3F169F_ACE1C.jpg"]],
+    [key({url:"https://newgjjl.jlufe.edu.cn/info/1032/3304.htm",org:"吉林财经大学",type:"Admissions",title:"2027年国际学生招生简章",posted:"2026-11-23"}),
+      ["Submit before 15 May 2027 for September admission. The guide does not specify an opening date. Confirm availability with the university.",
+       "/__local/F/78/0C/680BD5170EC1476BA38E86DCFB1_88639104_F5806.png"]]
+  ]);
+  function checkedGuide(row,evidence) {
+    const id=key(row),review=checks.get(id);
+    if(!review || row.quote || row.candidate || evidence?.values?.Deadline ||
+        (evidence?.edition && evidence.edition!==id))return evidence;
+    return {...evidence,edition:id,day:evidence?.day||"2026-12-28",
+      reviewedDate:review[0],values:{...evidence?.values,Deadline:review[0]},
+      links:[...(evidence?.links||[]),{label:"Official deadline image · reviewed 28 Dec 2026",url:new URL(review[1],row.url).href}]};
+  }
+  const api={facts,key,merge,short,details,opportunity,ordered,checkedGuide};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.CCTCEditions=api;
 })(globalThis);

@@ -29,7 +29,9 @@ const from = new Date(
 )
   .toISOString()
   .slice(0, 10);
-const pending = journalQueue(j,old.journals);
+const retryOnly=process.argv.includes("--targeted");
+const failed=new Set((old.journals||[]).filter(t=>t.status?.startsWith("Retry · ")).map(t=>t.id));
+const pending = journalQueue(retryOnly ? j.filter(t=>failed.has(t.id)) : j,old.journals,Date.now,retryOnly ? 360000 : undefined);
 async function worker() {
   for (let entry; (entry=pending.take());) {
     const { id, scope } = entry;
@@ -92,10 +94,11 @@ async function worker() {
 await Promise.all([worker(), worker()]);
 
 const deferred=pending.remaining();
-if(deferred.length){
+if(deferred.length && !retryOnly){
   console.warn("::warning::Time reserved for other collections. Journals carried forward:",deferred.length);
   batches.push(...deferred);
 }
 import { extra } from "./adapters.mjs";
-batches.push(...(await extra(get)));
+if(!retryOnly)batches.push(...(await extra(get)));
+if(retryOnly && !batches.length)throw Error("No journals marked for retry");
 fs.writeFileSync("research.tmp", JSON.stringify(batches));

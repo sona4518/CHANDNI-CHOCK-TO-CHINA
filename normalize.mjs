@@ -12,6 +12,19 @@ const journals = read("journals.json"),
 const old = fs.existsSync("research.json")
   ? read("research.json")
   : { articles: [], logs: [] };
+const targeted = process.argv.includes("--targeted");
+const attempted = new Set(batches.map(b=>b.id));
+if(targeted){
+  if(!old.journals?.length || !batches.length || batches.some(b=>!journals.some(j=>j.id===b.id)))
+    throw Error("Targeted check requires an existing catalogue and known journals");
+  const registry=new Map(old.journals.map(j=>[j.id,j]));
+  for(const j of journals){
+    const prior=registry.get(j.id);
+    if(!prior || prior.name!==j.name)throw Error("Catalogue changed during retry");
+    if(!attempted.has(j.id))Object.assign(j,prior);
+  }
+  if(registry.size!==journals.length)throw Error("Journal list changed during retry");
+}
 const time = new Date().toISOString();
 const schema = z.object({
   title: z.string().trim().min(4).max(1000),
@@ -128,6 +141,8 @@ for (const b of batches) {
           j.status = "Review ISSN · " + primary;
           continue;
         }
+        const reviewed=reviewedTitle(j,{title:primary,issns:x.primary_location.source.issn});
+        if(reviewed)j.titleCheck=reviewed;
         const words = [];
         for (const [w, positions] of Object.entries(
           x.abstract_inverted_index || {},
@@ -217,12 +232,12 @@ articles.sort(
 );
 const report = {
   time,
-  added: articles.filter((a) => a.added.slice(0, 10) === time.slice(0, 10))
+  added: articles.filter((a) => targeted ? a.added===time : a.added.slice(0, 10) === time.slice(0, 10))
     .length,
   checked: new Set(batches.filter(b=>b.error!==deferredJournal).map(b=>b.id)).size,
   deferred: batches.filter(b=>b.error===deferredJournal).length,
   errors: journals.filter(
-    (j) => !j.status || /Retry|Review|No records/.test(j.status),
+    (j) => (!targeted || attempted.has(j.id)) && (!j.status || /Retry|Review|No records/.test(j.status)),
   ).length,
 };
 console.log(
@@ -238,7 +253,7 @@ fs.writeFileSync(
     ...(old.archive ? { archive: old.archive } : {}),
     logs: [
       report,
-      ...old.logs.filter((x) => x.time.slice(0, 10) !== time.slice(0, 10)),
+      ...old.logs.filter((x) => targeted || x.time.slice(0, 10) !== time.slice(0, 10)),
     ].slice(0, 60),
   }),
 );

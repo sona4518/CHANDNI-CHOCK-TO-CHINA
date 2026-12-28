@@ -1344,7 +1344,7 @@
         return updates.history?.[x.url]?.findLast(v=>v.edition===CCTCEditions.key(x));
       };
       const notices=rowsByEdition.map((x) => {
-        const evidence = dossierFor(x);
+        const evidence = CCTCEditions.checkedGuide(x,dossierFor(x));
         return {
         ...x,
         editionKey: CCTCEditions.key(x), date: x.posted,
@@ -1357,7 +1357,7 @@
               " " +
               x.candidate
             : "",
-          x.quote ? "Check deadline text — " + x.quote : "Deadline unconfirmed",
+          evidence?.reviewedDate || (x.quote ? "Check deadline text — " + x.quote : "Deadline unconfirmed"),
           x.signals?.join(", "),
         ]
           .filter(Boolean)

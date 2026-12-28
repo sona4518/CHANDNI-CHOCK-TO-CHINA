@@ -101,7 +101,13 @@
     leave();browsing=true;body.setAttribute("data-browse","");
     $("q").value="";$("category").selectedIndex=0;$("order").selectedIndex=0;
     filter=scope;options.term=fields.term.value=term;filters.open=!!term;
-    render();back.focus({preventScroll:true});back.scrollIntoView({block:"start"});
+    render();
+    // Let the new cards lay out before scrolling. A saved search can focus its own control.
+    const origin=document.activeElement;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!browsing || tab!=="Explore" || document.activeElement!==origin || document.querySelector("dialog[open]"))return;
+      back.focus({preventScroll:true});back.scrollIntoView({block:"start"});
+    }));
   }
   $("awardsOpen").onclick=()=>open();
   function health(){

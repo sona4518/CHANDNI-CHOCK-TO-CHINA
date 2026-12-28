@@ -88,6 +88,8 @@ function queryKey(query:string){
   if(query!==lastQuery){lastQuery=query;lastNorm=norm(query)}
   return lastNorm;
 }
+const publicationLabel = (a: Article) => a.journal==="1007-8770" && a.source==="OpenAlex" && a.date.endsWith("-01-01")
+  ? a.date.slice(0,4)+" · archive · confirm issue date" : a.date;
 const lang = (a: Article) =>
   a.lang === "zh"
     ? "Chinese (original)"
@@ -297,7 +299,7 @@ function updateDesk() {
   <div class="bench">${articles
     .map(
       (a, i) =>
-        `<section><small>0${i + 1} / ${h(a.date)} · ${lang(a)}</small><h3>${h(a.title)}</h3><p>${h(journal(a))}</p><p>${h(a.authors.join(", ") || "Author metadata unavailable")}</p><p>${h(
+        `<section><small>0${i + 1} / ${h(publicationLabel(a))} · ${lang(a)}</small><h3>${h(a.title)}</h3><p>${h(journal(a))}</p><p>${h(a.authors.join(", ") || "Author metadata unavailable")}</p><p>${h(
           tags(a)
             .map((i) => topics[i])
             .join(" · ") || "Unclassified",
@@ -323,7 +325,7 @@ function brief() {
     [
       i + 1 + ". " + a.title,
       a.authors.join(", "),
-      journal(a) + " · " + a.date,
+      journal(a) + " · " + publicationLabel(a),
       a.doi || "",
       a.url,
       "Topics: " +
@@ -423,7 +425,7 @@ function results() {
         .slice(0, count)
         .map(
           (a) =>
-            `<article><small>${h(journal(a))} · ${h(a.date)} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
+            `<article><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
               a,
             )
               .map((t) => b("tag:" + t, topics[t], f.tags.includes(t)))
@@ -669,7 +671,7 @@ function reader(a: Article) {
   const d = $<HTMLDialogElement>("reader"),
     saved = book(a);
   reading = cite(a, journal(a), "APA 7");
-  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(a.date)} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p><h3>Subject matches</h3>${
+  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p><h3>Subject matches</h3>${
     tags(a)
       .map(
         (i) =>

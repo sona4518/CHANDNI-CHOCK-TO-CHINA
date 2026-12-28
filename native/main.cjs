@@ -8,6 +8,7 @@ const {
 } = require("electron");
 const fs = require("node:fs/promises"),
   path = require("node:path");
+const { monitor, mediaResponse } = require("./window-health.cjs");
 const home = "https://cctc.invalid/";
 function outside(url) {
   if (/^https:\/\//i.test(url) && !url.startsWith(home))
@@ -42,31 +43,7 @@ function open() {
   currentWindow=w;
   w.once("ready-to-show",bringForward);
   w.once("closed",()=>{if(currentWindow===w)currentWindow=null});
-  let asking=false;
-  async function recovery(crashed){
-    if(asking || w.isDestroyed())return;
-    asking=true;
-    try{
-      const result=await dialog.showMessageBox(w,{
-        type:"warning",title:"CCTC",
-        message:crashed?"This window stopped working.":"This window is taking longer than usual.",
-        detail:"Reopening this window will lose unsaved edits. Your saved files will stay on this computer.",
-        buttons:crashed?["Reopen window","Close"]:["Keep waiting","Reopen window"],
-        cancelId:crashed?1:0,defaultId:0
-      });
-      if(w.isDestroyed())return;
-      if(result.response===(crashed?0:1))w.loadURL(home).catch(()=>bringForward());
-      else if(crashed)w.close();
-    }finally{asking=false}
-  }
-  let hang;
-  w.on("unresponsive",()=>{clearTimeout(hang);hang=setTimeout(()=>recovery(false),12000)});
-  w.on("responsive",()=>clearTimeout(hang));
-  w.on("closed",()=>clearTimeout(hang));
-  w.webContents.on("render-process-gone",(_,info)=>{
-    clearTimeout(hang);
-    if(info.reason!=="clean-exit" && !w.isDestroyed())recovery(true);
-  });
+  const load=monitor(w,dialog,home);
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (url === home + "CCTC-Illustrated-Guide.pdf") {
       const name = "CCTC-Illustrated-Guide.pdf";
@@ -94,7 +71,7 @@ function open() {
       outside(url);
     }
   });
-  w.loadURL(home).catch(()=>{bringForward();recovery(true)});
+  load();
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -134,6 +111,10 @@ app.whenReady().then(async () => {
         webmanifest: "application/manifest+json",
       }[name.split(".").pop()] || "text/plain";
     try {
+      if(type==="video/mp4" || type==="audio/mpeg"){
+        if(updates.files && !updates.files[name])return new Response("",{status:404});
+        return await mediaResponse(req,type,updates.files?.[name],path.join(__dirname,"site",name),fs);
+      }
       const data=updates.files ? updates.files[name] : await fs.readFile(path.join(__dirname, "site", name));
       if(!data) return new Response("",{status:404});
       return new Response(

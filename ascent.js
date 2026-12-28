@@ -204,6 +204,9 @@ em{position:absolute;bottom:64px;left:50px;display:block;width:4px;height:22px;o
         parents.delete(d);
       }
     let box = parents.get(owner);
+    // Skip geometry reads after mutations until scrolling could reveal TOP.
+    if (!target && (progress.get(box)?.steps || 0)<12 &&
+        (progress.get(owner === document.body ? doc : owner)?.steps || 0)<12) return;
     if (!box?.getClientRects().length || box.scrollTop < 1)
       box = owner === document.body ? doc : owner;
     if (

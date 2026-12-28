@@ -11,6 +11,7 @@ permissions:
 concurrency: cctc-campus
 jobs:
   check:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -18,6 +19,8 @@ jobs:
         run: echo "RETRY_UNTIL=$(( $(date +%s) + 78 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
+          # A queued run may have been triggered before the prior data commit.
+          ref: main
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -72,7 +75,30 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Publish public weekly archive slice and daily campus checks"
           gh auth setup-git
-          git pull --rebase origin main
-          git push
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            head=$(git rev-parse FETCH_HEAD)
+            if ! git diff --quiet HEAD^ "$head" -- portals.json shelf.json updates16.json docs/portals.json docs/shelf.json docs/updates16.json revision-campus.json institutions.json; then
+              echo "::error::Campus data changed during the scan. Keeping the published version and saving this scan for review."
+              exit 1
+            fi
+            # Move only our data commit over unrelated updates, without rewriting main.
+            target="$RUNNER_TEMP/publish-$attempt"
+            git worktree add --detach "$target" "$head"
+            git -C "$target" cherry-pick "$(git rev-parse HEAD)"
+            if git -C "$target" push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Preserve results if publication fails
+        if: failure() && hashFiles('revision-campus.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            portals.json
+            shelf.json
+            updates16.json
+            revision-campus.json
+          retention-days: 5
 
 

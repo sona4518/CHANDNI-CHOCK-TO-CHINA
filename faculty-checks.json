@@ -1562,7 +1562,7 @@
     "url": "https://xmtxy.xjtu.edu.cn/info/1223/8033.htm",
     "org": "Xi’an Jiaotong University · School of Journalism and New Media",
     "date": "2026-12-28",
-    "info": "Doctoral supervisor / Master’s supervisor · Doctoral role in a historical author biography. Verify current status · Same name on multiple school lists. Check both profiles and confirm current intake.",
+    "info": "Doctoral supervisor / Master’s supervisor · Doctoral supervisor role corroborated by another institution · Same name on multiple school lists. Check both profiles and confirm current intake.",
     "links": [
       {
         "label": "Doctoral supervisor list",
@@ -1572,6 +1572,11 @@
         "label": "Published author biography",
         "url": "https://ggglyzc.ruc.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=464#page=1",
         "note": "Author biography on the first page. Historical evidence only."
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://rwxy.xsyu.edu.cn/info/1049/3633.htm",
+        "note": "Xi’an Shiyou University corroborates the doctoral role at Xi’an Jiaotong University. Reviewed 28 Dec 2026. Confirm vacancies separately."
       },
       {
         "label": "Other profile",
@@ -1588,7 +1593,7 @@
         "url": "https://xmtxy.xjtu.edu.cn/info/1223/8033.htm",
         "org": "Xi’an Jiaotong University · School of Journalism and New Media",
         "date": "2026-12-28",
-        "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake.",
+        "info": "Doctoral supervisor · Role listed in the school directory · Confirm current intake. · Role corroborated by another institution",
         "links": [
           {
             "label": "School directory",
@@ -1598,6 +1603,11 @@
             "label": "Published author biography",
             "url": "https://ggglyzc.ruc.edu.cn/CN/article/downloadArticleFile.do?attachType=PDF&id=464#page=1",
             "note": "Author biography on the first page. Historical evidence only."
+          },
+          {
+            "label": "External role evidence",
+            "url": "https://rwxy.xsyu.edu.cn/info/1049/3633.htm",
+            "note": "Xi’an Shiyou University corroborates the doctoral role at Xi’an Jiaotong University. Reviewed 28 Dec 2026. Confirm vacancies separately."
           }
         ]
       },

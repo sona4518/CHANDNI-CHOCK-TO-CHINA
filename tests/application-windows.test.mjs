@@ -26,8 +26,16 @@ test('Official windows have stable unique IDs and valid boundaries',()=>{
      assert(!ids.has(x.id));ids.add(x.id);
      assert(Catalog.valid(x.date));
      assert(!x.start||Catalog.valid(x.start)&&x.start<=x.date);
-     if(x.deadlineAt)assert.equal(x.date,x.deadlineAt.slice(0,10));
+     if(x.id==="yufe-graduate-27"){
+       // The guide gives 20 February 24:00 Beijing time. ISO uses next-day midnight.
+       assert.equal(x.date,"2027-02-20");
+       assert.equal(x.deadlineAt,"2027-02-21T00:00:00+08:00");
+       const boundary=Date.parse("2027-02-20T16:00:00Z");
+       assert.equal(Catalog.status(x,x.date,boundary-1),"Open");
+       assert.equal(Catalog.status(x,"2027-02-21",boundary),"Closed");
+     }else if(x.deadlineAt)assert.equal(x.date,x.deadlineAt.slice(0,10));
    }
  }
  assert(ids.size>=28);
+ assert(ids.has('yufe-graduate-27'));
 });

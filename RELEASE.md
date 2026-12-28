@@ -1,18 +1,13 @@
-# CCTC 1.14.2
+# CCTC 1.14.3
 
-## Fewer interruptions
+## Desktop recovery and navigation
 
-The Windows desktop app focuses an existing window on relaunch. The app prepares the next interface in a separate worker. If a window stops responding, you can wait before deciding whether to reload it. Install the new desktop package once to get these shell changes. For a browser installation, quit all CCTC windows and reopen after the update is ready.
+This release handles a renderer exit while a slow-window prompt is open and streams local film and voice ranges. Reopening the window discards unsaved edits. Install the desktop package once for the new window and media handlers. An installed website receives interface changes on reopening once its update is ready.
 
-## Check what changed
+## Research and admissions
 
-While the app is visible and online, it checks for published revisions. Unchanged notices no longer trigger a full list redraw. The update time belongs to the source collection. A scheduled run can be late and a successful check can return no new items. Keep using the last available edition when a source cannot be reached.
+The monitor adds 50 historical records from Modern Communication. Their years span 2016 to 2020. Seven of eleven rechecked journals returned no results. A successful query can produce an empty list. The new scheduled retry keeps the complete collection available if a second pass is interrupted.
 
-## Find an application or paper faster
+Two reviewed image guides add deadline evidence to the dossiers. The [Dalian doctoral round](https://scs.dlufl.edu.cn/info/1032/1683.htm) closed on 15 June 2026. The [Jilin guide](https://newgjjl.jlufe.edu.cn/info/1032/3304.htm) asks for documents before 15 May 2027. Confirm the start of applications with the institution. [Xi’an Shiyou University](https://rwxy.xsyu.edu.cn/info/1049/3633.htm) corroborates Chen Qiang's doctoral role at Xi’an Jiaotong University. Ask the department about vacancies.
 
-Opportunities brings upcoming dates, alerts and search closer together. Research Monitor adds compact results, recent papers and a direct path to the reading list. A deadline is specific to the application route and year. Always confirm the time and eligibility with the institution.
-
-- [Deadline decisions and unresolved conflicts](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.2/manual/DEADLINE-REVIEW-1142.md)
-- [Research checks and limits of the evidence](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.2/manual/RESEARCH-REVIEW-1142.md)
-
-The guide, quick start and student review have been updated. Historical supervisor evidence does not establish available places this year.
+The three PDF guides remain the 1.14.2 edition. Refer to these release notes for subsequent changes. The Android package has not been tested on a physical Android device.

@@ -11,19 +11,37 @@ permissions:
 concurrency: cctc-research
 jobs:
   daily:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Keep source requests paced. The journal pass alone can take 36 minutes.
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs tests/journal-http.test.mjs tests/followup.test.mjs
+      - run: node --test scholar.test.mjs discovery.test.mjs editions.test.mjs tests/refresh.test.mjs tests/journal-http.test.mjs tests/followup.test.mjs tests/guide-reviews.mjs
       - name: Collect journal metadata
         if: github.event_name != 'push'
         run: node collect.mjs && node normalize.mjs
+      - name: Retry timed-out journals without replacing the full collection
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./research.json").journals.some(j=>j.status?.startsWith("Retry · ")) ? 0 : 1)'; then
+            # Keep results separate until both collection and normalization pass.
+            root="$PWD"
+            tmp=$(mktemp -d)
+            cp journals.json research.json "$tmp/"
+            if (cd "$tmp" && timeout 480 node "$root/collect.mjs" --targeted && node "$root/normalize.mjs" --targeted); then
+              cp "$tmp/research.json" research.json
+            else
+              echo "::warning::Journal retry did not finish. Retaining the full pass."
+            fi
+          fi
       - name: Refresh notices and book records
         if: github.event_name != 'push'
         run: node discovery.mjs && node ol-backfill.mjs discovery.json

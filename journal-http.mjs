@@ -22,7 +22,7 @@ export function createJournalClient({ request = fetch, sleep = pause, now = Date
       let retry = true;
       try {
         const response = await request(url, {
-          signal: AbortSignal.timeout(22000),
+          signal: AbortSignal.timeout(attempt===2 ? 42000 : 22000),
           headers: { "User-Agent": "CCTC/1.12 (+https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA)" },
         });
         if (response.ok) return await (xml ? response.text() : response.json());

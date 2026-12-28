@@ -1,6 +1,9 @@
 // Exact registry names reviewed against the publisher or ISSN centre on 2026-12-23.
 // An alias is evidence for one ISSN and one catalogue name only.
 const aliases = new Map([
+  // Verified on 28 December against the full serial name, publisher and number.
+  ["1007-8770", ["现代传播 · Modern Communication", "现代传播：中国传媒大学学报",
+    "https://www.cqvip.com/journal/84461A/detail"]],
   ["2373-9037", ["Media Industries Journal", "Media Industries",
     "https://portal.issn.org/resource/ISSN/2373-9037"]],
   ["2324-2035", ["Pacific Journalism Review", "Pacific Journalism Review – Te Koakoa",

@@ -61,7 +61,7 @@ function verify(file, meta, runtime, activate=false) {
   return new Promise((resolve,reject)=>{
     const worker = new Worker(__filename,{workerData:{cctcInterface:true,file,meta,runtime,activate}});
     let finished=false;
-    const timeout=setTimeout(()=>{ worker.terminate(); fail(); },45000);
+    const timeout=setTimeout(()=>{ worker.terminate(); fail(); },activate ? 6500 : 45000);
     function fail(){
       if(finished)return;
       finished=true;
