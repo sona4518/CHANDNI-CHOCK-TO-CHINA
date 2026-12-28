@@ -1,3 +1,4 @@
+import {checkFocus} from "./focus-contrast.mjs";
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -73,6 +74,7 @@ try{
      if(['Night','Snow white','Contrast'].includes(theme)){
        await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
        await p.screenshot({path:path+'/'+name+'-'+width+'-'+theme+'.png',animations:'disabled',timeout:15000});
+       await checkFocus(p,name,width,theme,path);
      }
     }
     console.log(name,width,themes.length,'themes passed');
