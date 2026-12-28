@@ -85,7 +85,13 @@ jobs:
           PASS: ${{ secrets.CCTC_KEYPASS }}
         run: bash native/android.sh
       - if: matrix.target == 'win32' || matrix.target == 'winarm'
-        run: sudo apt-get update -qq && sudo apt-get install -y imagemagick wine64 wine nsis
+        name: Prepare Windows packaging tools
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25)
+          sudo apt-get "${opts[@]}" update -qq
+          sudo apt-get "${opts[@]}" install -y imagemagick wine64 wine nsis
       - if: matrix.target == 'win32' || matrix.target == 'winarm'
         run: bash native/desktop.sh ${{ matrix.target }}
       - if: matrix.target == 'mac'

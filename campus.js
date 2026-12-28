@@ -793,6 +793,7 @@
     ui.settings.theme = t;
     ui.put("prefs", ui.settings);
     ui.apply();
+    window.dispatchEvent(new Event("cctc-style-pick"));
   }
   function palette(options, fn) {
     let a = el("div", "", "palette");

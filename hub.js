@@ -20,6 +20,17 @@
     compact=!compact;shown=false;appearance();
     if(compact){
       $("cycle").focus({preventScroll:true});
+      // The menu follows the cards on smaller screens. Return to the visible hub.
+      if(tab==="Explore"&&!browsing){
+        requestAnimationFrame(()=>{
+          if(!compact||tab!=="Explore"||browsing||document.querySelector("dialog[open]"))return;
+          const card=$("vista").getBoundingClientRect();
+          if(card.top<0||card.top>innerHeight*.65){
+            $("awardsOpen").focus({preventScroll:true});
+            window.scrollTo({top:0,behavior:"instant"});
+          }
+        });
+      }
       $("message").textContent="Minimal view · Restore the switch in Settings.";
     }else $("message").textContent="";
     if(!stored)$("message").textContent+=" Storage unavailable. This change lasts for this visit.";
@@ -369,12 +380,25 @@
    s,spread:Math.sqrt(s*(1-s))*(1.02+1.63*s),arch:Math.sin(Math.PI*s)
  }));
  const ribs=[-1,-.65,-.29,.04,.42,.77,1];
- function blossom(c,p,i,x,y,life){
-   const a=t*p.spin+5.79*i,roll=.85*Math.sin(a*1.23)+i*1.7+.18*a;
-   const yaw=.68*a+.48*Math.sin(a*1.89+i),pitch=.96*Math.cos(.81*a)+.19*Math.sin(a*2.3+i);
+ // Render curved ribs on a small software surface. Never send thin, nearly
+ // edge-on paths or gradient strokes to the full-size composited surface.
+ // 32 columns by 16 phases, RGBA storage capped at 2 MiB. Build poses on demand.
+ const tile=32, phases=16, atlas=document.createElement("canvas");
+ atlas.width=tile*petals.length;atlas.height=tile*phases;
+ const ink=atlas.getContext("2d",{willReadFrequently:true});
+ const ready=new Uint8Array(phases*petals.length);
+ function pose(p,i,n){
+   const slot=i*phases+n;
+   if(ready[slot])return;
+   const c=ink,x=16,y=16,roll=0;
+   const a=n*2*Math.PI/phases;
+   const yaw=a,pitch=.74*Math.cos(a*2+i);
+   c.save();
+   c.translate(i*tile,n*tile);
+   c.beginPath();c.rect(1,1,tile-2,tile-2);c.clip();
+   c.lineJoin=c.lineCap="round";
    const ca=Math.cos(roll),sa=Math.sin(roll),cb=Math.cos(yaw),sb=Math.sin(yaw),cd=Math.cos(pitch),sd=Math.sin(pitch);
-   const depth=.72*p.depth+.28*(.5+.5*Math.cos(.59*a));
-   const radius=p.r*(.92+.19*depth)*(w<520?.8:1);
+   const radius=12;
    const curl=p.curl+.065*Math.sin(a*2.3),twist=.21*Math.sin(i+.8*a);
    const lines=ribs.map(u=>sections.map(({s,spread,arch})=>{
      const edge=spread*u;
@@ -385,7 +409,6 @@
      const zoom=radius/(1-z*.085);
      return [x+(ca*l-sa*h)*zoom,y+(sa*l+ca*h)*zoom,z];
    }));
-   const alpha=Math.min(1,life*27,(1-life)*25)*(.61+.39*depth);
    const back=cb*cd<0,light=39+p.pale+(back?8:2)+Math.abs(cb*cd)*9;
    const color=v=>"hsl("+p.dye+" 77% "+Math.round(v)+"%)";
    function path(line,reverse){
@@ -394,13 +417,6 @@
        if(n===0&&!reverse)c.moveTo(v[0],v[1]);else c.lineTo(v[0],v[1]);
      }
    }
-   c.save();
-   let visibility=1;
-   if(c===ctx)for(const [x1,y1,x2,y2] of labels){
-     const gap=Math.max(x1-x,x-x2,y1-y,y-y2,0);
-     if(gap<16)visibility=Math.min(visibility,.08+.92*gap/16);
-   }
-   c.globalAlpha=alpha*visibility;
    c.beginPath();path(lines[0],false);path(lines[6],true);c.closePath();
    c.fillStyle=color(light-5);c.fill();
    const [base,tip]=[lines[0][0],lines[0][sections.length-1]];
@@ -414,15 +430,41 @@
      wash.addColorStop(.64,color(shade));wash.addColorStop(1,color(shade+19));
      c.beginPath();path(left,false);path(right,true);c.closePath();
      c.fillStyle=wash;c.fill();
-     if(radius>3.1){
-       c.beginPath();path(left,false);c.lineWidth=j===0?.32:.17;
+     if(p.r>3.1){
+       c.beginPath();path(left,false);c.lineWidth=j===0?.76:.42;
        c.strokeStyle=j===0?"rgba(255,212,174,.55)":"rgba(255,218,182,.31)";c.stroke();
      }
    }
+   c.restore();ready[slot]=1;
+ }
+
+ function blossom(c,p,i,x,y,life){
+   if(!ink||!Number.isFinite(x+y+life))return;
+   const a=t*p.spin+5.79*i;
+   const radius=p.r*(.92+.19*p.depth)*(w<520?.8:1);
+   const side=radius*tile/12;
+   let visibility=1;
+   if(c===ctx)for(const [x1,y1,x2,y2] of labels){
+     const gap=Math.max(x1-x,x-x2,y1-y,y-y2,0);
+     if(gap<16)visibility=Math.min(visibility,.08+.92*gap/16);
+   }
+   const opacity=Math.min(1,life*27,(1-life)*25)*(.61+.39*p.depth)*visibility;
+   const phase=(.68*a+.48*Math.sin(a*1.89+i)+Math.PI*2)*phases/(2*Math.PI);
+   const n=Math.floor(phase)%phases,next=(n+1)%phases,u=phase%1;
+   pose(p,i,n);pose(p,i,next);
+   c.save();
+   c.translate(x,y);c.rotate(.85*Math.sin(a*1.23)+i*1.7+.18*a);
+   c.globalAlpha=opacity*(1-u);
+   c.drawImage(atlas,i*tile,n*tile,tile,tile,-side/2,-side/2,side,side);
+   c.globalAlpha=opacity*u;
+   c.drawImage(atlas,i*tile,next*tile,tile,tile,-side/2,-side/2,side,side);
    c.restore();
  }
+ function erase(c){
+   c.save();c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height);c.restore();
+ }
  function wind(){
-   if(visible.has(hero)&&upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
+   if(visible.has(hero)&&upper&&skyW&&skyH)erase(upper);
    const top=skyW&&skyH?skyY:0,origin=skyW?skyX:0,width=skyW||w;
    for(const [i,p] of petals.entries()){
      const life=(p.phase+t*p.speed)%1,swirl=Math.sin(t*.44+i*2.8);
@@ -448,7 +490,7 @@
    t+=Math.min(ms-last,85)*.001;last=ms;
 
    if(!visible.has(stage)){wind();return}
-   ctx.clearRect(0,0,w,h);
+   erase(ctx);
    ctx.save();ctx.beginPath();
    for(const box of areas)ctx.roundRect(...box,17);
    ctx.clip();
@@ -467,7 +509,7 @@
    ctx.restore();
  }
  function sync(){
-   const active=ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
+   const active=ink&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
@@ -482,6 +524,9 @@
    clearTimeout(resume);
    resume=setTimeout(()=>{scrolling=false;sync()},145);
  },{passive:true});
+ for(const canvas of [sky,layer,atlas]){
+   canvas.addEventListener("contextrestored",()=>{ready.fill(0);measure()});
+ }
  const resizing=new ResizeObserver(measure);
  const observer=new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);

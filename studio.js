@@ -775,6 +775,7 @@
       settings[k] = v;
       put("prefs", settings);
       apply();
+      if(k==="theme")window.dispatchEvent(new Event("cctc-style-pick"));
       tick();
       if (!modal.open || current!=="Settings") return;
       open("Settings");

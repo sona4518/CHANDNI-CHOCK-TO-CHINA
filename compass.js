@@ -1845,14 +1845,18 @@
         ], surfaces=["Paper","Glass","Liquid crystal","Ink"];
  const rail=$("rail"), controls=el("div"), auto=btn("Auto theme",toggle), panel=el("div");
  controls.id="appearance";auto.id="cycle";auto.setAttribute("role","switch");
- const manual=btn("Colour & surface",()=>{if(!panel.hidden){panel.hidden=toast.hidden=true;return}openChoices()});
+ const manual=btn("Colour & surface",()=>{if(!panel.hidden){closeChoices();return}openChoices()});
+ panel.id="styleChoices";manual.setAttribute("aria-controls",panel.id);
+ function closeChoices(){
+   panel.hidden=toast.hidden=true;manual.setAttribute("aria-expanded","false");clearTimeout(tip);
+ }
  controls.append(auto,manual,panel);rail.prepend(controls);
  const toast=el("div");toast.id="styleTip";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
  let owner,running,timer,tip;
  function sync(){
    if(owner===trip.who())return;
    owner=trip.who(); running=trip.pref("rotateStyle",true);
-   panel.hidden=true;toast.hidden=true;
+   closeChoices();
    const choice=trip.pref("fixedStyle");
    if(!running&&choice)preview(choice[0],choice[1]);
    schedule();
@@ -1873,12 +1877,12 @@
  }
  function toggle(){
    running=!running;trip.savePref("rotateStyle",running);schedule();
-   panel.hidden=running;toast.hidden=running;clearTimeout(tip);
+   closeChoices();
    if(running)return;
    openChoices();
  }
  function openChoices(){
-   panel.hidden=toast.hidden=false;
+   clearTimeout(tip);manual.setAttribute("aria-expanded","true");panel.hidden=toast.hidden=false;
    toast.textContent="Choose a colour or surface. Your other setting stays the same.";
    tip=setTimeout(()=>toast.hidden=true,9000);
    panel.replaceChildren();
@@ -1888,7 +1892,7 @@
        const choose=()=>{const b=document.body.dataset;
          preview(key==="theme"?value:b.theme,key==="finish"?value:b.finish);
          trip.savePref("fixedStyle",[b.theme,b.finish]);
-         panel.hidden=toast.hidden=true;auto.focus();
+         closeChoices();manual.focus({preventScroll:true});
        };
        const row=el("div"),tick=btn("✓",choose);
        tick.setAttribute("aria-label","Keep "+value);tick.setAttribute("aria-pressed",String(document.body.dataset[key]===value));
@@ -1899,10 +1903,19 @@
    controls.scrollIntoView({block:"nearest"});
  }
  document.addEventListener("pointerdown",e=>{
-   if(!panel.hidden&&!controls.contains(e.target))panel.hidden=toast.hidden=true;
+   if(!panel.hidden&&!controls.contains(e.target))closeChoices();
  });
  controls.addEventListener("keydown",e=>{
-   if(e.key==="Escape"&&!panel.hidden){panel.hidden=toast.hidden=true;manual.focus()}
+   if(e.key==="Escape"&&!panel.hidden){closeChoices();manual.focus()}
+ });
+ // Every explicit choice uses the same per-account preferences and stops rotation.
+ window.addEventListener("cctc-style-pick",()=>{
+   running=false;trip.savePref("rotateStyle",false);
+   trip.savePref("fixedStyle",[document.body.dataset.theme,document.body.dataset.finish||"Paper"]);
+   closeChoices();schedule();
+ });
+ controls.addEventListener("focusout",e=>{
+   if(!panel.hidden&&e.relatedTarget&&!controls.contains(e.relatedTarget))closeChoices();
  });
  sync();window.addEventListener("cctc-user-changed",sync);
 })();

@@ -399,7 +399,7 @@
   function dayPrefs() {
     if (!pref("rotateStyle", true)) savePref("fixedStyle", ["Snow white", "Paper"]);
     savePref("finish", "Paper");
-    for (const k of ["lite", "quiet", "hideJapan", "hidefx", "hidefeed"])
+    for (const k of ["lite", "quiet"])
       savePref(k, false);
   }
   function paint() {
@@ -639,6 +639,7 @@
     finish.onchange = () => {
       savePref("finish", finish.value);
       paint();
+      window.dispatchEvent(new Event("cctc-style-pick"));
     };
     panel.append(
       field("Surface", finish),

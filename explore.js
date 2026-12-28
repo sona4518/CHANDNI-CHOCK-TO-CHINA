@@ -341,6 +341,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
     trip.dayPrefs();
     trip.paint();
     ui.apply();
+    window.dispatchEvent(new Event("cctc-style-pick"));
     showNotice(
       "Day view restored. Your profile, study progress and applications are unchanged.",
     );
