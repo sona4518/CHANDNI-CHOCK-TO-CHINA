@@ -858,7 +858,8 @@ async function loadNotices(manual=false){
   loadNotices.busy=true;
   let changed=false;
   const names=["discovery","field","portals"], snapshots=loadNotices.snapshots??={};
-  const versions=await LiveData.revisions(["campus","monitor"],manual);
+  try {
+  const versions=await LiveData.revisions(["campus","monitor"],manual).catch(()=>({}));
   const groups=await Promise.allSettled(names.map(async name=>{
     const revision=versions[name];
     if(revision&&snapshots[name]?.hash===revision.hash)return true;
@@ -897,7 +898,6 @@ async function loadNotices(manual=false){
     }
     return false;
   }));
-  loadNotices.busy=false;
   loadNotices.failed=names.filter((_,i)=>!groups[i].value);
   const warning="Some source notices could not load. Reconnect and refresh for the full list.";
   if(loadNotices.failed.length)$("message").textContent=warning;
@@ -909,5 +909,6 @@ async function loadNotices(manual=false){
   dispatchEvent(new Event("catalog-ready"));
   CCTCView.index(loadNotices.rows,rawFeed.items);
   render();
+  } finally {loadNotices.busy=false}
 }
 loadNotices();

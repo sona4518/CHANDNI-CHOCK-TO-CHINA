@@ -694,17 +694,19 @@
       if (exiting) return;
       exiting = true;
       clearTimeout(timer);
-      fade?.();
+      // A failed audio device must never leave a modal over the app.
+      try { fade?.(); } catch (error) { console.warn("Opening audio cleanup",error); }
       film.classList.add("dissolving");
       if (early || short) film.style.transitionDuration = "260ms";
       setTimeout(
         () => {
-          stopLake?.();
-          film.close();
+          try { stopLake?.(); } catch (error) { console.warn("Opening video cleanup",error); }
+          try { film.close(); } catch (error) { console.warn("Opening dialog cleanup",error); }
           film.remove();
           document.documentElement.style.overflow = scroll;
-          if (origin?.isConnected && document.activeElement === document.body)
-            origin.focus({ preventScroll: true });
+          if (origin?.isConnected && document.activeElement === document.body) {
+            try { origin.focus({ preventScroll: true }); } catch { /* detached host */ }
+          }
           document.dispatchEvent(new Event("film-end"));
         },
         early || short ? 280 : 1880,

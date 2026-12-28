@@ -66,6 +66,9 @@
     [key({url:"https://scs.dlufl.edu.cn/info/1032/1683.htm",org:"大连外国语学院",type:"Funding",title:"大连外国语大学2026年度辽宁省政府奖学金（"}),
       ["Closed · 15 June 2026 · Liaoning doctoral scholarship. This date applies only to the 2026 round.",
        "/__local/E/0D/46/0CF1031F0C084BE4A4464080697_ED3F169F_ACE1C.jpg"]],
+    [key({url:"https://scs.dlufl.edu.cn/gjzs/lnszfjxj.htm",org:"大连外国语学院",type:"Funding",title:"LIAONING PROVINCIAL GOVERNMENT SCHOLARSHIP辽宁省政府奖学金"}),
+      ["The 2026 doctoral guide closed on 15 June 2026. This page can change. Verify the year on the linked guide before applying.",
+       "/__local/E/0D/46/0CF1031F0C084BE4A4464080697_ED3F169F_ACE1C.jpg"]],
     [key({url:"https://newgjjl.jlufe.edu.cn/info/1032/3304.htm",org:"吉林财经大学",type:"Admissions",title:"2027年国际学生招生简章",posted:"2026-11-23"}),
       ["Submit before 15 May 2027 for September admission. The guide does not specify an opening date. Confirm availability with the university.",
        "/__local/F/78/0C/680BD5170EC1476BA38E86DCFB1_88639104_F5806.png"]]

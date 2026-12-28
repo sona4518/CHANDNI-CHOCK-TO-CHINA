@@ -1,9 +1,15 @@
 // Keep the window recoverable even if the renderer exits during the wait prompt.
 function monitor(w, dialog, home, {delay=12000}={}) {
-  let timer, gone=false, asking=false, stopped=false, hung=false;
+  let launchTimer, navigation=0, timer, gone=false, asking=false, stopped=false, hung=false;
   function clear() { clearTimeout(timer); timer=undefined; }
   const closed=()=>stopped || w.isDestroyed();
+  function endLaunch(){clearTimeout(launchTimer);launchTimer=undefined}
+  function reveal(){
+    endLaunch();
+    if(!closed()&&!w.isVisible()&&!w.isMinimized?.())w.show();
+  }
   function crash(){
+    endLaunch();
     if(closed())return;
     clear();
     hung=false;
@@ -14,8 +20,17 @@ function monitor(w, dialog, home, {delay=12000}={}) {
     clear();
     hung=false;
     gone=false;
+    const current=++navigation;
+    endLaunch();
+    // A cancelled initial navigation may never emit ready-to-show.
+    if(!w.isVisible())launchTimer=setTimeout(()=>{
+      if(closed()||current!==navigation)return;
+      reveal();
+      if(w.webContents.isLoadingMainFrame?.()){hung=true;arm()}
+    },delay);
     w.loadURL(home).catch(error=>{
-      if(error.code!=="ERR_ABORTED") crash();
+      if(current!==navigation||closed())return;
+      if(error.code!=="ERR_ABORTED" || (!w.isVisible()&&!w.webContents.isLoadingMainFrame?.())) crash();
     });
   }
   async function prompt(){
@@ -48,9 +63,15 @@ function monitor(w, dialog, home, {delay=12000}={}) {
     if(timer || closed())return;
     timer=setTimeout(()=>{timer=undefined;prompt()},delay);
   }
+  w.once("ready-to-show",endLaunch);
+  w.webContents.on("did-finish-load",()=>{
+    if(launchTimer)reveal();
+    hung=false;
+    if(!gone)clear();
+  });
   w.on("unresponsive",()=>{hung=true;arm()});
   w.on("responsive",()=>{hung=false;if(!gone)clear()});
-  w.on("closed",()=>{stopped=true;clear()});
+  w.on("closed",()=>{stopped=true;endLaunch();clear()});
   w.webContents.on("render-process-gone",(_,info)=>{
     if(info.reason!=="clean-exit")crash();
   });

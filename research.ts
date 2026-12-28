@@ -129,7 +129,7 @@ function matches(a: Article, s: Filters) {
   const key = queryKey(s.q);
   return (
     !key ||
-    index.get(a.id)?.includes(key) ||
+    searchable(a).includes(key) ||
     norm(book(a)?.tags || "").includes(key)
   );
 }
@@ -139,13 +139,28 @@ const local = () => "cctc:scholar:" + (ctx.user || "guest");
 let newest: Data | undefined;
 let checkedAt = 0, opening = 0;
 let pendingApply=0, failedCheck=false;
+function searchable(a:Article){
+  let value=index.get(a.id);
+  if(value===undefined){
+    value=norm([a.title,a.abstract,a.doi,journal(a),...a.authors].join(" "));
+    index.set(a.id,value);
+  }
+  return value;
+}
 function adopt(next:Data){
-  if(data===next)return;
+  if(data===next && index.size===next.articles.length)return;
   sourcesById=new Map(next.journals.map(j=>[j.id,j]));
   data=next;
   index.clear();
-  for(const a of data.articles)
-    index.set(a.id,norm([a.title,a.abstract,a.doi,journal(a),...a.authors].join(" ")));
+  // Let the first results paint before warming search. Early queries can resolve a missing row.
+  let offset=0;
+  function warm(){
+    if(data!==next || !host.open)return;
+    const end=performance.now()+5;
+    while(offset<next.articles.length && performance.now()<end)searchable(next.articles[offset++]);
+    if(offset<next.articles.length)window.setTimeout(warm,24);
+  }
+  window.setTimeout(warm,70);
 }
 function applyPending(){
   if(!newest||!data||!host.open||stamp(newest)<=stamp(data)||!$("results"))return;
@@ -537,7 +552,7 @@ function directory() {
     indexed.set(paper.journal, item);
   }
   const gaps = data.journals.filter(checkSource).length;
-  return `<h2>Journal registry</h2><section class="audit"><strong>${data.journals.length} tracked · ${gaps} to check manually</strong><p>Failed, empty or unindexed sources can leave gaps. Check the publisher before ruling out a topic.</p>${b("gaps", gapsOnly ? "Show all journals" : "Show gaps only", gapsOnly)}</section>${input("directory", "Name, language or ISSN", search, "search")}<div id="journals"></div><h2>Suggest a journal</h2><p>Editors review publisher identity, peer review, corrections and ownership before adding a source. Index listings alone do not establish journal quality.</p>${ctx.user ? input("proposal", "Official URL, RSS feed or ISSN") + b("suggest", "Submit for review") : "Sign in to submit."}${queue.map((q) => `<p>${h(q.proposal)} · ${q.state} ${ctx.editor ? b("approve:" + q.id, "Reviewed") + b("reject:" + q.id, "Reject") : ""}</p>`).join("")}`;
+  return `<h2>Journal registry</h2><section class="audit"><strong>${data.journals.length} tracked · ${gaps} to check manually</strong><p>An empty search can still have earlier papers on file. Check the publisher for missing issues.</p>${b("gaps", gapsOnly ? "Show all journals" : "Show gaps only", gapsOnly)}</section>${input("directory", "Name, language or ISSN", search, "search")}<div id="journals"></div><h2>Suggest a journal</h2><p>Editors review publisher identity, peer review, corrections and ownership before adding a source. Index listings alone do not establish journal quality.</p>${ctx.user ? input("proposal", "Official URL, RSS feed or ISSN") + b("suggest", "Submit for review") : "Sign in to submit."}${queue.map((q) => `<p>${h(q.proposal)} · ${q.state} ${ctx.editor ? b("approve:" + q.id, "Reviewed") + b("reject:" + q.id, "Reject") : ""}</p>`).join("")}`;
 }
 function journals() {
   $("journals").innerHTML =
@@ -551,7 +566,7 @@ function journals() {
       )
       .map(
         (j) =>
-          `<article><small>${checkSource(j) ? "Manual check recommended" : "Indexed"} · ${indexed.has(j.id) ? "Latest indexed publication " + h(indexed.get(j.id)!.last) : "No papers in this catalogue"}</small><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status)} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, (indexed.get(j.id)?.count || 0) + " papers →")}</article>`,
+          `<article><small>${checkSource(j) ? "Manual check recommended" : "Indexed"} · ${indexed.has(j.id) ? "Latest indexed publication " + h(indexed.get(j.id)!.last) : "No papers in this catalogue"}</small><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status==="No records returned"?"No results on last check":j.status)} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, (indexed.get(j.id)?.count || 0) + " papers →")}</article>`,
       )
       .join("") || "No matching journals.";
 }
@@ -561,7 +576,7 @@ function digest() {
       .map((w, i) => {
         const a = data.articles.filter(
           (x) =>
-            Date.parse(x.added) > Date.now() - 86400000 &&
+            x.source!=="OpenAlex archive" && Date.parse(x.added) > Date.now() - 86400000 &&
             matches(x, w.filters),
         );
         return `<article><h3>${h(w.name)} · ${a.length} new</h3>${a
@@ -586,7 +601,9 @@ function render() {
   const last = data.logs[0];
   const empty = data.journals.filter(j => j.status?.startsWith("No records returned")).length;
   const pending = data.journals.filter(j => !j.status || /^(Retry|Review)|unavailable|failed/i.test(j.status)).length;
-  const coverage = [empty && empty + " without results", pending && pending + " to recheck"].filter(Boolean).join(" · ");
+  const represented = new Set(data.articles.map(a=>a.journal));
+  const missing = data.journals.filter(j=>!represented.has(j.id)).length;
+  const coverage = [missing && missing + " with no papers in the catalogue", empty && empty + " returned no results on their last check", pending && pending + " to recheck"].filter(Boolean).join(" · ");
   root.innerHTML = `<style>${css}
 main[data-section="themes"] header{
   position:relative;isolation:isolate;overflow:hidden;color:#fff9eb;

@@ -882,5 +882,25 @@
         "desc": "Submit before 6 January 2027. No closing hour is given. Page 5 asks for early submission. Page 7 lists 6 January as the deadline. February is for supplementary CSCA scores only."
       }
     ]
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1102/7669.htm",
+    "org": "Sichuan Agricultural University",
+    "posted": "2025-11-28",
+    "hash": "878c4ad4efdc9fb2645e8c6aff8990be467d5daa64be27b468707a1613af2b79",
+    "checked": "2026-12-28",
+    "calls": [
+      {
+        "id": "sicau-csc-grad-27",
+        "title": "Chinese Government Scholarship · High-Level Postgraduate Program 2027",
+        "start": "2026-12-01",
+        "date": "2027-03-15",
+        "desc": "Full scholarship for master’s and doctoral programmes. Apply through Campus China and the university portal. Agency number 10626. Check the closing hour directly with the university.",
+        "cat": "Scholarship"
+      }
+    ],
+    "reviewedOn": "2026-12-28",
+    "attemptedAt": "2026-12-28T12:45:52.022Z",
+    "confirmedAt": "2026-12-28T12:45:52.022Z"
   }
 ]

@@ -199,7 +199,7 @@ window.study = (() => {
      if(!x.url?.startsWith("https://")||!x.title)continue;
      const id=hash(x.id||[x.url,x.title,x.org].join("|"));
      const signature=hash([x.date,x.deadlineAt,x.title,x.desc,x.more,x.quote,x.info,x.status,x.deadline,x.updated_at].join("|"));
-     if(prior && prior[id]!==signature){
+     if(prior && prior[id]!==signature && !(name==="papers" && !prior[id] && x.source==="OpenAlex archive")){
        const label=name==="papers"?"Research paper":name==="alerts"?"Publication alert":CCTCView.signal(x)||
          (name==="news"?"News":applicationStage(x)?"Tracked opportunity":prior[id]?"Updated opportunity":"Opportunity");
        rows.push({label,x,always:name==="alerts"||name==="awards"&&!!applicationStage(x)});

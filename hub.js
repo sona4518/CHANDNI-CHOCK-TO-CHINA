@@ -322,8 +322,6 @@
    skyW=top.width;skyH=top.height;skyX=top.x-parent.x;skyY=top.y-parent.y;
    areas=cards.map(card=>{
       const b=card.getBoundingClientRect(),x=b.left-parent.left,y=b.top-parent.top;
-      card.style.setProperty("--river-size",artWidth+"px "+h+"px");
-      card.style.setProperty("--river-origin",(left-x)+"px "+(-y)+"px");
       return [x,y,b.width,b.height];
    });
    // Measure text only at layout changes, never during a frame.
@@ -336,6 +334,11 @@
          labels.push([rect.left-parent.left,rect.top-parent.top,rect.right-parent.left,rect.bottom-parent.top]);
      }
    }
+   // Batch writes after the last layout read, especially on tablet rotation.
+   areas.forEach(([x,y],i)=>{
+     cards[i].style.setProperty("--river-size",artWidth+"px "+h+"px");
+     cards[i].style.setProperty("--river-origin",(left-x)+"px "+(-y)+"px");
+   });
    const scale=Math.min(1.5,devicePixelRatio||1,Math.sqrt(1900000/Math.max(1,widthArea())));
    function widthArea(){return skyW*skyH+w*h}
    // Changing a canvas dimension clears it, even if the value is unchanged.
@@ -419,7 +422,7 @@
    c.restore();
  }
  function wind(){
-   if(upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
+   if(visible.has(hero)&&upper&&skyW&&skyH)upper.clearRect(0,0,skyW,skyH);
    const top=skyW&&skyH?skyY:0,origin=skyW?skyX:0,width=skyW||w;
    for(const [i,p] of petals.entries()){
      const life=(p.phase+t*p.speed)%1,swirl=Math.sin(t*.44+i*2.8);
@@ -429,8 +432,8 @@
      const end=w*(.12+.61*((i*.61803399)%1));
      const x=start+(end-start)*life+
        Math.min(width*.058,55)*swirl+13*Math.sin(t*.92+i)+life*16*Math.sin(t*.39);
-     if(upper&&y<top+skyH+12&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
-     if(y>-12)blossom(ctx,p,i,x,y,life);
+     if(visible.has(hero)&&upper&&y<top+skyH+12&&skyH)blossom(upper,p,i,x-skyX,y-top,life);
+     if(visible.has(stage)&&y>-12)blossom(ctx,p,i,x,y,life);
    }
  }
  function glow(x,y,r,alpha){
@@ -438,11 +441,13 @@
    halo.addColorStop(0,"rgba(255,181,79,"+alpha+")");halo.addColorStop(1,"rgba(255,150,60,0)");
    ctx.fillStyle=halo;ctx.fillRect(x-r,y-r,2*r,2*r);
  }
+ let scrolling=false, resume;
  function draw(ms){
    frame=requestAnimationFrame(draw);
    if(ms-last<1000/24-1)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
 
+   if(!visible.has(stage)){wind();return}
    ctx.clearRect(0,0,w,h);
    ctx.save();ctx.beginPath();
    for(const box of areas)ctx.roundRect(...box,17);
@@ -465,9 +470,18 @@
    const active=ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
-   if(active&&!frame){last=performance.now();frame=requestAnimationFrame(draw)}
+   if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
  }
+ // Hold the last frame during scrolling. No canvas uploads until input settles.
+ window.addEventListener("scroll",()=>{
+   if(!frame&&!scrolling)return;
+   scrolling=true;
+   if(frame)cancelAnimationFrame(frame);
+   frame=0;
+   clearTimeout(resume);
+   resume=setTimeout(()=>{scrolling=false;sync()},145);
+ },{passive:true});
  const resizing=new ResizeObserver(measure);
  const observer=new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);

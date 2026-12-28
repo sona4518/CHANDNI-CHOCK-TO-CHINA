@@ -120,7 +120,7 @@ window.brief=(()=>{
             if(!x.title||!x.id||!Array.isArray(x.authors))throw Error();
             const org=journals.get(x.journal)||x.journal,url=x.doi?"https://doi.org/"+x.doi:x.url,
               citation=[x.authors.join(", "),x.title,org,x.date,url].filter(Boolean).join(" · ");
-            return {title:x.title,org,url,citation,time:LiveData.when(x.added),date:x.date,status:"Paper",label:x.date,
+            return {title:x.title,org,url,citation,time:LiveData.when(x.source==="OpenAlex archive"?x.date:x.added),date:x.date,status:x.source==="OpenAlex archive"?"Archive":"Paper",label:x.date,
               info:[x.authors.slice(0,3).join(", "),x.doi].filter(Boolean).join(" · "),text:norm(citation+" "+(x.tags||[]).join(" "))};
           });
           papers=next.sort((a,b)=>b.time-a.time);researchAt=time;lastPull=Date.now();

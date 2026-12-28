@@ -1,3 +1,5 @@
+import { audit } from "./editorial-check.mjs";
+import { archiveMatches } from "./monitor-archive.mjs";
 import { deferredJournal } from "./journal-http.mjs";
 import { reviewedTitle } from "./journal-titles.mjs";
 import { refine } from "./model.mjs";
@@ -7,15 +9,16 @@ import { z } from "zod";
 import { classify, doi, duplicate, norm } from "./scholar.ts";
 import { createHash } from "node:crypto";
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const archiveOnly=process.argv.includes("--archive-only");
 const journals = read("journals.json"),
-  batches = read("research.tmp");
+  batches = archiveOnly ? [] : read("research.tmp");
 const old = fs.existsSync("research.json")
   ? read("research.json")
   : { articles: [], logs: [] };
 const targeted = process.argv.includes("--targeted");
 const attempted = new Set(batches.map(b=>b.id));
-if(targeted){
-  if(!old.journals?.length || !batches.length || batches.some(b=>!journals.some(j=>j.id===b.id)))
+if(targeted || archiveOnly){
+  if(!old.journals?.length || (!archiveOnly && !batches.length) || batches.some(b=>!journals.some(j=>j.id===b.id)))
     throw Error("Targeted check requires an existing catalogue and known journals");
   const registry=new Map(old.journals.map(j=>[j.id,j]));
   for(const j of journals){
@@ -73,9 +76,9 @@ function add(a) {
 const previous = new Map(
   old.articles.flatMap((a) => duplicate(a).map((k) => [k, a])),
 );
-for (const b of batches) {
+function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
-  if (!j) continue;
+  if (!j) return;
   if (b.provider === "Crossref" || b.provider === "OpenAlex") {
     j.issns = b.meta?.issns || [j.id];
     j.status = b.error
@@ -88,9 +91,9 @@ for (const b of batches) {
     else delete j.titleCheck;
     if (b.meta?.title && norm(j.name) !== norm(b.meta.title) && !verified) {
       j.status = "Review ISSN · " + b.meta.title;
-      continue;
+      return;
     }
-  } else j.status += " · " + b.provider + (b.error ? " unavailable" : "");
+  } else if (b.provider !== "OpenAlex archive") j.status += " · " + b.provider + (b.error ? " unavailable" : "");
   for (const x of b.data) {
     try {
       let raw;
@@ -219,8 +222,21 @@ for (const b of batches) {
     }
   }
 }
+for (const batch of batches) ingest(batch);
 for (const a of old.articles)
   if (journals.some((j) => j.id === a.journal)) add(a);
+// Existing records take priority. Do not fabricate an online check for archival imports.
+if (!targeted && fs.existsSync("catalogue.json")) {
+  const catalogue=read("catalogue.json");
+  const docs={catalogue,research:{articles}};
+  for(const key of ["shelf","field","supplement","discovery"])
+    if(fs.existsSync(key+".json"))docs[key]=read(key+".json");
+  const held=new Set(audit(docs).review.map(r=>r.doi).filter(Boolean));
+  const candidates=archiveMatches(journals,catalogue.records,time.slice(0,10));
+  const count=articles.length;
+  for (const batch of candidates) if(!held.has(batch.data[0].doi) && !seen.has(batch.data[0].doi)) ingest(batch);
+  console.log("Additional archive articles:", articles.length-count);
+}
 if (!articles.length) throw Error("No valid records");
 for (const a of articles) {
   delete a.inferred;
@@ -240,7 +256,7 @@ const report = {
     (j) => (!targeted || attempted.has(j.id)) && (!j.status || /Retry|Review|No records/.test(j.status)),
   ).length,
 };
-console.log(
+if(!archiveOnly)console.log(
   report,
   articles.length,
   journals.filter((j) => j.status?.startsWith("Review")).map((j) => j.status),
@@ -251,7 +267,7 @@ fs.writeFileSync(
     articles,
     journals,
     ...(old.archive ? { archive: old.archive } : {}),
-    logs: [
+    logs: archiveOnly ? old.logs : [
       report,
       ...old.logs.filter((x) => targeted || x.time.slice(0, 10) !== time.slice(0, 10)),
     ].slice(0, 60),

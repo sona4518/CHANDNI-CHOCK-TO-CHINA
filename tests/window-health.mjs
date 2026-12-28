@@ -51,3 +51,20 @@ test("Film seeking and audio ranges return matching disk and staged bytes",async
    assert.equal((await get(null,'HEAD')).headers.get("content-length"),String(data.length));
  }
 });
+test("Reveal a loaded window even when first paint didn't signal ready",async()=>{
+  const {w,load,prompts}=harness();load();w.webContents.emit("did-finish-load");
+  assert.equal(w.isVisible(),true);assert.equal(prompts.length,0);w.close();
+});
+test("Stalled hidden navigation can recover without a forced restart",async()=>{
+  const {w,load,prompts,count}=harness();w.webContents.isLoadingMainFrame=()=>true;
+  const ready=once(w,"prompt");load();await ready;
+  assert.equal(w.isVisible(),true);w.webContents.emit("did-finish-load");prompts[0].choose(1);
+  await tick();assert.equal(count(),1);w.close();
+});
+test("Failed startup navigation offers a way out, stale rejection does not",async()=>{
+  const {w,load,prompts}=harness();let bad;
+  w.loadURL=()=>new Promise((_,reject)=>bad=reject);load();const old=bad;load();
+  old(Error("old"));await tick();assert.equal(prompts.length,0);
+  bad(Object.assign(Error("cancelled"),{code:"ERR_ABORTED"}));await tick();
+  assert.equal(prompts.length,1);prompts[0].choose(1);await tick();assert(w.isDestroyed());
+});
