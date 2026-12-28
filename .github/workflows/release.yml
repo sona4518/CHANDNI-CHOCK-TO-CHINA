@@ -156,6 +156,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: 'cctc-*'
           merge-multiple: true
       - name: Package published site and shortcuts
         run: |
