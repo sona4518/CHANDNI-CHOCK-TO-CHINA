@@ -150,9 +150,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
-          if [[ "$ref" != "$TAG_OBJECT" ]]; then
-            echo "::error::The release tag changed while the packages were building"
-            exit 1
-          fi
-          gh release create "$RELEASE_TAG" dist/* --verify-tag --title "CCTC $RELEASE_TAG" --notes-file RELEASE.md
+          # A timed-out upload can discard the entire unpublished draft.
+          # Never replace an existing release or retry a changed tag.
+          for attempt in 1 2 3; do
+            ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)
+            if [[ "$ref" != "$TAG_OBJECT" ]]; then
+              echo "::error::The release tag changed while the packages were building"
+              exit 1
+            fi
+            if output=$(gh release create "$RELEASE_TAG" dist/* --verify-tag --title "CCTC $RELEASE_TAG" --notes-file RELEASE.md 2>&1); then
+              printf '%s\n' "$output"
+              exit 0
+            fi
+            printf '%s\n' "$output" >&2
+            if [[ $attempt == 3 || ! "$output" =~ HTTP\ (408|50[0234]): ]]; then
+              exit 1
+            fi
+            if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+              echo "::error::Release already exists. Inspect its assets before continuing."
+              exit 1
+            fi
+            echo "::warning::Temporary upload failure. Retrying the same packages."
+            sleep "$((20 * attempt))"
+          done
