@@ -52,7 +52,29 @@ try{
      console.log(name,width,"peak pixels in one row",Math.max(...states.map(x=>x.max)));
      if(width===1280)await p.screenshot({path:"qa/paint-"+name+".jpg",quality:86,scale:"css"});
    }
-   await p.click('#cycle');await p.click('[aria-label="Keep Night"]');
+// Decorative context loss can be simultaneous. No repaint until both are back.
+   const signal=(id,type)=>p.evaluate(([id,type])=>document.getElementById(id).dispatchEvent(new Event(type)),[id,type]);
+   await signal("riverLight","contextlost");await signal("blossomSky","contextlost");
+   await p.locator("#riverLight").waitFor({state:"hidden"});
+   await signal("riverLight","contextrestored");
+   await p.waitForTimeout(160);
+   assert(await p.locator('#blossomSky').evaluate(el=>el.hidden));
+   await signal("blossomSky","contextrestored");
+   await p.locator("#riverLight").waitFor({state:"visible"});
+   await p.waitForFunction(()=>!document.getElementById('blossomSky').hidden);
+   // A late failed read cannot replace the status of a newer successful read.
+   const result=await p.evaluate(async()=>{
+     const previous=window.radarStore;
+     let reject;
+     try{
+       window.radarStore={posts:()=>new Promise((_,bad)=>{reject=bad})};
+       const stale=loadPosts();
+       window.radarStore.posts=async()=>[];
+       await loadPosts();reject(Error("stale"));await stale;
+       return document.querySelector('#listingStatus').hidden;
+     }finally{window.radarStore=previous}
+   });
+   assert.equal(result,true);   await p.click('#cycle');await p.click('[aria-label="Keep Night"]');
    await p.click("#dayView");await p.reload({waitUntil:"domcontentloaded"});
    await p.waitForSelector("#cycle");
    assert.equal(await p.getAttribute("body","data-theme"),"Snow white");

@@ -20,3 +20,5 @@
 #trustCentre input[type=search]{margin-top:1rem;width:min(24rem,100%)}
 .healthZone pre{border-radius:.8rem;padding:1rem;background:color-mix(in srgb,currentColor 5%,transparent)}
 @media(max-width:520px){#trustCentre :is(input,select){width:100%}#trustCentre header{flex-direction:row-reverse}#trustCentre article{padding:.8rem}}
+#trustCentre blockquote{margin:.6rem 0 .35rem;padding:.65rem .9rem;background:color-mix(in srgb,currentColor 5%,transparent);border-inline-start:3px solid #ac7540;line-height:1.6;overflow-wrap:anywhere}
+#trustCentre .deadlineAdvice{font-weight:600;margin-block:.7rem 1.6rem;line-height:1.55}

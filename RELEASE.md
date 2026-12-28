@@ -1,21 +1,21 @@
-# CCTC 1.15.1
+# CCTC 1.15.2
 
-## Performance and display
+## Window recovery
 
-Open Settings → Performance & sources. Automatic reduces decorative motion under sustained frame pressure. Full, Balanced and Light set limits of 24, 18 and 12 frames per second for the scenery. Reduced motion takes priority. The briefing now skips unnecessary work on hidden screens.
+The desktop window discards answers to recovery prompts after the page has recovered. Each new stall gets its own decision. A stalled or cancelled reopening offers another way back. Save your edits before choosing to reopen. Install the new desktop package to receive the native window changes.
 
-Local diagnostics show recent timings and event categories. Nothing is uploaded automatically. Preview the report before exporting. Desktop process events require the new desktop package. The web interface can update independently. Save edits before reopening a window.
+When a graphics surface is interrupted the artwork stays in place while motion pauses. The app resumes painting after the affected surfaces recover. Display changes are measured together. Settings → Performance & sources → Local diagnostics now includes slow interactions in supported browsers. Review the local report before sharing it.
 
-## Evidence centre
+Background listing checks pause when hidden. An older response cannot overwrite the result of a newer request. The app now reuses unchanged notice identifiers while updating unread counts.
 
-- Source health separates the latest attempt, last known success, observed changes and next scheduled check. The daily snapshot may lag the hourly notice feeds. Unknown means there is no confirmed timestamp.
-- Deadline conflicts compares evidence for the same application round. Four disputes are listed at release. The 2026 Qingdao guide has separate dates for different programmes.
-- Research integrity links Crossref updates in the catalogue and saved library. Eight papers had correction links at release. Coverage is incomplete. Check the publisher before citing.
+## Research and supervision
 
-## Coverage and limits
+Ten archival papers bring the collection to 2,506 articles across 206 of 213 listed journals. Of 2,241 distinct DOI lookups, 2,189 matched Crossref metadata. Eight have linked updates. Two publisher-classified book reviews are excluded from the research article feed. Check the publisher before citing.
 
-The catalogue contains 2,496 articles from 201 of 213 listed journals. 2,179 of 2,231 distinct DOI lookups returned matching Crossref metadata. Other lookups remain unresolved. This is a metadata check only.
+Seven more profiles have an additional institutional source for doctoral supervision. Of 422 profiles, 133 have this evidence. A role listed by an institution does not establish current intake. Ask the department before applying.
 
-126 of 415 faculty profiles now have a second institutional reference for the supervision role. Current availability still requires a departmental check.
+## Deadline evidence
 
-The release workflow tests desktop and narrow layouts in Chromium and WebKit before publishing. Physical devices, installed versions and operating-system settings can differ. Bundled PDF editions retain their own dates.
+Open Settings → Performance & sources → Deadline conflicts to see source wording and guide references. Two Jiangxi Normal University rounds have different final-day wording across languages. The Yunnan programme guide separates application submission from later score supplements. Confirm disputed dates with admissions.
+
+The bundled manuals retain their earlier editions. This update changes no prices or subscriptions.

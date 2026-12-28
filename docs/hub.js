@@ -484,7 +484,8 @@
    halo.addColorStop(0,"rgba(255,181,79,"+alpha+")");halo.addColorStop(1,"rgba(255,150,60,0)");
    ctx.fillStyle=halo;ctx.fillRect(x-r,y-r,2*r,2*r);
  }
- let scrolling=false, resume;
+ const lost=new Set();
+ let scrolling=false, resume, resizingFrame=0;
  function draw(ms){
    frame=requestAnimationFrame(draw);
    const cap=window.StudyHealth?.fps()||24;
@@ -512,7 +513,7 @@
    ctx.restore();
  }
  function sync(){
-   const active=ink&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
+   const active=!lost.size&&ink&&upper&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
@@ -528,10 +529,21 @@
    resume=setTimeout(()=>{scrolling=false;sync()},145);
  },{passive:true});
  for(const canvas of [sky,layer,atlas]){
-   canvas.addEventListener("contextlost",()=>window.StudyHealth?.note("graphics reset"));
-   canvas.addEventListener("contextrestored",()=>{ready.fill(0);measure()});
+   canvas.addEventListener("contextlost",()=>{
+     lost.add(canvas);sync();window.StudyHealth?.note("graphics reset");
+   });
+   canvas.addEventListener("contextrestored",()=>{
+     lost.delete(canvas);
+     if(canvas===atlas)ready.fill(0);
+     if(!lost.size)queueMeasure();
+   });
  }
- const resizing=new ResizeObserver(measure);
+ // ResizeObserver, screen changes and page wake can all arrive in the same frame.
+ function queueMeasure(){
+   if(document.hidden||lost.size||resizingFrame)return;
+   resizingFrame=requestAnimationFrame(()=>{resizingFrame=0;measure()});
+ }
+ const resizing=new ResizeObserver(queueMeasure);
  const observer=new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);
    on=visible.size>0;sync();
@@ -540,9 +552,15 @@
  resizing.observe($("vista"));
  for(const card of cards)resizing.observe(card);
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","data-deep-reading","data-theme","open"]});
- document.addEventListener("visibilitychange",sync);document.addEventListener("film-end",sync);
- document.fonts?.ready.then(measure);
- let resizingFrame=0;
- window.addEventListener("resize",()=>{if(!resizingFrame)resizingFrame=requestAnimationFrame(()=>{resizingFrame=0;measure()})},{passive:true});
+ document.addEventListener("visibilitychange",()=>{
+   clearTimeout(resume);scrolling=false;
+   if(document.hidden){
+     cancelAnimationFrame(resizingFrame);resizingFrame=0;sync();
+   }else queueMeasure();
+ });
+ document.addEventListener("film-end",queueMeasure);
+ document.fonts?.ready.then(queueMeasure);
+ window.addEventListener("resize",queueMeasure,{passive:true});
+ window.addEventListener("pageshow",queueMeasure);
  still.addEventListener("change",sync);measure();
 })();

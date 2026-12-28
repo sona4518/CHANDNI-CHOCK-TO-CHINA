@@ -9,6 +9,7 @@ import { z } from "zod";
 import { classify, doi, duplicate, norm } from "./scholar.ts";
 import { createHash } from "node:crypto";
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+import { reviewedArticle, onlineDate } from "./publication-review.mjs";
 const archiveOnly=process.argv.includes("--archive-only");
 const journals = read("journals.json"),
   batches = archiveOnly ? [] : read("research.tmp");
@@ -66,6 +67,7 @@ const text = (s) => (typeof s === "string" ? load(s).text().trim() : "");
 const articles = [],
   seen = new Map();
 function add(a) {
+  if(!reviewedArticle(a.doi))return;
   a.title = a.title.replace(/\s+/gu, " ").trim();
   if (/^(acknowledg(e)?ments?\b|reviewers\b)|\bISBN\b/i.test(a.title)) return;
   // The broad-journal check runs on incoming metadata below. Previously
@@ -112,19 +114,17 @@ function ingest(b) {
           x["update-to"]?.length
         )
           continue;
-        const [y, m = 1, d = 1] = (x["published-online"] || x.published)[
+        const parts = (x["published-online"] || x.published)[
           "date-parts"
         ][0];
         const id = doi(x.DOI);
         if (!/^10\.\d{4,9}\/\S+/.test(id)) continue;
         raw = {
-          title: text(x.title[0]),
+          title: id==="10.1179/tcr.2008.15.1.65" ? text(x.title[0]).replace("FilmHistoriography","Film Historiography") : text(x.title[0]),
           authors: (x.author || []).map(
             (a) => a.name || [a.given, a.family].filter(Boolean).join(" "),
           ),
-          date: [y, String(m).padStart(2, 0), String(d).padStart(2, 0)].join(
-            "-",
-          ),
+          date: onlineDate(id, parts),
           abstract: text(x.abstract),
           doi: id,
           url: "https://doi.org/" + id,

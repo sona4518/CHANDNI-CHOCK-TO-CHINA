@@ -1,6 +1,6 @@
 // Keep the window recoverable even if the renderer exits during the wait prompt.
 function monitor(w, dialog, home, {delay=12000}={}) {
-  let launchTimer, navigation=0, timer, gone=false, asking=false, stopped=false, hung=false;
+  let launchTimer, navigation=0, incident=0, timer, gone=false, asking=false, stopped=false, hung=false;
   function clear() { clearTimeout(timer); timer=undefined; }
   const closed=()=>stopped || w.isDestroyed();
   function endLaunch(){clearTimeout(launchTimer);launchTimer=undefined}
@@ -13,30 +13,33 @@ function monitor(w, dialog, home, {delay=12000}={}) {
     if(closed())return;
     clear();
     hung=false;
+    if(!gone)incident++;
     gone=true;
     prompt();
   }
   function load(){
     clear();
     hung=false;
+    incident++;
     gone=false;
     const current=++navigation;
     endLaunch();
-    // A cancelled initial navigation may never emit ready-to-show.
-    if(!w.isVisible())launchTimer=setTimeout(()=>{
+    // Recovery loads start visible and may also stall before first paint.
+    launchTimer=setTimeout(()=>{
       if(closed()||current!==navigation)return;
       reveal();
       if(w.webContents.isLoadingMainFrame?.()){hung=true;arm()}
     },delay);
     w.loadURL(home).catch(error=>{
       if(current!==navigation||closed())return;
-      if(error.code!=="ERR_ABORTED" || (!w.isVisible()&&!w.webContents.isLoadingMainFrame?.())) crash();
+      if(error.code!=="ERR_ABORTED" || !w.webContents.isLoadingMainFrame?.()) crash();
     });
   }
   async function prompt(){
     if(closed() || asking || !(gone || hung))return;
     asking=true;
-    const failed=gone;
+    // Scope the answer to the incident that actually opened this dialog.
+    const failed=gone, ticket=incident;
     try {
       if(!w.isVisible())w.show();
       const {response}=await dialog.showMessageBox(w,{
@@ -46,17 +49,20 @@ function monitor(w, dialog, home, {delay=12000}={}) {
         buttons:failed?["Reopen window","Close"]:["Keep waiting","Reopen window"],
         cancelId:failed?1:0,defaultId:0
       });
-      if(closed())return;
+      if(closed() || ticket!==incident)return;
       if(failed){
         if(response===0)load();
         else w.close();
       } else if(response===1 && (hung || gone))load();
       else if(hung && !gone)arm();
     } catch {
-      if(!closed())arm();
+      if(!closed() && ticket===incident && (hung || gone))arm();
     } finally {
       asking=false;
-      if(!failed && gone && !closed() && !timer)queueMicrotask(prompt);
+      if(ticket!==incident && !closed() && !timer){
+        if(gone)queueMicrotask(prompt);
+        else if(hung)arm();
+      }
     }
   }
   function arm(){
@@ -65,12 +71,17 @@ function monitor(w, dialog, home, {delay=12000}={}) {
   }
   w.once("ready-to-show",endLaunch);
   w.webContents.on("did-finish-load",()=>{
+    if(closed() || w.webContents.isCrashed?.())return;
     if(launchTimer)reveal();
+    // Ignore late failures or replies once a healthy page is ready.
+    navigation++;
+    incident++;
+    gone=false;
     hung=false;
-    if(!gone)clear();
+    clear();
   });
-  w.on("unresponsive",()=>{hung=true;arm()});
-  w.on("responsive",()=>{hung=false;if(!gone)clear()});
+  w.on("unresponsive",()=>{if(!gone){hung=true;arm()}});
+  w.on("responsive",()=>{if(!gone && hung){incident++;hung=false;clear()}});
   w.on("closed",()=>{stopped=true;endLaunch();clear()});
   w.webContents.on("render-process-gone",(_,info)=>{
     if(info.reason!=="clean-exit")crash();

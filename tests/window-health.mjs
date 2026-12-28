@@ -68,3 +68,26 @@ test("Failed startup navigation offers a way out, stale rejection does not",asyn
   bad(Object.assign(Error("cancelled"),{code:"ERR_ABORTED"}));await tick();
   assert.equal(prompts.length,1);prompts[0].choose(1);await tick();assert(w.isDestroyed());
 });
+for (const answer of [0,1])test("A crash prompt cannot affect a page that recovered before answer "+answer,async()=>{
+ const {w,prompts,count,crash}=harness();crash();
+ w.webContents.emit("did-finish-load");
+ prompts[0].choose(answer);await tick();
+ assert.equal(w.isDestroyed(),false);assert.equal(count(),0);w.close();
+});
+test("A second stall requires its own decision",async()=>{
+ const {w,prompts,count}=harness();const ready=once(w,'prompt');
+ w.emit("unresponsive");await ready;w.emit("responsive");w.emit("unresponsive");
+ prompts[0].choose(1);await tick();assert.equal(count(),0);
+ await new Promise(r=>setTimeout(r,15));assert.equal(prompts.length,2);w.close();
+});
+test("Aborted visible recovery without a replacement navigation prompts again",async()=>{
+ const {w,prompts,crash}=harness();w.webContents.isLoadingMainFrame=()=>false;
+ w.loadURL=()=>Promise.reject(Object.assign(Error("cancelled"),{code:"ERR_ABORTED"}));
+ crash();prompts[0].choose(0);await tick();assert.equal(prompts.length,2);w.close();
+});
+test("A visible recovery that stalls does not stay blank indefinitely",async()=>{
+ const {w,prompts,crash}=harness();w.webContents.isLoadingMainFrame=()=>true;
+ w.loadURL=()=>new Promise(()=>{});crash();prompts[0].choose(0);
+ await new Promise(r=>setTimeout(r,35));assert.equal(prompts.length,2);
+ w.webContents.emit("did-finish-load");prompts[1].choose(1);await tick();w.close();
+});

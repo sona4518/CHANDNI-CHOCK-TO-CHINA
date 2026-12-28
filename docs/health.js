@@ -4,7 +4,7 @@ window.StudyHealth=(()=>{
  save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
  let mode=read("cctc.performance","auto"),pressure=0,steady=0,last=0;
  if(!modes.includes(mode))mode="auto";
- const events=[],known=new Set(["slow frame","long task","script error","network lost","network restored","resume","load","graphics reset","stalled timer","graphics fallback"]);
+ const events=[],known=new Set(["slow frame","long task","script error","network lost","network restored","resume","load","graphics reset","stalled timer","graphics fallback","slow interaction"]);
  const area=()=>document.querySelector("#studio[open]")?"tools":document.querySelector("dialog[open]")?"dialog":document.querySelector("#cards article")?"opportunities":"home";
  function note(kind,ms=0){
    if(!known.has(kind))return;
@@ -18,11 +18,24 @@ window.StudyHealth=(()=>{
    if(ms>95){steady=0;pressure=Math.min(8,pressure+1)}
    else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1)}
  }
- let observer;
+ let observer, interactions;
  try{
    const type=PerformanceObserver.supportedEntryTypes.includes("long-animation-frame")?"long-animation-frame":"longtask";
    observer=new PerformanceObserver(l=>{if(!document.hidden)for(const e of l.getEntries())if(e.duration>=80)note(type==="longtask"?"long task":"slow frame",e.duration)});
    observer.observe({type,buffered:true});
+ }catch{}
+ // Store one duration per slow interaction, never the DOM target or typed text.
+ try{
+   if(PerformanceObserver.supportedEntryTypes.includes("event")){
+     interactions=new PerformanceObserver(list=>{
+       if(document.hidden)return;
+       const seen=new Map();
+       for(const e of list.getEntries())if(e.interactionId && e.duration>=120)
+         seen.set(e.interactionId,Math.max(e.duration,seen.get(e.interactionId)||0));
+       for(const duration of seen.values()){note("slow interaction",duration);adapt(duration)}
+     });
+     interactions.observe({type:"event",durationThreshold:120});
+   }
  }catch{}
  window.addEventListener("error",()=>note("script error"));
  window.addEventListener("unhandledrejection",()=>note("script error"));
@@ -44,7 +57,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.1",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.2",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -55,7 +68,7 @@ window.StudyHealth=(()=>{
    sel.value=mode;
    function show(){preview.textContent=report();status.textContent="Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
    sel.onchange=()=>{mode=sel.value;pressure=steady=0;save("cctc.performance",mode);show()};
-   label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
+   label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Slow interaction means at least 120 ms to the next paint on supported browsers. Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
     button("Refresh report",async()=>{await getDesktop();show()}),button("Export report",()=>{
       const url=URL.createObjectURL(new Blob([preview.textContent],{type:"application/json"})),a=tag("a");
       a.href=url;a.download="CCTC-diagnostics.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
@@ -118,7 +131,22 @@ window.StudyHealth=(()=>{
        content.append(tag("h3",snapshot.conflicts.length+" rounds need clarification"),tag("p","Compare the wording for the same intake and round. Confirm with admissions before relying on a disputed date."));
        for(const group of snapshot.conflicts){
          const first=group.items[0];content.append(tag("h4",first.org+" · "+first.title));
-         for(const item of group.items)content.append(row(item.wording||"Published deadline",item.date+" · "+(item.deadlineAt?"Your time "+stamp(item.deadlineAt):"Closing hour unknown"),item.url));
+         for(const item of group.items){
+           const detail=item.date+" · "+(item.deadlineAt?"Your time "+stamp(item.deadlineAt):"Closing hour unknown");
+           const box=row(item.wording||"Published deadline",detail,item.url);
+           if(item.excerpt){
+             const quote=tag("blockquote",item.excerpt);
+             quote.lang=/[一-鿿]/.test(item.excerpt)?"zh":"en";
+             box.append(quote,tag("small",[item.locator,item.checked&&"Source checked "+item.checked+" UTC"].filter(Boolean).join(" · ")));
+           }
+           if(/^https:\/\//.test(item.evidence)){
+             const link=tag("a","Open guide ↗");
+             link.href=item.evidence;link.target="_blank";link.rel="noopener noreferrer";box.append(tag("br"),link)
+           }
+           content.append(box)
+         }
+         const advice=group.items.find(x=>x.advice)?.advice;
+         if(advice)content.append(tag("p",advice,"deadlineAdvice"));
        }
        return
      }

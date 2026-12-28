@@ -619,10 +619,14 @@ async function refresh(){
   }
 }
 let posts = [],
-  editing = null;
+  editing = null, postRequest = 0, postPending = false, postsChecked = 0;
 $("refresh").onclick = ()=>refreshAll(true);
 loadPosts();
-setInterval(loadPosts, 120000);
+function pollPosts(){
+  if(!document.hidden && !postPending && Date.now()-postsChecked>=120000)loadPosts();
+}
+setInterval(pollPosts,120000);
+document.addEventListener("visibilitychange",pollPosts);
 navigate(tab);
 request("me")
   .then((a) => {
@@ -650,8 +654,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){Fresh.res
 
 async function loadPosts() {
   if (!window.radarStore) return;
+  const requestId=++postRequest;
+  postPending=true;
+  postsChecked=Date.now();
   try {
     const rows = await window.radarStore.posts();
+    // A manual refresh or a post edit can supersede an older background read.
+    if(requestId!==postRequest)return;
     $("listingStatus").hidden=true;
     const nextPosts = rows
       .filter((r) => /^https:\/\//.test(r.url))
@@ -666,20 +675,30 @@ async function loadPosts() {
     render();
     dispatchEvent(new Event("catalog-ready"));
   } catch (e) {
+    if(requestId!==postRequest)return;
     const notice=$("listingStatus");
     notice.hidden=false;
     notice.replaceChildren(el("span",posts.length?"Showing saved listings. New entries could not load.":"Some additional listings are unavailable."),btn("Try again",async e=>{
       const retry=e.currentTarget;retry.disabled=true;retry.textContent="Retrying…";
       await loadPosts();
     }));
+  } finally {
+    if(requestId===postRequest)postPending=false;
   }
+}
+// Feed refreshes replace notice objects. Cache only their immutable edition keys.
+// Profile filters, changing dates, saved entries and unread counts stay live.
+function alertEdition(x){
+  const keys=alertEdition.keys??=new WeakMap();
+  if(!keys.has(x))keys.set(x,x.url+x.date+":"+CCTCEditions.short(CCTCEditions.key(x)));
+  return keys.get(x);
 }
 function alerts() {
   const day=today();
   const deadlines = guides().filter(
     (x) =>
-      ["Shortlisted", "Applying"].includes(applicationStage(x)) &&
       x.date &&
+      ["Shortlisted", "Applying"].includes(applicationStage(x)) &&
       Catalog.status(x,day)==="Open" &&
       Date.parse(x.date) - Date.parse(day) <= 14 * 86400000,
   );
@@ -697,7 +716,7 @@ function alerts() {
         date: x.updated_at.slice(0, 10),
         key: x.id + x.updated_at,
       })),
-    ...feed.items.filter(x=>Fresh.news(x)&&window.study?.match(x)!==false).map((x) => ({ ...x, key: x.url + x.date + ":" + CCTCEditions.short(CCTCEditions.key(x)) })),
+    ...feed.items.filter(x=>Fresh.news(x)&&window.study?.match(x)!==false).map((x) => ({ ...x, key: alertEdition(x) })),
   ];
 }
 function seen() {

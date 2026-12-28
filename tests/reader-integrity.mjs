@@ -19,7 +19,16 @@ for(const engine of [chromium,webkit]){
      body:route.request().method()==="OPTIONS"?"":'{"error":"offline"}'
    }));
  await p.addInitScript(()=>localStorage.setItem("cctcFilm","false"));p.setDefaultTimeout(15000);
- await p.goto("http://127.0.0.1:4634/",{waitUntil:"domcontentloaded"});await p.locator('button[data-rs="monitor"]').first().click();
+ await p.goto("http://127.0.0.1:4634/",{waitUntil:"domcontentloaded"});
+await p.evaluate(()=>window.StudyHealth.open("Deadlines"));
+ const evidence=p.locator("#trustCentre");
+ await evidence.locator("blockquote").first().waitFor();
+ assert(await evidence.locator('blockquote[lang="zh"]').count()>=3);
+ assert.match(await evidence.innerText(),/Before March 12st, 2027/);
+ await p.setViewportSize({width:390,height:800});
+ assert(await evidence.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await evidence.getByRole("button",{name:/Close/}).click();
+ await p.setViewportSize({width:1366,height:820}); await p.locator('button[data-rs="monitor"]').first().click();
  const q=p.getByPlaceholder(/Title, author, journal/);await q.fill("10.1177/0163443712452700");const result=p.locator('[data-integrity]').filter({hasText:'correction'}).first();
  await result.waitFor();await result.locator('..').locator("h3 button").click();
  const text=await p.locator('#integrityStatus').innerText(); console.log(engine.name(),text);assert.match(text,/correction/);assert.deepEqual(errors,[]);

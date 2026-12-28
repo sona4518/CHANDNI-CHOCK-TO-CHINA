@@ -15,7 +15,8 @@ if (window.radarConfig) {
         await client
           .from("radar_notes")
           .select("id,title,body,updated_at")
-          .order("updated_at", { ascending: false }),
+          .order("updated_at", { ascending: false })
+          .abortSignal(AbortSignal.timeout(18000)),
       );
     },
     async writeNote(note) {

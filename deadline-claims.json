@@ -5,7 +5,11 @@
     "title": "2026–27 · Guide, page 1",
     "date": "2026-03-13",
     "wording": "Chinese · date listed",
-    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf"
+    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf",
+    "excerpt": "2026 年 3 月 13 日",
+    "locator": "Page 1 · Section II",
+    "checked": "2026-12-28",
+    "advice": "The English line excludes the stated day. Confirm the last accepted day and hour with admissions."
   },
   {
     "id": "jxnu-2026–27",
@@ -13,7 +17,11 @@
     "title": "2026–27 · Guide, page 1",
     "date": "2026-03-13",
     "wording": "English · before this date",
-    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf"
+    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/32/31/4043ce4142a291c1d50b41055963/c886aed5-5637-4004-b2ab-819548e9bd4b.pdf",
+    "excerpt": "Before March 13st, 2026",
+    "locator": "Page 1 · Section II",
+    "checked": "2026-12-28",
+    "advice": "The English line excludes the stated day. Confirm the last accepted day and hour with admissions."
   },
   {
     "id": "jxnu-2027–28",
@@ -21,7 +29,11 @@
     "title": "2027–28 · Guide, page 1",
     "date": "2027-03-12",
     "wording": "Chinese · date listed",
-    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf"
+    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf",
+    "excerpt": "2027 年 3 月 12 日",
+    "locator": "Page 1 · Section II",
+    "checked": "2026-12-28",
+    "advice": "The English line excludes the stated day. Confirm the last accepted day and hour with admissions."
   },
   {
     "id": "jxnu-2027–28",
@@ -29,7 +41,11 @@
     "title": "2027–28 · Guide, page 1",
     "date": "2027-03-12",
     "wording": "English · before this date",
-    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf"
+    "url": "https://laihua.jxnu.edu.cn/_upload/article/files/f1/6b/39c0349d4cbbbde651d2642d9fd4/f26d1463-96ca-473e-b56d-9924e6da9913.pdf",
+    "excerpt": "Before March 12st, 2027",
+    "locator": "Page 1 · Section II",
+    "checked": "2026-12-28",
+    "advice": "The English line excludes the stated day. Confirm the last accepted day and hour with admissions."
   },
   {
     "id": "qfnu-spring-2027",
@@ -37,7 +53,9 @@
     "title": "Spring 2027 · One semester",
     "url": "https://sice.qfnu.edu.cn/info/1226/2017.htm",
     "date": "2026-10-31",
-    "wording": "Chinese · before the course starts"
+    "wording": "Chinese · before the course starts",
+    "evidence": "https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1",
+    "advice": "The two language versions give different years. Ask for the correct intake and deadline before applying."
   },
   {
     "id": "qfnu-spring-2027",
@@ -45,7 +63,9 @@
     "title": "Spring 2027 · One semester",
     "url": "https://sice.qfnu.edu.cn/info/1226/2017.htm",
     "date": "2027-10-31",
-    "wording": "English · after the stated March 2027 start"
+    "wording": "English · after the stated March 2027 start",
+    "evidence": "https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1",
+    "advice": "The two language versions give different years. Ask for the correct intake and deadline before applying."
   },
   {
     "id": "ynufe-2026",
@@ -54,7 +74,11 @@
     "date": "2026-01-04",
     "wording": "Programme guide · before 17:00 in Beijing",
     "url": "https://www.ynufe.edu.cn/__local/6/FA/6C/2747349DFA3C9063CED3C702063_6E66E574_3769E.pdf",
-    "deadlineAt": "2026-01-04T17:00:00+08:00"
+    "deadlineAt": "2026-01-04T17:00:00+08:00",
+    "excerpt": "申请截止时间：2026年1月4日17:00前（北京时间）。",
+    "locator": "Programme guide · page 3",
+    "checked": "2026-12-28",
+    "advice": "The February supplement concerns missing test scores. It does not extend the application period."
   },
   {
     "id": "ynufe-2026",
