@@ -1,0 +1,32 @@
+name: Bibliographic consistency
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 9 * * *'
+  push:
+    branches: [main]
+    paths: ['editorial-check.mjs','tests/editorial-check.mjs','.github/workflows/editorial.yml']
+permissions:
+  contents: read
+concurrency: cctc-editorial
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/editorial-check.mjs
+      - run: node editorial-check.mjs review
+      - name: Summarize review candidates
+        run: |
+          node -e 'const s=require("./review/bibliographic-summary.json");console.log("## Bibliographic review\n\n"+s.rows+" indexed rows in "+s.groups+" identifier groups. "+s.titleGroupsToReview+" groups with title variants. Review "+s.flaggedRows+" rows. No automatic deletion or editorial approval.")' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bibliographic-review
+          path: review/
+          retention-days: 7
