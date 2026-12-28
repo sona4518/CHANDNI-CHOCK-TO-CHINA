@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-28T09:47:41.406Z",
+  "attemptedAt": "2026-12-28T09:50:26.288Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-28T09:47:41.406Z",
-    "Peking University": "2026-12-28T09:47:41.406Z",
-    "Yenching Academy": "2026-12-28T09:47:41.406Z",
-    "Study in Japan": "2026-12-28T09:47:45.221Z",
-    "University of Tokyo": "2026-12-28T09:47:45.373Z",
-    "Waseda University": "2026-12-28T09:47:45.933Z",
-    "Zhejiang University": "2026-12-28T09:47:56.001Z",
-    "Kyoto University": "2026-12-28T09:47:45.148Z",
-    "Zhejiang Admissions": "2026-12-28T09:47:44.458Z",
-    "Fudan International": "2026-12-28T09:47:45.537Z"
+    "Schwarzman Scholars": "2026-12-28T09:50:26.288Z",
+    "Peking University": "2026-12-28T09:50:26.288Z",
+    "Yenching Academy": "2026-12-28T09:50:26.288Z",
+    "Study in Japan": "2026-12-28T09:50:29.801Z",
+    "University of Tokyo": "2026-12-28T09:50:29.559Z",
+    "Waseda University": "2026-12-28T09:50:30.732Z",
+    "Zhejiang University": "2026-12-28T09:50:41.832Z",
+    "Kyoto University": "2026-12-28T09:50:30.533Z",
+    "Zhejiang Admissions": "2026-12-28T09:50:31.142Z",
+    "Fudan International": "2026-12-28T09:50:30.310Z"
   },
   "failed": [],
   "items": [
@@ -21,6 +21,14 @@
       "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-28",
       "date": "2026-12-28",
       "discovered": "2026-12-28T09:47:41.406Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【系列宣讲三】浙江大学国际学生招生线上宣讲会光华法学院和管理学院MBA项目专场",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1228/c95473a3246492/page.htm",
+      "date": "2026-12-28",
+      "discovered": "2026-12-28T09:50:26.288Z"
     },
     {
       "country": "CN",
