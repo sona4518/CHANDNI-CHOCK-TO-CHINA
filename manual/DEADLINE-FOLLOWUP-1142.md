@@ -1,6 +1,24 @@
 # Additional application checks on 28 December 2026
 
-The links below connect the institutional notice with the exact guide reviewed. Seven historical or upcoming rounds and the HEU timetable are separated from policy documents that leave the deadline unresolved.
+The links below connect the institutional notice with the exact guide reviewed. Nine historical or upcoming records and the HEU timetable are separated from guidance that leaves the deadline unresolved.
+
+## 205 · Shandong University · International Confucian Association Scholars Program
+
+Section 02 gives 1 April 2027 for the master's scholarship in Chinese philosophy. The university recommends applying at least two weeks earlier. This agrees with the existing master's guide. Keep a single listing.
+
+[University notice](https://www.istudy.sdu.edu.cn/info/1282/4035.htm) · [Guide, section 02](https://www.istudy.sdu.edu.cn/__local/2/28/CF/60EBBEDB62E8E767B7DE48BC1AB_DC926784_1E455D.jpg)
+
+## 357 · Qufu Normal University · Chinese language teacher scholarship 2026
+
+The 2026 guide lists 15 April and 15 September for the short summer and winter intakes, 15 May for September study, and 31 October 2026 for March 2027 semester study. These submission dates have passed. The summer intake year is inconsistent in one English footnote. Do not reuse the programme year.
+
+[University notice](https://sice.qfnu.edu.cn/info/1226/1961.htm) · [Guide, page 1](https://sice.qfnu.edu.cn/__local/E/F4/7A/A5104E376AD8D258A6625406DC3_6C4C6901_AD7FAB.pdf#page=1)
+
+## 362 · Qufu Normal University · Spring semester 2027
+
+The Chinese line gives 31 October 2026. The English line says 31 October 2027, after the March 2027 start. The previous guide agrees with the earlier year. Seek confirmation from the university before using this record. Keep it outside Open.
+
+[University notice](https://sice.qfnu.edu.cn/info/1226/2017.htm) · [Guide, page 1](https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1)
 
 ## 63 · Yunnan University of Finance and Economics · Graduate scholarship 2027/28
 
