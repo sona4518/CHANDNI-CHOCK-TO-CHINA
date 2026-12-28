@@ -24,7 +24,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.969Z",
+    "attemptedAt": "2026-12-28T20:55:01.689Z",
     "confirmedAt": "2026-12-28T09:55:13.693Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -66,7 +66,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.978Z",
+    "attemptedAt": "2026-12-28T20:55:01.697Z",
     "confirmedAt": "2026-12-28T09:55:13.728Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -104,7 +104,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.979Z",
+    "attemptedAt": "2026-12-28T20:55:01.698Z",
     "confirmedAt": "2026-12-28T09:55:13.729Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -386,7 +386,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.983Z",
+    "attemptedAt": "2026-12-28T20:55:01.699Z",
     "confirmedAt": "2026-12-28T09:55:13.739Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -496,7 +496,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.984Z",
+    "attemptedAt": "2026-12-28T20:55:01.700Z",
     "confirmedAt": "2026-12-28T09:55:13.744Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -553,7 +553,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:29.140Z",
+    "attemptedAt": "2026-12-28T20:55:06.864Z",
     "confirmedAt": "2026-12-28T09:55:16.089Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -564,7 +564,7 @@
     "posted": "",
     "hash": "ec7362ef1c135fbcb14908a2bbf5bc751822ee848647e54f1f1b0e5a53e16af4",
     "imageGuide": true,
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdu-ba-self-27",
@@ -603,10 +603,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:31.881Z",
-    "confirmedAt": "2026-12-28T09:55:16.970Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-28T20:55:09.056Z",
+    "confirmedAt": "2026-12-28T20:55:09.056Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
@@ -614,7 +612,7 @@
     "posted": "",
     "hash": "9140fa55befbc8bab5a0375a36b6b19ff2a3635674df13f7a789db8f49fda7de",
     "imageGuide": true,
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdu-chinese-fa27",
@@ -634,10 +632,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:34.603Z",
-    "confirmedAt": "2026-12-28T09:55:17.851Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-28T20:55:13.145Z",
+    "confirmedAt": "2026-12-28T20:55:13.145Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
@@ -645,7 +641,7 @@
     "posted": "",
     "hash": "9207a4a12cc1d2afb9a69271c77e49c8608b919a9bf6cd4f60114172fea955e9",
     "imageGuide": true,
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdu-prep-fa27",
@@ -665,10 +661,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:36.762Z",
-    "confirmedAt": "2026-12-28T09:55:18.742Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-28T20:55:14.097Z",
+    "confirmedAt": "2026-12-28T20:55:14.097Z"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1422/11608.htm",
@@ -770,7 +764,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-28T20:51:20.985Z",
+    "attemptedAt": "2026-12-28T20:55:01.701Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
   },
@@ -920,7 +914,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-28T20:51:20.986Z",
+    "attemptedAt": "2026-12-28T20:55:01.701Z",
     "confirmedAt": "2026-12-28T12:45:52.022Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
