@@ -157,3 +157,8 @@ body[data-browse] .layout>section,body[data-browse] .layout article,body[data-br
 /* Preserve the continuous panorama under all three entrances. */
 body[data-space=explore] #researchLaunch button[data-rs=themes] small{letter-spacing:.13em;color:#ffdb9a}
 @media(min-width:741px){body[data-space=explore] #researchLaunch button[data-rs=themes] span:last-child{background:linear-gradient(115deg,#261a25ec,#522031d9)!important;border:1px solid #f9ce8b9c;box-shadow:0 2px 10px #301a2621;color:#fff5da}}
+
+/* Hide both layers immediately, including while a busy WebKit tab delivers the change event. */
+@media (prefers-reduced-motion: reduce){
+  #riverLight, #blossomSky{display:none!important;visibility:hidden!important}
+}

@@ -56,7 +56,13 @@ try{
    await p.click("#dayView");await p.reload({waitUntil:"domcontentloaded"});
    await p.waitForSelector("#cycle");
    assert.equal(await p.getAttribute("body","data-theme"),"Snow white");
-   await p.emulateMedia({reducedMotion:"reduce"});await p.waitForTimeout(300);
+   await p.emulateMedia({reducedMotion:"reduce"});
+   await p.waitForFunction(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+   for(const id of ["#riverLight","#blossomSky"]){
+     await p.locator(id).waitFor({state:"hidden",timeout:3500});
+   }
+   // The JavaScript frame loop must also stop, not just become invisible.
+   await p.waitForFunction(()=>["riverLight","blossomSky"].every(id=>document.getElementById(id)?.hidden),undefined,{timeout:5000});
    assert(!await p.isVisible("#riverLight"));assert(!await p.isVisible("#blossomSky"));
    assert.deepEqual(errors,[]);
   } finally {await browser.close()}
