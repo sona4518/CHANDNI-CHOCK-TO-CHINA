@@ -1,3 +1,4 @@
+import {revisions} from "./public-revisions.mjs";
 import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
@@ -44,6 +45,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     if(git("rev-parse",base+":"+feed)===git("rev-parse",head+":"+feed)){
       write(feed,readFileSync(feed));
     }else console.log("::warning::Research index updated during scan. Preserved the newer publication.");
+    writeFileSync(dir+"/revision-directory.json",JSON.stringify(revisions("directory",dir),null,2)+"\n");
+    run("add","revision-directory.json");
     if(!run("diff","--cached","--name-only"))break;
     run("commit","-m","Refresh multidisciplinary sources");
     try { run("push","origin","HEAD:main"); break; }

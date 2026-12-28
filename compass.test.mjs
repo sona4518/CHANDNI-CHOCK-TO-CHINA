@@ -94,6 +94,7 @@ try {
       await shot("draft");
       await open("faculty");
       await p.fill("#facultySearch", "media");
+      await p.locator("#authorRows article").first().waitFor();
       await click("[data-keep]");
       await shot("faculty");
       await open("academy");

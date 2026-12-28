@@ -42,7 +42,43 @@ async function request(url,limit,ms){
   }
   return Buffer.concat(chunks);
 }
-async function start({folder,runtime,unzip,download=request}){
+// Both staged launches and background downloads use a worker. Only an active
+// launch transfers the inspected files back to the protocol handler.
+const { Worker, isMainThread, parentPort, workerData } = require("node:worker_threads");
+async function unpack({file, meta, runtime, activate}){
+  const stat = await fs.stat(file);
+  if (!stat.isFile() || stat.size !== meta.size || stat.size > maxBytes) throw Error("Unexpected archive size");
+  const files = inspect(await fs.readFile(file),meta,runtime,require("fflate").unzipSync);
+  return activate ? files : null;
+}
+if (!isMainThread && workerData?.cctcInterface) {
+  unpack(workerData).then(files=>{
+    const transfer = [...new Set(Object.values(files || {}).map(f=>f.buffer))];
+    parentPort.postMessage({files},transfer);
+  }).catch(()=>parentPort.postMessage({error:true}));
+}
+function verify(file, meta, runtime, activate=false) {
+  return new Promise((resolve,reject)=>{
+    const worker = new Worker(__filename,{workerData:{cctcInterface:true,file,meta,runtime,activate}});
+    let finished=false;
+    const timeout=setTimeout(()=>{ worker.terminate(); fail(); },45000);
+    function fail(){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timeout);
+      reject(Error("Could not verify interface"));
+    }
+    worker.once("error",fail);
+    worker.once("exit",fail);
+    worker.once("message",result=>{
+      if(result.error)return fail();
+      finished=true;
+      clearTimeout(timeout);
+      resolve(result.files);
+    });
+  });
+}
+async function start({folder,runtime,download=request}){
   const pointer=path.join(folder,"current.json");
   let active=runtime,files=null,task,checked=0;
   const status={runtime,active,state:"checking"};
@@ -54,7 +90,7 @@ async function start({folder,runtime,unzip,download=request}){
   try{
     const meta=JSON.parse(await fs.readFile(pointer,"utf8"));
     if(newer(meta.version,runtime)){
-      files=inspect(await fs.readFile(filename(meta)),meta,runtime,unzip);
+      files=await verify(filename(meta),meta,runtime,true);
       status.active=active=meta.version;
     }
   }catch(e){if(e.code!=="ENOENT")status.recovered=true}
@@ -71,16 +107,15 @@ async function start({folder,runtime,unzip,download=request}){
     const meta={version,size:asset.size,digest:asset.digest};
     const zip=filename(meta);
     status.state="downloading";
-    let data;
     try{
-      data=await fs.readFile(zip);
-      inspect(data,meta,runtime,unzip);
+      await verify(zip,meta,runtime);
     }catch{
-      data=await download(url,meta.size,240000);
-      inspect(data,meta,runtime,unzip);
+      const data=await download(url,meta.size,240000);
       await fs.mkdir(folder,{recursive:true});
       const part=zip+"."+process.pid+".part";
-      await fs.writeFile(part,data);await fs.rename(part,zip);
+      await fs.writeFile(part,data);
+      await verify(part,meta,runtime);
+      await fs.rename(part,zip);
     }
     const tmp="."+process.pid+".part";
     await fs.writeFile(pointer+tmp,JSON.stringify(meta));await fs.rename(pointer+tmp,pointer);

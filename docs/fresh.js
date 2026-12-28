@@ -15,7 +15,7 @@ const Fresh=(()=>{
   };
   const news=x=>applies(x.date||x.posted,(x.country||place)===place?dayForBatch():campusDay(x.country),true);
   function include(x,scope,day,status=Catalog.status(x,day)){
-    if(scope==="All"&&(status==="Closed"||LiveData.review(x)))return false;
+    if(scope==="All"&&(status==="Closed"||["Past cycle","Campus news"].includes(LiveData.review(x)?.status)))return false;
     return applies(x.posted,day,scope==="All"&&status!=="Open");
   }
   function change(){
@@ -70,7 +70,7 @@ const Fresh=(()=>{
     if(loading)return;
     loading=true;
     try{
-      const live=window.cctcNative||location.hostname==="sona4518.github.io";
+      const live=LiveData.published();
       let backup=false;
       const get=async(url,ms)=>{
         const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(ms)});

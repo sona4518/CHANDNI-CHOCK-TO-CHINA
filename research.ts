@@ -79,8 +79,15 @@ let page = "monitor",
 const scroll: Record<string, number> = {};
 const day = (days = 0) =>
   new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-const journal = (a: Article) =>
-  data.journals.find((j) => j.id === a.journal)?.name || a.journal;
+let sourcesById = new Map<string,Journal>();
+const journal = (a: Article) => sourcesById.get(a.journal)?.name || a.journal;
+let compactResearch=false;
+try {compactResearch=localStorage.getItem("cctcResearchDensity")==="compact"}catch{}
+let lastQuery="",lastNorm="";
+function queryKey(query:string){
+  if(query!==lastQuery){lastQuery=query;lastNorm=norm(query)}
+  return lastNorm;
+}
 const lang = (a: Article) =>
   a.lang === "zh"
     ? "Chinese (original)"
@@ -109,7 +116,7 @@ function matches(a: Article, s: Filters) {
     (s.journal !== "All journals" && journal(a) !== s.journal) ||
     (s.language !== "All languages" && s.language !== lang(a)) ||
     (s.scope !== "All scopes" &&
-      s.scope !== data.journals.find((j) => j.id === a.journal)?.scope)
+      s.scope !== sourcesById.get(a.journal)?.scope)
   )
     return false;
   if (
@@ -117,7 +124,7 @@ function matches(a: Article, s: Filters) {
     !s.tags[s.all ? "every" : "some"]((i) => tags(a).includes(i))
   )
     return false;
-  const key = norm(s.q);
+  const key = queryKey(s.q);
   return (
     !key ||
     index.get(a.id)?.includes(key) ||
@@ -129,10 +136,35 @@ const local = () => "cctc:scholar:" + (ctx.user || "guest");
 // up reading, and a late response must not replace filters under the reader.
 let newest: Data | undefined;
 let checkedAt = 0, opening = 0;
+let pendingApply=0, failedCheck=false;
+function adopt(next:Data){
+  if(data===next)return;
+  sourcesById=new Map(next.journals.map(j=>[j.id,j]));
+  data=next;
+  index.clear();
+  for(const a of data.articles)
+    index.set(a.id,norm([a.title,a.abstract,a.doi,journal(a),...a.authors].join(" ")));
+}
+function applyPending(){
+  if(!newest||!data||!host.open||stamp(newest)<=stamp(data)||!$("results"))return;
+  const safe=() => !$<HTMLDialogElement>("reader")?.open && !root.activeElement?.matches("input,select,textarea") &&
+    !$<HTMLInputElement>("alertName")?.value && !bench.size && ["monitor","themes"].includes(page);
+  if(!safe())return;
+  const y=host.scrollTop;
+  adopt(newest);
+  render();
+  host.scrollTop=y;
+}
+function scheduleUpdate(){
+  clearTimeout(pendingApply);
+  pendingApply=window.setTimeout(applyPending,550);
+}
+root.addEventListener("focusout",scheduleUpdate);
+root.addEventListener("close",scheduleUpdate,true);
 let loading: Promise<Data> | undefined;
 const stamp = (d?: Data) => Date.parse(d?.logs?.[0]?.time || "") || 0;
 function updateAvailable() {
-  return stamp(newest) > stamp(data) ? "A newer catalogue is ready. Reopen Research to use it." : "";
+  return stamp(newest) > stamp(data) ? "A newer catalogue is ready. Finish editing or reopen Research to use it." : failedCheck?"Live check unavailable. Showing the last catalogue.":"";
 }
 window.addEventListener("radar-sync",()=>{
   if(!host.open)return;
@@ -141,7 +173,7 @@ window.addEventListener("radar-sync",()=>{
 });
 async function catalogue() {
   if (loading) return loading;
-  if (newest && Date.now()-checkedAt < 840000) return newest;
+  if (newest && Date.now()-checkedAt < 240000) return newest;
   const load = async (url: string) => {
     const response = await fetch(url, {cache:"no-cache", signal:AbortSignal.timeout(5000)});
     if (!response.ok) throw Error("No catalogue");
@@ -150,10 +182,11 @@ async function catalogue() {
       !Array.isArray(d.journals) || !d.journals.length ||
       !d.articles.every(a=>a?.id && a.title && Array.isArray(a.authors)) ||
       !d.journals.every(j=>j?.id && j.name)) throw Error("Incomplete catalogue");
+    if(stamp(d)>Date.now()+300000)throw Error("Invalid research timestamp");
     if (stamp(d) > stamp(newest)) {
       newest = d;
       const note = root.getElementById("catalogueUpdate");
-      if (note && data) note.textContent = updateAvailable();
+      if (note && data){note.textContent=updateAvailable();scheduleUpdate()}
     }
     checkedAt=Date.now();
     return d;
@@ -162,6 +195,12 @@ async function catalogue() {
     load("research.json"),
     load("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json"),
   ];
+  Promise.allSettled(jobs).then(outcomes=>{
+    failedCheck=outcomes.every(r=>r.status==="rejected") ||
+      (!!(window as any).cctcNative && outcomes[1].status==="rejected");
+    const note=$("catalogueUpdate");
+    if(note&&data)note.textContent=updateAvailable();
+  });
   loading = (async () => {
     // Prefer the most recent of two fast responses. Keep an earlier usable
     // copy on a complete outage and try again on the next visit.
@@ -365,20 +404,26 @@ function results() {
           (f.folder === "All lists" || f.folder === book(a)?.folder))),
   );
   if (f.order === "Most overlap") filtered.sort((a, b) => score(b) - score(a));
-  if (f.order === "Relevance")
+  if (f.order === "Relevance") {
+    const needle=queryKey(f.q);
+    const inTitle=new Map(filtered.map(a=>[a.id,Number(norm(a.title).includes(needle))]));
     filtered.sort(
       (a, b) =>
-        Number(norm(b.title).includes(norm(f.q))) -
-          Number(norm(a.title).includes(norm(f.q))) ||
+        inTitle.get(b.id)! - inTitle.get(a.id)! ||
         b.relevance - a.relevance,
     );
+  }
+  const visible=$("results");
+  visible.classList.toggle("condensed",compactResearch);
+  const summary=$("paperSummary");
+  if(summary)summary.textContent=filtered.length.toLocaleString()+" matches · "+filtered.filter(x=>x.oa).length.toLocaleString()+" open access";
   $("results").innerHTML =
     `<div id="readingSet" hidden></div><div class="row"><h2>${filtered.length} papers</h2><label>${input("alertName", "Alert name")}</label>${b("follow", "＋ Follow this search")}${select("format", ["BibTeX", "RIS", "CSV"], "BibTeX")}${b("export", "Export results")}</div>${
       filtered
         .slice(0, count)
         .map(
           (a) =>
-            `<article><small>${h(journal(a))} · ${h(a.date)} · ${lang(a)} · ${h(data.journals.find((j) => j.id === a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
+            `<article><small>${h(journal(a))} · ${h(a.date)} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
               a,
             )
               .map((t) => b("tag:" + t, topics[t], f.tags.includes(t)))
@@ -569,6 +614,25 @@ main article,main .filter{border-radius:20px;box-shadow:0 7px 22px #142b390d}
 main #results article{border-inline-start:4px solid var(--primary);overflow-wrap:anywhere}
 main .grid button{border-radius:16px;min-height:82px;padding:16px;border:1px solid var(--edge)}
 main .grid button small{letter-spacing:.07em}
+main .paperTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--surface);border:1px solid var(--edge);border-radius:17px;padding:12px 15px;margin:0 0 18px}
+.paperTools strong{margin-right:auto;font-variant-numeric:tabular-nums;color:var(--primary)}
+main .paperTools button{padding:9px 13px;border-radius:12px}
+main #results > article:nth-of-type(n+5){content-visibility:auto;contain-intrinsic-size:auto 270px}
+main #results article small{display:block;letter-spacing:.022em;line-height:1.6}
+main #results article footer{gap:8px}
+main #results article footer a{margin-inline-end:auto;overflow-wrap:anywhere}
+main #results.condensed article{padding:13px 17px;margin-block:9px;contain-intrinsic-size:auto 160px}
+main #results.condensed article h3{margin:4px 0}
+main #results.condensed article h3 button{font-size:21px;min-height:30px}
+main #results.condensed article .row{display:none}
+main #results.condensed article footer{padding:5px 0 0;margin:6px 0 0}
+main #results.condensed article footer :is(a,button){padding:6px 9px;min-height:38px}
+main #catalogueUpdate:not(:empty){border-inline-start:3px solid #c88f55;background:var(--surface);padding:12px;margin-block:10px}
+main[data-section="monitor"] header{background:linear-gradient(105deg,#041f2afa 3%,#0b3034d6 48%,#071c2240),url(moon-bridge.webp) center 62%/cover}
+main[data-section="monitor"] header small{color:#ffe4ac}
+main[data-section="monitor"] header .searchHint{max-width:52ch}
+@media(max-width:580px){main .paperTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px}.paperTools strong{grid-column:1/-1}main .paperTools button{font-size:13px;min-height:44px;padding:7px 9px}main #results article footer a{width:100%}}
+@media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{animation:none!important;transition:none!important}}
 main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-height:1.5}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){main .grid button{transition:transform .2s,box-shadow .2s}main .grid button:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px);box-shadow:0 12px 26px #132f4624}}
  .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}${galleryCSS}</style><main data-section="${page}"><nav>${Object.keys(pages)
@@ -577,6 +641,11 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
       "",
     )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
+    const actions=document.createElement("div");actions.className="paperTools";
+    actions.innerHTML='<strong id="paperSummary" role="status"></strong>'+b("papers","Jump to papers ↓")+
+      b("density","Compact rows",compactResearch)+b("recent","Last 30 days",f.date==="30 days")+
+      b("refreshPapers","Check for updates");
+    root.querySelector("header")!.after(actions);
     if(page==="themes"){
       const nav=root.querySelector("nav")!;
       const current=nav.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -653,6 +722,26 @@ async function act(key: string) {
     (a) => a.id === (k === "read" || k === "save" ? v : openId),
   )!;
   msg = "";
+  if(k==="density"){
+    compactResearch=!compactResearch;
+    try{localStorage.setItem("cctcResearchDensity",compactResearch?"compact":"full")}catch{}
+    $("results").classList.toggle("condensed",compactResearch);
+    root.querySelector('[data-do="density"]')?.setAttribute("aria-pressed",String(compactResearch));return;
+  }
+  if(k==="recent"){
+    f.date=f.date==="30 days"?"All dates":"30 days";count=15;render();return;
+  }
+  if(k==="refreshPapers"){
+    const notice=$("catalogueUpdate");
+    notice.textContent="Checking the journal index…";
+    checkedAt=0;
+    await catalogue();
+    if(host.open&&notice.isConnected){
+      notice.textContent=updateAvailable()||"Using the latest available index · "+new Date(data.logs[0].time).toLocaleString();
+      scheduleUpdate();
+    }
+    return;
+  }
   if(k==="timeline"||k==="papers"){
     const target=$(k==="papers"?"results":"trends");
     target.tabIndex=-1;
@@ -795,16 +884,17 @@ root.addEventListener("input", (e) => {
   if (!["q", "directory"].includes(t.id)) return;
   clearTimeout(timer);
   timer = window.setTimeout(() => {
+    if(!host.open||!t.isConnected)return;
     if (t.id === "q") {
       f.q = t.value;
       count = 15;
-      render();
+      results();refreshMap();
     } else {
       search = t.value;
       journals();
     }
     const field = $<HTMLInputElement>(t.id);
-    field?.focus();
+    if(root.activeElement!==field)field?.focus({preventScroll:true});
     field?.setSelectionRange(t.selectionStart, t.selectionEnd);
   }, 200);
 });
@@ -881,20 +971,10 @@ Object.assign(window, {
     try {
       const next = await catalogue();
       if (request !== opening || !host.open) return;
-      if (data !== next) {
-        data = next;
-        index.clear();
-        for (const a of data.articles)
-          index.set(
-            a.id,
-            norm(
-              [a.title, a.abstract, a.doi, journal(a), ...a.authors].join(" "),
-            ),
-          );
-      }
+      adopt(next);
       ctx = get();
       await userData();
-      if (request === opening && host.open) route(p);
+      if (request === opening && host.open) {adopt(newest||next);route(p)}
     } catch {
       if (request !== opening || !host.open) return;
       root.innerHTML =

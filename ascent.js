@@ -28,8 +28,6 @@ em{position:absolute;bottom:64px;left:50px;display:block;width:4px;height:22px;o
       if (audio.state === "suspended") audio.resume().catch(() => {});
     } catch {}
   }
-  for (const k of ["pointerdown", "keydown", "touchend"])
-    window.addEventListener(k, unlock, { once: true, capture: true });
   const calm = () =>
     reduced.matches || document.body.dataset.motion === "false";
   function sound(base) {
@@ -295,7 +293,8 @@ em{position:absolute;bottom:64px;left:50px;display:block;width:4px;height:22px;o
     let raf,
       timer = setTimeout(finish, 3650);
     if (calm()) return finish();
-    unlock();
+    // Defer audio device startup to an explicit return-to-top gesture.
+    if (window.studioUI?.settings?.returnSound !== false) unlock();
     sound(146.83);
     button.animate(
       [

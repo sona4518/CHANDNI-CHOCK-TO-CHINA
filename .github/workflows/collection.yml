@@ -45,6 +45,8 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add catalogue.json docs/catalogue.json openalex-progress.json
+          node public-revisions.mjs archive
+          git add revision-archive.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh public OpenAlex catalogue"
           git pull --rebase origin main

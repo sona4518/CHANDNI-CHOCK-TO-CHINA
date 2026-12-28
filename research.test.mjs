@@ -40,15 +40,16 @@ try {
       await p.waitForSelector("#results article");
       await p.screenshot({ path: "qa/research" + width + ".png" });
       await click('[data-do="lang:Chinese (original)"]');
+      await p.locator("#results > article h3 button").first().waitFor({state:"visible"});
       assert.match(
-        await p.locator("#results h3").first().innerText(),
+        await p.locator("#results > article h3 button").first().innerText(),
         /\p{Script=Han}/u,
       );
-      await click("#results h3 button");
+      await click("#results > article h3 button");
       await p.fill("#note", "**Private**");
       await click("[data-do=store]");
       await click('[data-do="page:library"]');
-      await click("#results h3 button");
+      await click("#results > article h3 button");
       assert.equal(await p.inputValue("#note"), "**Private**");
       await click("[data-do=back]");
       await click('[data-do="page:themes"]');

@@ -76,20 +76,39 @@ window.study = (() => {
    }
    const raw=CCTCView.raw(x), hint=CCTCView.signal(raw);
    const past=!isNews&&Catalog.status(x,campusDay(x.country||place))==="Closed";
-   const date=raw.checked||raw.last;
+   const org=raw.org||x.org;
+   const sourceCheck=isNews&&feed.checks[org];
+   const date=raw.checked||raw.last||sourceCheck;
    const checked=date&&Number.isFinite(Date.parse(date))?String(date).slice(0,10):"";
    const changed=/correction|revised|amended|更正|修订/i.test(raw.title||"");
    return [hint||(changed?"Revision mentioned":past?"Past deadline":isNews?"News · check the original":Catalog.status(x,today())==="Open"?"Listed deadline · confirm time":"Deadline unconfirmed"),
-     checked?"Observed "+checked:"Check date unavailable"].join(" · ");
+     checked?(sourceCheck&&!raw.checked&&!raw.last?"Source checked ":"Observed ")+checked:"Check date unavailable",
+     sourceCheck&&rawFeed.failed?.includes(org)?"Latest check failed":""].filter(Boolean).join(" · ");
  }
  function trust(card,x,before,isNews=false){
    const strip=el("small",status(x,isNews),"sourceLine");
    if(!isNews&&Catalog.status(x,today())==="Closed")strip.dataset.past="yes";
    card.insertBefore(strip,before);
  }
- let evidence;
+ let evidence,referenceAt=0;
+ const feeds={};
+ async function current(name,group){
+   const last=feeds[name];
+   if(last&&Date.now()-last.read<240000)return last.data;
+   const versions=await LiveData.revisions([group]);
+   if(last?.hash && versions[name]?.hash===last.hash){last.read=Date.now();return last.data}
+   try{
+     const next=await LiveData.publicCopy(name,versions[name],d=>name==="research"?d?.articles?.length&&d.journals?.length:Array.isArray(d?.corrections)&&d.dossiers);
+     if(last&&(last.at>next.at||next.saved&&last.at===next.at))return last.data;
+     feeds[name]={...next,read:Date.now()};
+     return next.data;
+   }catch{return last?.data||null}
+ }
  function loadEvidence(){
-   if(!evidence)evidence=fetch("updates16.json").then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{evidence=null;return null});
+   if(!evidence||Date.now()-referenceAt>=240000){
+     referenceAt=Date.now();
+     evidence=current("updates16","campus").then(value=>{if(!value)evidence=null;return value});
+   }
    return evidence;
  }
  function dossier(x,data){
@@ -194,12 +213,16 @@ window.study = (() => {
    return rows;
  }
  async function supplements(k){
-   const [data,papers]=await Promise.all([loadEvidence(),fetch("research.json").then(r=>r.json()).catch(()=>null)]);
+   const [data,papers]=await Promise.all([loadEvidence(),current("research","monitor")]);
    if(k!==local("visit"))return;
    notices=diff("alerts",data?.corrections||[]);
    research=diff("papers",papers?.articles||[]);
    changes();
  }
+ addEventListener("radar-sync",()=>{
+   clearTimeout(task);
+   task=setTimeout(()=>supplements(local("visit")),1500);
+ });
  function refresh(){
    if(!window.trip||!window.hub)return;
    const k=local("visit");

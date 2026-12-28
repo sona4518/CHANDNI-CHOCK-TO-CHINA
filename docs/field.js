@@ -270,6 +270,9 @@
     "note": "Popular journalism in China across political and cultural change.",
     "url": "https://link.springer.com/book/10.1007/978-3-031-40530-3"
   },
+"10.1080/10810730.2026.2777934": {"note":"Online health information seeking in China. The publisher lists Xigang Qin and this DOI.","url":"https://www.tandfonline.com/doi/full/10.1080/10810730.2026.2777934","checked":"28 Dec 2026"},
+"10.1177/17504813261515593": {"note":"Patient-initiated conversation in rural consultations. The publisher lists Xin Zhao and this DOI.","url":"https://journals.sagepub.com/doi/10.1177/17504813261515593","checked":"28 Dec 2026"},
+"10.1057/s41599-026-10047-4": {"note":"The publisher describes a study of rural household consumption using China Household Finance Survey data.","url":"https://www.nature.com/articles/s41599-026-10047-4","checked":"28 Dec 2026"},
   "10.1075/japc.26042.cai": {
     "note": "Corpus analysis of China Daily coverage of rural elites from 2003 to 2025.",
     "url": "https://www.benjamins.com/catalog/japc.26042.cai"
@@ -280,6 +283,8 @@
   }
 };
   function draw() {
+    clearTimeout(pendingSearch);
+    if(!data?.[mode])return;
     picks.hidden=mode==="Private" || !(basket.size || ["Library","Books","Citation checks","Upcoming"].includes(mode));
     ageContainer.hidden=!["Briefing","Library","Books","Notices","WeChat","Dossiers"].includes(mode);
     let needle = q.value.trim().toLowerCase();
@@ -345,7 +350,7 @@
       const review=publisherNotes[String(x.doi||"").toLowerCase()];
       if(review){
         el("p",review.note,card);
-        const source=el("a","Publisher summary checked · 26 Dec 2026 ↗",card);
+        const source=el("a","Publisher page checked · "+(review.checked||"26 Dec 2026")+" ↗",card);
         source.href=review.url;source.target="_blank";source.rel="noopener noreferrer";
       }
       const link = el(
@@ -680,9 +685,13 @@
       select("Briefing");
     } else q.focus();
   };
+  let pendingSearch;
   q.oninput = () => {
-    limit = 25;
-    draw();
+    clearTimeout(pendingSearch);
+    if(!data||!data[mode])return;
+    limit=25;
+    if(data[mode].length<2000)draw();
+    else pendingSearch=setTimeout(()=>{if(dialog.open&&data?.[mode])draw()},150);
   };
   $("#fdMore").onclick = () => {
     limit += 25;
@@ -1042,7 +1051,35 @@
     return value && Object.keys(sample).every(key=>Array.isArray(sample[key])
       ? Array.isArray(value[key]) : key==="history" || (value[key] && typeof value[key]==="object"));
   }
-  async function open(refresh = false) {
+  const publishedHashes=new Map();
+  const pulse=el("div","",$("section"));
+  pulse.className="publicationPulse";
+  $("#fdTabs").before(pulse);
+  const pulseStatus=el("span","",pulse);
+  pulseStatus.setAttribute("role","status");
+  const recheck=button("Check for changes",()=>checkEditions(true),pulse);
+  let lastCheck=0;
+  async function checkEditions(force=false){
+    if(!LiveData.published()&&!force)return;
+    if(!dialog.open||!data||recheck.disabled||dialog.hasAttribute("aria-busy")||!force&&Date.now()-lastCheck<240000)return;
+    recheck.disabled=true;
+    const epoch=generation;
+    try{
+      pulseStatus.textContent="Checking public collections…";
+      const versions=await LiveData.revisions(undefined,force);
+      if(epoch!==generation||!dialog.open)return;
+      const updated=Object.keys(versions).filter(name=>versions[name].hash!==publishedHashes.get(name));
+      if(updated.length||force&&!LiveData.published()){
+        pulseStatus.textContent="Refreshing changed collections…";
+        await open(true,versions);
+      }else{
+        lastCheck=Date.now();
+        pulseStatus.textContent=Object.keys(versions).length<9?"Could not confirm all collection versions. Keeping your current view.":"No newer edition found · "+new Date().toLocaleTimeString();
+      }
+    }finally{recheck.disabled=false}
+  }
+  addEventListener("radar-sync",e=>checkEditions(e.detail?.manual));
+  async function open(refresh = false,versions) {
     let fallback = 0;
     if (key !== storageKey()) {
       forget();
@@ -1055,30 +1092,34 @@
       dialog.showModal();
     }
     if(location.hash==="#field/alerts") {opt.open=true; showTerms();}
-    if (data) return;
+    if (data && !refresh) {checkEditions();return}
+    const prior=data;
     dialog.setAttribute("aria-busy","true");
     const progress=$("#fdCount");
     let completed=0;
     progress.setAttribute("role","status");
     progress.textContent = "Reading catalogues…";
     try {
-      const unavailable=[],saved=[];
-      let [d, r, f, alex, portals, shelf, updates, other, access, facultyChecks] =
-        await Promise.all(Object.keys(defaults).map(async n=>{
+      const unavailable=[],saved=[],hashes=new Map();
+      versions??=await LiveData.revisions(undefined,refresh===true);
+      if(epoch!==generation||!dialog.open)return;
+      const namesToRead=Object.keys(defaults),loaded=[];
+      // Limit simultaneous decompression on low-memory browsers.
+      async function readOne(n){
           try {
-          async function read(url,remote){
-            const res=await fetch(url,{cache:remote?"no-store":"default",signal:AbortSignal.timeout(remote?14000:18000)});
-            if(!res.ok)throw Error(n);
-            const parsed=await res.json();
-            if(!validFeed(n,parsed))throw Error(n);
-            if(res.headers.get("X-CCTC-Cache")==="1")saved.push(n);
-            return parsed;
-          }
-          if(refresh===true){
-            try{return await read("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/"+n+".json",true)}
-            catch{saved.push(n)}
-          }
-          try{return await read(n+".json",false)}catch{}
+          try{
+            if(n==="access"){
+              const r=await fetch("access.json",{signal:AbortSignal.timeout(10000)});
+              if(r.ok){const parsed=await r.json();if(validFeed(n,parsed))return parsed}
+            }else{
+              const result=await LiveData.publicCopy(n,versions[n],value=>validFeed(n,value)&&
+                (Array.isArray(value)?value.length:n==="research"?value.articles.length&&value.journals.length:
+                 "records" in value?value.records.length:true));
+              if(result.saved)saved.push(n);
+              hashes.set(n,result.hash);
+              return result.data;
+            }
+          }catch{}
           if(location.protocol==="file:"){
             try{
               const value=await new Promise((resolve,reject)=>{
@@ -1093,8 +1134,20 @@
           unavailable.push(n);
           return defaults[n];
           } finally {if(epoch===generation && dialog.open)progress.textContent="Reading catalogues · "+(++completed)+" / "+Object.keys(defaults).length}
-        }));
+      }
+      let cursor=0;
+      async function nextFile(){
+        while(cursor<namesToRead.length){
+          const i=cursor++;
+          loaded[i]=await readOne(namesToRead[i]);
+          if(epoch!==generation||!dialog.open)return;
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+      }
+      await Promise.all([nextFile(),nextFile(),nextFile()]);
       if(epoch!==generation||!dialog.open)return;
+      if(prior&&(unavailable.length||saved.some(n=>publishedHashes.get(n)&&publishedHashes.get(n)!==hashes.get(n))))throw Error("Incomplete update");
+      const [d,r,f,alex,portals,shelf,updates,other,access,facultyChecks]=loaded;
       const copies=[...new Set(saved)].filter(n=>!unavailable.includes(n));
       fallback=copies.length+unavailable.length;
       availability.hidden=!fallback;
@@ -1126,9 +1179,18 @@
           .normalize("NFKC")
           .toLowerCase()
           .replace(/[^\p{L}\p{N}]/gu, "");
-      function distinct(records) {
+      // Chunk the expensive Unicode and ID comparisons, including on WebKit.
+      let resumeAt=performance.now()+12;
+      const yieldToView=async()=>{
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if(epoch!==generation||!dialog.open)throw Error("Closed");
+        resumeAt=performance.now()+12;
+      };
+      async function distinct(records) {
         const seen = new Set();
-        return records.filter((x) => {
+        const result=[];
+        for(const x of records){
+          if(performance.now()>=resumeAt)await yieldToView();
           const keys = [
             x.url?.toLowerCase(),
             x.doi?.toLowerCase()||x.url?.toLowerCase().split("doi.org/")[1],
@@ -1136,16 +1198,17 @@
             "title:" + norm(x.title) + String(x.date || "").slice(0, 4),
           ].filter(Boolean);
           const duplicate=keys.some(k=>seen.has(k));
-          keys.forEach((k) => seen.add(k)); if(duplicate)return false;
-          return true;
-        });
+          keys.forEach((k) => seen.add(k)); if(!duplicate)result.push(x);
+        }
+        return result;
       }
-      const extra = distinct([
+      const extra = await distinct([
         ...alex.records,
         ...shelf.records,
         ...other.records,
       ]);
       for (let x of extra) {
+        if(performance.now()>=resumeAt)await yieldToView();
         for (let [title, url, org] of x.people || [])
           if (/^https:\/\/orcid.org\/\d/.test(url)) {
             const p = people.get(url) || { title, url, org, works: [] };
@@ -1176,7 +1239,7 @@
       await new Promise(resolve=>setTimeout(resolve,0));
       if(epoch!==generation||!dialog.open)return;
       progress.textContent="Organising books and journals…";
-      const books = distinct([
+      const books = (await distinct([
         ...d.books,
         ...f.books,
         ...shelf.books,
@@ -1188,7 +1251,7 @@
             publisher: x.org || "Publisher to check",
             isbn: [],
           })),
-      ])
+      ]))
         .sort((a, b) => b.date.localeCompare(a.date))
         .map((b) => ({
           ...b,
@@ -1213,14 +1276,17 @@
           journal: x.issn || x.org,
           doi: x.url.startsWith("https://doi.org/") ? x.url.slice(16) : "",
         }));
-      let articles = distinct([...r.articles, ...extraArticles]).map((x) => {
+      let articles = await distinct([...r.articles, ...extraArticles]);
+      for(let i=0;i<articles.length;i++){
+        if(performance.now()>=resumeAt)await yieldToView();
+        const x=articles[i];
         for (let n of x.authors) authors.set(n, (authors.get(n) || 0) + 1);
         let k = x.journal + " " + x.volume;
         if (x.volume && /^\d{1,2}$/.test(x.issue)) {
           if (!groups.has(k)) groups.set(k, new Set());
           groups.get(k).add(+x.issue);
         }
-        return {
+        articles[i]={
           ...x,
           org: names.get(x.journal) || x.org,
           flagged: corrections.has(x.doi?.toLowerCase()),
@@ -1235,7 +1301,7 @@
             .filter(Boolean)
             .join(" · "),
         };
-      });
+      }
       const latestByJournal = new Map();
       for (const x of articles) {
         const latest = latestByJournal.get(x.journal);
@@ -1365,11 +1431,11 @@
       }));
       const partial=portals.filter(p=>p.read&&p.state==="Partial").length;
       const unread=portals.filter(p=>!p.read).length;
-      const prior=portals.filter(p=>!p.read&&p.last).length;
+      const previouslyRead=portals.filter(p=>!p.read&&p.last).length;
       const batchDate=portals.reduce((d,p)=>p.date>d?p.date:d,"");
       const coverage=portals.length
         ? "Checks through "+batchDate+" · "+(portals.length-unread)+" of "+portals.length+" campuses readable on their latest check, including "+partial+" partial. "+unread+" unavailable. "+
-          (unread ? prior+" of those have an earlier successful read. "+(unread-prior)+" have no successful read on record. " : "")
+          (unread ? previouslyRead+" of those have an earlier successful read. "+(unread-previouslyRead)+" have no successful read on record. " : "")
         : "Campus data unavailable. ";
       Object.assign(hints,{
         Universities:coverage+"Check the official page for deadlines. A readable page may have no relevant notices.",
@@ -1425,7 +1491,7 @@
         "Campus gaps": university.filter(x=>!["Matched","No match"].includes(x.org)),
         "Funding gaps": notices.filter(x=>x.evidence && (!x.evidence.values?.Funding||!x.evidence.values?.Deadline)).map(x=>({...x,info:"Confirm "+["Funding","Deadline","Eligibility","Documents","Language"].filter(k=>!x.evidence.values?.[k]).join(", ")+" on the institution page. "+x.info})),
         Circulars: updates.circulars,
-        Private: [],
+        Private: prior?.Private||[],
         Books: books,
         Upcoming: books.filter((x) => x.date > today),
         Deadlines: notices
@@ -1524,13 +1590,26 @@
         }
       }
       for(const k of remaining) button(k,()=>{q.value="";select(k)},$("#fdTabs")).dataset.section=k;
-      select(mode);
+      if(prior){
+        const y=dialog.scrollTop;
+        draw();dialog.scrollTop=y;
+      }else select(mode);
+      publishedHashes.clear();
+      for(const [name,hash] of hashes)publishedHashes.set(name,hash);
+      lastCheck=Date.now();
+      pulseStatus.textContent=(fallback?"Using saved or partial data":"Public index")+" · research "+(r.logs?.[0]?.time?.slice(0,10)||"unknown")+" · campuses "+(batchDate||"unknown");
       if (refresh === true || fallback)
         message.textContent = fallback
           ? fallback + " files unavailable or using bundled copies."
           : "Public index refreshed.";
     } catch (e) {
       if(epoch!==generation)return;
+      console.warn("Public index could not be refreshed",e?.name);
+      if(prior){
+        data=prior;
+        pulseStatus.textContent="Refresh incomplete. Previous results kept.";
+        draw();return;
+      }
       data=null;
       $("#fdCount").textContent =
         "Catalogue unavailable. Check your connection and choose Refresh public index in Workspace.";

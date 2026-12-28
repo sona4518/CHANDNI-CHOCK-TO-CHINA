@@ -67,6 +67,8 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add portals.json shelf.json updates16.json docs/portals.json docs/shelf.json docs/updates16.json
+          node public-revisions.mjs campus
+          git add revision-campus.json
           git diff --cached --quiet && exit 0
           git commit -m "Publish public weekly archive slice and daily campus checks"
           gh auth setup-git

@@ -48,3 +48,19 @@ test("Avoid repeated permanent errors and defer a long hold", async () => {
   await assert.rejects(s.get("pause"), /longer pause/);
   assert.equal(s.times.length, 3);
 });
+
+test("a slow provider leaves time for other collections and the next pass starts with the missed journals", async()=>{
+  const {journalQueue,deferredJournal}=await import("../journal-http.mjs");
+  let now=0;
+  const rows=[{id:"A"},{id:"B",scope:"Chinese language"},{id:"C"}];
+  const q=journalQueue(rows,[],()=>now,100);
+  assert.equal(q.take().id,"A");
+  now=100;
+  assert.equal(q.take(),undefined);
+  const rest=q.remaining();
+  assert.deepEqual(rest.map(x=>x.provider),["OpenAlex","Crossref"]);
+  assert.ok(rest.every(x=>x.error===deferredJournal&&!x.data.length));
+  const next=journalQueue(rows,rest.map(x=>({id:x.id,status:"Retry · "+x.error})));
+  assert.deepEqual([next.take().id,next.take().id,next.take().id],["B","C","A"]);
+  assert.deepEqual(next.remaining(),[]);
+});

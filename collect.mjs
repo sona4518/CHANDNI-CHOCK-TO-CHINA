@@ -1,17 +1,12 @@
 import fs from "node:fs";
-import { createJournalClient } from "./journal-http.mjs";
+import { createJournalClient, journalQueue } from "./journal-http.mjs";
 const crossref = createJournalClient();
 
 const j = JSON.parse(fs.readFileSync("journals.json"));
 const delay = (n) => new Promise((r) => setTimeout(r, n));
 const batches = [];
-const previous = new Set(
-  fs.existsSync("research.json")
-    ? JSON.parse(fs.readFileSync("research.json")).articles.map(
-        (a) => a.journal,
-      )
-    : [],
-);
+const old=fs.existsSync("research.json")?JSON.parse(fs.readFileSync("research.json")):{articles:[]};
+const previous = new Set(old.articles.map(a=>a.journal));
 async function get(url, xml = false) {
   if (String(url).startsWith("https://api.crossref.org/")) return crossref(url, xml);
   for (let n = 0; n < 3; n++) {
@@ -34,10 +29,9 @@ const from = new Date(
 )
   .toISOString()
   .slice(0, 10);
-const pending = [...j];
+const pending = journalQueue(j,old.journals);
 async function worker() {
-  while (pending.length) {
-    const entry = pending.shift();
+  for (let entry; (entry=pending.take());) {
     const { id, scope } = entry;
     if (!previous.has(id))
       entry.since = new Date(Date.now() - 730 * 86400000)
@@ -97,6 +91,11 @@ async function worker() {
 }
 await Promise.all([worker(), worker()]);
 
+const deferred=pending.remaining();
+if(deferred.length){
+  console.warn("::warning::Time reserved for other collections. Journals carried forward:",deferred.length);
+  batches.push(...deferred);
+}
 import { extra } from "./adapters.mjs";
 batches.push(...(await extra(get)));
 fs.writeFileSync("research.tmp", JSON.stringify(batches));

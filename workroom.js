@@ -220,9 +220,18 @@ window.workroom=(()=>{
    input.type="search";input.placeholder=placeholder;input.ariaLabel=placeholder;input.maxLength=90;input.value=value;
    form.append(input,button);form.onsubmit=e=>{e.preventDefault();limit=12;run(input.value.trim())};list.append(form);
  }
- let faculty,subject;
+ let subject;
+ const recent=new Map();
  async function index(file){
-   const r=await fetch(file);if(!r.ok)throw Error();return r.json();
+   const name=file.slice(0,-5),people=name==="faculty-checks",last=recent.get(name);
+   if(last&&Date.now()-last.read<300000)return last.data;
+   const versions=await LiveData.revisions([people?"directory":"monitor"]);
+   const next=await LiveData.publicCopy(name,versions[name],d=>people?
+     Array.isArray(d)&&d.length&&d.every(x=>x?.title&&x.org&&Array.isArray(x.links)&&/^https:\/\//.test(x.url)):
+     d?.articles?.length&&d.articles.every(x=>x.id&&x.title&&Array.isArray(x.authors)));
+   if(last&&last.at>next.at)return last.data;
+   recent.set(name,{...next,read:Date.now()});
+   return next.data;
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
  let corroboratedOnly=false;
@@ -236,9 +245,11 @@ window.workroom=(()=>{
    toggle.setAttribute("aria-pressed",String(corroboratedOnly));
    list.append(toggle);
    const loading=el("p","Checking profiles…");list.append(loading);
-   faculty??=await index("faculty-checks.json");
+   const faculty=await index("faculty-checks.json");
    if(id!==generation)return;
    loading.remove();
+   const info=recent.get("faculty-checks");
+   note((info.saved?"Saved directory":"Directory")+" · latest profile check "+date(info.at));
    const q=[...new Set(terms(subject))];
    const matches=faculty.map(x=>{
      const text=[x.title,x.org,x.info].join(" ").toLowerCase();
@@ -297,6 +308,15 @@ window.workroom=(()=>{
    room.scrollTop=0;
  }
  for(const name of Object.keys(pages))tabs.append(btn(name,()=>open(name)));
+ addEventListener("radar-sync",async e=>{
+   if(!room.open||!["Supervisors","My digest"].includes(page))return;
+   const when=generation,people=page==="Supervisors",name=people?"faculty-checks":"research";
+   const v=await LiveData.revisions([people?"directory":"monitor"],e.detail?.manual);
+   if(!room.open||generation!==when||!v[name]||recent.get(name)?.hash===v[name].hash)return;
+   recent.delete(name);
+   if(room.querySelector("input:focus,textarea:focus"))return;
+   const y=room.scrollTop;await paint();room.scrollTop=y;
+ });
  room.onclose=()=>{generation++;list.replaceChildren()};
  addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;topic="All topics";owner=null;sync()});
  addEventListener("radar-render",()=>{

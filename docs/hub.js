@@ -211,7 +211,11 @@
     }catch{status.textContent="Research search unavailable in this browser."}
   }
   $("q").oninput=()=>{if(tab!=="Explore")render()};
-  results.addEventListener("close",()=>{++serial});
+  let idleWorker;
+  results.addEventListener("close",()=>{
+    ++serial;clearTimeout(idleWorker);
+    idleWorker=setTimeout(()=>{if(!results.open){worker?.terminate();worker=null}},45000);
+  });
   $("q").setAttribute("aria-label","Search");$("goSearch").title="Search across CCTC";
   function restore(s){
     open(s.filter);
@@ -247,7 +251,32 @@
   });
   toolbar.append(meter,progress,soonButton,compactList);
   $("cards").before(toolbar);
-  function listSummary(total,shown,soon){
+  const runway=el("section","","awardDesk");
+  runway.setAttribute("aria-label","Application planner");
+  const heading=el("div"), nextDate=el("strong"), note=el("span"), action=el("div");
+  heading.append(el("small","APPLICATIONS   /   申请"),nextDate,note);
+  const focusSearch=btn("Find in opportunities",()=>{
+    filters.open=true;fields.term.focus({preventScroll:true});fields.term.scrollIntoView({block:"center"});
+  });
+  const chronological=btn("Earliest deadline ↓",()=>{
+    $("order").selectedIndex=1;render("filters");
+    $("cards").scrollIntoView({block:"start"});
+  });
+  action.append(focusSearch,chronological,btn("My deadline alerts",()=>window.workroom.open("Deadline alerts")));
+  runway.append(heading,action);$("tabs").before(runway);
+  function listSummary(total,shown,soon,entries){
+    let first,openCalls=0;
+    for(const {x,status} of entries){
+      if(status!=="Open"||!x.date)continue;
+      openCalls++;
+      if(!first||x.date<first.date)first=x;
+    }
+    const dateText=first?"Next deadline · "+fmt(first.date):filter==="Closed"?"Past deadlines":filter==="Upcoming"?"Future rounds":"Browse opportunities";
+    if(nextDate.textContent!==dateText)nextDate.textContent=dateText;
+    const text=first?first.org+" · "+openCalls+" open in these results":"Check individual notices for application dates.";
+    if(note.textContent!==text)note.textContent=text;
+    chronological.hidden=!first;
+    chronological.setAttribute("aria-pressed",String($("order").selectedIndex===1));
     meter.hidden=!total;
     meter.max=total||1;meter.value=shown;
     progress.textContent=total?"Showing "+shown+" of "+total:"No matches";
@@ -301,7 +330,8 @@
          labels.push([rect.left-parent.left,rect.top-parent.top,rect.right-parent.left,rect.bottom-parent.top]);
      }
    }
-   const scale=Math.min(1.6,devicePixelRatio||1);
+   const scale=Math.min(1.5,devicePixelRatio||1,Math.sqrt(1900000/Math.max(1,widthArea())));
+   function widthArea(){return skyW*skyH+w*h}
    // Changing a canvas dimension clears it, even if the value is unchanged.
    function fit(canvas,c,width,height){
      const px=Math.round(width*scale),py=Math.round(height*scale);
@@ -404,7 +434,7 @@
  }
  function draw(ms){
    frame=requestAnimationFrame(draw);
-   if(ms-last<1000/30-1)return;
+   if(ms-last<1000/24-1)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
 
    ctx.clearRect(0,0,w,h);

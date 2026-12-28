@@ -11,7 +11,74 @@ const LiveData=(()=>{
     ["https://laihua.jxnu.edu.cn/2023/1102/c5944a253058/page.htm","2024/2025学年江西师范大学","Jiangxi Normal University","Chinese Government Scholarship · 2024/25","Past cycle","The linked instructions belong to the graduate programme for this edition."],
     ["https://laihua.jxnu.edu.cn/2024/1127/c5944a266763/page.htm","2025-2026学年江西师范大学","Jiangxi Normal University","Chinese Government Scholarship · 2025/26","Past cycle","A previous academic year. Do not reuse the dates for another cohort."]
   ].map(([url,match,org,title,status,info])=>({url,match,org,title,status,info:info+" · Reviewed 27 Dec 2026"}));
-  const review=x=>reviews.find(r=>r.url===x.url&&x.title?.includes(r.match));
+  reviews.push(...[
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1211/8471.htm",
+    "match": "云南财经大学2026年中国政府奖学金“高",
+    "org": "Yunnan University of Finance and Economics",
+    "title": "Graduate scholarship · 2026",
+    "status": "Past cycle",
+    "info": "Deadline 27 February 2026 at 24:00 Beijing time. Both university postings refer to the same graduate round. · Reviewed 28 Dec 2026",
+    "proof": "https://www.ynufe.edu.cn/__local/0/D0/18/103E03D4287080377F3A6480FD0_E70CA1CA_4F247.pdf"
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1211/8481.htm",
+    "match": "云南财经大学2026年云南省政府奖学金国",
+    "org": "Yunnan University of Finance and Economics",
+    "title": "Provincial scholarship · 2026",
+    "status": "Conflicting dates",
+    "info": "The specific guide says before 17:00 Beijing time on 4 January. The general guide says 16 January. The February date was for additional scores. Do not reuse these dates. · Reviewed 28 Dec 2026",
+    "proof": "https://www.ynufe.edu.cn/__local/6/FA/6C/2747349DFA3C9063CED3C702063_6E66E574_3769E.pdf",
+    "alternate": "https://www.ynufe.edu.cn/__local/9/B5/A2/F861B8365C1DCBD8213FAA7B655_51CE098A_486E8.pdf"
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1211/8601.htm",
+    "match": "2026年云南财经大学国际学生招生简章",
+    "org": "Yunnan University of Finance and Economics",
+    "title": "International admissions · 2026",
+    "status": "Past cycle",
+    "info": "Self-funded students had until 15 June 2026. The national graduate scheme lists 27 February. The provincial award conflicts with its separate guide. · Reviewed 28 Dec 2026",
+    "proof": "https://www.ynufe.edu.cn/__local/9/B5/A2/F861B8365C1DCBD8213FAA7B655_51CE098A_486E8.pdf"
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1241/8401.htm",
+    "match": "云南财经大学2026年中国政府奖学金“高",
+    "org": "Yunnan University of Finance and Economics",
+    "title": "Graduate scholarship · 2026",
+    "status": "Past cycle",
+    "info": "Deadline 27 February 2026 at 24:00 Beijing time. Both university postings refer to the same graduate round. · Reviewed 28 Dec 2026",
+    "proof": "https://www.ynufe.edu.cn/__local/0/D0/18/103E03D4287080377F3A6480FD0_E70CA1CA_4F247.pdf"
+  },
+  {
+    "url": "https://icuc.cuc.edu.cn/2026/1125/c7291a276752/page.htm",
+    "match": "中国传媒大学国际学生奖学金项目一览表",
+    "org": "Communication University of China",
+    "title": "Scholarship comparison",
+    "status": "Programme guide",
+    "info": "The two language tables describe several routes. Dispatch authorities set bilateral deadlines. Teacher scholarship periods differ between the tables. Use an intake-specific notice. · Reviewed 28 Dec 2026",
+    "proof": "https://icuc.cuc.edu.cn/_upload/article/files/5f/44/358456584554b5971abfc2b5138b/691ab91f-bdb7-4482-8045-9afd7c5b94b9.pdf"
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1251/8381.htm",
+    "match": "云南财经大学2026年云南省政府奖学金国",
+    "org": "Yunnan University of Finance and Economics",
+    "title": "Provincial scholarship · 2026",
+    "status": "Conflicting dates",
+    "info": "The specific guide says before 17:00 Beijing time on 4 January. The general guide says 16 January. The February date was for additional scores. Do not reuse these dates. · Reviewed 28 Dec 2026",
+    "proof": "https://www.ynufe.edu.cn/__local/6/FA/6C/2747349DFA3C9063CED3C702063_6E66E574_3769E.pdf",
+    "alternate": "https://www.ynufe.edu.cn/__local/9/B5/A2/F861B8365C1DCBD8213FAA7B655_51CE098A_486E8.pdf"
+  },
+  {
+    "url": "https://iec.zzuli.edu.cn/2026/0315/c18425a346846/page.htm",
+    "match": "2026年郑州轻工业大学来华留学生招生简",
+    "org": "Zhengzhou University of Light Industry",
+    "title": "International admissions · 2026",
+    "status": "Past cycle",
+    "info": "The university guide gives an application window from 31 March through 3 July 2026. It does not give a closing hour. · Reviewed 28 Dec 2026",
+    "proof": "https://iec.zzuli.edu.cn/_upload/article/files/1b/f4/5640fd0f46dd8840efccfc5b01a2/59dca57c-ec0f-45c7-9c16-cad6c88762e5.pdf#page=2"
+  }
+]);
+  const review=x=>reviews.find(r=>r.url===x.url&&x.title?.replace(/\s/g,"").includes(r.match.replace(/\s/g,"")));
   const day=86400000;
   const when=value=>Number.isFinite(Date.parse(value))?Date.parse(value):0;
   const latest=times=>Math.max(0,...times.map(when));
@@ -91,6 +158,81 @@ const LiveData=(()=>{
       if(valid[key](body)&&!older(key,body,saved(key)))localStorage.setItem("cctc:public:v1:"+key,JSON.stringify(body));
     }catch{}
   }
-  return {reviews,review,windows,updates,time,older,explain,citation,when,choose,store};
+  // Fetch only revision numbers on the timer. The large public archive is read
+  // when a reader opens a related tool. Private files never pass this boundary.
+  const raw="https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/";
+  const published=()=>typeof location!=="undefined"&&
+    (["sona4518.github.io","cctc.invalid","appassets.androidplatform.net"].includes(location.hostname)||!!globalThis.cctcIOS);
+  const collections={monitor:["research","field","discovery"],campus:["portals","shelf","updates16"],
+    archive:["catalogue"],directory:["faculty-checks","supplement"]};
+  const latestVersions=new Map(),pending=new Map();
+  async function revisions(groups=Object.keys(collections),force=false){
+    if(!published())return {};
+    const out={};
+    await Promise.all(groups.map(async group=>{
+      const names=collections[group];
+      if(!names)return;
+      const last=latestVersions.get(group);
+      if(!force&&last&&Date.now()-last.read<240000){Object.assign(out,last.entries);return}
+      if(!pending.has(group))pending.set(group,(async()=>{
+        const r=await fetch(raw+"revision-"+group+".json",{cache:"no-cache",signal:AbortSignal.timeout(4500)});
+        if(!r.ok)throw Error("Revision unavailable");
+        const entries=await r.json();
+        for(const name of names){
+          const v=entries[name],old=last?.entries[name];
+          if(!/^[a-f0-9]{64}$/.test(v?.hash)||!when(v.stamp)||when(v.stamp)>Date.now()+300000||
+            old&&when(old.stamp)>when(v.stamp))throw Error("Invalid revision");
+        }
+        const record={read:Date.now(),entries:Object.fromEntries(names.map(n=>[n,entries[n]]))};
+        latestVersions.set(group,record);
+        return record;
+      })().finally(()=>pending.delete(group)));
+      try{Object.assign(out,(await pending.get(group)).entries)}catch{}
+    }));
+    return out;
+  }
+  async function publicCopy(name,version,validate){
+    if(!Object.values(collections).flat().includes(name))throw Error("Unknown public file");
+    const file=name+".json";
+    const live=published();
+    const key=raw+file;
+    let cache,prior;
+    if(live){
+      try{
+        cache=await caches.open("cctc-public-index-1");
+        prior=await cache.match(key);
+      }catch{}
+    }
+    const oldHash=prior?.headers.get("X-Revision")||"";
+    const read=async(r,remote)=>{
+      if(!r?.ok)throw Error("Missing public file");
+      const bytes=await r.arrayBuffer();
+      const parsed=JSON.parse(new TextDecoder().decode(bytes));
+      if(!validate(parsed))throw Error("Incomplete public file");
+      const at=name==="faculty-checks"?latest(parsed.map(x=>x.date)):time(name,parsed);
+      if(!at||at>Date.now()+300000)throw Error("Invalid public date");
+      let hash="";
+      if(live&&globalThis.crypto?.subtle){
+        const digest=await crypto.subtle.digest("SHA-256",bytes);
+        hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+      }
+      if(remote&&version&&hash&&hash!==version.hash)throw Error("Publication in progress");
+      if(remote&&at<Number(prior?.headers.get("X-Observed")))throw Error("Older publication");
+      if(remote&&cache&&hash)try{
+        await cache.put(key,new Response(bytes,{headers:{"X-Revision":hash,"X-Observed":String(at),"Content-Type":"application/json"}}));
+      }catch{}
+      return {data:parsed,hash,at,saved:live?!remote&&(!version||!hash||version.hash!==hash):!!r.headers.get("X-CCTC-Cache")};
+    };
+    if(live&&version&&oldHash===version.hash){
+      try{return await read(prior.clone(),false)}catch{}
+    }
+    if(live){
+      try{return await read(await fetch(key,{cache:"no-cache",signal:AbortSignal.timeout(name==="catalogue"?22000:9000)}),true)}catch{}
+      if(prior)try{return await read(prior,false)}catch{}
+    }
+    return read(await fetch(file,{cache:"no-cache",signal:AbortSignal.timeout(18000)}),false);
+  }
+  return {reviews,review,windows,updates,time,older,explain,citation,when,choose,store,revisions,publicCopy,published};
+
 })();
 if(typeof module!=="undefined")module.exports=LiveData;

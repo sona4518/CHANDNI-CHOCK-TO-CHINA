@@ -13,8 +13,18 @@ function outside(url) {
   if (/^https:\/\//i.test(url) && !url.startsWith(home))
     shell.openExternal(url).catch(() => {});
 }
+let currentWindow;
+function bringForward() {
+  if (!currentWindow || currentWindow.isDestroyed()) return;
+  if (currentWindow.isMinimized()) currentWindow.restore();
+  currentWindow.show();
+  currentWindow.focus();
+}
 function open() {
+  if(currentWindow && !currentWindow.isDestroyed())return bringForward();
   const w = new BrowserWindow({
+    show: false,
+    backgroundColor: "#f2f6f5",
     width: 1360,
     height: 900,
     minWidth: 360,
@@ -28,6 +38,34 @@ function open() {
       sandbox: true,
       webSecurity: true,
     },
+  });
+  currentWindow=w;
+  w.once("ready-to-show",bringForward);
+  w.once("closed",()=>{if(currentWindow===w)currentWindow=null});
+  let asking=false;
+  async function recovery(crashed){
+    if(asking || w.isDestroyed())return;
+    asking=true;
+    try{
+      const result=await dialog.showMessageBox(w,{
+        type:"warning",title:"CCTC",
+        message:crashed?"This window stopped working.":"This window is taking longer than usual.",
+        detail:"Reopening this window will lose unsaved edits. Your saved files will stay on this computer.",
+        buttons:crashed?["Reopen window","Close"]:["Keep waiting","Reopen window"],
+        cancelId:crashed?1:0,defaultId:0
+      });
+      if(w.isDestroyed())return;
+      if(result.response===(crashed?0:1))w.loadURL(home).catch(()=>bringForward());
+      else if(crashed)w.close();
+    }finally{asking=false}
+  }
+  let hang;
+  w.on("unresponsive",()=>{clearTimeout(hang);hang=setTimeout(()=>recovery(false),12000)});
+  w.on("responsive",()=>clearTimeout(hang));
+  w.on("closed",()=>clearTimeout(hang));
+  w.webContents.on("render-process-gone",(_,info)=>{
+    clearTimeout(hang);
+    if(info.reason!=="clean-exit" && !w.isDestroyed())recovery(true);
   });
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (url === home + "CCTC-Illustrated-Guide.pdf") {
@@ -56,14 +94,17 @@ function open() {
       outside(url);
     }
   });
-  w.loadURL(home);
+  w.loadURL(home).catch(()=>{bringForward();recovery(true)});
 }
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+app.on("second-instance",bringForward);
 app.whenReady().then(async () => {
   const updates = await require("./interface.cjs").start({
     folder: path.join(app.getPath("userData"), "interface-v1"),
-    runtime: app.getVersion(), unzip: require("fflate").unzipSync,
+    runtime: app.getVersion(),
   });
-  updates.check();
+  setTimeout(()=>updates.check(),4000).unref();
   setInterval(() => updates.check(), 300000).unref();
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) =>
     cb(p === "notifications" && wc.getURL().startsWith(home)),
@@ -111,3 +152,4 @@ app.whenReady().then(async () => {
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
+}

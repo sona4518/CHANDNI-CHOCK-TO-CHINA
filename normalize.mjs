@@ -1,3 +1,4 @@
+import { deferredJournal } from "./journal-http.mjs";
 import { reviewedTitle } from "./journal-titles.mjs";
 import { refine } from "./model.mjs";
 import fs from "node:fs";
@@ -218,7 +219,8 @@ const report = {
   time,
   added: articles.filter((a) => a.added.slice(0, 10) === time.slice(0, 10))
     .length,
-  checked: journals.length,
+  checked: new Set(batches.filter(b=>b.error!==deferredJournal).map(b=>b.id)).size,
+  deferred: batches.filter(b=>b.error===deferredJournal).length,
   errors: journals.filter(
     (j) => !j.status || /Retry|Review|No records/.test(j.status),
   ).length,

@@ -44,6 +44,8 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add field.json docs/field.json journals.json research.json docs/research.json discovery.json docs/discovery.json
+          node public-revisions.mjs monitor
+          git add revision-monitor.json
           git diff --cached --quiet && exit 0
           git commit -m "Update research catalogue"
           git pull --rebase origin main

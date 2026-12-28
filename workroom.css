@@ -38,3 +38,56 @@ body #workroom input{flex:1;min-width:0}
 }
 .roomProof label{display:block;margin-block:12px;overflow-wrap:anywhere}
 .roomProof select{display:block;max-width:100%;padding:7px;margin-top:6px}
+
+/* Consistent reading surfaces across the browser, native shell and installed web app. */
+body {--line-soft:color-mix(in srgb,var(--ink,#173538) 14%,transparent);--page-glow:color-mix(in srgb,var(--primary,#045d54) 6%,var(--surface,#fff));--gutter:clamp(14px,2vw,26px)}
+body .awardDesk{display:none}
+body[data-browse] .awardDesk{
+ display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+ margin:15px 0;padding:var(--gutter);border-radius:19px;color:#fff8e4;
+ background:linear-gradient(104deg,#05232cf7 6%,#083941d9 51%,#24110b78),url(moon-bridge.webp) center 38%/cover;
+ box-shadow:inset 0 0 0 1px #e9c49457,0 8px 22px -14px #072c39a0
+}
+.awardDesk>div:first-child{display:grid;gap:6px}
+body .awardDesk small{font:600 11px/1.4 system-ui;letter-spacing:.16em;color:#f7cb86}
+body .awardDesk strong{font:normal clamp(23px,2vw,32px)/1.15 Georgia,serif;letter-spacing:-.02em;color:inherit}
+body .awardDesk span{font-size:14px;line-height:1.5;color:#f4f4ee;overflow-wrap:anywhere}
+.awardDesk>div:last-child{display:flex;flex-wrap:wrap;gap:7px}
+body .awardDesk button{min-height:42px;font-size:14px;line-height:1.35;font-weight:600;border-radius:12px;background:#072d34e8;border:1px solid #fffc;color:#fffbf1;padding:9px 12px;box-shadow:none}
+body .awardDesk button:first-child,body .awardDesk button[aria-pressed=true]{background:#fff3da;color:#153633;border-color:#fff3da}
+body .awardDesk button:hover{background:#ffd8a1;color:#092c39}
+body #cards{scroll-margin-top:100px}
+body #cards article[data-record]{position:relative;background:var(--surface);border-radius:20px;border:1px solid var(--line-soft);border-inline-start:4px solid #9b784c;box-shadow:0 12px 30px -22px #0b354e80}
+body #cards article[data-window=Open]{border-inline-start-color:#008267}
+body #cards article[data-window=Closed]{border-inline-start-color:#7d8790}
+body #cards article[data-record] .row{gap:8px;flex-wrap:wrap}
+body #cards article[data-record] h3{line-height:1.19;text-wrap:pretty;overflow-wrap:anywhere}
+body #cards article[data-record] .actions{border-color:var(--line-soft)}
+body #cards article[data-record] .actions button:first-child{background:var(--page-glow);color:var(--primary);padding-inline:16px;border-radius:13px}
+body #advancedAwards[open]{background:var(--page-glow);border-color:var(--line-soft)}
+body :is(#routes,#dock) button{border-radius:12px}
+body :is(#routes,#dock) button:focus-visible,body button:focus-visible,body a:focus-visible,body summary:focus-visible{outline:3px solid #cd782b;outline-offset:3px}
+body :is(#workroom,#fieldDesk,#searchResults,#dailyBulletinDesk,#detail,dialog) :is(input,select,textarea){max-width:100%;scroll-margin:94px 0}
+body dialog::backdrop{background:#031e2a99}
+body dialog:not([open]){display:none}
+body dialog[open]{overscroll-behavior:contain;scroll-padding:72px 0 20px}
+body dialog[open] :is(button,select,summary,a){touch-action:manipulation}
+body #fieldDesk .publicationPulse{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--page-glow);border:1px solid var(--line-soft);padding:11px 14px;margin:10px 0 16px;border-radius:15px;font-size:14px}
+body #fieldDesk .publicationPulse button{min-height:42px;background:var(--surface);border:1px solid var(--line-soft);color:var(--primary);border-radius:12px;padding:8px 12px}
+body #fieldDesk #fdRows article{border-radius:19px;border-color:var(--line-soft);box-shadow:0 8px 22px -17px #142b4066;overflow-wrap:anywhere}
+body #fieldDesk #fdRows article>a:first-of-type{line-height:1.34;text-underline-offset:.18em}
+body .dispatchEvidence a{margin-inline-end:14px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body :is(#routes,#dock,#fieldDesk,#workroom,.awardDesk,#tabs) button{transition:background-color .15s,color .15s,border-color .15s}
+ body #cards article[data-record]{transition:border-color .16s,box-shadow .16s}
+ body #cards article[data-record]:hover{box-shadow:0 12px 34px -20px #03273988;border-color:color-mix(in srgb,var(--primary) 55%,transparent)}
+}
+@media(max-width:630px){
+ body[data-browse] .awardDesk{gap:12px}
+ body .awardDesk>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ body .awardDesk button:first-child{grid-column:1/-1}
+ body .awardDesk button{min-height:44px;font-size:13px;padding:8px}
+ body dialog[open] :is(input,select,textarea){font-size:16px}
+ body #cards article[data-record] .actions > button{min-height:44px}
+}
+@media(forced-colors:active){body .awardDesk button,body #cards article[data-record]{border:1px solid ButtonText}}

@@ -349,7 +349,7 @@ function render(reason) {
   const due=x=>x.date&&x.date>=day?x.date:"9999";
   if(order===1)entries.sort((a,b)=>due(a.x).localeCompare(due(b.x)));
   if(order===2)entries.sort((a,b)=>a.x.title.localeCompare(b.x.title));
-  if(!tracking)window.hub?.listSummary?.(total,Math.min(limitCards,total),soon);
+  if(!tracking)window.hub?.listSummary?.(total,Math.min(limitCards,total),soon,entries);
   for(const entry of tracking?entries:entries.slice(0,limitCards)){
     const {x,status}=entry,stage=tracking?entry.stage:applicationStage(x);
     const key = JSON.stringify([
@@ -502,6 +502,7 @@ if (failedProvider) {
   history.replaceState(history.state,"",signInReturn.pathname + signInReturn.search);
 }
 function showAuth() {
+  window.checkProviders?.();
   $("google").hidden = !!account.name || !window.googleAvailable;
   $("forgot").hidden = !!account.name || signup || !window.radarStore;
   const enabled = local || window.cloudAccount;
@@ -588,7 +589,7 @@ async function refresh(){
   updating=true;
   $("refresh").disabled=true;
   $("refresh").textContent="Checking…";
-  const live=window.cctcNative||location.hostname==="sona4518.github.io";
+  const live=LiveData.published();
   const urls=live?["https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/updates.json","updates.json"]:["updates.json"];
   try{
     for(const url of [...urls,null]){
@@ -640,10 +641,10 @@ let lastRefresh=Date.now();
 function refreshAll(manual=false){
   if(!manual&&Date.now()-lastRefresh<60000)return;
   lastRefresh=Date.now();
-  Fresh.refresh();refresh();loadNotices();if(manual)loadPosts();
-  dispatchEvent(new Event("radar-sync"));
+  Fresh.refresh();refresh();loadNotices(manual);if(manual)loadPosts();
+  dispatchEvent(new CustomEvent("radar-sync",{detail:{manual}}));
 }
-setInterval(()=>{if(!document.hidden)refreshAll()},900000);
+setInterval(()=>{if(!document.hidden)refreshAll()},300000);
 addEventListener("online",()=>refreshAll(true));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){Fresh.resume();refreshAll()}});
 
@@ -852,14 +853,31 @@ form.onsubmit = async (e) => {
   }
 };
 
-async function loadNotices(){
+async function loadNotices(manual=false){
   if(loadNotices.busy)return;
   loadNotices.busy=true;
   let changed=false;
   const names=["discovery","field","portals"], snapshots=loadNotices.snapshots??={};
+  const versions=await LiveData.revisions(["campus","monitor"],manual);
   const groups=await Promise.allSettled(names.map(async name=>{
+    const revision=versions[name];
+    if(revision&&snapshots[name]?.hash===revision.hash)return true;
+    if(revision){
+      try{
+        const result=await LiveData.publicCopy(name,revision,d=>{
+          const list=name==="portals"?d.flatMap(x=>x.notices||[]):d.notes||d.notices;
+          return list?.length&&list.every(x=>x?.title&&/^https:\/\//i.test(x.url));
+        });
+        if(result.at<(snapshots[name]?.time||0))return false;
+        const rows=name==="portals"?result.data.flatMap(x=>x.notices||[]):result.data.notes||result.data.notices;
+        const signature=JSON.stringify(rows);
+        if(snapshots[name]?.signature!==signature)changed=true;
+        snapshots[name]={time:result.at,rows,signature,hash:result.hash};
+        return !result.saved;
+      }catch{if(snapshots[name])return false}
+    }
     const paths=[name+".json"];
-    if(window.cctcNative||location.hostname==="sona4518.github.io")paths.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/"+name+".json");
+    if(LiveData.published())paths.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/"+name+".json");
     for(const path of paths){
       try{
         const response=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(12000)});

@@ -990,12 +990,14 @@
       "https://weblab.t.u-tokyo.ac.jp/en/member/yutaka-matsuo/",
     ],
   ];
-  let db;
+  let db,checked=0;
   async function catalogue() {
-    return (db ??= await fetch("research.json").then((r) => {
-      if (!r.ok) throw Error("Catalogue unavailable");
-      return r.json();
-    }));
+    if(db&&Date.now()-checked<300000)return db.data;
+    const v=await LiveData.revisions(["monitor"]);
+    if(db?.hash&&v.research?.hash===db.hash){checked=Date.now();return db.data}
+    const next=await LiveData.publicCopy("research",v.research,d=>d?.articles?.length&&d.journals?.length);
+    if(!db||db.at<=next.at)db=next;
+    checked=Date.now();return db.data;
   }
   async function faculty(id) {
     const follows = new Set(get("faculty", []));
@@ -1013,7 +1015,7 @@
         ["Both countries", "China", "Japan", "Saved people"],
         country === "JP" ? "Japan" : "China",
       ) +
-      "</div><p>Six faculty profiles plus authors from the bundled journal index. Check appointments and supervision availability on the official page. An author match alone does not confirm a faculty role.</p>" +
+      "</div><p>Six faculty profiles plus authors from the available journal index. Check appointments and supervision availability on the official page. An author match alone does not confirm a faculty role.</p>" +
       btn("facultyExport", "Export saved people") +
       '<div id="facultyRows"></div><section id="authorRows"></section>';
     const render = () => {
@@ -1075,7 +1077,7 @@
         $("authorRows").replaceChildren();
         return;
       }
-      const hits = db.articles.filter((a) =>
+      const hits = db.data.articles.filter((a) =>
         query.every((w) =>
           (a.title + " " + a.authors.join(" ")).toLowerCase().includes(w),
         ),

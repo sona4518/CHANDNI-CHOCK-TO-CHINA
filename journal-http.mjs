@@ -44,3 +44,19 @@ export function createJournalClient({ request = fetch, sleep = pause, now = Date
     return result;
   };
 }
+
+// Reserve time for the book, notice, archive and publication stages. A deferred
+// journal gets the next run's first available slot, even after a long outage.
+export const deferredJournal = "Deferred to next collection";
+export function journalQueue(entries,prior=[],now=Date.now,budgetMs=55*60000){
+  const end=now()+budgetMs;
+  const deferred=new Set(prior.filter(x=>x.status?.startsWith("Retry · "+deferredJournal)).map(x=>x.id));
+  const pending=[...entries.filter(x=>deferred.has(x.id)),...entries.filter(x=>!deferred.has(x.id))];
+  return {
+    take:()=>now()<end?pending.shift():undefined,
+    remaining:()=>pending.map(x=>({
+      id:x.id,data:[],error:deferredJournal,
+      provider:x.scope==="Chinese language"?"OpenAlex":"Crossref"
+    }))
+  };
+}

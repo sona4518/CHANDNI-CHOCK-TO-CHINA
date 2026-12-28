@@ -58,7 +58,13 @@ window.brief=(()=>{
   }
   function detail(body,x){
     const context=LiveData.review(x);
-    if(context){body.append(el("p",context.status+" · "+context.info,"dispatchEvidence"));return}
+    if(context){
+      const evidence=el("div","","dispatchEvidence");
+      evidence.append(el("strong",context.status),el("p",context.info));
+      if(context.proof)evidence.append(link("University guide ↗",context.proof));
+      if(context.alternate)evidence.append(link("Compare general guide ↗",context.alternate));
+      body.append(evidence);return;
+    }
     if(!x.reviewed)return;
     restore();
     const box=el("section","","dispatchEvidence");
@@ -102,7 +108,7 @@ window.brief=(()=>{
     busy=true;researchState="Checking research…";sync();
     try{
       const mirrors=["research.json"];
-      if(window.cctcNative||location.hostname==="sona4518.github.io")mirrors.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json");
+      if(LiveData.published())mirrors.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/research.json");
       for(const path of mirrors){
         try{
           const r=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(10000)});

@@ -2,7 +2,7 @@ name: Refresh university notices
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 2,8,14,20 * * *'
+    - cron: '17 * * * *'
   push:
     paths: ['refresh.mjs','sources.mjs']
     branches: [main]
@@ -12,6 +12,7 @@ concurrency: radar-refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

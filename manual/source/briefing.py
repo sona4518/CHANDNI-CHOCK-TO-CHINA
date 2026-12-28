@@ -1,4 +1,4 @@
-"""Create the 1.14.1 reading supplement from the two live browser checks.
+"""Create the 1.14.2 reading supplement from the two live browser checks.
 Run tests/daily-briefing.mjs with the published URL first, then run this from project root.
 Build edition.py and student_review.py first. Only newly typeset pages are included.
 """
@@ -14,7 +14,7 @@ from reportlab.lib.utils import simpleSplit
 out=Path('output/pdf')
 out.mkdir(exist_ok=True,parents=True)
 app='https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/'
-release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.14.1'
+release='https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/tag/v1.14.2'
 buf=BytesIO()
 c=Canvas(buf,pagesize=(600,850))
 c.setTitle("CCTC | A reader's guide to Daily briefing")
@@ -41,7 +41,7 @@ def start(n,title,subtitle):
     rect(0,717,600,4,'#D9A25F')
     for i in range(3):
         rect(478+i*29,772,22,4,'#FFD58D' if i<n else '#54737A')
-    label(36,813,"C C T C     /     READER'S GUIDE                                   28 DEC 2026     /     1.14.1",11,'Helvetica-Bold','#FFD58D')
+    label(36,813,"C C T C     /     READER'S GUIDE                                   28 DEC 2026     /     1.14.2",11,'Helvetica-Bold','#FFD58D')
     label(35,769,title,33,'Times-Bold',paper)
     label(37,740,subtitle,12,'Helvetica',paper)
     rect(37,49,526,1,'#D2CABC')
@@ -87,7 +87,7 @@ tip(36,514,'02','Keep a short reading list','In the paper reader, enter a topic 
 tip(36,354,'03','Check what changed','Search Since your last visit by title or institution. Check the publisher for revisions and retractions before citing an article.',296)
 rect(36,68,528,112,'#E4F1EC')
 link(49,148,'Read the release notes',release)
-para(49,123,'The active app checks for fresh snapshots every 15 minutes. Source checks run on separate schedules. The reference pages in older guides describe earlier versions.',392,12,16)
+para(49,123,'The active app checks for fresh snapshots every five minutes. Source checks run on separate schedules. A check can find no new publications. Check the source date.',392,12,16)
 qr(460,77,release)
 c.showPage()
 c.save()
@@ -103,9 +103,9 @@ for base in ("CCTC-Illustrated-Guide","CCTC-Quick-Start","CCTC-Student-Review"):
     toc=doc.get_toc()
     n=len(doc)
     doc.insert_pdf(front,start_at=0)
-    doc.set_toc([[1,"Daily briefing | 1.14.1",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
+    doc.set_toc([[1,"Daily briefing | 1.14.2",1],[2,"Application dates",2],[2,"Research and sources",3]]+[[a,b,p+3 if p>0 else p] for a,b,p in toc])
     doc.set_page_labels([{'startpage':0,'prefix':'Brief ','style':'D','firstpagenum':1},{'startpage':3,'style':'D','firstpagenum':1}])
-    new=out/(file.stem+'-1.14.1.pdf')
+    new=out/(file.stem+'-1.14.2.pdf')
     doc.save(new,garbage=3,deflate=True)
     with pdf.open(new) as check:
         assert len(check)==3+n

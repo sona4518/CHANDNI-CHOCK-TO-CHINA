@@ -49,6 +49,7 @@ if (window.radarConfig) {
     },
     async providers() {
       const r = await fetch(url + "/auth/v1/settings", {
+        signal: AbortSignal.timeout(8000),
         headers: { apikey: key },
       });
       if (!r.ok) throw Error("Authentication settings unavailable");

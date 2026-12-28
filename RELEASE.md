@@ -1,17 +1,18 @@
-# CCTC 1.14.1
+# CCTC 1.14.2
 
-## Read deadlines at a glance
+## Fewer interruptions
 
-Choose Compact list in Opportunities to keep the institution, dates, evidence and actions visible in less space. Your layout stays on this browser. Where matching calls close in the next 14 days, select the count to sort them by deadline. Clear the deadline chip to widen the date range.
+The Windows desktop app focuses an existing window on relaunch. The app prepares the next interface in a separate worker. If a window stops responding, you can wait before deciding whether to reload it. Install the new desktop package once to get these shell changes. For a browser installation, quit all CCTC windows and reopen after the update is ready.
 
-The CUST entry covers the university pre-admission letter only. Check the national dispatching authority separately. The scheduled check now compares both the linked PDF and the notice. [Read the 17 source decisions](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.1/manual/DEADLINE-REVIEW-1141.md).
+## Check what changed
 
-## Check a supervisor
+While the app is visible and online, it checks for published revisions. Unchanged notices no longer trigger a full list redraw. The update time belongs to the source collection. A scheduled run can be late and a successful check can return no new items. Keep using the last available edition when a source cannot be reached.
 
-Open My workspace and choose Supervisors. Filter for additional institutional evidence. Secondary reports and author biographies have separate labels. Confirm availability and current intake with the department.
+## Find an application or paper faster
 
-## Performance and guides
+Opportunities brings upcoming dates, alerts and search closer together. Research Monitor adds compact results, recent papers and a direct path to the reading list. A deadline is specific to the application route and year. Always confirm the time and eligibility with the institution.
 
-Three full-resolution landscape assets now use WebP. A reusable keyword index reduces repeated text processing while filtering. The illustrated guide, quick start and student review have been typeset again, with updated screen captures and tested QR destinations.
+- [Deadline decisions and unresolved conflicts](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.2/manual/DEADLINE-REVIEW-1142.md)
+- [Research checks and limits of the evidence](https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/blob/v1.14.2/manual/RESEARCH-REVIEW-1142.md)
 
-Web users can reopen after the browser finishes checking the update. For installed desktop packages, use the download for your operating system and processor.
+The guide, quick start and student review have been updated. Historical supervisor evidence does not establish available places this year.

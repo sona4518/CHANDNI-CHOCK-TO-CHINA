@@ -1,5 +1,5 @@
 importScripts("live-data.js");
-const version = "cctc-v1141-reading";
+const version = "cctc-v1142-stable";
 const files = [
   "./",
   "index.html", "windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
@@ -81,12 +81,14 @@ self.addEventListener("install", (event) =>
         const request=url=>new Request(url,{cache:"reload",signal:AbortSignal.timeout(60000)});
         try { await c.addAll(shell.map(request)); }
         catch { await c.addAll(shell.map(request)); }
-        await Promise.allSettled(essential.filter(url=>url.endsWith(".json")).map(async url=>{
+        const feeds=essential.filter(url=>url.endsWith(".json"));
+        async function seed(url){
           const prior=await caches.match(url,{ignoreVary:true});
           if(prior){await c.put(url,prior);return}
           const res=await fetch(new Request(url,{cache:"default",signal:AbortSignal.timeout(25000)}));
           if(res.ok){await res.clone().json();await c.put(url,res)}
-        }));
+        }
+        for(let i=0;i<feeds.length;i+=3)await Promise.allSettled(feeds.slice(i,i+3).map(seed));
       })
       .then(() => self.skipWaiting()),
   ),

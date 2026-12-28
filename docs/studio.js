@@ -983,13 +983,28 @@
     Help: help,
   };
   if (store) {
-    store
-      .providers()
-      .then((p) => {
-        window.googleAvailable = !!p.google;
-        $("google").hidden = !p.google || !!account.name;
-      })
-      .catch(() => {});
+    const retry=btn("Retry sign-in options",()=>providers());
+    retry.hidden=true;
+    $("google").after(retry);
+    let pending,attempts=0,retryTimer;
+    function providers(){
+      if(pending)return pending;
+      clearTimeout(retryTimer);
+      retry.disabled=true;
+      pending=store.providers().then(p=>{
+        attempts=0;
+        window.googleAvailable=!!p.google;
+        $("google").hidden=!p.google||!!account.name;
+        retry.hidden=true;
+      }).catch(()=>{
+        retry.hidden=!!account.name;
+        if(++attempts<3)retryTimer=setTimeout(providers,attempts*3000);
+      }).finally(()=>{pending=null;retry.disabled=false});
+      return pending;
+    }
+    window.checkProviders=()=>{if(window.googleAvailable===undefined&&!account.name)providers();retry.hidden=!!account.name||!attempts};
+    addEventListener("online",()=>{if(window.googleAvailable===undefined)providers()});
+    providers();
     if (window.cctcNative) $("google").textContent = "Use Google in browser ↗";
     $("google").onclick = async () => {
       try {
