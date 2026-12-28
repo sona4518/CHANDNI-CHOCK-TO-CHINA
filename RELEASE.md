@@ -1,4 +1,4 @@
-# CCTC 1.15.0
+# CCTC 1.15.1
 
 ## Performance and display
 
@@ -16,6 +16,6 @@ Local diagnostics show recent timings and event categories. Nothing is uploaded 
 
 The catalogue contains 2,496 articles from 201 of 213 listed journals. 2,179 of 2,231 distinct DOI lookups returned matching Crossref metadata. Other lookups remain unresolved. This is a metadata check only.
 
-121 of 410 faculty profiles now have a second institutional reference for the supervision role. Current availability still requires a departmental check.
+126 of 415 faculty profiles now have a second institutional reference for the supervision role. Current availability still requires a departmental check.
 
 The release workflow tests desktop and narrow layouts in Chromium and WebKit before publishing. Physical devices, installed versions and operating-system settings can differ. Bundled PDF editions retain their own dates.

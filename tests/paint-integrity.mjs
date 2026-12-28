@@ -13,6 +13,14 @@ try{
    p.setDefaultTimeout(18000);
    const errors=[];p.on("pageerror",e=>errors.push(e.message));
    await p.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:4982/")?r.continue():r.abort());
+   // WebKit can surface an aborted CORS preflight as a page error. Simulate a
+   // reachable but unavailable auth service without sending credentials or keys.
+   await p.route("https://*.supabase.co/auth/v1/settings",route=>route.fulfill({
+     status:route.request().method()==="OPTIONS"?204:503,
+     headers:{"access-control-allow-origin":"*","access-control-allow-methods":"GET, OPTIONS",
+        "access-control-allow-headers":"apikey","content-type":"application/json"},
+     body:route.request().method()==="OPTIONS"?"":'{"error":"offline"}'
+   }));
    await p.addInitScript(()=>localStorage.setItem("cctcFilm","false"));
    await p.goto("http://127.0.0.1:4982/",{waitUntil:"domcontentloaded"});
    await p.click('#minimalSwitch');
