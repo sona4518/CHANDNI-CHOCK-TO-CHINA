@@ -1,17 +1,21 @@
-# CCTC 1.14.5
+# CCTC 1.15.0
 
-## Display and recovery
+## Performance and display
 
-This update includes the 1.14.4 changes. Install the desktop package once for the new native launch recovery. An installed web app can pick up the interface on the next online launch. Reopening an unresponsive window discards unsaved edits.
+Open Settings → Performance & sources. Automatic reduces decorative motion under sustained frame pressure. Full, Balanced and Light set limits of 24, 18 and 12 frames per second for the scenery. Reduced motion takes priority. The briefing now skips unnecessary work on hidden screens.
 
-Falling petals now use a small reusable sheet of curved shapes. The same flight path crosses the four painted panels. Motion pauses while scrolling and respects reduced motion. Choosing a theme, a surface or Day view stops automatic rotation. Use Auto theme to resume. Day view preserves unrelated hidden menu items.
+Local diagnostics show recent timings and event categories. Nothing is uploaded automatically. Preview the report before exporting. Desktop process events require the new desktop package. The web interface can update independently. Save edits before reopening a window.
 
-## Research and applications
+## Evidence centre
 
-The release snapshot includes 2,489 papers across 196 of 212 tracked journals. The additions include 1,258 records matched from the existing OpenAlex archive. The last search result and total coverage are reported separately. Conflicting titles are held for review.
+- Source health separates the latest attempt, last known success, observed changes and next scheduled check. The daily snapshot may lag the hourly notice feeds. Unknown means there is no confirmed timestamp.
+- Deadline conflicts compares evidence for the same application round. Four disputes are listed at release. The 2026 Qingdao guide has separate dates for different programmes.
+- Research integrity links Crossref updates in the catalogue and saved library. Eight papers had correction links at release. Coverage is incomplete. Check the publisher before citing.
 
-Six additional doctoral supervisors have corroboration from another university. See the linked profiles for evidence and confirm vacancies with each department.
+## Coverage and limits
 
-[Sichuan Agricultural University](https://ghc.sicau.edu.cn/info/1102/7669.htm) lists 1 December 2026 through 15 March 2027 for its graduate scholarship. Check the closing hour with admissions. The [Dalian doctoral guide](https://scs.dlufl.edu.cn/gjzs/lnszfjxj.htm) for 2026 lists a past deadline. Check the year before using a replacement guide.
+The catalogue contains 2,496 articles from 201 of 213 listed journals. 2,179 of 2,231 distinct DOI lookups returned matching Crossref metadata. Other lookups remain unresolved. This is a metadata check only.
 
-The three PDF guides remain the 1.14.2 edition. Physical Android testing is deferred.
+121 of 410 faculty profiles now have a second institutional reference for the supervision role. Current availability still requires a departmental check.
+
+The release workflow tests desktop and narrow layouts in Chromium and WebKit before publishing. Physical devices, installed versions and operating-system settings can differ. Bundled PDF editions retain their own dates.

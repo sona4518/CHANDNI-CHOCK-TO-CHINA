@@ -1,0 +1,22 @@
+.healthZone{padding:1.15rem;border:1px solid color-mix(in srgb,currentColor 23%,transparent);border-radius:1.25rem;margin-block:1rem;overflow-wrap:anywhere}
+#trustCentre{margin:auto;width:min(49rem,94vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--paper,Canvas);color:var(--ink,CanvasText);padding:clamp(16px,3vw,32px);box-shadow:0 24px 90px #031f2945}
+#trustCentre::backdrop{background:#08242ab8}
+#trustCentre header{position:static;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:0;background:transparent;box-shadow:none}
+#trustCentre h2{font:500 clamp(1.55rem,4vw,2.2rem) Georgia,serif;color:inherit;margin:.45rem 0 1rem}
+.healthZone :is(button,input,select){max-width:100%;margin:.25rem .35rem .25rem 0;min-height:44px}
+.healthZone small,.healthZone summary{display:block;padding-block:.6rem}
+.healthZone summary{cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.healthZone pre{max-height:15rem;overflow:auto;font:14px/1.6 monospace;white-space:pre-wrap}
+#trustCentre article{border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding:.95rem 1rem;margin:.6rem 0;border-radius:14px;background:color-mix(in srgb,currentColor 4%,transparent);box-shadow:none}
+#trustCentre p{font-size:.95rem;line-height:1.55;margin:.4rem 0}
+#trustCentre button[aria-pressed=true]{background:#075e54;color:#fff}
+#trustCentre a{color:inherit;font-weight:600;text-decoration:underline}
+.healthZone :focus-visible{outline:3px solid #cc852e;outline-offset:2px}
+#trustCentre header+div{padding-bottom:.75rem;margin-bottom:.75rem;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+#trustCentre h4{margin:1.55rem 0 .65rem;border-inline-start:3px solid #c58840;padding-inline-start:.75rem;font-size:1.06rem}
+#trustCentre a{display:inline-flex;align-items:center;min-height:36px;text-underline-offset:.25rem}
+#trustCentre article>p{opacity:.9}
+#trustCentre button:not([aria-pressed=true]):hover{box-shadow:0 0 0 1px currentColor}
+#trustCentre input[type=search]{margin-top:1rem;width:min(24rem,100%)}
+.healthZone pre{border-radius:.8rem;padding:1rem;background:color-mix(in srgb,currentColor 5%,transparent)}
+@media(max-width:520px){#trustCentre :is(input,select){width:100%}#trustCentre header{flex-direction:row-reverse}#trustCentre article{padding:.8rem}}

@@ -1,0 +1,157 @@
+// Local performance samples contain categories and timings only.
+window.StudyHealth=(()=>{
+ const modes=["auto","full","balanced","light"],read=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},
+ save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ let mode=read("cctc.performance","auto"),pressure=0,steady=0,last=0;
+ if(!modes.includes(mode))mode="auto";
+ const events=[],known=new Set(["slow frame","long task","script error","network lost","network restored","resume","load","graphics reset","stalled timer","graphics fallback"]);
+ const area=()=>document.querySelector("#studio[open]")?"tools":document.querySelector("dialog[open]")?"dialog":document.querySelector("#cards article")?"opportunities":"home";
+ function note(kind,ms=0){
+   if(!known.has(kind))return;
+   const time=Date.now(),previous=events.at(-1);
+   if(previous?.kind===kind&&time-previous.time<3000){previous.ms=Math.max(previous.ms,Math.round(ms));previous.count++;return}
+   events.push({kind,ms:Math.round(ms),time,area:area(),count:1});
+   if(events.length>40)events.shift();
+ }
+ function adapt(ms){
+   if(document.hidden||mode!=="auto")return;
+   if(ms>95){steady=0;pressure=Math.min(8,pressure+1)}
+   else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1)}
+ }
+ let observer;
+ try{
+   const type=PerformanceObserver.supportedEntryTypes.includes("long-animation-frame")?"long-animation-frame":"longtask";
+   observer=new PerformanceObserver(l=>{if(!document.hidden)for(const e of l.getEntries())if(e.duration>=80)note(type==="longtask"?"long task":"slow frame",e.duration)});
+   observer.observe({type,buffered:true});
+ }catch{}
+ window.addEventListener("error",()=>note("script error"));
+ window.addEventListener("unhandledrejection",()=>note("script error"));
+ window.addEventListener("offline",()=>note("network lost"));
+ window.addEventListener("online",()=>note("network restored"));
+ document.addEventListener("visibilitychange",()=>{last=0;if(!document.hidden)note("resume")});
+ setInterval(()=>{const t=performance.now();if(last&&!document.hidden&&t-last>1750)note("stalled timer",t-last-1000);last=t},1000);
+ window.addEventListener("load",()=>note("load",performance.now()));
+ const fps=()=>Trust.budget(mode,pressure);
+ let nativeEvents=[];
+ async function getDesktop(clear=false){
+   if(location.hostname!=="cctc.invalid")return;
+   try{
+    const r=await fetch("__health.json",{cache:"no-store",method:clear?"POST":"GET",signal:AbortSignal.timeout(1800)});
+    if(r.ok){
+      const data=await r.json();
+      nativeEvents=data.filter(x=>["unresponsive","responsive","renderer exited","graphics process exited","page load failed"].includes(x.kind)&&Number.isFinite(x.time)).slice(-20).map(({kind,time})=>({kind,time}));
+    }
+   }catch{}
+ }
+ function report(){
+   return JSON.stringify({version:"1.15.0",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+ }
+ const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
+ const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
+ function settings(panel){
+   const section=tag("section",null,"healthZone"),sel=tag("select"),label=tag("label","Decorative motion "),desk=tag("details"),preview=tag("pre"),status=tag("small");
+   sel.id="graphicsBudget";
+   modes.forEach((v,i)=>sel.append(new Option(["Automatic","Full","Balanced","Light"][i],v)));
+   sel.value=mode;
+   function show(){preview.textContent=report();status.textContent="Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
+   sel.onchange=()=>{mode=sel.value;pressure=steady=0;save("cctc.performance",mode);show()};
+   label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
+    button("Refresh report",async()=>{await getDesktop();show()}),button("Export report",()=>{
+      const url=URL.createObjectURL(new Blob([preview.textContent],{type:"application/json"})),a=tag("a");
+      a.href=url;a.download="CCTC-diagnostics.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+    }),button("Clear events",async()=>{events.length=0;nativeEvents=[];show();await getDesktop(true);show()}));
+   desk.ontoggle=async()=>{if(desk.open){show();await getDesktop();show()}};
+   section.append(tag("h3","Performance & sources"),label,status,desk,button("Source health",()=>open("Sources")),button("Deadline conflicts",()=>open("Deadlines")),button("Research integrity",()=>open("Research")));
+   panel.append(section);show();
+ }
+ let snapshot,pending,refreshed=0;
+ function load(force=false){
+   if(pending)return pending;
+   if(!force&&snapshot&&Date.now()-refreshed<900000)return Promise.resolve(snapshot);
+   pending=(async()=>{
+     const paths=["watch.json"];
+     if(LiveData.published())paths.unshift("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/watch.json");
+     for(const path of paths)try{
+       const r=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(9000)});
+       if(!r.ok)continue;
+       const data=await r.json();
+       if(!Array.isArray(data.sources)||!Array.isArray(data.conflicts)||!data.papers||!Date.parse(data.asOf)||data.asOf<snapshot?.asOf)continue;
+       snapshot=data;refreshed=Date.now();window.dispatchEvent(new Event("watch-ready"));return snapshot;
+     }catch{}
+     throw Error("Snapshot unavailable. Reconnect and try again.");
+   })().finally(()=>pending=null);
+   return pending;
+ }
+ function paper(doi){return snapshot?.papers[Trust.key(doi)]}
+ const stamp=x=>x?String(x).length===10?x:new Date(x).toLocaleString():"Unknown";
+ function next(schedule){
+   const d=new Date();
+   if(schedule==="hourly"){d.setUTCMinutes(17,0,0);if(+d<=Date.now())d.setUTCHours(d.getUTCHours()+1)}
+   else{const [h,m]=schedule.split(":").map(Number);d.setUTCHours(h,m,0,0);if(+d<=Date.now())d.setUTCDate(d.getUTCDate()+1)}
+   return d.toLocaleString()
+ }
+ function open(tab="Sources"){
+   const d=tag("dialog",null,"healthZone"),nav=tag("div"),content=tag("div"),line=tag("p","Loading source history…"),close=button("Close ×",()=>d.close());
+   d.id="trustCentre";d.ariaLabel="Evidence centre";line.role="status";
+   const head=tag("header");head.append(close,tag("h2","Evidence centre"));
+   d.append(head,nav,line,content);document.body.append(d);
+   const update=button("Refresh snapshot",()=>start(true));
+   for(const name of ["Sources","Deadlines","Research"])nav.append(button(name,()=>{tab=name;paint()}));
+   nav.append(update);
+   d.onclose=()=>d.remove();d.showModal();
+   async function start(force){
+     update.disabled=true;
+     try{await load(force);line.textContent="Snapshot · "+stamp(snapshot.asOf)+" · Times shown on this device."}
+     catch(e){line.textContent=e.message+(snapshot?" Showing "+stamp(snapshot.asOf):"")}
+     finally{update.disabled=false;if(d.open&&snapshot)paint()}
+   }
+   function paint(){
+     if(!snapshot)return;
+     for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===tab));
+     content.replaceChildren();
+     const row=(title,detail,url)=>{
+       const item=tag("article"),a=tag("strong",title);item.append(a,tag("p",detail));
+       if(/^https:\/\//.test(url)){const link=tag("a","Original source ↗");link.href=url;link.target="_blank";link.rel="noopener noreferrer";item.append(link)}
+       return item
+     };
+     if(tab==="Deadlines"){
+       content.append(tag("h3",snapshot.conflicts.length+" rounds need clarification"),tag("p","Compare the wording for the same intake and round. Confirm with admissions before relying on a disputed date."));
+       for(const group of snapshot.conflicts){
+         const first=group.items[0];content.append(tag("h4",first.org+" · "+first.title));
+         for(const item of group.items)content.append(row(item.wording||"Published deadline",item.date+" · "+(item.deadlineAt?"Your time "+stamp(item.deadlineAt):"Closing hour unknown"),item.url));
+       }
+       return
+     }
+     const q=tag("input"),filter=tag("select"),count=tag("p"),list=tag("div"),more=button("Show more",()=>{limit+=20;draw()});
+     q.type="search";q.placeholder=tab==="Sources"?"University, journal or source":"Search by DOI";q.ariaLabel=q.placeholder;filter.ariaLabel="Filter record status";
+     let records,limit=20;
+     if(tab==="Sources"){
+       records=snapshot.sources;
+       filter.add(new Option("All sources",""));filter.add(new Option("Needs review","review"));
+       for(const key of new Set(records.map(x=>x.group)))filter.add(new Option(key,key));
+       content.append(tag("p","Scheduled checks can run late. A failed check leaves availability unknown. Change dates start with the first recorded difference."));
+     }else{
+       records=Object.entries(snapshot.papers).map(([doi,v])=>({...v,doi}));
+       filter.add(new Option("Updates","notice"));filter.add(new Option("All tracked DOIs",""));filter.add(new Option("Needs review","review"));
+       content.append(tag("p","Crossref update links for public catalogue papers. Missing links do not establish that a paper is safe to cite. Check the publisher."));
+     }
+     function draw(){
+       const term=q.value.toLowerCase().trim(),k=filter.value;
+       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="review"?x.problem||x.failed||x.recheck:k==="notice"?x.notes?.length:x.group===k)));
+       count.textContent=matches.length+" results";list.replaceChildren();
+       for(const x of matches.slice(0,limit)){
+         if(x.group)list.append(row(x.group+" · "+x.name,[x.result,"Attempt "+stamp(x.attempt),"Last success "+stamp(x.last),"Change observed "+stamp(x.changed),"Next scheduled "+next(x.schedule)].join("   ·   "),x.url));
+         else{
+           list.append(row(x.doi,(x.failed||x.recheck?"Recheck required":"Metadata checked")+" · "+stamp(x.checked),"https://doi.org/"+x.doi));
+           for(const n of x.notes||[])list.append(row(n.type,n.source+" · "+stamp(n.date),n.doi?"https://doi.org/"+n.doi:""))
+         }
+       }
+       more.hidden=matches.length<=limit;
+     }
+     q.oninput=filter.onchange=()=>{limit=20;draw()};
+     content.append(q,filter,count,list,more);draw();
+   }
+   start(false)
+ }
+ return {claims:()=>snapshot?.conflicts.flatMap(x=>x.items)||[],note,settings,fps,adapt,open,load,paper};
+})();

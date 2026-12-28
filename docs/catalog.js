@@ -18,7 +18,7 @@ const Catalog=(()=>{
     return date>=one?"1":date>=three?"3":date>=six?"6":"older";
   }
   function status(x,day,now=Date.now()){
-    if(x.changed||x.reviewed&&x.unavailable&&x.date>=day&&(!valid(x.checked)||Date.parse(day)-Date.parse(x.checked)>=2*86400000))return "Check dates";
+    if(x.conflict||x.changed||x.reviewed&&x.unavailable&&x.date>=day&&(!valid(x.checked)||Date.parse(day)-Date.parse(x.checked)>=2*86400000))return "Check dates";
     if(x.start&&(!valid(x.start)||x.start>x.date))return "Check dates";
     if(x.start&&x.start>day)return "Upcoming";
     if(x.deadlineAt&&(!valid(x.deadlineAt.slice?.(0,10))||!Number.isFinite(Date.parse(x.deadlineAt))||!/T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)))return "Check dates";

@@ -179,6 +179,7 @@
     );
     window.polish?.(key, panel);
     if(key==="Settings"){
+      window.StudyHealth?.settings(panel);
       const jumps=el("nav","","settingLinks");jumps.ariaLabel="Jump to settings";
       for(const h of panel.querySelectorAll("h3")){
         const jump=btn(h.textContent,()=>{h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"center"})});jumps.append(jump);

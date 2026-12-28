@@ -5,6 +5,7 @@ import {load} from 'cheerio';
 import {request} from './campus-http.mjs';
 
 const retryOnly=process.argv.includes("--retry-failed");
+import Trust from './trust.js';
 const sources=JSON.parse(fs.readFileSync('windows.json'));
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
 const byHost=Map.groupBy(sources,s=>new URL(s.url).hostname);
@@ -62,4 +63,10 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
     if(source.changed||source.unavailable) console.warn('::warning::Check application window '+source.url);
   }
 }));
+const evidence=JSON.parse(fs.readFileSync("deadline-claims.json","utf8"));
+const disputed=new Set(Trust.conflicts([...evidence,...sources.flatMap(s=>s.calls.map(c=>({...c,url:s.url})))]).map(x=>x.id));
+for(const s of sources)for(const call of s.calls){
+  if(disputed.has(call.id))call.conflict=true;
+  else delete call.conflict;
+}
 fs.writeFileSync('windows.json',JSON.stringify(sources,null,2)+'\n');

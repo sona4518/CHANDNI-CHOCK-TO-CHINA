@@ -466,7 +466,8 @@
  function wind(){
    if(visible.has(hero)&&upper&&skyW&&skyH)erase(upper);
    const top=skyW&&skyH?skyY:0,origin=skyW?skyX:0,width=skyW||w;
-   for(const [i,p] of petals.entries()){
+   const step=window.StudyHealth?.fps()===12?2:1;
+   for(let i=0;i<petals.length;i+=step){const p=petals[i];
      const life=(p.phase+t*p.speed)%1,swirl=Math.sin(t*.44+i*2.8);
      const y=top-9+life*(h-top+18)+Math.sin(t*1.45+p.phase*30)*3.2;
      const start=origin+p.x*width;
@@ -486,7 +487,9 @@
  let scrolling=false, resume;
  function draw(ms){
    frame=requestAnimationFrame(draw);
-   if(ms-last<1000/24-1)return;
+   const cap=window.StudyHealth?.fps()||24;
+   if(ms-last<1000/cap-1)return;
+   window.StudyHealth?.adapt(ms-last);
    t+=Math.min(ms-last,85)*.001;last=ms;
 
    if(!visible.has(stage)){wind();return}
@@ -498,7 +501,7 @@
    glow(left+.637*artWidth,.14*h,h*.255,.135+.04*Math.sin(t*.65));
    glow(left+.76*artWidth,.787*h,h*.087,.26+.075*Math.sin(t*2));
    for(let i=0;i<11;i++)glow(left+artWidth*(.5+i*.024),h*(.44+Math.pow(i-5,2)*.0036),7,.23+.095*Math.cos(t*1.8+i));
-   for(let i=0;i<55;i++){
+   for(let i=0;i<(cap===12?18:cap===18?32:55);i++){
      const x=left+artWidth*(.632+Math.sin(i*16.35)*.04+.009*Math.sin(t*.8+i));
      const y=h*(.707+(i*.0765)%.29);
      ctx.fillStyle="rgba(255,213,126,"+(.19+.16*Math.sin(i+t*1.55))+")";
@@ -525,6 +528,7 @@
    resume=setTimeout(()=>{scrolling=false;sync()},145);
  },{passive:true});
  for(const canvas of [sky,layer,atlas]){
+   canvas.addEventListener("contextlost",()=>window.StudyHealth?.note("graphics reset"));
    canvas.addEventListener("contextrestored",()=>{ready.fill(0);measure()});
  }
  const resizing=new ResizeObserver(measure);
@@ -538,6 +542,7 @@
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","data-deep-reading","data-theme","open"]});
  document.addEventListener("visibilitychange",sync);document.addEventListener("film-end",sync);
  document.fonts?.ready.then(measure);
- window.addEventListener("resize",measure,{passive:true});
+ let resizingFrame=0;
+ window.addEventListener("resize",()=>{if(!resizingFrame)resizingFrame=requestAnimationFrame(()=>{resizingFrame=0;measure()})},{passive:true});
  still.addEventListener("change",sync);measure();
 })();

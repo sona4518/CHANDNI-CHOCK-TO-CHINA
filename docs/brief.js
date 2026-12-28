@@ -20,7 +20,8 @@ window.brief=(()=>{
   desk.append(hero,panel);document.body.append(desk);
   let mode="Latest",frame,owner,prefs,papers=[],researchAt=0,researchState="",busy=false,limit=12,rows=[],lastPull=0;
   const norm=s=>String(s||"").normalize("NFKC").toLowerCase().trim();
-  const fmt=ms=>ms?new Date(ms).toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"}):"No successful check";
+  const clockFormat=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const fmt=ms=>ms?clockFormat.format(new Date(ms)):"No successful check";
   function restore(){
     const key="cctc:brief:1:"+place+":"+(account.uid||"guest");
     if(owner===key)return;
@@ -76,15 +77,17 @@ window.brief=(()=>{
       x.checked&&"Last match "+(x.confirmedAt?fmt(Date.parse(x.confirmedAt)):x.checked),
       x.attemptedAt!==x.confirmedAt&&x.attemptedAt&&"Last attempt "+fmt(Date.parse(x.attemptedAt))].filter(Boolean).join(" · ");
   }
-  function calls(){
+  function calls(full=true){
     const day=today();
-    return Fresh.sources().flatMap(s=>s.calls.map(c=>({...s,...c,reviewed:true}))).filter(inPlace)
+    const result=Fresh.sources().flatMap(s=>s.calls.map(c=>({...s,...c,reviewed:true}))).filter(inPlace)
       .map(x=>{
         const status=Catalog.status(x,day),days=(Date.parse(x.date)-Date.parse(day))/86400000;
+        if(!full)return {status,days};
         return {...x,status,days,warning:!!(x.changed||x.unavailable||status==="Check dates"),
           label:status==="Upcoming"?"Opens "+x.start:"Due "+x.date,
           info:evidence(x),citation:LiveData.citation(x),text:norm([x.org,x.title,x.desc,x.cat].join(" "))};
-      }).sort((a,b)=>a.date.localeCompare(b.date));
+      });
+    return full?result.sort((a,b)=>a.date.localeCompare(b.date)):result;
   }
   function headlines(){
     return feed.items.filter(x=>Catalog.valid(x.date)&&x.date<=today()&&Catalog.age(x.date,today())!=="older"&&!activities.hidden(x,"News"))
@@ -139,18 +142,19 @@ window.brief=(()=>{
     draw();
   }
   function draw(){
+    launch.hidden=tab!=="Explore"||document.body.hasAttribute("data-browse");
+    if(launch.hidden&&!desk.open)return;
     restore();
-    const all=calls(),active=all.filter(c=>c.status==="Open"),soon=active.filter(c=>c.days<=14),
+    const all=calls(desk.open&&["Open","Upcoming","Following"].includes(mode)),active=all.filter(c=>c.status==="Open"),soon=active.filter(c=>c.days<=14),
       stamp=LiveData.time("updates",feed),issues=[updateState,Fresh.state(),loadNotices.failed?.length&&"Stored or unavailable · "+loadNotices.failed.join(", "),
         stamp&&Date.now()-stamp>86400000&&"Bulletins overdue",!navigator.onLine&&"Offline"].filter(Boolean);
     if(rawFeed.failed?.some(n=>japanSources.includes(n)===(place==="JP")))issues.push("Some bulletin checks failed");
     const summary=[all.length&&active.length+" open",all.length&&soon.length+" due within 14 days",issues.length?"Check source status":"Last bulletin check · "+fmt(stamp)].filter(Boolean);
-    launch.hidden=tab!=="Explore"||document.body.hasAttribute("data-browse");
     tagline.textContent=summary.join("   /   ");
     if(!desk.open)return;
     stats.textContent=(place==="JP"?"Japan":"China")+"    /    "+summary.join("    /    ");
     [...tabs.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===mode));
-    const news=headlines(), term=norm(search.value);
+    const news=mode==="Latest"||mode==="Following"?headlines():[], term=norm(search.value);
     const texts={
       Latest:"University headlines from the last six months, newest publication first. See Updates for undated notices and the archive.",
       Open:"Reviewed calls in deadline order. Dates follow the campus clock. Confirm the closing hour and your eligibility on the official page.",
@@ -160,8 +164,9 @@ window.brief=(()=>{
       Sources:"Matched means the tracked text or image links were unchanged. It does not certify eligibility. A failed connection does not mean an application has closed. Times use your device zone."
     };
     note.textContent=[texts[mode],...issues,["Research","Following"].includes(mode)&&researchState].filter(Boolean).join("  ·  ");
-    const selected={Latest:news.sort((a,b)=>b.date.localeCompare(a.date)),Open:active,Upcoming:all.filter(x=>x.status==="Upcoming"),Research:papers,
-      Following:[...all,...news,...papers].filter(follows),Sources:sources()}[mode];
+    const selected=mode==="Latest"?news.sort((a,b)=>b.date.localeCompare(a.date)):
+      mode==="Open"?active:mode==="Upcoming"?all.filter(x=>x.status==="Upcoming"):
+      mode==="Research"?papers:mode==="Following"?[...all,...news,...papers].filter(follows):sources();
     rows=selected.filter(x=>x.text.includes(term));
     const fresh=rows.filter(r=>r.time>prefs.seen).length;
     count.textContent=rows.length+" "+(rows.length===1?"entry":"entries")+(mode==="Following"&&prefs.seen?" · "+fresh+" new":"");

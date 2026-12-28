@@ -15,6 +15,12 @@ const journals = read("journals.json"),
 const old = fs.existsSync("research.json")
   ? read("research.json")
   : { articles: [], logs: [] };
+const previousSources=new Map((old.journals||[]).map(j=>[j.id,j]));
+for(const j of journals){
+ const prior=previousSources.get(j.id);
+ if(prior?.successAt)j.successAt=prior.successAt;
+ if(prior?.attemptedAt)j.attemptedAt=prior.attemptedAt;
+}
 const targeted = process.argv.includes("--targeted");
 const attempted = new Set(batches.map(b=>b.id));
 if(targeted || archiveOnly){
@@ -80,6 +86,7 @@ function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
   if (b.provider === "Crossref" || b.provider === "OpenAlex") {
+    j.attemptedAt=time;
     j.issns = b.meta?.issns || [j.id];
     j.status = b.error
       ? "Retry · " + b.error
@@ -93,6 +100,7 @@ function ingest(b) {
       j.status = "Review ISSN · " + b.meta.title;
       return;
     }
+    if(!b.error)j.successAt=time;
   } else if (b.provider !== "OpenAlex archive") j.status += " · " + b.provider + (b.error ? " unavailable" : "");
   for (const x of b.data) {
     try {
@@ -141,6 +149,7 @@ function ingest(b) {
             ...(j.id === "1001-4314" ? ["bianjixuebao"] : []),
           ].includes(norm(primary))
         ) {
+          j.successAt=previousSources.get(j.id)?.successAt;
           j.status = "Review ISSN · " + primary;
           continue;
         }

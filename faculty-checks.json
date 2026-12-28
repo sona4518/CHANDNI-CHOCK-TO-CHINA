@@ -6593,5 +6593,75 @@
         "note": "Tianjin Normal University identifies 蒋建国 as a doctoral supervisor at Fudan University. Reviewed 28 Dec 2026. Confirm vacancies separately."
       }
     ]
+  },
+  {
+    "title": "陈昌凤",
+    "url": "https://www.tsjc.tsinghua.edu.cn/info/1032/2037.htm",
+    "org": "Tsinghua University · School of Journalism and Communication",
+    "date": "2026-12-28",
+    "info": "Doctoral supervisor · Journalism and communication · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://xwcbxy.nnnu.edu.cn/info/1010/8402.htm",
+        "note": "Nanning Normal University identifies 陈昌凤 as a doctoral supervisor. Reviewed 28 Dec 2026. Confirm vacancies separately."
+      }
+    ]
+  },
+  {
+    "title": "喻国明",
+    "url": "https://sjc.bnu.edu.cn/sztd/jsdw/js/112502.html",
+    "org": "Beijing Normal University · School of Journalism and Communication",
+    "date": "2026-12-28",
+    "info": "Doctoral supervisor · Media and communication · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://rwsk.ecnu.edu.cn/68/f9/c25014a420089/page.htm",
+        "note": "East China Normal University identifies 喻国明 as a doctoral supervisor. Reviewed 28 Dec 2026. Confirm vacancies separately."
+      }
+    ]
+  },
+  {
+    "title": "常江",
+    "url": "https://cmc.szu.edu.cn/info/1025/1529.htm",
+    "org": "Shenzhen University · School of Communication",
+    "date": "2026-12-28",
+    "info": "Doctoral supervisor · Digital journalism · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://xwxy.xisu.edu.cn/info/1222/6614.htm",
+        "note": "Xi’an International Studies University identifies 常江 as a doctoral supervisor. Reviewed 28 Dec 2026. Confirm vacancies separately."
+      }
+    ]
+  },
+  {
+    "title": "何志武",
+    "url": "https://sjic.hust.edu.cn/info/1166/8343.htm",
+    "org": "Huazhong University of Science and Technology · School of Journalism and Information Communication",
+    "date": "2026-12-28",
+    "info": "Doctoral supervisor · Journalism and communication · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://news.nyist.edu.cn/info/1015/23667.htm",
+        "note": "Nanyang Institute of Technology identifies 何志武 as a doctoral supervisor. Reviewed 28 Dec 2026. Confirm vacancies separately."
+      }
+    ]
+  },
+  {
+    "title": "李红涛",
+    "url": "https://xwxy.fudan.edu.cn/ab/02/c41194a502530/page.htm",
+    "org": "Fudan University · School of Journalism",
+    "date": "2026-12-28",
+    "info": "Doctoral supervisor · Media sociology and collective memory · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://www.swufe.edu.cn/info/1049/8392.htm",
+        "note": "Southwestern University of Finance and Economics identifies 李红涛 as a doctoral supervisor. Reviewed 28 Dec 2026. Confirm vacancies separately."
+      }
+    ]
   }
 ]

@@ -13,6 +13,15 @@ const LiveData=(()=>{
   ].map(([url,match,org,title,status,info])=>({url,match,org,title,status,info:info+" · Reviewed 27 Dec 2026"}));
   reviews.push(...[
   {
+  "url": "https://cic.qust.edu.cn/info/1124/1492.htm",
+  "match": "青岛科技大学2026年国际学生招生简章",
+  "org": "Qingdao University of Science and Technology",
+  "title": "International admissions · 2026",
+  "status": "Past cycle",
+  "info": "Page 7 lists 30 April 2026 for the Shandong provincial and corporate scholarships. Page 8 asks long-term Chinese students to apply before 30 November of the preceding year for spring, or before 31 May for autumn. Autumn degree applications are also before 31 May. Separate rules apply to other programmes. Do not reuse for 2027. · Reviewed 29 Dec 2026",
+  "proof": "https://ciss-org-cn.oss-cn-beijing.aliyuncs.com/video/%E9%9D%92%E5%B2%9B%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%A6/%E9%9D%92%E5%B2%9B%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%A6%E6%8B%9B%E7%94%9F%E7%AE%80%E7%AB%A0.pdf"
+},
+  {
     "url": "https://www.ynufe.edu.cn/sooe/info/1211/8471.htm",
     "match": "云南财经大学2026年中国政府奖学金“高",
     "org": "Yunnan University of Finance and Economics",
@@ -126,6 +135,7 @@ const LiveData=(()=>{
     return false;
   }
   function explain(x,today){
+    if(x.conflict)return "Conflicting deadline evidence · confirm with admissions";
     if(x.changed)return "Source changed · review the revised notice";
     if(x.unavailable)return "Recheck failed"+(x.issue?" ("+x.issue+")":"")+" · last known dates";
     if(!calendar(x.checked)||x.checked>today||when(today)-when(x.checked)>7*day)return "Verification overdue";

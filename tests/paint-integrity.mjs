@@ -7,7 +7,7 @@ await once(server.stdout,'data');
 try{
  for(const engine of [chromium,webkit]){
   const name=engine.name(), desktop=engine===chromium;
-  const browser=await engine.launch(desktop?{channel:'msedge'}:{});
+  const browser=await engine.launch(desktop&&!process.env.CI?{channel:'msedge'}:{});
   try{
    const p=await browser.newPage({serviceWorkers:'block',viewport:{width:desktop?1536:1024,height:880},deviceScaleFactor:desktop?1.25:2});
    p.setDefaultTimeout(18000);

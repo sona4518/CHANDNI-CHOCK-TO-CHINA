@@ -1,0 +1,31 @@
+name: Publication updates and source health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 10 * * *'
+permissions:
+  contents: write
+concurrency: cctc-source-health
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/trust.mjs
+      - run: node trust-scan.mjs
+      - name: Preserve earlier evidence and update only public files
+        run: |
+          cp watch.json docs/watch.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add watch.json docs/watch.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh source status and Crossref update links"
+          git pull --rebase origin main
+          git push

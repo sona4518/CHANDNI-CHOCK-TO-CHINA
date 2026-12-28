@@ -59,6 +59,33 @@ jobs:
           echo "tag_object=$object" >> "$GITHUB_OUTPUT"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+  visual:
+    needs: source
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test tests/trust.mjs
+      - run: node tests/visual-gate.mjs
+      - run: node tests/paint-integrity.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-review
+          path: |
+            qa/visual/
+            qa/paint-*.jpg
+          retention-days: 7
   packages:
     needs: source
     permissions:
@@ -116,7 +143,7 @@ jobs:
             dist/*.zip
           if-no-files-found: error
   publish:
-    needs: [source, packages]
+    needs: [source, packages, visual]
     env:
       RELEASE_TAG: ${{ needs.source.outputs.tag }}
       TAG_OBJECT: ${{ needs.source.outputs.tag_object }}

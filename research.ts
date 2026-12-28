@@ -314,7 +314,7 @@ function updateDesk() {
   <div class="bench">${articles
     .map(
       (a, i) =>
-        `<section><small>0${i + 1} / ${h(publicationLabel(a))} · ${lang(a)}</small><h3>${h(a.title)}</h3><p>${h(journal(a))}</p><p>${h(a.authors.join(", ") || "Author metadata unavailable")}</p><p>${h(
+        `<section><small>0${i + 1} / ${h(publicationLabel(a))} · ${lang(a)}</small><h3>${h(a.title)}</h3>${integrityLabel(a)}<p>${h(journal(a))}</p><p>${h(a.authors.join(", ") || "Author metadata unavailable")}</p><p>${h(
           tags(a)
             .map((i) => topics[i])
             .join(" · ") || "Unclassified",
@@ -411,6 +411,8 @@ window.addEventListener("activities-updated",()=>{
 declare const Fresh:{reset:()=>void,applies:(d:string)=>boolean,mount:(root:HTMLElement)=>HTMLElement};
 window.addEventListener("publication-filter",()=>{if(host.open&&root.getElementById("results")){count=15;results();refreshMap()}});
 function results() {
+  const savedById=new Map(books.map(x=>[x.article,x]));
+  const book=(a:Article)=>savedById.get(a.id);
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
   filtered = data.articles.filter(
@@ -440,7 +442,7 @@ function results() {
         .slice(0, count)
         .map(
           (a) =>
-            `<article><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
+            `<article><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><div data-integrity="${h(a.id)}">${integrityLabel(a)}</div><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
               a,
             )
               .map((t) => b("tag:" + t, topics[t], f.tags.includes(t)))
@@ -596,6 +598,37 @@ const pages: Record<string, string> = {
   library: "My library",
   digest: "Digest & sync",
 };
+
+const integrity = (window as any).StudyHealth;
+function integrityLabel(a:Article) {
+ const check=integrity?.paper(a.doi);
+ if(!check?.notes?.length)return "";
+ return '<p role="status"><strong>Publisher update · '+h(check.notes.map((n:any)=>n.type).join(", "))+'</strong> · Check before citing</p>';
+}
+function evidenceFor(a:Article){
+ const check=integrity?.paper(a.doi);
+ const status=!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
+ return '<strong>Research integrity</strong><p>'+status+(check?.checked?" · Last metadata check "+h(check.checked.slice(0,10)):"")+'</p>'+
+ (check?.notes||[]).map((n:any)=>'<p>'+h(n.type)+' · '+h(n.source)+' '+h(n.date)+(n.doi?' '+link('https://doi.org/'+n.doi,'Read notice'):'')+'</p>').join('')+
+ '<small>Coverage can be incomplete. Confirm the current version with the publisher before citing.</small>';
+}
+function updateWatch(){
+ if(!data||!host.open)return;
+ const visible=root.querySelectorAll<HTMLElement>("[data-integrity]");
+ if(visible.length){
+   const byId=new Map(data.articles.map(a=>[a.id,a]));
+   visible.forEach(node=>{const a=byId.get(node.dataset.integrity!);if(a)node.innerHTML=integrityLabel(a)});
+ }
+ const summary=$("savedWatch");
+ if(summary){
+  const ids=new Set(books.map(b=>b.article)),saved=data.articles.filter(a=>ids.has(a.id)&&integrity?.paper(a.doi)?.notes?.length);
+  summary.innerHTML=saved.length?'<section class="audit"><strong>Updates to saved papers</strong><div class="row">'+saved.map(a=>b('read:'+a.id,a.title)).join('')+'</div></section>':'';
+ }
+ const reader=$("integrityStatus"),paper=data.articles.find(x=>x.id===openId);
+ if(reader&&paper)reader.innerHTML=evidenceFor(paper);
+}
+window.addEventListener("watch-ready",updateWatch);
+
 function render() {
   const view = page === "monitor" || page === "themes" || page === "library";
   const last = data.logs[0];
@@ -658,7 +691,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     const actions=document.createElement("div");actions.className="paperTools";
     actions.innerHTML='<strong id="paperSummary" role="status"></strong>'+b("papers","Jump to papers ↓")+
@@ -673,6 +706,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
       const refine=$<HTMLDetailsElement>("refine");
       refine.ontoggle=()=>{if(refine.isConnected)refineOpen=refine.open};
     }else if(page!=="library"){const box=document.createElement("div");root.querySelector("header")?.after(box);Fresh.mount(box)}
+    updateWatch();
     if(study?.enabled()&&page!=="library") root.querySelector("nav")?.insertAdjacentHTML("afterbegin",b("personal","For you · Show everything"));
     if(page==="themes"||page==="monitor"){
       const bar=document.createElement("div");bar.className="row";$("results").before(bar);
@@ -688,7 +722,7 @@ function reader(a: Article) {
   const d = $<HTMLDialogElement>("reader"),
     saved = book(a);
   reading = cite(a, journal(a), "APA 7");
-  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p><h3>Subject matches</h3>${
+  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><section id="integrityStatus" class="audit">${evidenceFor(a)}</section><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p><h3>Subject matches</h3>${
     tags(a)
       .map(
         (i) =>
@@ -985,6 +1019,7 @@ Object.assign(window, {
     }
     ctx = get();
     if (!host.open) host.showModal();
+    integrity?.load().catch(()=>{});
     root.innerHTML = `<style>${css}</style><main><h2>Opening research library…</h2><progress></progress></main>`;
     const request = ++opening;
     try {

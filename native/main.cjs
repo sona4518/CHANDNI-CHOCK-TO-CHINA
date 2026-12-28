@@ -15,6 +15,14 @@ function outside(url) {
     shell.openExternal(url).catch(() => {});
 }
 let currentWindow;
+const incidents=[];
+function record(kind){
+  incidents.push({kind,time:Date.now()});
+  if(incidents.length>20)incidents.shift();
+}
+app.on("child-process-gone",(_e,detail)=>{
+  if(detail.type==="GPU" && detail.reason!=="clean-exit")record("graphics process exited");
+});
 function bringForward() {
   if (!currentWindow || currentWindow.isDestroyed()) return;
   if (currentWindow.isMinimized()) currentWindow.restore();
@@ -41,6 +49,12 @@ function open() {
     },
   });
   currentWindow=w;
+  w.on("unresponsive",()=>record("unresponsive"));
+  w.on("responsive",()=>record("responsive"));
+  w.webContents.on("render-process-gone",()=>record("renderer exited"));
+  w.webContents.on("did-fail-load",(_event,code,_description,_url,main)=>{
+    if(main&&code!==-3)record("page load failed");
+  });
   w.once("ready-to-show",bringForward);
   w.once("closed",()=>{if(currentWindow===w)currentWindow=null});
   const load=monitor(w,dialog,home);
@@ -94,6 +108,10 @@ app.whenReady().then(async () => {
     const name = new URL(req.url).pathname.slice(1) || "index.html";
     if (!/^[\w-]+(?:\.\w+)+$/.test(name))
       return new Response("", { status: 404 });
+    if(name==="__health.json"){
+      if(req.method==="POST")incidents.length=0;
+      return Response.json(incidents,{headers:{"Cache-Control":"no-store"}});
+    }
     if (name === "__update.json") {
       updates.check(new URL(req.url).searchParams.has("check"));
       return Response.json(updates.status,{headers:{"Cache-Control":"no-store"}});

@@ -1,0 +1,30 @@
+// Only compare editor-matched calls. Shared university names and URLs do not imply a shared round.
+const Trust=(()=>{
+ const key=doi=>String(doi||"").replace(/^https?:\/\/doi.org\//i,"").trim().toLowerCase();
+ function conflicts(evidence){
+   const groups=new Map();
+   for(const x of evidence){
+     if(!x.id||!x.date||!x.url)continue;
+     const items=groups.get(x.id)||[];items.push(x);groups.set(x.id,items);
+   }
+   return [...groups].filter(([,v])=>new Set(v.map(x=>x.date)).size>1||
+     new Set(v.map(x=>x.wording).filter(Boolean)).size>1||
+     new Set(v.filter(x=>x.deadlineAt).map(x=>Date.parse(x.deadlineAt))).size>1)
+    .map(([id,items])=>({id,items}));
+ }
+ function updates(work){
+   if(!Array.isArray(work["updated-by"]))return [];
+   return work["updated-by"].map(n=>{
+     const doi=key(n.DOI||n.doi), time=n.updated?.timestamp;
+     return {type:String(n.type||"update").slice(0,48),doi:/^10\.\d{4,9}\/\S+$/.test(doi)?doi:"",
+       source:n.source==="retraction-watch"?"Retraction Watch":"Crossref",
+       date:Number.isFinite(time)&&time>0&&time<8640000000000000?new Date(time).toISOString().slice(0,10):""};
+   });
+ }
+ function budget(level,slow){
+   if(level==="light"||level==="auto"&&slow>=6)return 12;
+   return level==="balanced"||level==="auto"&&slow>=3?18:24;
+ }
+ return {conflicts,key,updates,budget};
+})();
+if(typeof module!=="undefined")module.exports=Trust;

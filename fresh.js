@@ -110,6 +110,9 @@ const Fresh=(()=>{
             changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
         }
       }
+      const conflicts=new Set(Trust.conflicts([...rows,...(window.StudyHealth?.claims()||[])]).map(x=>x.id));
+      for(const row of rows)if(conflicts.has(row.id))row.conflict=true;
+      for(const s of sources)for(const call of s.calls)if(conflicts.has(call.id))call.conflict=true;
       const newest=Math.max(...sources.map(s=>Date.parse(s.checked)));
       if(newest<remoteStamp||!["anso","ucas","grad"].every(id=>ids.has(id)))throw Error();
       if(live&&!backup)remoteStamp=newest;
@@ -123,6 +126,13 @@ const Fresh=(()=>{
     }catch{state="Application date refresh failed · check the official pages"}
     finally{loading=false;window.hub?.sync();window.brief?.sync()}
   }
+  window.addEventListener("watch-ready",()=>{
+    const flags=new Set(Trust.conflicts([...reviewed,...window.StudyHealth.claims()]).map(x=>x.id));
+    if(!reviewed.some(x=>flags.has(x.id)&&!x.conflict))return;
+    for(const row of reviewed)if(flags.has(row.id))row.conflict=true;
+    for(const source of accepted)for(const call of source.calls)if(flags.has(call.id))call.conflict=true;
+    snapshot=JSON.stringify(reviewed);catalogCache=null;version++;render();clock();window.brief?.sync();
+  });
   function merge(base){
     const ids=new Set(reviewed.map(x=>x.id));
     return [...base.filter(x=>!ids.has(x.id)).map(x=>!snapshot&&["anso","ucas","grad"].includes(x.id)?{...x,reviewed:true}:x),...reviewed];
