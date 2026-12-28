@@ -10,7 +10,7 @@ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new
 const byHost=Map.groupBy(sources,s=>new URL(s.url).hostname);
 await Promise.all([...byHost].map(async ([host,rows])=>{
   for(const source of rows){
-    if(retryOnly&&!source.unavailable)continue;
+    if(retryOnly&&(!source.unavailable||source.changed))continue;
     if(source.calls.every(x=>x.date<day))continue;
     const checkedAt=new Date().toISOString();
     source.attemptedAt=checkedAt;

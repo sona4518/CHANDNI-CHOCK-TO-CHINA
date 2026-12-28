@@ -13,13 +13,18 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      retry: ${{ steps.windows.outputs.retry }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --omit=dev --ignore-scripts
-      - run: node review-windows.mjs
+      - id: windows
+        run: |
+          node review-windows.mjs
+          node -e "console.log('retry='+require('./windows.json').some(x=>x.unavailable && !x.changed))" >> "$GITHUB_OUTPUT"
       - run: npm run refresh
         id: bulletins
         continue-on-error: true
@@ -37,3 +42,30 @@ jobs:
           git push
       - if: steps.bulletins.outcome == 'failure'
         run: exit 1
+
+  retry:
+    needs: refresh
+    if: github.ref == 'refs/heads/main' && needs.refresh.outputs.retry == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Recheck unavailable notices on a fresh runner
+        run: |
+          node review-windows.mjs --retry-failed
+          node -e "if(!require('./live-data.js').windows(require('./windows.json')))throw Error('Invalid retry payload')"
+          node notice-audit.mjs --check
+          cp windows.json docs/windows.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add windows.json docs/windows.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Recheck application windows after temporary source failures"
+          git pull --rebase origin main
+          git push origin HEAD:main
