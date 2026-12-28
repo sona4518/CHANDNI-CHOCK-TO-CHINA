@@ -8,10 +8,10 @@ const allow = (url, domain) =>
 const bot = "CCTCResearch",
   rules = new Map();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function request(url, domain, policy = false) {
+export async function request(url, domain, policy = false, guide = false) {
   for (let pass = 0; ; pass++) {
     try {
-      return await once(url, domain, policy, pass);
+      return await once(url, domain, policy, pass, guide);
     } catch (e) {
       if (
         pass ||
@@ -24,7 +24,9 @@ export async function request(url, domain, policy = false) {
     }
   }
 }
-async function once(url, domain, policy, pass) {
+async function once(url, domain, policy, pass, guide = false) {
+  // Allow larger official PDF guides only on the reviewed attachment path.
+  const limit=guide && !policy && /\.pdf$/i.test(url.pathname) ? 12e6 : 4e6;
   for (let i = 0; i < 4; i++) {
     if (!allow(url, domain)) throw Error("Review redirect");
     if (!policy) {
@@ -43,7 +45,7 @@ async function once(url, domain, policy, pass) {
         "user-agent":
           bot + "/1.7 (+https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA)",
       },
-      signal: AbortSignal.timeout(pass ? 24000 : 13500),
+      signal: AbortSignal.timeout(limit>4e6 ? (pass ? 70000 : 40000) : (pass ? 24000 : 13500)),
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       await res.body?.cancel();
@@ -55,13 +57,13 @@ async function once(url, domain, policy, pass) {
       return "";
     }
     if (!res.ok) throw Error("HTTP " + res.status);
-    if (Number(res.headers.get("content-length")) > 4e6)
+    if (Number(res.headers.get("content-length")) > limit)
       throw Error("Large page");
     let buf = [],
       size = 0;
     for await (const chunk of res.body) {
       size += chunk.length;
-      if (size > 4e6) throw Error("Large page");
+      if (size > limit) throw Error("Large page");
       buf.push(chunk);
     }
     const bytes = Buffer.concat(buf),

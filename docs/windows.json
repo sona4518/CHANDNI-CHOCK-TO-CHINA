@@ -753,5 +753,134 @@
       }
     ],
     "attemptedAt": "2026-12-28T09:55:13.749Z"
+  },
+  {
+    "url": "https://studyheu.hrbeu.edu.cn/info/1026/1463.htm",
+    "org": "Harbin Engineering University",
+    "posted": "2026-11-13",
+    "attachment": "https://studyheu.hrbeu.edu.cn/__local/7/B7/6D/20614A889BC2C7A099D159C2960_1518EBE7_84CABC.pdf",
+    "attachmentHash": "4e28cc5db7eb9dc2577d5aca73cdb789726f0c21756c263ba638cf62cfffdc8a",
+    "hash": "3bd2a5326d738bcb33f1a3fbaf605c4817cc310cb328a441eb00f871f61f48f2",
+    "checked": "2026-12-28",
+    "reviewedOn": "2026-12-28",
+    "confirmedAt": "2026-12-28T10:50:17.219Z",
+    "attemptedAt": "2026-12-28T10:50:17.219Z",
+    "calls": [
+      {
+        "id": "heu-ug-27-b1",
+        "title": "HEU 2027 · Undergraduate admission · Batch 1",
+        "start": "2026-11-01",
+        "date": "2027-01-15",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 1 of 5. See the application timeline on printed page 5. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-ug-27-b2",
+        "title": "HEU 2027 · Undergraduate admission · Batch 2",
+        "start": "2027-01-16",
+        "date": "2027-02-28",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 2 of 5. See the application timeline on printed page 5. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-ug-27-b3",
+        "title": "HEU 2027 · Undergraduate admission · Batch 3",
+        "start": "2027-03-01",
+        "date": "2027-03-31",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 3 of 5. See the application timeline on printed page 5. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-ug-27-b4",
+        "title": "HEU 2027 · Undergraduate admission · Batch 4",
+        "start": "2027-04-01",
+        "date": "2027-05-15",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 4 of 5. See the application timeline on printed page 5. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-ug-27-b5",
+        "title": "HEU 2027 · Undergraduate admission · Batch 5",
+        "start": "2027-05-16",
+        "date": "2027-06-15",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 5 of 5. See the application timeline on printed page 5. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-pg-27-b1",
+        "title": "HEU 2027 · Postgraduate admission · Batch 1",
+        "start": "2026-11-01",
+        "date": "2027-01-15",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 1 of 4. See the application timeline on printed page 7. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-pg-27-b2",
+        "title": "HEU 2027 · Postgraduate admission · Batch 2",
+        "start": "2027-01-16",
+        "date": "2027-02-28",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 2 of 4. See the application timeline on printed page 7. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-pg-27-b3",
+        "title": "HEU 2027 · Postgraduate admission · Batch 3",
+        "start": "2027-03-01",
+        "date": "2027-03-31",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 3 of 4. See the application timeline on printed page 7. Check scholarship dates separately."
+      },
+      {
+        "id": "heu-pg-27-b4",
+        "title": "HEU 2027 · Postgraduate admission · Batch 4",
+        "start": "2027-04-01",
+        "date": "2027-04-30",
+        "cat": "University admission",
+        "desc": "Degree admissions in Harbin. Batch 4 of 4. See the application timeline on printed page 7. Check scholarship dates separately."
+      }
+    ]
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1241/10601.htm",
+    "org": "Yunnan University of Finance and Economics",
+    "posted": "2026-12-10",
+    "attachment": "https://www.ynufe.edu.cn/__local/B/6F/9F/FD26FC90B58DE341FAE2DC2CCED_10A756D9_5FE985.pdf",
+    "attachmentHash": "a6268d30ec5be9765c114e40bf64a36e95ed52418c3544e66238323f659be2d9",
+    "hash": "0d532e2afe2814dd0089da5db587d5509674f56519e606a2f4284e2240c7af8d",
+    "checked": "2026-12-28",
+    "reviewedOn": "2026-12-28",
+    "confirmedAt": "2026-12-28T10:48:17.117Z",
+    "attemptedAt": "2026-12-28T10:48:17.117Z",
+    "calls": [
+      {
+        "id": "yufe-graduate-27",
+        "title": "YUFE · Chinese Government Scholarship for graduate study 2027/28",
+        "date": "2027-02-20",
+        "deadlineAt": "2027-02-21T00:00:00+08:00",
+        "cat": "Scholarship",
+        "desc": "Full-time master’s and doctoral programmes. Submit before the end of 20 February in Beijing. Read pages 3 and 5 of the university guide for application steps."
+      }
+    ]
+  },
+  {
+    "url": "https://www.ynufe.edu.cn/sooe/info/1251/10621.htm",
+    "org": "Yunnan University of Finance and Economics",
+    "posted": "2026-12-10",
+    "attachment": "https://www.ynufe.edu.cn/__local/C/29/13/091F8BE83846EAA311E73CCFA38_8675262D_667FA7.pdf",
+    "attachmentHash": "b93121f48254d68a624759f1808949d060eac1c757aa913fdc74cfb0f9c35e09",
+    "hash": "9bb3b3f7b3652dbe92d06f445dde97522153cf43178dd96a243f3e94de8f9b33",
+    "checked": "2026-12-28",
+    "reviewedOn": "2026-12-28",
+    "confirmedAt": "2026-12-28T10:48:50.811Z",
+    "attemptedAt": "2026-12-28T10:48:50.811Z",
+    "calls": [
+      {
+        "id": "yufe-provincial-27",
+        "title": "YUFE · Yunnan Provincial Government Scholarship 2027",
+        "date": "2027-01-06",
+        "cat": "Scholarship",
+        "desc": "Submit before 6 January 2027. No closing hour is given. Page 5 asks for early submission. Page 7 lists 6 January as the deadline. February is for supplementary CSCA scores only."
+      }
+    ]
   }
 ]

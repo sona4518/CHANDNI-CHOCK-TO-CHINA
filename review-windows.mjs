@@ -26,7 +26,7 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
           console.warn("::warning::Review linked application guide "+source.url);
           continue;
         }
-        const pdf=await request(attachment,host);
+        const pdf=await request(attachment,host,false,true);
         if(!pdf.bytes.subarray(0,5).equals(Buffer.from("%PDF-")))throw Error("Invalid attachment");
         if(createHash("sha256").update(pdf.bytes).digest("hex")!==source.attachmentHash){
           source.changed=true;
