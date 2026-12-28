@@ -1,19 +1,27 @@
 {
-  "attemptedAt": "2026-12-27T23:51:01.742Z",
+  "attemptedAt": "2026-12-28T09:47:41.406Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-27T23:51:01.742Z",
-    "Peking University": "2026-12-27T23:51:01.742Z",
-    "Yenching Academy": "2026-12-27T23:51:01.742Z",
-    "Study in Japan": "2026-12-27T23:51:05.610Z",
-    "University of Tokyo": "2026-12-27T23:51:05.643Z",
-    "Waseda University": "2026-12-27T23:51:06.152Z",
-    "Zhejiang University": "2026-12-27T23:51:15.929Z",
-    "Kyoto University": "2026-12-27T23:51:05.833Z",
-    "Zhejiang Admissions": "2026-12-27T23:51:04.284Z",
-    "Fudan International": "2026-12-27T23:51:05.697Z"
+    "Schwarzman Scholars": "2026-12-28T09:47:41.406Z",
+    "Peking University": "2026-12-28T09:47:41.406Z",
+    "Yenching Academy": "2026-12-28T09:47:41.406Z",
+    "Study in Japan": "2026-12-28T09:47:45.221Z",
+    "University of Tokyo": "2026-12-28T09:47:45.373Z",
+    "Waseda University": "2026-12-28T09:47:45.933Z",
+    "Zhejiang University": "2026-12-28T09:47:56.001Z",
+    "Kyoto University": "2026-12-28T09:47:45.148Z",
+    "Zhejiang Admissions": "2026-12-28T09:47:44.458Z",
+    "Fudan International": "2026-12-28T09:47:45.537Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "Kyoto University",
+      "country": "JP",
+      "title": "Published on 2026/12/28 タグ Education Global Engagement International exchange event spotlights Japanese New Year's games",
+      "url": "https://www.kyoto-u.ac.jp/en/news/2026-12-28",
+      "date": "2026-12-28",
+      "discovered": "2026-12-28T09:47:41.406Z"
+    },
     {
       "country": "CN",
       "org": "Yenching Academy",
