@@ -24,15 +24,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.693Z",
-    "confirmedAt": "2026-12-28T09:55:13.693Z"
+    "attemptedAt": "2026-12-28T20:51:20.969Z",
+    "confirmedAt": "2026-12-28T09:55:13.693Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
     "org": "Northeast Normal University",
     "posted": "2026-10-26",
     "hash": "805cf76f29b102307bcb657c8d7749a20e5e4facf93d612450c7d8354fe72dba",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "nenu-b-27",
@@ -44,8 +46,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.725Z",
-    "confirmedAt": "2026-12-28T09:55:13.725Z"
+    "attemptedAt": "2026-12-28T20:51:20.977Z",
+    "confirmedAt": "2026-12-28T20:51:20.977Z"
   },
   {
     "url": "https://gjjy.jlau.edu.cn/info/1039/1733.htm",
@@ -64,8 +66,10 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.728Z",
-    "confirmedAt": "2026-12-28T09:55:13.728Z"
+    "attemptedAt": "2026-12-28T20:51:20.978Z",
+    "confirmedAt": "2026-12-28T09:55:13.728Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -100,15 +104,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.729Z",
-    "confirmedAt": "2026-12-28T09:55:13.729Z"
+    "attemptedAt": "2026-12-28T20:51:20.979Z",
+    "confirmedAt": "2026-12-28T09:55:13.729Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
     "org": "Northwestern Polytechnical University",
     "posted": "2026-10-13",
     "hash": "988ba5ae2f847d61a0a9c4de033b2dc804f0efe85315b17f6eaafc2bd6db9991",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "npu-xian-ug-27-1",
@@ -180,15 +186,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:05.673Z",
-    "confirmedAt": "2026-12-28T09:50:05.673Z"
+    "attemptedAt": "2026-12-28T20:51:20.979Z",
+    "confirmedAt": "2026-12-28T20:51:20.979Z"
   },
   {
     "url": "https://gjjiaoyu.sdutcm.edu.cn/info/1158/2261.htm",
     "org": "Shandong University of Traditional Chinese Medicine",
     "posted": "2026-01-21",
     "hash": "3a6cc2e168ca6e32b3da3b088a0c8be0e871b39b0e12b4f0e4ab2768c9a47d84",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdutcm-spring-27",
@@ -200,15 +206,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.736Z",
-    "confirmedAt": "2026-12-28T09:55:13.736Z"
+    "attemptedAt": "2026-12-28T20:51:20.980Z",
+    "confirmedAt": "2026-12-28T20:51:20.980Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
     "org": "UCAS",
     "posted": "",
     "hash": "285f582a7f9d4028f837d7e7bb128dc3105059a8eef2088935554cf5bf91103c",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "anso",
@@ -220,15 +226,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:05.675Z",
-    "confirmedAt": "2026-12-28T09:50:05.675Z"
+    "attemptedAt": "2026-12-28T20:51:20.981Z",
+    "confirmedAt": "2026-12-28T20:51:20.981Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
     "org": "UCAS",
     "posted": "",
     "hash": "1a792308c69196e9438f8dbff5f12d27fe3f15a39b79a401d1abf814c5eb3e7a",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "ucas",
@@ -240,15 +246,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:11.802Z",
-    "confirmedAt": "2026-12-28T09:50:11.802Z"
+    "attemptedAt": "2026-12-28T20:51:26.245Z",
+    "confirmedAt": "2026-12-28T20:51:26.245Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
     "org": "UCAS",
     "posted": "",
     "hash": "784eaed2a7af65d32bfa85ea8d1fd14fcfc2b5f19584223245fa5b6c73613d31",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "grad",
@@ -260,15 +266,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:12.992Z",
-    "confirmedAt": "2026-12-28T09:50:12.992Z"
+    "attemptedAt": "2026-12-28T20:51:27.386Z",
+    "confirmedAt": "2026-12-28T20:51:27.386Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm",
     "org": "Hainan University",
     "posted": "2026-11-06",
     "hash": "60ce2518e122734d634e090f0f7ebd4390347952b6ef7a4e92f1360c45762fc6",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "hnu-culture27",
@@ -280,15 +286,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:05.676Z",
-    "confirmedAt": "2026-12-28T09:50:05.676Z"
+    "attemptedAt": "2026-12-28T20:51:20.981Z",
+    "confirmedAt": "2026-12-28T20:51:20.981Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1569/10564.htm",
     "org": "Hainan University",
     "posted": "2026-10-28",
     "hash": "0971e819864fe626c3298371397b9e5afeeecc1bc878fa35ac93f1866c845547",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "hnu-prov27",
@@ -300,15 +306,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:13.407Z",
-    "confirmedAt": "2026-12-28T09:50:13.407Z"
+    "attemptedAt": "2026-12-28T20:51:27.185Z",
+    "confirmedAt": "2026-12-28T20:51:27.185Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1559/10644.htm",
     "org": "Hainan University",
     "posted": "2026-11-09",
     "hash": "25c9f13c3c7c840da63210bce347807e381cdc8c9de62dd7cccd437ac92cd8dd",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "hnu-typeb27",
@@ -320,15 +326,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:50:14.622Z",
-    "confirmedAt": "2026-12-28T09:50:14.622Z"
+    "attemptedAt": "2026-12-28T20:51:28.292Z",
+    "confirmedAt": "2026-12-28T20:51:28.292Z"
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419233/page.htm",
     "org": "Nanjing University of Aeronautics and Astronautics",
     "posted": "2026-11-30",
     "hash": "d2bf6efa4929c62e86de5205f1652d63eae88c727989efca333d8b40864651b7",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "nuaa-27-0",
@@ -340,15 +346,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.738Z",
-    "confirmedAt": "2026-12-28T09:55:13.738Z"
+    "attemptedAt": "2026-12-28T20:51:20.982Z",
+    "confirmedAt": "2026-12-28T20:51:20.982Z"
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419230/page.htm",
     "org": "Nanjing University of Aeronautics and Astronautics",
     "posted": "2026-11-30",
     "hash": "3a8b5dfc657338ab9a9750aafff9479e9c6619ec5839d78295701f9c35ae0c58",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "nuaa-27-1",
@@ -360,8 +366,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:32.720Z",
-    "confirmedAt": "2026-12-28T09:55:32.720Z"
+    "attemptedAt": "2026-12-28T20:51:28.583Z",
+    "confirmedAt": "2026-12-28T20:51:28.583Z"
   },
   {
     "url": "https://cie.xsyu.edu.cn/info/1052/3163.htm",
@@ -380,15 +386,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.739Z",
-    "confirmedAt": "2026-12-28T09:55:13.739Z"
+    "attemptedAt": "2026-12-28T20:51:20.983Z",
+    "confirmedAt": "2026-12-28T09:55:13.739Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
     "org": "Tianjin Foreign Studies University",
     "posted": "2026-12-25",
     "hash": "ef6b62678c06dab8c7a64441b18fc5a89e276e999555cc893d8aa8327fd81210",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "tjfsu-27",
@@ -400,15 +408,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.740Z",
-    "confirmedAt": "2026-12-28T09:55:13.740Z"
+    "attemptedAt": "2026-12-28T20:51:20.984Z",
+    "confirmedAt": "2026-12-28T20:51:20.984Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
     "org": "Anhui University of Chinese Medicine",
     "posted": "2026-11-03",
     "hash": "c6b84a29ba0d99b860d03b760ee0ebb2e1cf260770dcc2e5817c399d6aa7cb43",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "ahucm-27-pg",
@@ -420,15 +428,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.742Z",
-    "confirmedAt": "2026-12-28T09:55:13.742Z"
+    "attemptedAt": "2026-12-28T20:51:20.984Z",
+    "confirmedAt": "2026-12-28T20:51:20.984Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
     "org": "Anhui University of Chinese Medicine",
     "posted": "2026-11-03",
     "hash": "ad39cd9ff834335d56d3c43f150d98ec5786d3b9736001d91a78137fe3d82eb4",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "ahucm-27-ug",
@@ -440,8 +448,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:15.951Z",
-    "confirmedAt": "2026-12-28T09:55:15.951Z"
+    "attemptedAt": "2026-12-28T20:51:27.855Z",
+    "confirmedAt": "2026-12-28T20:51:27.855Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
@@ -488,8 +496,10 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:13.744Z",
-    "confirmedAt": "2026-12-28T09:55:13.744Z"
+    "attemptedAt": "2026-12-28T20:51:20.984Z",
+    "confirmedAt": "2026-12-28T09:55:13.744Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4052.htm",
@@ -543,8 +553,10 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:16.089Z",
-    "confirmedAt": "2026-12-28T09:55:16.089Z"
+    "attemptedAt": "2026-12-28T20:51:29.140Z",
+    "confirmedAt": "2026-12-28T09:55:16.089Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
@@ -591,8 +603,10 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:16.970Z",
-    "confirmedAt": "2026-12-28T09:55:16.970Z"
+    "attemptedAt": "2026-12-28T20:51:31.881Z",
+    "confirmedAt": "2026-12-28T09:55:16.970Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
@@ -620,8 +634,10 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:17.851Z",
-    "confirmedAt": "2026-12-28T09:55:17.851Z"
+    "attemptedAt": "2026-12-28T20:51:34.603Z",
+    "confirmedAt": "2026-12-28T09:55:17.851Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
@@ -649,15 +665,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T09:55:18.742Z",
-    "confirmedAt": "2026-12-28T09:55:18.742Z"
+    "attemptedAt": "2026-12-28T20:51:36.762Z",
+    "confirmedAt": "2026-12-28T09:55:18.742Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1422/11608.htm",
     "org": "Northwestern Polytechnical University",
     "posted": "2026-10-13",
     "hash": "2889fa3b98d777b00280d31622711578f79dd01bf1a76f4cbd8a85f26d09f99f",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "npu-pres-ug-27-1",
@@ -729,8 +747,8 @@
       }
     ],
     "reviewedOn": "2026-12-27",
-    "attemptedAt": "2026-12-28T09:50:11.285Z",
-    "confirmedAt": "2026-12-28T09:50:11.285Z"
+    "attemptedAt": "2026-12-28T20:51:26.086Z",
+    "confirmedAt": "2026-12-28T20:51:26.086Z"
   },
   {
     "url": "https://sie.cust.edu.cn/Notice/8b50a8ee985b42188c06a655176c1e2e.htm",
@@ -752,7 +770,9 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-28T09:55:13.749Z"
+    "attemptedAt": "2026-12-28T20:51:20.985Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   },
   {
     "url": "https://studyheu.hrbeu.edu.cn/info/1026/1463.htm",
@@ -761,10 +781,10 @@
     "attachment": "https://studyheu.hrbeu.edu.cn/__local/7/B7/6D/20614A889BC2C7A099D159C2960_1518EBE7_84CABC.pdf",
     "attachmentHash": "4e28cc5db7eb9dc2577d5aca73cdb789726f0c21756c263ba638cf62cfffdc8a",
     "hash": "3bd2a5326d738bcb33f1a3fbaf605c4817cc310cb328a441eb00f871f61f48f2",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T10:50:17.219Z",
-    "attemptedAt": "2026-12-28T10:50:17.219Z",
+    "confirmedAt": "2026-12-28T20:51:20.985Z",
+    "attemptedAt": "2026-12-28T20:51:20.985Z",
     "calls": [
       {
         "id": "heu-ug-27-b1",
@@ -847,10 +867,10 @@
     "attachment": "https://www.ynufe.edu.cn/__local/B/6F/9F/FD26FC90B58DE341FAE2DC2CCED_10A756D9_5FE985.pdf",
     "attachmentHash": "a6268d30ec5be9765c114e40bf64a36e95ed52418c3544e66238323f659be2d9",
     "hash": "0d532e2afe2814dd0089da5db587d5509674f56519e606a2f4284e2240c7af8d",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T10:48:17.117Z",
-    "attemptedAt": "2026-12-28T10:48:17.117Z",
+    "confirmedAt": "2026-12-28T20:51:20.986Z",
+    "attemptedAt": "2026-12-28T20:51:20.986Z",
     "calls": [
       {
         "id": "yufe-graduate-27",
@@ -869,10 +889,10 @@
     "attachment": "https://www.ynufe.edu.cn/__local/C/29/13/091F8BE83846EAA311E73CCFA38_8675262D_667FA7.pdf",
     "attachmentHash": "b93121f48254d68a624759f1808949d060eac1c757aa913fdc74cfb0f9c35e09",
     "hash": "9bb3b3f7b3652dbe92d06f445dde97522153cf43178dd96a243f3e94de8f9b33",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T10:48:50.811Z",
-    "attemptedAt": "2026-12-28T10:48:50.811Z",
+    "confirmedAt": "2026-12-28T20:52:56.794Z",
+    "attemptedAt": "2026-12-28T20:52:56.794Z",
     "calls": [
       {
         "id": "yufe-provincial-27",
@@ -900,7 +920,9 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-28T12:45:52.022Z",
-    "confirmedAt": "2026-12-28T12:45:52.022Z"
+    "attemptedAt": "2026-12-28T20:51:20.986Z",
+    "confirmedAt": "2026-12-28T12:45:52.022Z",
+    "issue": "ETIMEDOUT",
+    "unavailable": "2026-12-29"
   }
 ]

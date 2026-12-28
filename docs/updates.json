@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-28T09:50:26.288Z",
+  "attemptedAt": "2026-12-28T20:54:27.353Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-28T09:50:26.288Z",
-    "Peking University": "2026-12-28T09:50:26.288Z",
-    "Yenching Academy": "2026-12-28T09:50:26.288Z",
-    "Study in Japan": "2026-12-28T09:50:29.801Z",
-    "University of Tokyo": "2026-12-28T09:50:29.559Z",
-    "Waseda University": "2026-12-28T09:50:30.732Z",
-    "Zhejiang University": "2026-12-28T09:50:41.832Z",
-    "Kyoto University": "2026-12-28T09:50:30.533Z",
-    "Zhejiang Admissions": "2026-12-28T09:50:31.142Z",
-    "Fudan International": "2026-12-28T09:50:30.310Z"
+    "Schwarzman Scholars": "2026-12-28T20:54:27.353Z",
+    "Peking University": "2026-12-28T20:54:27.353Z",
+    "Yenching Academy": "2026-12-28T20:54:27.353Z",
+    "Study in Japan": "2026-12-28T20:54:31.065Z",
+    "University of Tokyo": "2026-12-28T20:54:31.056Z",
+    "Waseda University": "2026-12-28T20:54:31.882Z",
+    "Zhejiang University": "2026-12-28T20:54:41.953Z",
+    "Kyoto University": "2026-12-28T20:54:30.877Z",
+    "Zhejiang Admissions": "2026-12-28T20:54:30.026Z",
+    "Fudan International": "2026-12-28T20:54:31.376Z"
   },
   "failed": [],
   "items": [
@@ -29,6 +29,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1228/c95473a3246492/page.htm",
       "date": "2026-12-28",
       "discovered": "2026-12-28T09:50:26.288Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 3】Guanghua Law School & School of Management Global MBA Program —— Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1228/c95473a3246492/page.htm",
+      "date": "2026-12-28",
+      "discovered": "2026-12-28T20:54:27.353Z"
     },
     {
       "country": "CN",
