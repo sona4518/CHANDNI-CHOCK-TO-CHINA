@@ -404,7 +404,10 @@
      cards[i].style.setProperty("--river-size",artWidth+"px "+h+"px");
      cards[i].style.setProperty("--river-origin",(left-x)+"px "+(-y)+"px");
    });
-   const scale=Math.min(1.5,devicePixelRatio||1,Math.sqrt(1900000/Math.max(1,widthArea())));
+   // Under pressure, keep both halves of the same flight at one scale.
+   // A dense display should not turn a minor resize into two full HD uploads.
+   const economical=document.documentElement.hasAttribute("data-economy");
+   const scale=Math.min(economical?1:1.5,devicePixelRatio||1,Math.sqrt((economical?850000:1900000)/Math.max(1,widthArea())));
    function widthArea(){return skyW*skyH+w*h}
    // Changing a canvas dimension clears it, even if the value is unchanged.
    function fit(canvas,c,width,height){
@@ -539,7 +542,7 @@
    ctx.fillStyle=halo;ctx.fillRect(x-r,y-r,2*r,2*r);
  }
  const lost=new Set();
- let scrolling=false, resume, resizingFrame=0;
+ let scrolling=false, resume, resizingFrame=0,previousX=window.scrollX,previousY=window.scrollY;
  function draw(ms){
    frame=requestAnimationFrame(draw);
    const cap=window.StudyHealth?.fps()||24;
@@ -577,6 +580,8 @@
    addEventListener("graphics-changed",sync);
   // Hold the last frame during scrolling. No canvas uploads until input settles.
  window.addEventListener("scroll",()=>{
+   if(previousX===window.scrollX&&previousY===window.scrollY)return;
+   previousX=window.scrollX;previousY=window.scrollY;
    if(!frame&&!scrolling)return;
    scrolling=true;
    if(frame)cancelAnimationFrame(frame);
@@ -599,6 +604,8 @@
    if(document.hidden||lost.size||resizingFrame)return;
    resizingFrame=requestAnimationFrame(()=>{resizingFrame=0;measure()});
  }
+ // Resize once when automatic pressure changes, including while offscreen.
+ new MutationObserver(queueMeasure).observe(document.documentElement,{attributes:true,attributeFilter:["data-economy"]});
  const resizing=new ResizeObserver(queueMeasure);
  const observer=new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);

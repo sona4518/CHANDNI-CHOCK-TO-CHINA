@@ -1,4 +1,6 @@
-# CCTC 1.15.6
+# CCTC 1.15.7
+
+This release includes the 1.15.6 web changes. The canvas uses a smaller pixel budget under load. Repeated scroll events at a stationary position no longer hold the image still. In Settings each Minimalist 2x option has one tap target for its checkbox and label.
 
 ## A quieter home screen
 
@@ -15,7 +17,7 @@ Greeting and announcement playback selects the female voice with 90% probability
 ## Decisions and evidence
 
 - In **My workspace → Decisions**, review calls by status and watch a deadline. Record your own follow-up and check date on this device. A changed deadline or status starts a new check.
-- In **Supervisors**, track a department reply separately from the evidence for a past role. There are 427 listed profiles. Another institution corroborates a role for 138 of them. Ask the department about current intake.
+- In **Supervisors**, track a department reply separately from the evidence for a past role. There are 427 listed profiles. Another institution corroborates a role for 139 of them. Ask the department about current intake.
 - The **Evidence centre** shows source changes, delays and review needs. Scheduled checks can lag. Confirm closing times and eligibility on the issuing institution’s site.
 - The reading index includes 2,506 papers across 209 of 213 journals at release. An archival [press law study](https://journals.sagepub.com/doi/10.1177/152263790200300402) has been added. Read publisher notices and check original sources before citing.
 

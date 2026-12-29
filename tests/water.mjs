@@ -46,7 +46,23 @@ try{for(const engine of [chromium,webkit]){
     await click('.minimalSettings summary');
     const keep=p.locator('.minimalSettings input[type=checkbox]');
     assert.equal(await keep.count(),3);
-    for(let i=0;i<3;i++)await keep.nth(i).check();
+    for(let i=0;i<3;i++){
+      const checkbox=keep.nth(i);
+      const layout=await checkbox.evaluate(input=>{
+        const box=input.parentElement.getBoundingClientRect(),tick=input.getBoundingClientRect();
+        const r=document.createRange();r.selectNodeContents(input.parentElement.lastChild);
+        const text=r.getBoundingClientRect();
+        return {height:box.height,width:tick.width,gap:text.x-tick.right,y:Math.abs(tick.y+tick.height/2-text.y-text.height/2)};
+      });
+      assert(layout.height>=44&&layout.width>=18&&layout.width<=25&&layout.gap>0&&layout.gap<20&&layout.y<5,JSON.stringify(layout));
+      await checkbox.check();
+    }
+    await snap("preferences");
+    const separated=await p.locator('#panel .versionDesk').evaluate(section=>{
+      const name=section.querySelector('strong').getBoundingClientRect(),state=section.querySelector('output').getBoundingClientRect();
+      return state.top>=name.bottom+4 && section.scrollWidth<=section.clientWidth+1;
+    });
+    assert(separated,'Version and message must have their own lines');
     assert.equal(await p.locator("body[data-simplify-shortcuts],body[data-simplify-captions],body[data-simplify-scenery]").count(),0);
     await p.getByText('Show both Minimalist controls',{exact:true}).click();
     assert(await p.locator('#minimalSwitch').isDisabled());

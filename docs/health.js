@@ -91,7 +91,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.6",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.7",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};

@@ -202,6 +202,17 @@ body #workroom .roomList article small {display:block;line-height:1.5;margin-blo
 body #workroom .roomList article details{margin-top:1rem}
 body #workroom .roomHead h2{margin-inline-end:auto}
 body #workroom .roomHead button:focus-visible{outline-color:#fff!important;box-shadow:0 0 0 3px #061823!important}
+.versionDesk{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-width:0;
+  border:1px solid var(--edge);border-radius:16px;line-height:1.5;
+  padding:clamp(12px,2vw,20px);margin-block:14px;overflow-wrap:anywhere
+}
+.versionDesk > :is(strong,output,details){flex:1 0 100%;min-width:0}
+.versionDesk > output{color:var(--muted)}
+.versionDesk > details{border-top:1px solid var(--edge);padding-top:8px}
+.versionDesk > details > summary{padding-block:10px;min-height:44px;cursor:pointer}
+.versionDesk > button,body #panel .versionDesk > a{min-height:44px;max-width:100%;margin:0}
+body #panel .versionDesk > a{width:auto;display:inline-flex;align-items:center}
 .versionDesk .syncTest{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9rem;padding:12px;border:1px solid var(--edge);border-radius:12px}
 @media(prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
  body #vista #times{background:#082432;color:white}
@@ -297,6 +308,13 @@ body[data-simplify-captions] #dispatch strong{font-size:19px}
 body[data-simplify-captions] #dispatch small{margin:0}
 body[data-simplify-captions][data-browse] #vista .hero{min-height:0;height:auto;padding-block:clamp(20px,3vw,34px);gap:15px}
 body .minimalSettings details{margin-top:15px;border-top:1px solid var(--edge);padding-block:8px}
-body .minimalSettings details label{display:flex;align-items:center;gap:11px;cursor:pointer;padding:8px 0;min-height:44px;line-height:1.4}
-body .minimalSettings input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary)}
+#panel .minimalSettings details label{
+  display:flex;align-items:center;gap:12px;cursor:pointer;margin:4px 0;
+  padding:10px;min-height:48px;line-height:1.45;border:1px solid transparent;
+  border-radius:12px;overflow-wrap:anywhere
+}
+#panel .minimalSettings details label:has(:checked){border-color:var(--edge);background:var(--tint)}
+#panel .minimalSettings details label:focus-within{outline:2px solid var(--primary);outline-offset:1px}
+@media (hover:hover){#panel .minimalSettings details label:hover{background:var(--tint)}}
+#panel .minimalSettings input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary)}
 body .minimalSettings summary{font-weight:600;cursor:pointer;min-height:38px;padding-block:10px}

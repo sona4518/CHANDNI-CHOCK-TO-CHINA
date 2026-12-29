@@ -45,16 +45,47 @@ try{
    for(const width of [desktop?1536:1024,390,1280]){
      await p.setViewportSize({width,height:900});await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await p.waitForTimeout(400);
      const states=[];
-     for(let i=0;i<35;i++){
+     // Automatic graphics protection can take a 12-second rest after two
+     // genuine stalls. Time recovery separately and require motion afterwards.
+     const deadline=Date.now()+21000;
+     let rests=0,reading=false;
+     while(Date.now()<deadline){
+       const paused=await p.evaluate(()=>StudyHealth.light());
+       if(paused){
+         assert.equal(++rests,1,"Repeated graphics pauses after resize");
+         console.log(name,width,"waiting for automatic recovery");
+         await p.waitForFunction(()=>!StudyHealth.light()&&!document.getElementById("blossomSky").hidden,undefined,{timeout:15000});
+         states.length=0;reading=false;continue;
+       }
+       if(!reading){
+         await p.waitForFunction(()=>!document.getElementById("blossomSky").hidden);
+         reading=true;
+       }
+       const i=states.length;
        if(i>=10 && new Set(states.map(x=>x.signature)).size>4)break;
        const result=await sample();
        assert(result.max<55*result.scale && result.active<1400*result.scale**2,JSON.stringify(result));
-       states.push(result);await p.waitForTimeout(76);
+       states.push(result);
+       // Avoid starving WebKit's render loop with continuous readbacks.
+       await p.waitForTimeout(i<10?96:180);
      }
-     assert(new Set(states.map(x=>x.signature)).size>4);
+     const distinct=new Set(states.map(x=>x.signature)).size;
+     assert(distinct>4,JSON.stringify({name,width,distinct,samples:states.length,rests,last:states.at(-1),mode:await p.evaluate(()=>[StudyHealth.light(),StudyHealth.fps(),document.hidden,document.getElementById("blossomSky").hidden])}));
      console.log(name,width,"peak pixels in one row",Math.max(...states.map(x=>x.max)));
      if(width===1280)await p.screenshot({path:"qa/paint-"+name+".jpg",quality:86,scale:"css"});
    }
+   // No-op scroll notifications must not repeatedly suppress animation.
+   await p.evaluate(()=>{window.scrollProbe=setInterval(()=>window.dispatchEvent(new Event("scroll")),75)});
+   const scrollFrames=new Set();
+   try{
+     for(let i=0;i<20&&scrollFrames.size<3;i++){
+       await p.waitForTimeout(175);
+       scrollFrames.add((await sample()).signature);
+     }
+     assert(scrollFrames.size>=3,"Stationary scroll events must not freeze the sky");
+   }finally{await p.evaluate(()=>clearInterval(window.scrollProbe))}
+   const budget=await p.evaluate(()=>[document.documentElement.hasAttribute("data-economy"),...["blossomSky","riverLight"].map(id=>document.getElementById(id)).map(c=>c.width*c.height)]);
+   assert(budget[1]+budget[2]<=(budget[0]?855000:1905000),JSON.stringify(budget));
 // Decorative context loss can be simultaneous. No repaint until both are back.
    const signal=(id,type)=>p.evaluate(([id,type])=>document.getElementById(id).dispatchEvent(new Event(type)),[id,type]);
    await signal("riverLight","contextlost");await signal("blossomSky","contextlost");
