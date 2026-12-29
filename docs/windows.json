@@ -24,7 +24,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.024Z",
+    "attemptedAt": "2026-12-29T12:44:25.197Z",
     "confirmedAt": "2026-12-29T03:44:15.720Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -66,7 +66,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.032Z",
+    "attemptedAt": "2026-12-29T12:44:25.207Z",
     "confirmedAt": "2026-12-29T03:44:15.729Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -104,7 +104,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.033Z",
+    "attemptedAt": "2026-12-29T12:44:25.209Z",
     "confirmedAt": "2026-12-28T09:55:13.729Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -206,7 +206,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.035Z",
+    "attemptedAt": "2026-12-29T12:44:25.210Z",
     "confirmedAt": "2026-12-29T03:44:15.731Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -388,7 +388,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.037Z",
+    "attemptedAt": "2026-12-29T12:44:25.211Z",
     "confirmedAt": "2026-12-29T03:44:15.733Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -410,7 +410,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.038Z",
+    "attemptedAt": "2026-12-29T12:44:25.212Z",
     "confirmedAt": "2026-12-29T03:44:15.734Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -432,7 +432,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.038Z",
+    "attemptedAt": "2026-12-29T12:44:25.213Z",
     "confirmedAt": "2026-12-29T03:44:15.735Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -454,7 +454,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:37.207Z",
+    "attemptedAt": "2026-12-29T12:44:31.375Z",
     "confirmedAt": "2026-12-29T03:44:21.869Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -504,7 +504,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:27.039Z",
+    "attemptedAt": "2026-12-29T12:44:25.213Z",
     "confirmedAt": "2026-12-29T03:44:15.735Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -561,7 +561,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:37.886Z",
+    "attemptedAt": "2026-12-29T12:44:32.499Z",
     "confirmedAt": "2026-12-29T03:44:24.265Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -611,7 +611,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:40.322Z",
+    "attemptedAt": "2026-12-29T12:44:34.731Z",
     "confirmedAt": "2026-12-29T03:44:25.212Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -642,7 +642,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:43.019Z",
+    "attemptedAt": "2026-12-29T12:44:37.072Z",
     "confirmedAt": "2026-12-29T03:44:26.169Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -673,7 +673,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T12:40:45.279Z",
+    "attemptedAt": "2026-12-29T12:44:39.624Z",
     "confirmedAt": "2026-12-29T03:44:27.123Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -778,7 +778,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-29T12:40:27.039Z",
+    "attemptedAt": "2026-12-29T12:44:25.214Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
   },
@@ -928,7 +928,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-29T12:40:27.041Z",
+    "attemptedAt": "2026-12-29T12:44:25.215Z",
     "confirmedAt": "2026-12-28T12:45:52.022Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
