@@ -1,19 +1,35 @@
 {
-  "attemptedAt": "2026-12-28T20:54:27.353Z",
+  "attemptedAt": "2026-12-29T03:46:45.423Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-28T20:54:27.353Z",
-    "Peking University": "2026-12-28T20:54:27.353Z",
-    "Yenching Academy": "2026-12-28T20:54:27.353Z",
-    "Study in Japan": "2026-12-28T20:54:31.065Z",
-    "University of Tokyo": "2026-12-28T20:54:31.056Z",
-    "Waseda University": "2026-12-28T20:54:31.882Z",
-    "Zhejiang University": "2026-12-28T20:54:41.953Z",
-    "Kyoto University": "2026-12-28T20:54:30.877Z",
-    "Zhejiang Admissions": "2026-12-28T20:54:30.026Z",
-    "Fudan International": "2026-12-28T20:54:31.376Z"
+    "Schwarzman Scholars": "2026-12-29T03:46:45.423Z",
+    "Peking University": "2026-12-29T03:46:45.423Z",
+    "Yenching Academy": "2026-12-29T03:46:45.423Z",
+    "Study in Japan": "2026-12-29T03:46:46.917Z",
+    "University of Tokyo": "2026-12-29T03:46:47.152Z",
+    "Waseda University": "2026-12-29T03:46:47.623Z",
+    "Zhejiang University": "2026-12-29T03:47:19.191Z",
+    "Kyoto University": "2026-12-29T03:46:47.367Z",
+    "Zhejiang Admissions": "2026-12-29T03:46:47.162Z",
+    "Fudan International": "2026-12-29T03:46:47.455Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "The Mechanics of Growing and Maintaining a Supplier Base: Evidence from Chinese Firms",
+      "url": "https://www.zju.edu.cn/english/2026/1229/c19936a3246608/page.psp",
+      "date": "2026-12-29",
+      "discovered": "2026-12-29T03:46:45.423Z"
+    },
+    {
+      "org": "Zhejiang University",
+      "country": "CN",
+      "title": "Some Results on Mixed Finite Element Methods",
+      "url": "https://www.zju.edu.cn/english/2026/1229/c19936a3246606/page.psp",
+      "date": "2026-12-29",
+      "discovered": "2026-12-29T03:46:45.423Z"
+    },
     {
       "org": "Kyoto University",
       "country": "JP",

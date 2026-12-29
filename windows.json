@@ -4,7 +4,7 @@
     "org": "Dalian University of Technology",
     "posted": "",
     "hash": "7fe1cdf9734f14155dc15fc0a35c95b76e2cc69a6f76eb8c247d990a63b95b13",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "dut-grad-27",
@@ -24,10 +24,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:01.689Z",
-    "confirmedAt": "2026-12-28T09:55:13.693Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-29T03:44:15.720Z",
+    "confirmedAt": "2026-12-29T03:44:15.720Z"
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
@@ -46,15 +44,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.977Z",
-    "confirmedAt": "2026-12-28T20:51:20.977Z"
+    "attemptedAt": "2026-12-29T03:44:15.728Z",
+    "confirmedAt": "2026-12-29T03:44:15.728Z"
   },
   {
     "url": "https://gjjy.jlau.edu.cn/info/1039/1733.htm",
     "org": "Jilin Agricultural University",
     "posted": "2026-10-15",
     "hash": "d7c6f50a7cf848cf7c67c9979d135b85aa6ea77c93658d3e6ba84d3f149e65c7",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "jlau-b-27",
@@ -66,10 +64,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:01.697Z",
-    "confirmedAt": "2026-12-28T09:55:13.728Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-29T03:44:15.729Z",
+    "confirmedAt": "2026-12-29T03:44:15.729Z"
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -104,7 +100,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:01.698Z",
+    "attemptedAt": "2026-12-29T03:44:15.729Z",
     "confirmedAt": "2026-12-28T09:55:13.729Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
@@ -186,8 +182,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.979Z",
-    "confirmedAt": "2026-12-28T20:51:20.979Z"
+    "attemptedAt": "2026-12-29T03:44:15.730Z",
+    "confirmedAt": "2026-12-29T03:44:15.730Z"
   },
   {
     "url": "https://gjjiaoyu.sdutcm.edu.cn/info/1158/2261.htm",
@@ -206,8 +202,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.980Z",
-    "confirmedAt": "2026-12-28T20:51:20.980Z"
+    "attemptedAt": "2026-12-29T03:44:15.731Z",
+    "confirmedAt": "2026-12-29T03:44:15.731Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
@@ -226,8 +222,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.981Z",
-    "confirmedAt": "2026-12-28T20:51:20.981Z"
+    "attemptedAt": "2026-12-29T03:44:15.731Z",
+    "confirmedAt": "2026-12-29T03:44:15.731Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
@@ -246,8 +242,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:26.245Z",
-    "confirmedAt": "2026-12-28T20:51:26.245Z"
+    "attemptedAt": "2026-12-29T03:44:20.364Z",
+    "confirmedAt": "2026-12-29T03:44:20.364Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
@@ -266,8 +262,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:27.386Z",
-    "confirmedAt": "2026-12-28T20:51:27.386Z"
+    "attemptedAt": "2026-12-29T03:44:21.540Z",
+    "confirmedAt": "2026-12-29T03:44:21.540Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm",
@@ -286,8 +282,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.981Z",
-    "confirmedAt": "2026-12-28T20:51:20.981Z"
+    "attemptedAt": "2026-12-29T03:44:15.732Z",
+    "confirmedAt": "2026-12-29T03:44:15.732Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1569/10564.htm",
@@ -306,8 +302,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:27.185Z",
-    "confirmedAt": "2026-12-28T20:51:27.185Z"
+    "attemptedAt": "2026-12-29T03:44:21.034Z",
+    "confirmedAt": "2026-12-29T03:44:21.034Z"
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1559/10644.htm",
@@ -326,8 +322,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:28.292Z",
-    "confirmedAt": "2026-12-28T20:51:28.292Z"
+    "attemptedAt": "2026-12-29T03:44:22.114Z",
+    "confirmedAt": "2026-12-29T03:44:22.114Z"
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419233/page.htm",
@@ -346,8 +342,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.982Z",
-    "confirmedAt": "2026-12-28T20:51:20.982Z"
+    "attemptedAt": "2026-12-29T03:44:15.733Z",
+    "confirmedAt": "2026-12-29T03:44:15.733Z"
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419230/page.htm",
@@ -366,15 +362,15 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:28.583Z",
-    "confirmedAt": "2026-12-28T20:51:28.583Z"
+    "attemptedAt": "2026-12-29T03:44:22.308Z",
+    "confirmedAt": "2026-12-29T03:44:22.308Z"
   },
   {
     "url": "https://cie.xsyu.edu.cn/info/1052/3163.htm",
     "org": "Xi’an Shiyou University",
     "posted": "2026-11-20",
     "hash": "d223134c9bfa242da2c302523a7f80ddeb6bccc69ec94daf25ba9fbdb2d329fe",
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "xsyu-b27",
@@ -386,10 +382,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:01.699Z",
-    "confirmedAt": "2026-12-28T09:55:13.739Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-29T03:44:15.733Z",
+    "confirmedAt": "2026-12-29T03:44:15.733Z"
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
@@ -408,8 +402,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.984Z",
-    "confirmedAt": "2026-12-28T20:51:20.984Z"
+    "attemptedAt": "2026-12-29T03:44:15.734Z",
+    "confirmedAt": "2026-12-29T03:44:15.734Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
@@ -428,8 +422,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:20.984Z",
-    "confirmedAt": "2026-12-28T20:51:20.984Z"
+    "attemptedAt": "2026-12-29T03:44:15.735Z",
+    "confirmedAt": "2026-12-29T03:44:15.735Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
@@ -448,8 +442,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:51:27.855Z",
-    "confirmedAt": "2026-12-28T20:51:27.855Z"
+    "attemptedAt": "2026-12-29T03:44:21.869Z",
+    "confirmedAt": "2026-12-29T03:44:21.869Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
@@ -457,7 +451,7 @@
     "posted": "",
     "hash": "864756255bbba0f59a6c8b26ea89e9d94b3a231eecb54cda6be4147324d81cb2",
     "imageGuide": true,
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdu-phd-self-27",
@@ -496,10 +490,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:01.700Z",
-    "confirmedAt": "2026-12-28T09:55:13.744Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-29T03:44:15.735Z",
+    "confirmedAt": "2026-12-29T03:44:15.735Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4052.htm",
@@ -507,7 +499,7 @@
     "posted": "",
     "hash": "d4663d7c719428ba81086f022c98bcd55c26bf6791913a5a5de224fff5f84c5b",
     "imageGuide": true,
-    "checked": "2026-12-28",
+    "checked": "2026-12-29",
     "calls": [
       {
         "id": "sdu-ma-self-27",
@@ -553,10 +545,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:06.864Z",
-    "confirmedAt": "2026-12-28T09:55:16.089Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-29"
+    "attemptedAt": "2026-12-29T03:44:24.265Z",
+    "confirmedAt": "2026-12-29T03:44:24.265Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
@@ -603,8 +593,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:09.056Z",
-    "confirmedAt": "2026-12-28T20:55:09.056Z"
+    "attemptedAt": "2026-12-29T03:44:25.212Z",
+    "confirmedAt": "2026-12-29T03:44:25.212Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
@@ -632,8 +622,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:13.145Z",
-    "confirmedAt": "2026-12-28T20:55:13.145Z"
+    "attemptedAt": "2026-12-29T03:44:26.169Z",
+    "confirmedAt": "2026-12-29T03:44:26.169Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
@@ -661,8 +651,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-28T20:55:14.097Z",
-    "confirmedAt": "2026-12-28T20:55:14.097Z"
+    "attemptedAt": "2026-12-29T03:44:27.123Z",
+    "confirmedAt": "2026-12-29T03:44:27.123Z"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1422/11608.htm",
@@ -741,8 +731,8 @@
       }
     ],
     "reviewedOn": "2026-12-27",
-    "attemptedAt": "2026-12-28T20:51:26.086Z",
-    "confirmedAt": "2026-12-28T20:51:26.086Z"
+    "attemptedAt": "2026-12-29T03:44:19.774Z",
+    "confirmedAt": "2026-12-29T03:44:19.774Z"
   },
   {
     "url": "https://sie.cust.edu.cn/Notice/8b50a8ee985b42188c06a655176c1e2e.htm",
@@ -764,7 +754,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-28T20:55:01.701Z",
+    "attemptedAt": "2026-12-29T03:44:15.736Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
   },
@@ -777,8 +767,8 @@
     "hash": "3bd2a5326d738bcb33f1a3fbaf605c4817cc310cb328a441eb00f871f61f48f2",
     "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T20:51:20.985Z",
-    "attemptedAt": "2026-12-28T20:51:20.985Z",
+    "confirmedAt": "2026-12-29T03:44:15.736Z",
+    "attemptedAt": "2026-12-29T03:44:15.736Z",
     "calls": [
       {
         "id": "heu-ug-27-b1",
@@ -863,8 +853,8 @@
     "hash": "0d532e2afe2814dd0089da5db587d5509674f56519e606a2f4284e2240c7af8d",
     "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T20:51:20.986Z",
-    "attemptedAt": "2026-12-28T20:51:20.986Z",
+    "confirmedAt": "2026-12-29T03:44:15.736Z",
+    "attemptedAt": "2026-12-29T03:44:15.736Z",
     "calls": [
       {
         "id": "yufe-graduate-27",
@@ -885,8 +875,8 @@
     "hash": "9bb3b3f7b3652dbe92d06f445dde97522153cf43178dd96a243f3e94de8f9b33",
     "checked": "2026-12-29",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T20:52:56.794Z",
-    "attemptedAt": "2026-12-28T20:52:56.794Z",
+    "confirmedAt": "2026-12-29T03:45:01.957Z",
+    "attemptedAt": "2026-12-29T03:45:01.957Z",
     "calls": [
       {
         "id": "yufe-provincial-27",
@@ -914,7 +904,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-28T20:55:01.701Z",
+    "attemptedAt": "2026-12-29T03:44:15.737Z",
     "confirmedAt": "2026-12-28T12:45:52.022Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-29"
