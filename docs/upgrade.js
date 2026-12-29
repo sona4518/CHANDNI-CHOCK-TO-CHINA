@@ -1,6 +1,6 @@
 // The package and the web interface can have different versions.
 (() => {
-  const version="1.15.7",desktop=location.hostname==="cctc.invalid",
+  const version="1.15.8",desktop=location.hostname==="cctc.invalid",
     native=desktop||window.cctcNative||window.cctcIOS,
     release="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest";
   const kind=desktop?"Desktop":window.cctcIOS?"iOS":native?"Android":
@@ -26,6 +26,7 @@
   }
   const labels={
     checking:"Checking GitHub…",downloading:"Downloading the latest interface…",
+    verifying:"Checking downloaded files…",
     current:"Your interface is up to date.",
     ready:"Update ready. Quit CCTC completely and reopen it to switch versions.",
     failed:"Update unavailable. Your current copy is still working. Retry online or check GitHub releases."
@@ -39,8 +40,18 @@
         if(!r.ok)throw Error();
         const s=await r.json();
         message="Desktop "+s.runtime+" · "+(s.latest?"Latest release "+s.latest+" · ":"")+labels[s.state];
+        if(s.state==="downloading" && s.total>0){
+          const amount=Math.min(100,Math.floor(100*s.bytes/s.total));
+          message+=" "+(s.resuming?"Resuming · ":"")+amount+"%";
+        }
+        if(s.recovered)message+=" Using your installed copy during this session.";
+        if(s.state==="failed" && s.retryAt){
+          if(s.bytes>0&&s.bytes<s.total)message+=" Partial download saved.";
+          message+=" Automatic retry at "+new Date(s.retryAt).toLocaleTimeString()+".";
+          clearTimeout(poll);poll=setTimeout(()=>{checked=0;check()},Math.max(3000,s.retryAt-Date.now()+1500));
+        }
         if(s.state==="ready")readyTip();
-        if(["checking","downloading"].includes(s.state)){
+        if(["checking","downloading","verifying"].includes(s.state)){
           clearTimeout(poll);poll=setTimeout(()=>{checked=0;check()},3000);
         }
       }else{

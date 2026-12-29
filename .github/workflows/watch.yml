@@ -17,7 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/trust.mjs
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/trust.mjs tests/notice-index.mjs
       - run: node trust-scan.mjs
       - name: Preserve earlier evidence and update only public files
         run: |

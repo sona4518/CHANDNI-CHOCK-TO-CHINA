@@ -4,7 +4,7 @@
     "org": "Dalian University of Technology",
     "posted": "",
     "hash": "7fe1cdf9734f14155dc15fc0a35c95b76e2cc69a6f76eb8c247d990a63b95b13",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "calls": [
       {
         "id": "dut-grad-27",
@@ -24,10 +24,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:53:11.463Z",
-    "confirmedAt": "2026-12-29T03:44:15.720Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T22:36:41.886Z",
+    "confirmedAt": "2026-12-29T22:36:41.886Z"
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
@@ -74,7 +72,7 @@
     "org": "Jilin Normal University",
     "posted": "2026-10-23",
     "hash": "c0444b6fc8c822fcbcc279326df7fc12d0e2e588112be75501defd5073944d9b",
-    "checked": "2026-12-28",
+    "checked": "2026-12-30",
     "calls": [
       {
         "id": "jlnu-csc-27",
@@ -102,10 +100,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:53:11.469Z",
-    "confirmedAt": "2026-12-28T09:55:13.729Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T22:36:41.900Z",
+    "confirmedAt": "2026-12-29T22:36:41.900Z"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
@@ -372,7 +368,7 @@
     "org": "Xi’an Shiyou University",
     "posted": "2026-11-20",
     "hash": "d223134c9bfa242da2c302523a7f80ddeb6bccc69ec94daf25ba9fbdb2d329fe",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "calls": [
       {
         "id": "xsyu-b27",
@@ -384,10 +380,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:53:11.470Z",
-    "confirmedAt": "2026-12-29T03:44:15.733Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T22:36:41.901Z",
+    "confirmedAt": "2026-12-29T22:36:41.901Z"
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",

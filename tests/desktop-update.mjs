@@ -58,3 +58,83 @@ test('a verified ZIP left before the pointer write can be reused without downloa
  assert.equal(requests,1);
  assert.equal(updater.status.state,"ready");
 });
+
+function reply(bytes, status, headers={}) {
+ const response=new Response(bytes,{status,headers});
+ Object.defineProperty(response,"url",{value:base});
+ return response;
+}
+test("a dropped connection keeps a bounded partial across launches and honours exact range offsets",async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'cctc-retry-')),buf=archive(),meta=metadata(buf);
+ const part=path.join(folder,meta.digest.slice(7)+'.zip.partial');
+ let attempts=0;
+ const api=async (url,{headers})=>{
+   if(url!==base)return reply(JSON.stringify({tag_name:'v'+version,assets:[{name:'CCTC-web.zip',browser_download_url:base,...meta}]}),200);
+   if(!attempts++){
+     assert.equal(headers.Range,undefined);return reply(buf.subarray(0,83),200);
+   }
+   assert.equal(headers.Range,'bytes=83-');
+   return reply(buf.subarray(83),206,{"content-range":"bytes 83-"+(buf.length-1)+"/"+buf.length});
+ };
+ const conf={folder,runtime,get:api};
+ const first=await updates.start(conf);await first.check();
+ assert.equal(first.status.state,'failed');assert(first.status.retryAt>Date.now());
+ assert.equal((await fs.stat(part)).size,83);await assert.rejects(fs.stat(path.join(folder,"current.json")));first.close();
+ const next=await updates.start(conf);await next.check();
+ assert.equal(next.status.state,'ready');assert(next.status.resuming);assert.equal(attempts,2);
+ const offline=await updates.start({folder,runtime});assert.equal(offline.status.active,version);offline.close();
+});
+test("invalid offsets never append, and 200 replaces a partial when Range is ignored",async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'cctc-range-')),file=path.join(folder,'download.partial');
+ const buf=archive(),meta=metadata(buf),status={};
+ await fs.writeFile(file,buf.subarray(0,43));
+ for(const r of [reply(buf,206,{"content-range":"bytes 44-120/121"}),reply(buf,416),reply(buf,200,{'content-encoding':'gzip'}),reply(buf,200,{'content-length':String(meta.size+1)})]){
+   await assert.rejects(updates.resume(base,file,meta,status,async()=>r));
+   assert.equal((await fs.stat(file)).size,43);
+ }
+ await updates.resume(base,file,meta,status,async()=>reply(buf,200));
+ assert.deepEqual(await fs.readFile(file),buf);assert.equal(status.resuming,false);
+});
+test("a server rejecting Range can supply a full copy on the same check",async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),"cctc-full-")),file=path.join(folder,"saved.partial");
+ const buf=archive(),status={},calls=[];
+ await fs.writeFile(file,buf.subarray(0,23));
+ await updates.resume(base,file,metadata(buf),status,async(url,{headers})=>{
+   calls.push(headers.Range);
+   return headers.Range?reply(null,416):reply(buf,200);
+ });
+ assert.deepEqual(calls,["bytes=23-",undefined]);
+ assert.deepEqual(await fs.readFile(file),buf);
+ assert.equal(status.resuming,false);
+ assert.equal(status.bytes,buf.length);
+});
+test("discard a corrupt partial without publishing a pointer",async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'cctc-corrupt-')),buf=archive(),meta=metadata(buf);
+ const part=path.join(folder,meta.digest.slice(7)+'.zip.partial');
+ await fs.writeFile(part,Buffer.alloc(buf.length));
+ const updater=await updates.start({folder,runtime,get:async()=>reply(JSON.stringify({tag_name:'v'+version,assets:[{name:'CCTC-web.zip',browser_download_url:base,...meta}]}),200)});
+ await updater.check();assert.equal(updater.status.state,"failed");assert.equal((await fs.stat(part)).size,0);
+ await assert.rejects(fs.stat(path.join(folder,"current.json")));updater.close();
+});
+test("staged launch verifies the full digest but loads large datasets and media on demand",async()=>{
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'cctc-lazy-'));
+ const payload=Buffer.alloc(300000,34),bytes=archive({'ledger.json':payload,'movie.mp4':payload});
+ const meta=metadata(bytes),file=path.join(folder,meta.digest.slice(7)+'.zip');
+ await fs.writeFile(file,bytes);await fs.writeFile(path.join(folder,"current.json"),JSON.stringify(meta));
+ const start=await updates.start({folder,runtime,lazy:true});
+ try{
+   assert.equal(start.status.active,version);
+   assert.equal(start.files['ledger.json'],undefined);
+   const [a,b]=await Promise.all([start.asset("movie.mp4"),start.asset("movie.mp4")]);
+   assert.strictEqual(a,b);assert.deepEqual(Buffer.from(a),payload);
+   assert.deepEqual(Buffer.from(await start.asset("ledger.json")),payload);
+   assert.equal(await start.asset("../movie.mp4"),undefined);
+   assert.equal(Buffer.from(await start.asset("index.html")).toString(),'test-index.html');
+ }finally{start.close()}
+ const controller=new AbortController();controller.abort();
+ const fast=await updates.start({folder,runtime,lazy:true,signal:controller.signal});
+ assert.equal(fast.status.active,runtime);assert.equal(fast.status.reason,"skipped");
+ bytes[200]^=1;await fs.writeFile(file,bytes);
+ const bad=await updates.start({folder,runtime,lazy:true});assert.equal(bad.status.active,runtime);
+ assert.equal(bad.status.reason,"invalid");
+});

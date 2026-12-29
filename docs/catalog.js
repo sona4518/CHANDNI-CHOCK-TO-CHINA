@@ -19,14 +19,21 @@ const Catalog=(()=>{
   }
   // Only an institutional window can assert a public listing is accepting applications.
   // Plain calendar values remain usable by the date calculator and importer.
-  function proof(x,day){
+  function proof(x,day,now=Date.now()){
     if(x.conflict)return "Contradictory dates for this round";
     if(x.changed)return "Notice changed since review";
     try{
       const source=new URL(x.url);
       if(!x.reviewed||source.protocol!=="https:"||source.username||source.password||source.port||!/^([a-z0-9-]+\.)+(edu|ac)\.cn$/i.test(source.hostname))return "Current round not verified";
     }catch{return "Current round not verified"}
-    if(x.unavailable)return "Latest source check failed";
+    if(x.unavailable||x.issue)return "Latest source check failed";
+    if(x.sourceRecord){
+      const confirmed=Date.parse(x.confirmedAt),attempt=Date.parse(x.attemptedAt);
+      if(!Number.isFinite(confirmed)||!Number.isFinite(attempt)||attempt>confirmed||
+        !/^[0-9a-f]{64}$/.test(x.sourceHash||""))return "Latest check is incomplete";
+      if(confirmed>now+300000||now-confirmed>=48*3600000)return "Recheck required after 48 hours";
+      if(new Date(confirmed+8*3600000).toISOString().slice(0,10)!==x.checked)return "Source dates need review";
+    }
     if(!valid(x.checked)||!valid(x.reviewedOn)||x.checked>day||x.reviewedOn>day||
       Date.parse(day)-Date.parse(x.checked)>7*86400000)return "Source needs a fresh check";
     if(!valid(x.start)&&!x.acceptingFrom)return "Opening date unconfirmed";
@@ -40,11 +47,11 @@ const Catalog=(()=>{
     if(x.deadlineAt&&(!valid(x.deadlineAt.slice?.(0,10))||!Number.isFinite(Date.parse(x.deadlineAt))||!/T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)))return "Check dates";
     if(x.reviewed&&x.date>=day&&(!valid(x.checked)||x.checked>day||Date.parse(day)-Date.parse(x.checked)>7*86400000))return "Check dates";
     if(typeof x.deadlineAt==="string" && /T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)))
-      return Date.parse(x.deadlineAt)<=now?"Closed":x.url&&proof(x,day)?"Check dates":"Open";
+      return Date.parse(x.deadlineAt)<=now?"Closed":x.url&&proof(x,day,now)?"Check dates":"Open";
     const d=x.date;
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)
       return x.notice?"Source notices":"Programme guides";
-    return d<day?"Closed":x.url&&proof(x,day)?"Check dates":"Open";
+    return d<day?"Closed":x.url&&proof(x,day,now)?"Check dates":"Open";
   }
   function identity(x){
     const title=clean(x.title).replace(/\b(applications? (are )?(now )?open|apply now|call for applications|for|the|of)\b/g," ").replace(/\s+/g," ").trim();

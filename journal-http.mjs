@@ -60,3 +60,33 @@ export function journalQueue(entries,prior=[],now=Date.now,budgetMs=55*60000){
     }))
   };
 }
+
+// Use one date-bounded request for up to six previously indexed international
+// journals. A partial page or an ambiguous journal goes back to the individual
+// queue. Never assign the results of one ISSN to another by title alone.
+export function journalBatchURL(entries,from,until){
+  if(!entries.length || entries.length>6 || new Set(entries.map(x=>x.id)).size!==entries.length ||
+    entries.some(x=>x.scope!=="International" || !/^\d{4}-\d{3}[0-9X]$/.test(x.id)))throw Error("Invalid journal group");
+  return "https://api.crossref.org/works?filter="+entries.map(x=>"issn:"+x.id).join(",")+
+    ",type:journal-article,until-pub-date:"+until+",from-pub-date:"+from+
+    "&sort=published&order=desc&rows=100&query=China";
+}
+
+const serialTitle=s=>s.normalize("NFKC").toLowerCase().replace(/&amp;/g,"&").replace(/[^\p{L}\p{N}]/gu,"");
+export function partitionJournals(entries,message){
+  const items=message?.items;
+  if(!Array.isArray(items) || items.length>100 || message["total-results"]!==items.length)
+    throw Error("Incomplete journal response");
+  const rows=new Map(entries.map(x=>[x.id,{id:x.id,data:[],provider:"Crossref"}]));
+  for(const item of items){
+    const title=item?.["container-title"]?.[0];
+    const matches=entries.filter(x=>Array.isArray(item?.ISSN)&&item.ISSN.includes(x.id));
+    if(matches.length!==1||!title||item.type!=="journal-article"||
+        serialTitle(matches[0].name)!==serialTitle(title))
+      throw Error("Uncertain journal identity");
+    const entry=matches[0],row=rows.get(entry.id);
+    row.meta={title:entry.name,issns:item.ISSN};
+    row.data.push(item);
+  }
+  return [...rows.values()];
+}

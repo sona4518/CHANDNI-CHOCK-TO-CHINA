@@ -64,3 +64,20 @@ test("a slow provider leaves time for other collections and the next pass starts
   assert.deepEqual([next.take().id,next.take().id,next.take().id],["B","C","A"]);
   assert.deepEqual(next.remaining(),[]);
 });
+
+import { journalBatchURL, partitionJournals } from "../journal-http.mjs";
+const serials=[{scope:"International",name:"News & Media",id:"1234-567X"},{scope:"International",name:"Second",id:"2345-6789"}];
+const paper={type:"journal-article",ISSN:["1234-567X"],"container-title":["News &amp; Media"]};
+test("Batch checks separate exact ISSNs and retain genuine empty results",()=>{
+  const url=journalBatchURL(serials,"2026-01-01","2026-02-15");
+  assert.ok(url.includes("issn:1234-567X,issn:2345-6789,type:journal-article"));
+  assert.throws(()=>journalBatchURL([serials[0],serials[0]]));
+  const [a,b]=partitionJournals(serials,{"total-results":1,items:[paper]});
+  assert.deepEqual(a.data,[paper]);assert.deepEqual(b.data,[]);
+  assert.equal(b.meta,undefined);
+});
+test("A truncated page, ambiguous ISSN, missing title or title conflict requires individual checks",()=>{
+  assert.throws(()=>partitionJournals(serials,{"total-results":101,items:[paper]}));
+  for(const changed of [{ISSN:[]},{ISSN:serials.map(x=>x.id)},{"container-title":["Other"]},{"container-title":[]},{type:"book"}])
+    assert.throws(()=>partitionJournals(serials,{"total-results":1,items:[{...paper,...changed}]}));
+});

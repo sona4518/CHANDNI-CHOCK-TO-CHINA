@@ -134,6 +134,190 @@ const LiveData=(()=>{
     "proof": "https://sie.cueb.edu.cn/zslq/jxj/6eb53894b52d46f9a07d05362127d730.htm"
   }
 ]);
+  reviews.push(...[
+  {
+    "url": "https://gjc.nwupl.edu.cn/lhlh/jhj/115915.htm",
+    "match": "西安市外国留学生奖学金介绍",
+    "org": "Northwest University of Political Science and Law",
+    "title": "Xi’an scholarship overview",
+    "status": "Date unconfirmed",
+    "info": "The page describes funding and student levels. The neighbouring results notice is for a different award. · Reviewed 30 Dec 2026",
+    "proof": "https://gjc.nwupl.edu.cn/lhlh/jhj/115915.htm"
+  },
+  {
+    "url": "https://sie.scut.edu.cn/20889/list.htm",
+    "match": "Youth of Excellence Scheme of Chi",
+    "org": "South China University of Technology",
+    "title": "Youth of Excellence",
+    "status": "Date unconfirmed",
+    "info": "The programme menu identifies the scheme. Ask for the degree-specific notice and application period. · Reviewed 30 Dec 2026",
+    "proof": "https://sie.scut.edu.cn/20889/list.htm"
+  },
+  {
+    "url": "https://sie.scut.edu.cn/29048/list.htm",
+    "match": "International Chinese Language Te",
+    "org": "South China University of Technology",
+    "title": "Language teachers scholarship",
+    "status": "Date unconfirmed",
+    "info": "The programme page points to routes for different start months. Check the specific intake and teaching format. · Reviewed 30 Dec 2026",
+    "proof": "https://sie.scut.edu.cn/29048/list.htm"
+  },
+  {
+    "url": "https://sie.scut.edu.cn/29050/list.htm",
+    "match": "International Chinese Language Te",
+    "org": "South China University of Technology",
+    "title": "Online Chinese programme",
+    "status": "Date unconfirmed",
+    "info": "A separate online route is listed. Its application deadline needs a dated call for that route. · Reviewed 30 Dec 2026",
+    "proof": "https://sie.scut.edu.cn/29050/list.htm"
+  },
+  {
+    "url": "https://gjjiaoyu.sdutcm.edu.cn/info/1193/1568.htm",
+    "match": "山东中医药大学校长奖学金-国际教育学院（港澳台教育中心）",
+    "org": "Shandong University of Traditional Chinese Medicine",
+    "title": "President’s scholarship",
+    "status": "Date unconfirmed",
+    "info": "The 2021 posting date does not establish the closing day for a new intake. · Reviewed 30 Dec 2026",
+    "proof": "https://gjjiaoyu.sdutcm.edu.cn/info/1193/1568.htm"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1102/3933.htm",
+    "match": "四川省外国留学生政府奖学金（SGS）申请指南",
+    "org": "Sichuan Agricultural University",
+    "title": "Provincial scholarship",
+    "status": "Date unconfirmed",
+    "info": "The original page returned HTTP 404. Check the university for a replacement call. · Reviewed 30 Dec 2026",
+    "proof": "https://ghc.sicau.edu.cn/info/1102/3933.htm"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1102/3936.htm",
+    "match": "成都市政府友好城市奖学金申请指南",
+    "org": "Sichuan Agricultural University",
+    "title": "Chengdu sister cities",
+    "status": "Date unconfirmed",
+    "info": "The original page returned HTTP 404. Ask the partner city and host about nomination timing. · Reviewed 30 Dec 2026",
+    "proof": "https://ghc.sicau.edu.cn/info/1102/3936.htm"
+  },
+  {
+    "url": "https://gjjy.gduf.edu.cn/info/1052/1990.htm",
+    "match": "2026年度广东金融学院来华留学生招生简章  Admission ",
+    "org": "Guangdong University of Finance",
+    "title": "International admissions 2026",
+    "status": "Date unconfirmed",
+    "info": "The university links a 2026 PDF. The 25 May posting is separate from the application period. · Reviewed 30 Dec 2026",
+    "proof": "https://gjjy.gduf.edu.cn/info/1052/1990.htm"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1102/3937.htm",
+    "match": "成都市“一带一路”留学生政府奖学金申请指南",
+    "org": "Sichuan Agricultural University",
+    "title": "Chengdu Belt and Road award",
+    "status": "Date unconfirmed",
+    "info": "The original page returned HTTP 404. A new dated call is needed. · Reviewed 30 Dec 2026",
+    "proof": "https://ghc.sicau.edu.cn/info/1102/3937.htm"
+  },
+  {
+    "url": "https://gjy.nuist.edu.cn/2022/0303/c2842a190541/page.htm",
+    "match": "南京信息工程大学龙山奖学金（B类）",
+    "org": "Nanjing University of Information Science and Technology",
+    "title": "Longshan scholarship B",
+    "status": "Date unconfirmed",
+    "info": "May and June refer to the review period. Ask the international office for the submission date. · Reviewed 30 Dec 2026",
+    "proof": "https://gjy.nuist.edu.cn/2022/0303/c2842a190541/page.htm"
+  },
+  {
+    "url": "https://iec.zzuli.edu.cn/18424/list.htm",
+    "match": "奖学金 Scholarship",
+    "org": "Zhengzhou University of Light Industry",
+    "title": "Scholarship directory",
+    "status": "Date unconfirmed",
+    "info": "The scholarship directory lists contact details. No confirmed submission window for a particular award. · Reviewed 30 Dec 2026",
+    "proof": "https://iec.zzuli.edu.cn/18424/list.htm"
+  },
+  {
+    "url": "https://sice.qfnu.edu.cn/info/1226/2017.htm",
+    "match": "2027年春季曲阜师范大学国际中文教师奖学金（一学期）",
+    "org": "Qufu Normal University",
+    "title": "Spring language scholarship",
+    "status": "Conflicting dates",
+    "info": "The two language versions give different years for the October closing day. Ask admissions to confirm the March 2027 intake in writing. · Reviewed 30 Dec 2026",
+    "proof": "https://sice.qfnu.edu.cn/info/1226/2017.htm"
+  },
+  {
+    "url": "https://www2.nynu.edu.cn/yuanxi/gjjy/jxj/nysfxygjxsjxj.htm",
+    "match": "南阳师范学院国际学生奖学金-南阳师范国际教育学院中文",
+    "org": "Nanyang Normal University",
+    "title": "International student scholarship",
+    "status": "Date unconfirmed",
+    "info": "The overview describes eligibility and past performance. The submission date still needs a term-specific notice. · Reviewed 30 Dec 2026",
+    "proof": "https://www2.nynu.edu.cn/yuanxi/gjjy/jxj/nysfxygjxsjxj.htm"
+  },
+  {
+    "url": "https://gjjyxy.hrbcu.edu.cn/info/1208/3404.htm",
+    "match": "2026年哈尔滨商业大学欧亚国家留学生奖学金项目",
+    "org": "Harbin University of Commerce",
+    "title": "Eurasian award 2026",
+    "status": "Past cycle",
+    "info": "The September 2026 start has passed. The February posting date is not an application deadline. · Reviewed 30 Dec 2026",
+    "proof": "https://gjjyxy.hrbcu.edu.cn/info/1208/3404.htm"
+  },
+  {
+    "url": "https://iec.dlmu.edu.cn/jxj/lnszfzxjxj.htm",
+    "match": "辽宁省政府专项奖学金-大连海事大学留学生教育中心",
+    "org": "Dalian Maritime University",
+    "title": "Liaoning provincial award",
+    "status": "Date unconfirmed",
+    "info": "An application form is linked. Ask for the closing time on the corresponding provincial call. · Reviewed 30 Dec 2026",
+    "proof": "https://iec.dlmu.edu.cn/jxj/lnszfzxjxj.htm"
+  },
+  {
+    "url": "https://isao.ujn.edu.cn/jxjxm1/jnsgjycjxj.htm",
+    "match": "济南市国际友城奖学金-济南大学留学生招生网",
+    "org": "University of Jinan",
+    "title": "Partner city scholarship",
+    "status": "Date unconfirmed",
+    "info": "The instructions and document list do not identify a current nomination deadline. Confirm the partner city's schedule. · Reviewed 30 Dec 2026",
+    "proof": "https://isao.ujn.edu.cn/jxjxm1/jnsgjycjxj.htm"
+  },
+  {
+    "url": "https://studyinlyu.lyu.edu.cn/2025/0701/c13401a246237/page.htm",
+    "match": "临沂大学国际学生奖学金",
+    "org": "Linyi University",
+    "title": "International student awards",
+    "status": "Date unconfirmed",
+    "info": "Eligibility concerns enrolled students and academic performance. Confirm the departmental submission period. · Reviewed 30 Dec 2026",
+    "proof": "https://studyinlyu.lyu.edu.cn/2025/0701/c13401a246237/page.htm"
+  }
+]);
+  reviews.push(...[
+  {
+    "org": "Hainan Normal University",
+    "title": "2025–26 summer school",
+    "info": "The original notice was posted on 10 March 2025. The latest attempt timed out. Confirm a new call with the university. · Reviewed 30 Dec 2026",
+    "status": "Date unconfirmed",
+    "proof": "https://gjwh.hainnu.edu.cn/2025/0310/c1348a152523/page.htm",
+    "url": "https://gjwh.hainnu.edu.cn/2025/0310/c1348a152523/page.htm",
+    "match": "2025-03-102025-2026中国政府奖学金国际暑期学校项目招生简章"
+  },
+  {
+    "org": "Huangshan University",
+    "title": "Scholarship application form",
+    "info": "The form itself names Huangshan University. Its file name refers to Anhui. Confirm the applicable award, year and submission window. · Reviewed 30 Dec 2026",
+    "status": "Date unconfirmed",
+    "proof": "https://www.hsu.edu.cn/_upload/article/files/20/61/46e985234df48c36042d2a7e6853/361cc1ff-845a-4027-9888-e4f41393b131.doc",
+    "url": "https://www.hsu.edu.cn/_upload/article/files/20/61/46e985234df48c36042d2a7e6853/361cc1ff-845a-4027-9888-e4f41393b131.doc",
+    "match": "Application form for Anhui Scholarship.doc"
+  },
+  {
+    "org": "Beijing Wuzi University",
+    "title": "International scholarship form",
+    "info": "This document is a scholarship form. A dated university notice is needed for an application deadline. · Reviewed 30 Dec 2026",
+    "status": "Date unconfirmed",
+    "proof": "https://is.bwu.edu.cn/1.doc",
+    "url": "https://is.bwu.edu.cn/1.doc",
+    "match": "北京物资学院外国留学生奖学金申请表"
+  }
+]);
   const review=x=>reviews.find(r=>r.url===x.url&&x.title?.replace(/\s/g,"").includes(r.match.replace(/\s/g,"")));
   const day=86400000;
   const when=value=>Number.isFinite(Date.parse(value))?Date.parse(value):0;

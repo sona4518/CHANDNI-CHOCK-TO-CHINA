@@ -39,3 +39,11 @@ test('Official windows have stable unique IDs and valid boundaries',()=>{
  assert(ids.size>=28);
  assert(ids.has('yufe-graduate-27'));
 });
+test("live windows need a successful matched check from the last 48 hours",()=>{
+ const time=Date.parse("2026-12-29T18:00:00.000Z"),when=new Date(time).toISOString();
+ const call={url:"https://study.test.edu.cn/call",reviewed:true,sourceRecord:true,checked:"2026-12-30",reviewedOn:"2026-12-20",start:"2026-12-22",date:"2027-02-01",sourceHash:"f".repeat(64),confirmedAt:when,attemptedAt:when};
+ assert.equal(Catalog.status(call,"2026-12-30",time),"Open");
+ assert.equal(Catalog.status(call,"2027-01-01",time+48*3600000),"Check dates");
+ for(const patch of [{confirmedAt:""},{issue:"timeout"},{checked:"2026-12-29"},{sourceHash:""},{attemptedAt:"2026-12-29T18:01:00Z"},{conflict:true}])
+   assert.equal(Catalog.status({...call,...patch},"2026-12-30",time),"Check dates");
+});

@@ -58,7 +58,7 @@ const Fresh=(()=>{
   }
   function clock(){
     clearTimeout(timer);
-    const now=Date.now(),next=Math.min(...guides().flatMap(x=>[Date.parse(x.deadlineAt),...([x.start,x.date].map((d,i)=>Date.parse(d+"T00:00:00"+(place==="JP"?"+09:00":"+08:00"))+i*86400000))]).filter(v=>v>now));
+    const now=Date.now(),next=Math.min(...guides().flatMap(x=>[Date.parse(x.deadlineAt),Date.parse(x.confirmedAt)+48*3600000,...([x.start,x.date].map((d,i)=>Date.parse(d+"T00:00:00"+(place==="JP"?"+09:00":"+08:00"))+i*86400000))]).filter(v=>v>now));
     clockDay=today();boundary=next;
     timer=setTimeout(()=>{
       if(document.hidden)return;
@@ -106,7 +106,7 @@ const Fresh=(()=>{
           ids.add(c.id);
           const base=byId.get(c.id);
           if(!c.title?.trim())throw Error();
-          rows.push({...base,...c,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
+          rows.push({...base,...c,sourceRecord:true,sourceHash:s.hash,attachment:s.attachment,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
             changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
         }
       }

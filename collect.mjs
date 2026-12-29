@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { createJournalClient, journalQueue } from "./journal-http.mjs";
+import { createJournalClient, journalQueue, journalBatchURL, partitionJournals } from "./journal-http.mjs";
 const crossref = createJournalClient();
 
 const j = JSON.parse(fs.readFileSync("journals.json"));
@@ -31,7 +31,34 @@ const from = new Date(
   .slice(0, 10);
 const retryOnly=process.argv.includes("--targeted");
 const failed=new Set((old.journals||[]).filter(t=>t.status?.startsWith("Retry · ")).map(t=>t.id));
-const pending = journalQueue(retryOnly ? j.filter(t=>failed.has(t.id)) : j,old.journals,Date.now,retryOnly ? 360000 : undefined);
+const candidates=retryOnly ? j.filter(t=>failed.has(t.id)) : j;
+const started=Date.now();
+const budget=retryOnly?360000:55*60000;
+// Keep the existing two-year, individual lookup for new journals. Reserve
+// most of the time for individual retries when a provider is slow.
+const grouped=candidates.filter(t=>previous.has(t.id)&&t.scope==="International");
+const done=new Set();
+let interrupted=0;
+for(let i=0;i<grouped.length && Date.now()-started<budget/3;i+=6){
+  const entries=grouped.slice(i,i+6);
+  if(entries.length<2)break;
+  try{
+    const url=journalBatchURL(entries,from,new Date().toISOString().slice(0,10));
+    const response=await get(url);
+    const rows=partitionJournals(entries,response?.message);
+    const checkedAt=new Date().toISOString();
+    for(const row of rows){
+      batches.push({...row,checkedAt});
+      done.add(row.id);
+    }
+    interrupted=0;
+  }catch(error){
+    console.warn("Individual journal check needed",entries.map(x=>x.id),error.message);
+    if(++interrupted>=2)break;
+  }
+}
+console.log("Journals checked in complete groups",done.size);
+const pending = journalQueue(candidates.filter(t=>!done.has(t.id)),old.journals,Date.now,Math.max(0,budget-(Date.now()-started)));
 async function worker() {
   for (let entry; (entry=pending.take());) {
     const { id, scope } = entry;
@@ -85,6 +112,7 @@ async function worker() {
       id,
       data,
       error,
+      checkedAt: new Date().toISOString(),
       meta: meta && { title: meta.title, issns: meta.ISSN },
       provider,
     });

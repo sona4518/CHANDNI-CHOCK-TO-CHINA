@@ -22,3 +22,7 @@
 @media(max-width:520px){#trustCentre :is(input,select){width:100%}#trustCentre header{flex-direction:row-reverse}#trustCentre article{padding:.8rem}}
 #trustCentre blockquote{margin:.6rem 0 .35rem;padding:.65rem .9rem;background:color-mix(in srgb,currentColor 5%,transparent);border-inline-start:3px solid #ac7540;line-height:1.6;overflow-wrap:anywhere}
 #trustCentre .deadlineAdvice{font-weight:600;margin-block:.7rem 1.6rem;line-height:1.55}
+
+.sourceLine .proofClock{display:block;margin:.35em 0;color:inherit;font-size:.96em;font-variant-numeric:tabular-nums}
+.healthZone .proofTimeline{border-inline-start:3px solid var(--primary);padding:1rem 1.1rem;margin:1rem 0;border-radius:0 14px 14px 0;background:var(--tint)}
+.healthZone .proofTimeline :is(h4,p){margin:0 0 .6rem;line-height:1.45}

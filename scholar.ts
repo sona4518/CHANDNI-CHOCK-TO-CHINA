@@ -56,6 +56,8 @@ export interface Article {
   scores: number[];
   source: string;
   added: string;
+  archiveImport?: boolean;
+  indexNote?: string;
   pages: string;
   volume: string;
   issue: string;
@@ -77,6 +79,8 @@ export interface Report {
   added: number;
   checked: number;
   errors: number;
+  empty?: number;
+  deferred?: number;
 }
 export interface Data {
   articles: Article[];

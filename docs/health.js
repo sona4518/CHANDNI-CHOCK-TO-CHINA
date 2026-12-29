@@ -91,7 +91,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.7",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.8",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -208,20 +208,30 @@ window.StudyHealth=(()=>{
      const q=tag("input"),filter=tag("select"),count=tag("p"),list=tag("div"),more=button("Show more",()=>{limit+=20;draw()});
      q.type="search";q.placeholder=tab==="Sources"?"University, journal or source":"Search by DOI";q.ariaLabel=q.placeholder;filter.ariaLabel="Filter record status";
      let records,limit=20;
+     const severe=x=>!!x.notes?.some(n=>/retract|withdraw|concern/i.test(n.type));
+     const latest=x=>Math.max(0,...(x.notes||[]).map(n=>Date.parse(n.date)||0));
+     const corrected=x=>x.notes?.some(n=>/correct|errat|corrigen/i.test(n.type));
      if(tab==="Sources"){
        records=snapshot.sources;
        filter.add(new Option("All sources",""));filter.add(new Option("Needs review","review"));
        for(const key of new Set(records.map(x=>x.group)))filter.add(new Option(key,key));
        content.append(tag("p","Scheduled checks can run late. A failed check leaves availability unknown. Change dates start with the first recorded difference."));
      }else{
-       records=Object.entries(snapshot.papers).map(([doi,v])=>({...v,doi}));
+       records=Object.entries(snapshot.papers).map(([doi,v])=>({...v,doi,name:snapshot.titles?.[doi]}));
+       q.placeholder="Paper with a notice or DOI";q.ariaLabel=q.placeholder;
+       const archive=snapshot.archive;
+       content.append(tag("h3","Research correction monitor"));
+       if(archive?.checked)content.append(tag("p","Retraction Watch · "+archive.rows.toLocaleString()+" records compared with "+archive.compared.toLocaleString()+" catalogue DOIs · "+archive.hits+" matches · "+stamp(archive.checked)));
+       if(!archive?.checked||archive.failed)content.append(tag("p","Archive comparison unavailable. Earlier notices stay visible."));
+       records.sort((a,b)=>Number(severe(b))-Number(severe(a))||latest(b)-latest(a));
        filter.add(new Option("Updates","notice"));filter.add(new Option("All tracked DOIs",""));filter.add(new Option("Needs review","review"));
+       filter.add(new Option("Retractions & concerns","severe"));filter.add(new Option("Corrections","corrected"));
        content.append(tag("p","Crossref update links for public catalogue papers. Missing links do not establish that a paper is safe to cite. Check the publisher."));
      }
      const sources=tab==="Sources";
      if(sources)filter.add(new Option("Recent changes","changed"));
      const day=Date.now(),newChange=x=>x.changed&&day>=Date.parse(x.changed)&&day-Date.parse(x.changed)<7*86400000;
-     const missing=x=>x.problem||x.failed||x.recheck||!(sources?x.last:x.checked);
+     const missing=x=>x.problem||x.failed||x.recheck||x.archiveReview||!(sources?x.last:x.checked);
      const late=x=>!!x.last&&day-Date.parse(x.last)>(x.schedule==="hourly"?3:48)*3600000;
      if(sources)filter.add(new Option("Overdue","late"));
      const dashboard=tag("div",null,"healthStats");
@@ -237,13 +247,13 @@ window.StudyHealth=(()=>{
      content.append(dashboard,tag("small",sources?"Counts can overlap. Overdue means no fresh success for 3 hours on hourly feeds or 48 hours on daily feeds. Changed includes the first recorded difference in a monitored source.":"Checking metadata and linked notices is only a first step. Read the primary paper and verify the version you intend to cite."));
      function draw(){
        const term=q.value.toLowerCase().trim(),k=filter.value;
-       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="review"?missing(x):k==="changed"?newChange(x):k==="late"?late(x):k==="notice"?x.notes?.length:x.group===k)));
+       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="review"?missing(x):k==="changed"?newChange(x):k==="late"?late(x):k==="notice"?x.notes?.length:k==="severe"?severe(x):k==="corrected"?corrected(x):x.group===k)));
        count.textContent=matches.length+" results";count.role="status";list.replaceChildren();
        for(const x of matches.slice(0,limit)){
          if(x.group)list.append(row(x.group+" · "+x.name,[x.result,"Attempt "+stamp(x.attempt),"Last success "+stamp(x.last),"Change observed "+stamp(x.changed),"Next scheduled "+next(x.schedule)].join("   ·   "),x.url));
          else{
-           list.append(row(x.doi,(x.failed&&x.registrar==="CNKI"?"CNKI registration only · publisher notices unconfirmed":x.failed||x.recheck||!x.checked?"Recheck required":"Metadata checked")+" · "+stamp(x.failed&&x.registrar==="CNKI"?x.registeredAt:x.checked),"https://doi.org/"+x.doi));
-           for(const n of x.notes||[])list.append(row(n.type,n.source+" · "+stamp(n.date),n.doi?"https://doi.org/"+n.doi:""))
+           list.append(row(x.name?x.name+" · "+x.doi:x.doi,(x.failed&&x.registrar==="CNKI"?"CNKI registration only · publisher notices unconfirmed":x.failed||x.recheck||x.archiveReview||!x.checked?"Recheck required":"Metadata checked")+" · "+stamp(x.failed&&x.registrar==="CNKI"?x.registeredAt:x.checked),"https://doi.org/"+x.doi));
+           for(const n of x.notes||[])list.append(row(n.type,n.source+(n.also?" + "+n.also:"")+" · "+stamp(n.date)+(n.record?" · Record "+n.record:""),n.doi?"https://doi.org/"+n.doi:""))
          }
        }
        more.hidden=matches.length<=limit;

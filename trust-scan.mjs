@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import {applyWatch,loadWatch,mergeNotices} from "./notice-index.mjs";
 import Trust from './trust.js';
 const read=name=>JSON.parse(fs.readFileSync(name+'.json','utf8'));
 const previous=fs.existsSync("watch.json")?read("watch"):{};
@@ -63,14 +64,25 @@ for(let i=0;i<Math.min(max,ids.length);i+=16){
  for(const doi of batch){
    const item=results.get(doi),prior=papers[doi]||{};
    if(item){checked++;const notes=Trust.updates(item);
-     papers[doi]={attempt:now,checked:now,notes:notes.length?notes:prior.notes||[],recheck:!notes.length&&!!prior.notes?.length};
+     const retained=mergeNotices(prior.notes||[],notes,now);
+     papers[doi]={...prior,attempt:now,checked:now,failed:false,notes:retained,recheck:retained.some(n=>n.source==="Crossref"&&!notes.some(t=>t.type===n.type&&t.doi===n.doi))};
    }else{failures++;papers[doi]={...prior,attempt:now,failed:true}}
  }
  misses=received?0:misses+1;
  if(throttled||misses>=5)break;
  await new Promise(r=>setTimeout(r,1200));
 }
-const snapshot={asOf:now,sources,conflicts,papers};
+let archive=previous.archive;
+try{
+ const report=await loadWatch(new Set(ids));
+ archive=applyWatch(papers,ids,report,now);
+ console.log("Retraction Watch",archive);
+}catch(e){
+ archive={...archive,attempt:now,failed:true};
+ console.warn("::warning::Archive comparison failed. Earlier evidence kept.",e.message);
+}
+const titles=Object.fromEntries(research.articles.filter(a=>a.doi&&papers[Trust.key(a.doi)]?.notes?.length).map(a=>[Trust.key(a.doi),a.title]));
+const snapshot={asOf:now,sources,conflicts,papers,archive,titles};
 if(ids.length&&max>0&&misses&&!checked)console.warn("::warning::Crossref unavailable. Keeping earlier confirmations.");
 fs.writeFileSync("watch.json",JSON.stringify(snapshot));
 console.log({sources:sources.length,conflicts:conflicts.length,checked,failures,notices:Object.values(papers).filter(x=>x.notes?.length).length});

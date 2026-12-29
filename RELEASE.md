@@ -1,4 +1,12 @@
-# CCTC 1.15.7
+# CCTC 1.15.8
+
+- Windows and Mac desktop packages can resume a partial interface download after a connection drops. A slow startup check offers the installed copy without overwriting the saved update. Install this desktop release once to receive the new launcher logic.
+- Opportunities shows local source times and keeps stale or incomplete evidence out of Open. Follow the official notice for the final deadline and eligibility.
+- In My workspace, record a supervisor’s degree, intake and department reply. Set a date for the next check. Previous supervision alone does not confirm places.
+- Scheduled collection now groups established international journals by ISSN. An incomplete page or conflicting journal title falls back to individual checks. The log separates an empty search from an unavailable source.
+- The research correction monitor compares public DOIs with Crossref and Retraction Watch. Check the original article and any notices before citing. The four newly represented journals include archival material.
+
+## Earlier changes from 1.15.7
 
 This release includes the 1.15.6 web changes. The canvas uses a smaller pixel budget under load. Repeated scroll events at a stationary position no longer hold the image still. In Settings each Minimalist 2x option has one tap target for its checkbox and label.
 

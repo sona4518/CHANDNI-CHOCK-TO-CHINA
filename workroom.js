@@ -243,6 +243,20 @@ window.workroom=(()=>{
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
  let corroboratedOnly=false;
+ let intakeFilter="";
+ const facultyId=x=>"faculty|"+x.url+"|"+x.title+"|"+x.org;
+ function availability(entry){
+   if(!entry)return "Not checked";
+   if(entry.day&&entry.day<=today()||entry.stage==="Needs a fresh check")return "Review due";
+   if(["Accepting per reply","No intake per reply"].includes(entry.stage)){
+     if(!entry.term||!Catalog.valid(entry.reply)||!Catalog.valid(entry.day)||entry.reply>today())return "Review due";
+     return entry.stage;
+   }
+   return entry.stage;
+ }
+ function intakeLabel(entry){
+   return entry?"Intake · "+availability(entry)+(entry.term?" · "+entry.term:""):"Track intake";
+ }
  async function supervisors(id){
    note("Matches use the terms printed on the profile. A documented role does not confirm current vacancies.");
    subject??=trip.matchProfile()?.subject||"";
@@ -253,7 +267,15 @@ window.workroom=(()=>{
    toggle.setAttribute("aria-pressed",String(corroboratedOnly));
    const track=btn("My intake checks",()=>{trackingOnly=!trackingOnly;limit=12;paint()});
    track.setAttribute("aria-pressed",String(trackingOnly));
-   list.append(toggle,track);
+   const filter=el("select");
+   filter.ariaLabel="Department reply status";
+   filter.add(new Option("All intake checks",""));
+   for(const v of ["Accepting per reply","No intake per reply","Review due","Asked department","To contact","Not checked"])filter.add(new Option(v,v));
+   filter.value=intakeFilter;
+   filter.onchange=()=>{intakeFilter=filter.value;limit=12;paint()};
+   const lane=el("section","","intakeLane");
+   lane.append(el("h3","Supervisor availability"),el("p","Your department replies stay on this device. Past supervision and available places are tracked separately."),filter,track,toggle);
+   list.append(lane);
    const loading=el("p","Checking profiles…");list.append(loading);
    const faculty=await index("faculty-checks.json");
    if(id!==generation)return;
@@ -264,21 +286,35 @@ window.workroom=(()=>{
    const matches=faculty.map(x=>{
      const text=[x.title,x.org,x.info].join(" ").toLowerCase();
      return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
-   }).filter(y=>(!trackingOnly||data.checks['faculty|'+y.x.url+'|'+y.x.title+'|'+y.x.org])&&(!corroboratedOnly||y.proof)&&(!q.length||y.hits.length)).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
+   }).filter(y=>(!trackingOnly||data.checks[facultyId(y.x)])&&(!intakeFilter||availability(data.checks[facultyId(y.x)])===intakeFilter)&&(!corroboratedOnly||y.proof)&&(!q.length||y.hits.length)).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
    list.append(el("strong",matches.length+(matches.length===1?" profile":" profiles")));
    rows(matches,({x,hits,proof})=>{
-     const row=card(x.title,x.info);
+     const summary=x.info.split(" · ").filter(s=>s!=="Confirm current intake."&&s!==proof?.note).join(" · ");
+     const row=card(x.title,summary);
      const intake=el("details","","intakeReview");
-     const key="faculty|"+x.url+"|"+x.title+"|"+x.org,stored=data.checks[key];
-     const title=el("summary",stored?"Intake · "+stored.stage+(stored.day&&stored.day<=today()?" · Due":""):"Track intake");
+     const key=facultyId(x),stored=data.checks[key];
+     const title=el("summary",intakeLabel(stored));
      intake.append(title,el("small","This is your own follow-up record. Only the department can confirm a vacancy."));
      localReview(intake,"faculty",key.slice(8),["To contact","Asked department","Accepting per reply","No intake per reply","Needs a fresh check"]);
      intake.addEventListener("click",e=>{
        if(e.target.tagName!=="BUTTON")return;
        const current=data.checks[key];
-       title.textContent=current?"Intake · "+current.stage+(current.day&&current.day<=today()?" · Due":""):"Track intake";
+       title.textContent=intakeLabel(current);
      });
-     row.append(intake);
+     const ask=el("details"),question=el("textarea");
+     question.readOnly=true;question.rows=4;question.ariaLabel="Question for the department";
+     const questionText=()=>{
+       const term=intake.querySelector('[aria-label="Degree and intake"]')?.value.trim();
+       question.value="Is "+x.title+" supervising new international students "+(term?"for "+term:"in the next intake")+" at "+x.org+"? Could you confirm the programme, any prior approval, funding route and application deadline?\n"+x.url;
+     };
+     ask.ontoggle=()=>{if(ask.open)questionText()};
+     ask.append(el("summary","Ask about places"),question,btn("Copy question",async e=>{
+       const b=e.currentTarget;questionText();
+       try{await navigator.clipboard.writeText(question.value);b.textContent="Copied"}
+       catch{question.focus();question.select();b.textContent="Choose Copy"}
+     }));
+     row.append(intake,ask);
+     if(proof?.note)row.append(el("small",proof.note));
      if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
      const records=x.links.filter(l=>l.label==="Doctoral defence record"&&urlOk(l.url));
      if(records.length){
@@ -307,7 +343,7 @@ window.workroom=(()=>{
    if(id!==generation)return;
    const q=terms(data.topic), now=Date.now();
    const filtered=papers.articles.filter(x=>{
-      if(x.source==="OpenAlex archive"||LiveData.paperReview(x))return false;
+      if((x.archiveImport||x.source==="OpenAlex archive")||LiveData.paperReview(x))return false;
       const age=now-Date.parse(x.added);
       if(!(age>=0&&age<=data.range*86400000)||activities.hidden(x,"Research"))return false;
       const text=[x.title,x.authors,x.abstract].join(" ").toLowerCase();
@@ -371,20 +407,39 @@ window.workroom=(()=>{
    for(const s of stages)stage.add(new Option(s,s));
    if(stages.includes(now.stage))stage.value=now.stage;
    day.type="date";day.value=now.day||"";label.append(stage);reminder.append(day);
+   const faculty=group==="faculty",term=el("input"),reply=el("input");
+   if(faculty){
+     term.maxLength=70;term.placeholder="PhD · Autumn 2027";term.ariaLabel="Degree and intake";term.value=now.term||"";
+     reply.type="date";reply.max=today();reply.ariaLabel="Date of department reply";reply.value=now.reply||"";
+     const termLabel=el("label","Degree and intake "),replyLabel=el("label","Date of department reply ");
+     termLabel.append(term);replyLabel.append(reply);
+     label.append(el("small","For a positive or negative reply, enter the intake, reply date and next check. A due reply returns to review."));
+     const controls=el("div","","intakeFields");controls.append(termLabel,replyLabel);
+     container.append(controls);
+     function requireProof(){
+       const answered=["Accepting per reply","No intake per reply"].includes(stage.value);
+       term.required=reply.required=day.required=answered;
+       term.setCustomValidity(answered&&!term.value.trim()?"Enter the degree and intake.":"");
+       day.min=answered&&reply.value?reply.value:"";
+     }
+     term.oninput=stage.onchange=reply.onchange=requireProof;
+     requireProof();
+   }
    message.role="status";
    function show(){
      const entry=data.checks[recordKey];
      message.textContent=entry?"Saved on this device · "+date(entry.time)+(entry.day&&entry.day<=today()?" · Review due":""):"Only on this device";
    }
    const commit=btn("Save progress",()=>{
+     if(faculty){stage.onchange();if(!term.reportValidity()||!reply.reportValidity())return}
      if(!day.reportValidity())return;
      if(owner!==scopeKey||owner!==key())return;
-     data.checks[recordKey]={stage:stage.value,day:day.value,time:Date.now()};
+     data.checks[recordKey]={stage:stage.value,day:day.value,time:Date.now(),...(faculty?{term:term.value.trim(),reply:reply.value}:{})};
      if(save())show();else message.textContent="Storage unavailable. Progress lasts only for this visit.";
    });
    const clear=btn("Clear progress",()=>{
      if(owner!==scopeKey||owner!==key())return;
-     delete data.checks[recordKey];stage.selectedIndex=0;day.value="";
+     delete data.checks[recordKey];stage.selectedIndex=0;day.value="";if(faculty){term.value=reply.value="";stage.onchange()}
      if(save())show();else message.textContent="Storage unavailable. Could not clear the saved record.";
    });
    const scopeKey=owner;
@@ -411,11 +466,11 @@ window.workroom=(()=>{
    const v=await LiveData.revisions([people?"directory":"monitor"],e.detail?.manual);
    if(!room.open||generation!==when||!v[name]||recent.get(name)?.hash===v[name].hash)return;
    recent.delete(name);
-   if(room.querySelector("input:focus,textarea:focus"))return;
+   if(room.querySelector("input:focus,textarea:focus,select:focus,.intakeReview[open]"))return;
    const y=room.scrollTop;await paint();room.scrollTop=y;
  });
  room.onclose=()=>{if(!room.open){generation++;CCTCMotion.afterClose(room,()=>list.replaceChildren())}};
- addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=false;decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
+ addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=false;intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
  addEventListener("radar-render",()=>{
    if(busy)return;busy=true;queueMicrotask(()=>{
     busy=false;

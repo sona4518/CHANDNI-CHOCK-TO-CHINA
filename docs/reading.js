@@ -96,8 +96,14 @@ window.study = (() => {
    strip.dataset.fresh=failure||state==="Check dates"?"review":!verified||age>7?"old":"recent";
    const badge=failure?"Needs review":!verified?"Check unknown":age===0?"Checked today":age===1?"Checked yesterday":"Checked "+age+" days ago";
    strip.prepend(el("b",badge));
+   const moment=t=>Number.isFinite(Date.parse(t))?new Date(t).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Unknown";
+   if(x.sourceRecord&&!isNews){
+     const label=state==="Open"?"Verified window":"Last source match";
+     strip.append(el("span",label+" · "+moment(x.confirmedAt)+" · local time","proofClock"));
+   }
    if(!isNews&&["Open","Check dates","Upcoming"].includes(state)){
      const why=btn(state==="Open"?"Why open?":state==="Upcoming"?"View dates":"Check evidence",()=>{
+       const day=campusDay(x.country||place),state=Catalog.status(x,day);
        const d=el("dialog","","healthZone"),head=el("header");
        d.ariaLabel="Application evidence";
        head.append(btn("Close ×",()=>d.close()),el("h2",state==="Open"?"Application window":state));
@@ -108,6 +114,15 @@ window.study = (() => {
          el("p","Opens · "+(x.start||x.acceptingFrom||"Not confirmed")+"   /   Deadline · "+(x.deadlineAt||x.date||"Not confirmed")+" · "+zone),
          el("p","Editorial review · "+(x.reviewedOn||"Not recorded")+"   /   Last source match · "+(x.checked||"Unknown")),
          el("p",x.deadlineAt?"The exact time takes priority.":"Closing hour not specified. Check the notice before submitting."));
+       if(x.sourceRecord){
+         const trail=el("section","","proofTimeline");
+         trail.append(el("h4","Source checks · your local time"),
+           el("p","Most recent attempt · "+moment(x.attemptedAt)),
+           el("p","Last content match · "+moment(x.confirmedAt)),
+           el("p",x.unavailable||x.issue?"Could not reach the source on the latest check.":x.changed?"Source text or attachment changed. Review the new notice.":x.conflict?"Two sources disagree. Ask the issuing office.":"The source is checked against the reviewed notice. A match older than 48 hours goes back to Check dates."));
+         if(state==="Open")trail.append(el("small","The published application window is current. Confirm vacancies and your eligibility with the institution."));
+         d.append(trail);
+       }
        if(/^https?:\/\//i.test(x.url||""))d.append(link("Official notice",x.url));
        if(x.attachment&&/^https:\/\//i.test(x.attachment))d.append(link("Application guide",x.attachment));
        if(x.conflict)d.append(btn("Compare notices",()=>StudyHealth.open("Deadlines",x.id)));
@@ -227,7 +242,7 @@ window.study = (() => {
      if(!x.url?.startsWith("https://")||!x.title)continue;
      const id=hash(x.id||[x.url,x.title,x.org].join("|"));
      const signature=hash([x.date,x.deadlineAt,x.title,x.desc,x.more,x.quote,x.info,x.status,x.deadline,x.updated_at].join("|"));
-     if(prior && prior[id]!==signature && !(name==="papers" && !prior[id] && x.source==="OpenAlex archive")){
+     if(prior && prior[id]!==signature && !(name==="papers" && !prior[id] && (x.archiveImport||x.source==="OpenAlex archive"))){
        const label=name==="papers"?"Research paper":name==="alerts"?"Publication alert":CCTCView.signal(x)||
          (name==="news"?"News":applicationStage(x)?"Tracked opportunity":prior[id]?"Updated opportunity":"Opportunity");
        rows.push({label,x,always:name==="alerts"||name==="awards"&&!!applicationStage(x)});

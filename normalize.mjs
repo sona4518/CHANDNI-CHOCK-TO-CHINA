@@ -88,8 +88,9 @@ function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
   if (b.provider === "Crossref" || b.provider === "OpenAlex") {
-    j.attemptedAt=time;
-    j.issns = b.meta?.issns || [j.id];
+    const prior=previousSources.get(j.id);
+    if(b.error!==deferredJournal)j.attemptedAt=b.checkedAt||time;
+    j.issns = b.meta?.issns || prior?.issns || [j.id];
     j.status = b.error
       ? "Retry · " + b.error
       : b.data.length
@@ -97,12 +98,13 @@ function ingest(b) {
         : "No records returned";
     const verified = reviewedTitle(j,b.meta);
     if (verified) j.titleCheck=verified;
+    else if(!b.meta?.title && prior?.titleCheck && prior.name===j.name)j.titleCheck=prior.titleCheck;
     else delete j.titleCheck;
     if (b.meta?.title && norm(j.name) !== norm(b.meta.title) && !verified) {
       j.status = "Review ISSN · " + b.meta.title;
       return;
     }
-    if(!b.error)j.successAt=time;
+    if(!b.error)j.successAt=j.attemptedAt;
   } else if (b.provider !== "OpenAlex archive") j.status += " · " + b.provider + (b.error ? " unavailable" : "");
   for (const x of b.data) {
     try {
@@ -224,6 +226,8 @@ function ingest(b) {
       if (orig) {
         a.added = orig.added;
         a.id = orig.id;
+        if(orig.archiveImport)a.archiveImport=true;
+        if(orig.indexNote)a.indexNote=orig.indexNote;
       }
       add(a);
     } catch {
@@ -249,7 +253,7 @@ if (!targeted && fs.existsSync("catalogue.json")) {
 if (!articles.length) throw Error("No valid records");
 for (const a of articles) {
   delete a.inferred;
-  Object.assign(a, classify(a.title, a.abstract));
+  Object.assign(a, classify(a.title, a.abstract || a.indexNote || ""));
 }
 refine(articles);
 articles.sort(
@@ -261,8 +265,10 @@ const report = {
     .length,
   checked: new Set(batches.filter(b=>b.error!==deferredJournal).map(b=>b.id)).size,
   deferred: batches.filter(b=>b.error===deferredJournal).length,
+  empty: journals.filter(j=>attempted.has(j.id)&&j.status?.startsWith("No records returned")).length,
   errors: journals.filter(
-    (j) => (!targeted || attempted.has(j.id)) && (!j.status || /Retry|Review|No records/.test(j.status)),
+    (j) => attempted.has(j.id) && !j.status?.startsWith("Retry · "+deferredJournal) &&
+      (!j.status || /Retry|Review|unavailable|failed/i.test(j.status)),
   ).length,
 };
 if(!archiveOnly)console.log(

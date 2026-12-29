@@ -97,7 +97,9 @@ function queryKey(query:string){
   if(query!==lastQuery){lastQuery=query;lastNorm=norm(query)}
   return lastNorm;
 }
-const publicationLabel = (a: Article) => a.journal==="1007-8770" && a.source==="OpenAlex" && a.date.endsWith("-01-01")
+const publicationLabel = (a: Article) =>
+  a.id==="f037be22533530e8d45598a4f8324f91"?"2025 · issue 7 · university post 20 Aug":
+  a.id==="b71c864e34099f5d4d0e3d272098564c"?"February 2003 · issue 1":a.journal==="1007-8770" && a.source==="OpenAlex" && a.date.endsWith("-01-01")
   ? a.date.slice(0,4)+" · archive · confirm issue date" : a.date;
 const lang = (a: Article) =>
   a.lang === "zh"
@@ -151,7 +153,7 @@ let pendingApply=0, failedCheck=false;
 function searchable(a:Article){
   let value=index.get(a.id);
   if(value===undefined){
-    value=norm([a.title,a.abstract,a.doi,journal(a),...a.authors].join(" "));
+    value=norm([a.title,a.abstract,a.indexNote||"",a.doi,journal(a),...a.authors].join(" "));
     index.set(a.id,value);
   }
   return value;
@@ -590,7 +592,7 @@ function digest() {
       .map((w, i) => {
         const a = currentPapers.filter(
           (x) =>
-            x.source!=="OpenAlex archive" && Date.parse(x.added) > Date.now() - 86400000 &&
+            !x.archiveImport && x.source!=="OpenAlex archive" && Date.parse(x.added) > Date.now() - 86400000 &&
             matches(x, w.filters),
         );
         return `<article><h3>${h(w.name)} · ${a.length} new</h3>${a
@@ -601,7 +603,7 @@ function digest() {
           )}<footer>${b("watch:" + i, "All matches") + b("drop:" + i, "Unfollow")}</footer></article>`;
       })
       .join("") || "No saved searches yet."
-  }<h2>Collection log</h2>${data.logs.map((l) => `<p>${h(new Date(l.time).toLocaleString())} · +${l.added} papers · ${l.checked} journals checked · ${l.errors} empty or unavailable</p>`).join("")}`;
+  }<h2>Collection log</h2>${data.logs.map((l) => `<p>${h(new Date(l.time).toLocaleString())} · +${l.added} papers · ${l.checked} journals checked · ${l.empty===undefined ? l.errors+" empty or unavailable" : l.empty+" without results · "+l.errors+" to recheck · "+(l.deferred||0)+" deferred"}</p>`).join("")}`;
 }
 const pages: Record<string, string> = {
   monitor: "Research Monitor",
@@ -616,14 +618,20 @@ function integrityLabel(a:Article) {
  const review=reviewMessage(a);if(review)return '<p role="status">'+review+'</p>';
  const check=integrity?.paper(a.doi);
  if(!check?.notes?.length)return "";
- return '<p role="status"><strong>Publisher update · '+h(check.notes.map((n:any)=>n.type).join(", "))+'</strong> · Check before citing</p>';
+ return '<p role="status"><strong>'+(check.notes.some((n:any)=>/retract|withdraw|concern/i.test(n.type))?"Citation warning · ":"Publisher update · ")+h(check.notes.map((n:any)=>n.type).join(", "))+'</strong> · Check before citing</p>';
 }
+const editorialContext:Record<string,string>={
+ "f037be22533530e8d45598a4f8324f91":"Renmin University posted this article on 20 August 2025. The bibliographic reference gives issue 7 of 2025. The exact journal day is unconfirmed.",
+ "b71c864e34099f5d4d0e3d272098564c":"The print issue is February 2003. This study of social networks and economic relationships in China was posted online in 2023.",
+ "216d9145fcf6348133ba90655f30ed81":"This scoping review looks at culturally specific communication with robots, including Chinese and British student perceptions.",
+ "7d97b0ec3ea5c34bfab834b35fb6b864":"Methods for comparative text analysis, including the representation of Chinese-language studies in a multilingual field."
+};
 function evidenceFor(a:Article){
  const review=reviewMessage(a);if(review)return '<strong>Saved reference</strong><p>'+review+'</p>';
  const check=integrity?.paper(a.doi);
- const status=check?.failed&&check?.registrar==="CNKI"?"Registered with CNKI. Publisher notices have not been confirmed":!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
- return '<strong>Research integrity</strong><p>'+status+(check?.checked?" · Last metadata check "+h(check.checked.slice(0,10)):"")+'</p>'+
- (check?.notes||[]).map((n:any)=>'<p>'+h(n.type)+' · '+h(n.source)+' '+h(n.date)+(n.doi?' '+link('https://doi.org/'+n.doi,'Read notice'):'')+'</p>').join('')+
+ const status=check?.failed&&check?.registrar==="CNKI"?"Registered with CNKI. Publisher notices have not been confirmed":!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck||check.archiveReview?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
+ return '<strong>Research integrity</strong>'+(editorialContext[a.id]?'<p>Index note · '+h(editorialContext[a.id])+'</p>':'')+'<p>'+status+(check?.checked?" · Last metadata check "+h(check.checked.slice(0,10)):"")+'</p>'+
+ (check?.notes||[]).map((n:any)=>'<p>'+h(n.type)+' · '+h(n.source)+(n.also?" + "+h(n.also):"")+" "+h(n.date)+(n.record?" · Record "+h(n.record):"")+(n.doi?' '+link('https://doi.org/'+n.doi,'Read notice'):'')+'</p>').join('')+
  '<small>Coverage can be incomplete. Confirm the current version with the publisher before citing.</small>';
 }
 function updateWatch(){
@@ -798,7 +806,7 @@ function reader(a: Article) {
   const d = $<HTMLDialogElement>("reader"),
     saved = book(a);
   reading = cite(a, journal(a), "APA 7");
-  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><section id="integrityStatus" class="audit">${evidenceFor(a)}</section><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p><h3>Subject matches</h3>${
+  d.innerHTML = `${b("back", "← Back")}<h2>${h(a.title)}</h2><section id="integrityStatus" class="audit">${evidenceFor(a)}</section><p>${h(a.authors.join(", "))}</p><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${h(a.source)} · ${lang(a)} · ${a.oa ? "Open access" : "Access unconfirmed"}</small><p>${link(a.url, a.doi || "Publisher")}　${link(a.pdf, "PDF")}</p><p>${h(a.abstract || "Abstract not supplied. Check the publisher record.")}</p>${a.indexNote ? "<p><strong>Archive note</strong> · "+h(a.indexNote)+"</p>" : ""}<h3>Subject matches</h3>${
     tags(a)
       .map(
         (i) =>
