@@ -9,6 +9,8 @@ test("Publisher book reviews do not become research articles on a later sync",()
   assert.equal(reviewedArticle(""),true);
 });
 test("Only matching DOI records with incomplete dates use a reviewed online day",()=>{
+  assert.equal(onlineDate("10.1086/686697",[2016,7]),"2016-07-11");
+  assert.equal(onlineDate("10.1086/686697",[2016,7,19]),"2016-07-19");
   assert.equal(onlineDate("10.1207/S15326926CLP0503_2",[2000,7]),"2010-06-08");
   assert.equal(onlineDate("10.1080/03637751.2010.499367",[2010,9]),"2010-09-22");
   assert.equal(onlineDate("10.1080/03637751.2011.646490",[2012,3]),"2012-01-23");
