@@ -216,7 +216,7 @@ window.study = (() => {
    const [data,papers]=await Promise.all([loadEvidence(),current("research","monitor")]);
    if(k!==local("visit"))return;
    notices=diff("alerts",data?.corrections||[]);
-   research=diff("papers",papers?.articles||[]);
+   research=diff("papers",(papers?.articles||[]).filter(x=>!LiveData.paperReview(x)));
    changes();
  }
  addEventListener("radar-sync",()=>{

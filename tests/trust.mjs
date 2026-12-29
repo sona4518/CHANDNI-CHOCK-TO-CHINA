@@ -19,3 +19,10 @@ test("Graphics budget respects manual limits under pressure",()=>{
  assert.deepEqual([0,3,8].map(n=>Trust.budget("auto",n)),[24,18,12]);
  assert.equal(Trust.budget("full",9),24);assert.equal(Trust.budget("light",0),12)
 });
+test("Only reviewed previous identifiers and the known dissertation are set aside",async()=>{
+ const {default:Live}=await import("../live-data.js");
+ assert.equal(Live.paperReview({doi:"10.61173/SEDE0A49"}),"10.61173/88cyg462");
+ assert.equal(Live.paperReview({url:"https://doi.org/10.61173/fegwxn13"}),"10.61173/ndezvn53");
+ assert.equal(Live.paperReview({doi:"10.5281/zenodo.21503700"}),"dissertation");
+ for(const doi of ["10.61173/88cyg462","10.61173/ndezvn53","10.5281/zenodo.21503701","10.61173/sede0a490",""])assert.equal(Live.paperReview({doi}),"");
+});

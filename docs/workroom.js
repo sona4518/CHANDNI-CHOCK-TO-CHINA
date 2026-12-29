@@ -281,7 +281,7 @@ window.workroom=(()=>{
    if(id!==generation)return;
    const q=terms(data.topic), now=Date.now();
    const filtered=papers.articles.filter(x=>{
-      if(x.source==="OpenAlex archive")return false;
+      if(x.source==="OpenAlex archive"||LiveData.paperReview(x))return false;
       const age=now-Date.parse(x.added);
       if(!(age>=0&&age<=data.range*86400000)||activities.hidden(x,"Research"))return false;
       const text=[x.title,x.authors,x.abstract].join(" ").toLowerCase();

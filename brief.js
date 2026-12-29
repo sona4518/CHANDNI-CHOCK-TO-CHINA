@@ -119,7 +119,7 @@ window.brief=(()=>{
           const data=await r.json(),time=LiveData.time("research",data);
           if(!time||time<researchAt||time>Date.now()+300000||!data.articles?.length||!data.journals?.length)continue;
           const journals=new Map(data.journals.map(j=>[j.id,j.name]));
-          const next=data.articles.map(x=>{
+          const next=data.articles.filter(x=>!LiveData.paperReview(x)).map(x=>{
             if(!x.title||!x.id||!Array.isArray(x.authors))throw Error();
             const org=journals.get(x.journal)||x.journal,url=x.doi?"https://doi.org/"+x.doi:x.url,
               citation=[x.authors.join(", "),x.title,org,x.date,url].filter(Boolean).join(" · ");

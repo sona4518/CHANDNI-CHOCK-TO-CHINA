@@ -11,6 +11,7 @@ async function load(name,versions){
     url,title:"Application dossier · "+new URL(url).hostname,info:Object.values(d.values||{}).join(" "),date:d.posted
  }));
  for(const [key,group] of Object.entries(files[name]))for(const x of data[key]||[]){
+   if(group==="Articles"&&LiveData.paperReview(x))continue;
    const title=x.title||x.name,url=x.url||x.home||(x.doi&&"https://doi.org/"+x.doi);
    if(!title||!/^https?:\/\//i.test(url))continue;
    const org=x.org||x.publisher||x.scope||x.journal;

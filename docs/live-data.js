@@ -242,7 +242,18 @@ const LiveData=(()=>{
     }
     return read(await fetch(file,{cache:"no-cache",signal:AbortSignal.timeout(18000)}),false);
   }
-  return {reviews,review,windows,updates,time,older,explain,citation,when,choose,store,revisions,publicCopy,published};
+  // These exact identifiers have been reconciled against their registration
+  // records. Keep old IDs available to the owner's library and private notes.
+  const oldPapers=new Map([
+    ["10.61173/sede0a49","10.61173/88cyg462"],
+    ["10.61173/fegwxn13","10.61173/ndezvn53"],
+    ["10.5281/zenodo.21503700","dissertation"]
+  ]);
+  function paperReview(a){
+    const key=String(a?.doi||a?.url||"").trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//,"");
+    return oldPapers.get(key)||"";
+  }
+  return {paperReview,reviews,review,windows,updates,time,older,explain,citation,when,choose,store,revisions,publicCopy,published};
 
 })();
 if(typeof module!=="undefined")module.exports=LiveData;

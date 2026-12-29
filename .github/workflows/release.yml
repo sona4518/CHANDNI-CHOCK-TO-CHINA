@@ -95,7 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [android, win32, winarm, mac]
-    runs-on: ${{ matrix.target == 'mac' && (inputs.mac_runner || 'macos-15-intel') || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.target == 'mac' && (inputs.mac_runner || 'macos-26-intel') || (matrix.target == 'android' && 'ubuntu-latest' || 'ubuntu-24.04') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,7 +114,7 @@ jobs:
         run: bash native/android.sh
       - if: matrix.target == 'win32' || matrix.target == 'winarm'
         name: Prepare Windows packaging tools
-        timeout-minutes: 9
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25)

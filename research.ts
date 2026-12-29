@@ -58,6 +58,14 @@ const select = (id: string, items: string[], v: string) =>
   `<select id="${id}" aria-label="${id}">${items.map((i) => `<option ${v === i ? "selected" : ""}>${h(i)}</option>`).join("")}</select>`;
 const input = (id: string, label: string, v = "", type = "text") =>
   `<input type="${type}" id="${id}" value="${h(v)}" aria-label="${label}" placeholder="${label}">`;
+declare const LiveData:{paperReview:(a:Article)=>string};
+let currentPapers:Article[]=[];
+function reviewMessage(a:Article){
+  const item=LiveData.paperReview(a);
+  if(!item)return "";
+  if(item==="dissertation")return "DataCite lists this as a dissertation. Keep your notes here and verify the document type before citing.";
+  return "Saved under a previous DOI. Your notes remain here. "+link("https://doi.org/"+item,"Open current DOI "+item);
+}
 let data: Data,
   ctx: Context = {},
   getContext: () => Context,
@@ -151,6 +159,7 @@ function adopt(next:Data){
   if(data===next && index.size===next.articles.length)return;
   sourcesById=new Map(next.journals.map(j=>[j.id,j]));
   data=next;
+  currentPapers=next.articles.filter(a=>!LiveData.paperReview(a));
   index.clear();
   // Let the first results paint before warming search. Early queries can resolve a missing row.
   let offset=0;
@@ -415,7 +424,7 @@ function results() {
   const book=(a:Article)=>savedById.get(a.id);
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
-  filtered = data.articles.filter(
+  filtered = (page === "library" ? data.articles : currentPapers).filter(
     (a) =>
       (page === "library" || (Fresh.applies(a.date) && study?.match(a)!==false && !localActivities?.hidden(a,"Research"))) && matches(a, f) &&
       (page !== "library" ||
@@ -433,6 +442,8 @@ function results() {
     );
   }
   const visible=$("results");
+  visible.inert=false;
+  visible.removeAttribute("aria-busy");
   visible.classList.toggle("condensed",compactResearch);
   const summary=$("paperSummary");
   if(summary)summary.textContent=filtered.length.toLocaleString()+" matches · "+filtered.filter(x=>x.oa).length.toLocaleString()+" open access";
@@ -448,7 +459,7 @@ function results() {
               .map((t) => b("tag:" + t, topics[t], f.tags.includes(t)))
               .join(
                 "",
-              )}</div><footer>${link(a.url, a.doi || "Publisher")} ${b("pick:" + a.id, "＋ Compare paper")} ${b("save:" + a.id, book(a) ? "✓ " + book(a)!.folder : "＋ Save")}</footer></article>`,
+              )}</div><footer>${link(a.url, a.doi || "Publisher")} ${LiveData.paperReview(a)?"":b("pick:" + a.id, "＋ Compare paper")} ${b("save:" + a.id, book(a) ? "✓ " + book(a)!.folder : "＋ Save")}</footer></article>`,
         )
         .join("") ||
       "<p>No results here. Clear a filter or widen the dates.</p>"
@@ -470,7 +481,7 @@ function hub(){
   const base = {...f,tags:[]};
   const today=day();
   const bins=topics.map(()=>({n:0,en:0,zh:0,weeks:Array<number>(8).fill(0)}));
-  for(const a of data.articles){
+  for(const a of currentPapers){
     if(!Fresh.applies(a.date)||study?.match(a)===false||localActivities?.hidden(a,"Research")||!matches(a,base))continue;
     const age=Math.floor((Date.parse(today)-Date.parse(a.date))/86400000);
     const language=lang(a);
@@ -547,7 +558,7 @@ const checkSource = (j: Journal) =>
   !indexed.has(j.id);
 function directory() {
   indexed.clear();
-  for (const paper of data.articles) {
+  for (const paper of currentPapers) {
     const item = indexed.get(paper.journal) || { count: 0, last: "" };
     if (item.last < paper.date) item.last = paper.date;
     item.count++;
@@ -576,7 +587,7 @@ function digest() {
   return `<h2>Daily digest</h2><p>New matches from the past 24 hours. Follow any combination of keywords, journals and themes.</p>${
     alerts
       .map((w, i) => {
-        const a = data.articles.filter(
+        const a = currentPapers.filter(
           (x) =>
             x.source!=="OpenAlex archive" && Date.parse(x.added) > Date.now() - 86400000 &&
             matches(x, w.filters),
@@ -601,13 +612,15 @@ const pages: Record<string, string> = {
 
 const integrity = (window as any).StudyHealth;
 function integrityLabel(a:Article) {
+ const review=reviewMessage(a);if(review)return '<p role="status">'+review+'</p>';
  const check=integrity?.paper(a.doi);
  if(!check?.notes?.length)return "";
  return '<p role="status"><strong>Publisher update · '+h(check.notes.map((n:any)=>n.type).join(", "))+'</strong> · Check before citing</p>';
 }
 function evidenceFor(a:Article){
+ const review=reviewMessage(a);if(review)return '<strong>Saved reference</strong><p>'+review+'</p>';
  const check=integrity?.paper(a.doi);
- const status=!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
+ const status=check?.failed&&check?.registrar==="CNKI"?"Registered with CNKI. Publisher notices have not been confirmed":!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
  return '<strong>Research integrity</strong><p>'+status+(check?.checked?" · Last metadata check "+h(check.checked.slice(0,10)):"")+'</p>'+
  (check?.notes||[]).map((n:any)=>'<p>'+h(n.type)+' · '+h(n.source)+' '+h(n.date)+(n.doi?' '+link('https://doi.org/'+n.doi,'Read notice'):'')+'</p>').join('')+
  '<small>Coverage can be incomplete. Confirm the current version with the publisher before citing.</small>';
@@ -634,7 +647,7 @@ function render() {
   const last = data.logs[0];
   const empty = data.journals.filter(j => j.status?.startsWith("No records returned")).length;
   const pending = data.journals.filter(j => !j.status || /^(Retry|Review)|unavailable|failed/i.test(j.status)).length;
-  const represented = new Set(data.articles.map(a=>a.journal));
+  const represented = new Set(currentPapers.map(a=>a.journal));
   const missing = data.journals.filter(j=>!represented.has(j.id)).length;
   const coverage = [missing && missing + " with no papers in the catalogue", empty && empty + " returned no results on their last check", pending && pending + " to recheck"].filter(Boolean).join(" · ");
   root.innerHTML = `<style>${css}
@@ -691,7 +704,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${data.articles.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${currentPapers.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     const actions=document.createElement("div");actions.className="paperTools";
     actions.innerHTML='<strong id="paperSummary" role="status"></strong>'+b("papers","Jump to papers ↓")+
@@ -731,18 +744,19 @@ function reader(a: Article) {
       .join("") || "Awaiting classification"
   }
 ${ctx.editor ? `<details><summary>Curate labels</summary>${topics.map((t, i) => `<label><input type="checkbox" value="${i}" ${tags(a).includes(i) ? "checked" : ""}> ${h(t)}</label>`).join("")}${b("curate", "Publish labels") + b("restore", "Restore automatic labels")}</details>` : ""}
-<h3>Citation</h3>${select("style", ["APA 7", "MLA 9", "Chicago", "Harvard"], "APA 7")}<p id="citation">${h(reading)}</p>${b("copy", "Copy citation") + b("bib", "BibTeX") + b("ris", "RIS") + b("csv", "CSV")}<p>Draft only. Check author order, pagination and missing fields before submission.</p>
+${LiveData.paperReview(a)?"":`<h3>Citation</h3>${select("style", ["APA 7", "MLA 9", "Chicago", "Harvard"], "APA 7")}<p id="citation">${h(reading)}</p>${b("copy", "Copy citation") + b("bib", "BibTeX") + b("ris", "RIS") + b("csv", "CSV")}<p>Draft only. Check author order, pagination and missing fields before submission.</p>`}
 <h3>Reading list</h3>${input("list", "List name", saved?.folder || "To read")}${input("own", "Private tags", saved?.tags)}<textarea id="note" maxlength="25000" placeholder="Private notes · Markdown" aria-label="Private notes">${h(saved?.notes)}</textarea>${b("store", "Save notes & list", true)}${saved ? b("remove", "Remove from library") : ""}<p id="feedback" role="status"></p>
-<h3>Related papers</h3>${data.articles
+<h3>Related papers</h3>${currentPapers
     .filter((x) => x.id !== a.id && tags(x).some((t) => tags(a).includes(t)))
     .slice(0, 5)
     .map((x) => b("read:" + x.id, x.title))
     .join("")}`;
-  (window as any).workroom?.paper(d,a,journal(a));
+  if(!LiveData.paperReview(a)) (window as any).workroom?.paper(d,a,journal(a));
   if (!d.open) d.showModal();
   d.scrollTop = 0;
 }
 function download(items: Article[], fmt: string) {
+  if(items.some(x=>LiveData.paperReview(x)))throw Error("This list contains an archived reference. Select current journal articles to export.");
   if (!items.length) throw Error("No papers selected.");
   const url = URL.createObjectURL(
     new Blob([exportRefs(items, journal, fmt)], {
@@ -936,6 +950,13 @@ root.addEventListener("input", (e) => {
   const t = e.target as HTMLInputElement;
   if (!["q", "directory"].includes(t.id)) return;
   clearTimeout(timer);
+  // Keep a filter change from restoring the previous query. While debouncing,
+  // prevent a tap or Enter from acting on a card from the last search.
+  if(t.id==="q"){
+    f.q=t.value;
+    const list=$("results");
+    if(list){list.inert=true;list.setAttribute("aria-busy","true")}
+  }
   timer = window.setTimeout(() => {
     if(!host.open||!t.isConnected)return;
     if (t.id === "q") {
@@ -946,9 +967,7 @@ root.addEventListener("input", (e) => {
       search = t.value;
       journals();
     }
-    const field = $<HTMLInputElement>(t.id);
-    if(root.activeElement!==field)field?.focus({preventScroll:true});
-    field?.setSelectionRange(t.selectionStart, t.selectionEnd);
+    // Do not steal focus back from a filter or keyboard user after the delay.
   }, 200);
 });
 root.addEventListener("change", (e) => {
