@@ -1,5 +1,5 @@
 // Keep the window recoverable even if the renderer exits during the wait prompt.
-function monitor(w, dialog, home, {delay=12000}={}) {
+function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=120000}={}) {
   let launchTimer, navigation=0, incident=0, timer, gone=false, asking=false, stopped=false, hung=false;
   function clear() { clearTimeout(timer); timer=undefined; }
   const closed=()=>stopped || w.isDestroyed();
@@ -17,7 +17,8 @@ function monitor(w, dialog, home, {delay=12000}={}) {
     gone=true;
     prompt();
   }
-  function load(){
+  let recoveredAt = -Infinity;
+  function load(recover=false){
     clear();
     hung=false;
     incident++;
@@ -30,7 +31,7 @@ function monitor(w, dialog, home, {delay=12000}={}) {
       reveal();
       if(w.webContents.isLoadingMainFrame?.()){hung=true;arm()}
     },delay);
-    w.loadURL(home).catch(error=>{
+    w.loadURL(recover ? home+"?recover=1" : home).catch(error=>{
       if(current!==navigation||closed())return;
       if(error.code!=="ERR_ABORTED" || !w.webContents.isLoadingMainFrame?.()) crash();
     });
@@ -51,9 +52,9 @@ function monitor(w, dialog, home, {delay=12000}={}) {
       });
       if(closed() || ticket!==incident)return;
       if(failed){
-        if(response===0)load();
+        if(response===0)load(true);
         else w.close();
-      } else if(response===1 && (hung || gone))load();
+      } else if(response===1 && (hung || gone))load(true);
       else if(hung && !gone)arm();
     } catch {
       if(!closed() && ticket===incident && (hung || gone))arm();
@@ -84,7 +85,15 @@ function monitor(w, dialog, home, {delay=12000}={}) {
   w.on("responsive",()=>{if(!gone && hung){incident++;hung=false;clear()}});
   w.on("closed",()=>{stopped=true;endLaunch();clear()});
   w.webContents.on("render-process-gone",(_,info)=>{
-    if(info.reason!=="clean-exit")crash();
+    if(info.reason==="clean-exit"||closed())return;
+    // Restart a dead renderer once. A slow but live page may hold unsaved work.
+    if(autoRecover && ["crashed","oom","abnormal-exit"].includes(info.reason) &&
+        !asking && !gone && Date.now()-recoveredAt>=retryAfter){
+      recoveredAt=Date.now();
+      load(true);
+      return;
+    }
+    crash();
   });
   return load;
 }

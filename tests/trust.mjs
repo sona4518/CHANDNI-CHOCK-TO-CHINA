@@ -10,6 +10,12 @@ test("Deadline comparisons stay within a round and compare instants",()=>{
  assert.equal(Trust.conflicts([{...a,deadlineAt:"2027-01-01T00:00:00Z"},{...a,deadlineAt:"2027-01-01T08:00:00+08:00"}]).length,0);
  assert.equal(Catalog.status({...a,conflict:true},"2026-12-31"),"Check dates");
 });
+test("Open requires a valid source, a reviewed current round and evidence of a start",()=>{
+ const d="2026-12-29", x={date:"2027-02-18",start:"2026-12-01",checked:d,reviewed:true,reviewedOn:d,url:"https://apply.study.edu.cn/a"};
+ assert.equal(Catalog.status(x,d),"Open");
+ for(const patch of [{reviewed:false},{url:"https://other.org/path.edu.cn/"},{url:"https://x.edu.cn@other.edu.cn/"},{changed:true},{unavailable:true},{conflict:true},{start:undefined},{checked:"2026-12-21"},{reviewedOn:"2027-01-01"}])assert.equal(Catalog.status({...x,...patch},d),"Check dates");
+ assert.equal(Catalog.status({...x,start:undefined,acceptingFrom:"2026-12-05"},d),"Open");
+});
 test("Crossref incoming notices only, including missing notice DOI",()=>{
  assert.deepEqual(Trust.updates({"update-to":[{type:"retraction"}]}),[]);
  const list=Trust.updates({"updated-by":[{DOI:"10.1234/NEW",type:"correction"},{DOI:"unavailable",source:"retraction-watch",type:"retraction"}]});

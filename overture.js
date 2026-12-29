@@ -606,6 +606,7 @@
     else run();
   };
   window.cctcOpening = function (japan, calm = false) {
+    if(window.StudyHealth?.recovering)return;
     if (document.querySelector(".film")) return;
     const short = calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const film = document.createElement("dialog");

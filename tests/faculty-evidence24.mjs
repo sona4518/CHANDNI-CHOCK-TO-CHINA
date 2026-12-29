@@ -69,3 +69,17 @@ test("Published author biographies stay on the original role without becoming in
  assert.ok(!merged.links.some(l=>l.label==="External role evidence"));
  assert.ok(!mergeProfiles([profile],[{...incoming,title:"Another person"}]).some(r=>r.links.some(l=>l.label==="Published author biography")));
 });
+
+test("CUC graduate office defence rows stay distinct from independent role evidence",()=>{
+ const raw=JSON.parse(fs.readFileSync("faculty-checks.json"));
+ const refs=r=>r.links.filter(l=>l.label==="Doctoral defence record");
+ const selected=raw.filter(r=>refs(r).length);
+ assert.ok(selected.length>=4);
+ for(const r of selected){
+  assert.ok(refs(r).every(l=>new URL(l.url).hostname==="gs.cuc.edu.cn"&&/^20\d\d · rows? [\d, ]+$/.test(l.note)));
+  const fresh={...r,links:r.links.filter(l=>l.label!=="Doctoral defence record")};
+  assert.deepEqual(refs(mergeProfiles([r],[fresh])[0]),refs(r));
+  for(const delta of [{title:"Another person"},{org:"Other school"},{info:"Other role"}])
+    assert.equal(refs(mergeProfiles([r],[{...fresh,...delta}])[0]).length,0);
+ }
+});

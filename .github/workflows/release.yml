@@ -165,8 +165,9 @@ jobs:
           tag="$RELEASE_TAG"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p dist
-          git archive --format=zip -o "dist/CCTC-web.zip" HEAD:docs
+          git archive --format=zip -o "dist/CCTC-web.zip" HEAD:docs -- . ':(exclude)guides/**'
           (cd manual/art && zip -q ../../dist/CCTC-Opening-Art-8K.zip CCTC-*.jpg)
+          cp docs/Daily-Briefing.pdf docs/CCTC-Verification-1-15-3.pdf dist/
           cp manual/CCTC-Sunrise.mp4 manual/CCTC-Quick-Start.pdf manual/CCTC-Student-Review.pdf dist/
           cp docs/install-qr.png dist/CCTC-QR.png
           cp INSTALL.txt dist/

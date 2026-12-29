@@ -17,6 +17,22 @@ const Catalog=(()=>{
     const [one,three,six]=cutoffs.get(day);
     return date>=one?"1":date>=three?"3":date>=six?"6":"older";
   }
+  // Only an institutional window can assert a public listing is accepting applications.
+  // Plain calendar values remain usable by the date calculator and importer.
+  function proof(x,day){
+    if(x.conflict)return "Contradictory dates for this round";
+    if(x.changed)return "Notice changed since review";
+    try{
+      const source=new URL(x.url);
+      if(!x.reviewed||source.protocol!=="https:"||source.username||source.password||source.port||!/^([a-z0-9-]+\.)+(edu|ac)\.cn$/i.test(source.hostname))return "Current round not verified";
+    }catch{return "Current round not verified"}
+    if(x.unavailable)return "Latest source check failed";
+    if(!valid(x.checked)||!valid(x.reviewedOn)||x.checked>day||x.reviewedOn>day||
+      Date.parse(day)-Date.parse(x.checked)>7*86400000)return "Source needs a fresh check";
+    if(!valid(x.start)&&!x.acceptingFrom)return "Opening date unconfirmed";
+    if(!x.start&&(!valid(x.acceptingFrom)||x.acceptingFrom>day||x.acceptingFrom>x.date))return "Check the opening notice";
+    return "";
+  }
   function status(x,day,now=Date.now()){
     if(x.conflict||x.changed||x.reviewed&&x.unavailable&&x.date>=day&&(!valid(x.checked)||Date.parse(day)-Date.parse(x.checked)>=2*86400000))return "Check dates";
     if(x.start&&(!valid(x.start)||x.start>x.date))return "Check dates";
@@ -24,11 +40,11 @@ const Catalog=(()=>{
     if(x.deadlineAt&&(!valid(x.deadlineAt.slice?.(0,10))||!Number.isFinite(Date.parse(x.deadlineAt))||!/T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)))return "Check dates";
     if(x.reviewed&&x.date>=day&&(!valid(x.checked)||x.checked>day||Date.parse(day)-Date.parse(x.checked)>7*86400000))return "Check dates";
     if(typeof x.deadlineAt==="string" && /T\d\d:\d\d.*(Z|[+-]\d\d:\d\d)$/i.test(x.deadlineAt)&&Number.isFinite(Date.parse(x.deadlineAt)))
-      return Date.parse(x.deadlineAt)<=now?"Closed":"Open";
+      return Date.parse(x.deadlineAt)<=now?"Closed":x.url&&proof(x,day)?"Check dates":"Open";
     const d=x.date;
     if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)
       return x.notice?"Source notices":"Programme guides";
-    return d<day?"Closed":"Open";
+    return d<day?"Closed":x.url&&proof(x,day)?"Check dates":"Open";
   }
   function identity(x){
     const title=clean(x.title).replace(/\b(applications? (are )?(now )?open|apply now|call for applications|for|the|of)\b/g," ").replace(/\s+/g," ").trim();
@@ -111,6 +127,6 @@ const Catalog=(()=>{
   "Misinformation & verification",
   "Interdisciplinary & comparative studies",
 ];
-  return {clean,age,valid,status,unique,filter,predicate,levels,awards,topics};
+  return {clean,age,valid,proof,status,unique,filter,predicate,levels,awards,topics};
 })();
 if(typeof module!=="undefined")module.exports=Catalog;

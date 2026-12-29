@@ -1,7 +1,8 @@
 set -euo pipefail
 mkdir -p dist shell
 cp native/main.cjs native/interface.cjs native/window-health.cjs native/package.json shell/
-cp -r docs shell/site
+mkdir -p shell/site
+cp docs/*.* shell/site/
 cp manual/CCTC-Guide.pdf shell/CCTC-Illustrated-Guide.pdf
 npm install --ignore-scripts --prefix tools @electron/packager@20.3.1 fflate@0.8.2
 NODE_PATH="$PWD/tools/node_modules" node --test tests/desktop-update.mjs tests/window-health.mjs

@@ -96,8 +96,8 @@ const Fresh=(()=>{
       const byId=new Map(listings.map(x=>[x.id,x]));
       const sources=raw.map(s=>({...s,calls:s.calls.map(c=>{
         const base=byId.get(c.id);
-        if(!base)return c;
-        return {...c,title:c.title?.trim()||base.title,desc:c.desc?.trim()||base.desc};
+        if(!base)return {...c,sourceConflict:!!c.conflict};
+        return {...c,sourceConflict:!!c.conflict,title:c.title?.trim()||base.title,desc:c.desc?.trim()||base.desc};
       })}));
       for(const s of sources){
         if(!Catalog.valid(s.checked)||!/^https:\/\/[^/]+\.(?:edu|ac)\.cn\//.test(s.url)||!s.calls?.length)throw Error();
@@ -128,9 +128,11 @@ const Fresh=(()=>{
   }
   window.addEventListener("watch-ready",()=>{
     const flags=new Set(Trust.conflicts([...reviewed,...window.StudyHealth.claims()]).map(x=>x.id));
-    if(!reviewed.some(x=>flags.has(x.id)&&!x.conflict))return;
-    for(const row of reviewed)if(flags.has(row.id))row.conflict=true;
-    for(const source of accepted)for(const call of source.calls)if(flags.has(call.id))call.conflict=true;
+    // Reconcile in both directions. Only an explicit editorial conflict snapshot
+    // can replace the previous one. Never rewrite source data in place.
+    if(!reviewed.some(x=>(x.sourceConflict||flags.has(x.id))!==!!x.conflict))return;
+    reviewed=reviewed.map(x=>({...x,conflict:x.sourceConflict||flags.has(x.id)}));
+    accepted=accepted.map(s=>({...s,calls:s.calls.map(c=>({...c,conflict:c.sourceConflict||flags.has(c.id)}))}));
     snapshot=JSON.stringify(reviewed);catalogCache=null;version++;render();clock();window.brief?.sync();
   });
   function merge(base){

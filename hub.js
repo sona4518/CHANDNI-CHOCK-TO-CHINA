@@ -99,7 +99,7 @@
   const newsDate=el("div");$("newsLens").before(newsDate);Fresh.mount(newsDate);
   const searchDate=el("div");
   const hint=el("p");hint.id="awardHint";filters.after(hint);
-  const back=btn("← Explore",()=>{navigate("Explore");$("awardsOpen").focus()});
+  const back=btn("← Explore",()=>CCTCMotion.page(()=>{navigate("Explore");$("awardsOpen").focus()},true));
   back.id="backHome";$("title").parentElement.before(back);
   function leave(){
     applied.hidden=true;appliedKey=null;
@@ -107,12 +107,13 @@
     for(const id in fields){fields[id].value=fields[id].tagName==="SELECT"?"Any":"";options[id]=""}
     filters.open=false;
   }
-  function open(scope="Open",term=""){
+  function open(scope="Open",term="",restoring=false){
     if(tab==="Explore"&&!browsing)window.routeChange?.("Scholarships");
     leave();browsing=true;body.setAttribute("data-browse","");
     $("q").value="";$("category").selectedIndex=0;$("order").selectedIndex=0;
     filter=scope;options.term=fields.term.value=term;filters.open=!!term;
     render();
+    if(restoring)return;
     // Let the new cards lay out before scrolling. A saved search can focus its own control.
     const origin=document.activeElement;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -120,7 +121,7 @@
       back.focus({preventScroll:true});back.scrollIntoView({block:"start"});
     }));
   }
-  $("awardsOpen").onclick=()=>open();
+  $("awardsOpen").onclick=()=>CCTCMotion.page(()=>open());
   function health(){
     const dates=Object.values(feed.checks).map(Date.parse).filter(Number.isFinite);
     const latest=Math.max(...dates);
@@ -149,7 +150,7 @@
   function syncFilters(){
       chips();
       const tip=([Fresh.state(),{
-        Open:"Within the published application window. Check the closing hour and remaining places at the university.",
+        Open:"Reviewed windows with a recent source match. See Check dates for unconfirmed openings and changed notices.",
         All:"Current listings and undated guides. Choose Over 6 months for older notices, or Closed for past deadlines.",
         Upcoming:"Future application rounds. Each opens on its own start date.",
         "Check dates":"The source changed or needs a new check. Confirm the dates before applying.",
@@ -235,7 +236,7 @@
   });
   $("q").setAttribute("aria-label","Search");$("goSearch").title="Search across CCTC";
   function restore(s){
-    open(s.filter);
+    open(s.filter,"",true);
     for(const [id,n] of Object.entries(fields)){
       const v=s.options?.[id];
       if(v){n.value=v;options[id]=n.value}
@@ -491,6 +492,7 @@
    const cap=window.StudyHealth?.fps()||24;
    if(ms-last<1000/cap-1)return;
    window.StudyHealth?.adapt(ms-last);
+   if(!frame)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
 
    if(!visible.has(stage)){wind();return}
@@ -513,13 +515,14 @@
    ctx.restore();
  }
  function sync(){
-   const active=!lost.size&&ink&&upper&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
+   const active=!window.StudyHealth?.light()&&!lost.size&&ink&&upper&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
  }
- // Hold the last frame during scrolling. No canvas uploads until input settles.
+   addEventListener("graphics-changed",sync);
+  // Hold the last frame during scrolling. No canvas uploads until input settles.
  window.addEventListener("scroll",()=>{
    if(!frame&&!scrolling)return;
    scrolling=true;

@@ -87,6 +87,34 @@ window.study = (() => {
  }
  function trust(card,x,before,isNews=false){
    const strip=el("small",status(x,isNews),"sourceLine");
+   const day=campusDay(x.country||place);
+   const state=isNews?"":Catalog.status(x,day);
+   const check=x.checked||(isNews?feed.checks[x.org]:x.last);
+   const age=check?Math.round((Date.parse(day)-Date.parse(String(check).slice(0,10)))/86400000):NaN;
+   const failure=x.unavailable||x.changed||x.conflict||(isNews&&rawFeed.failed?.includes(x.org));
+   const verified=Number.isFinite(age)&&age>=0;
+   strip.dataset.fresh=failure||state==="Check dates"?"review":!verified||age>7?"old":"recent";
+   const badge=failure?"Needs review":!verified?"Check unknown":age===0?"Checked today":age===1?"Checked yesterday":"Checked "+age+" days ago";
+   strip.prepend(el("b",badge));
+   if(!isNews&&["Open","Check dates","Upcoming"].includes(state)){
+     const why=btn(state==="Open"?"Why open?":state==="Upcoming"?"View dates":"Check evidence",()=>{
+       const d=el("dialog","","healthZone"),head=el("header");
+       d.ariaLabel="Application evidence";
+       head.append(btn("Close ×",()=>d.close()),el("h2",state==="Open"?"Application window":state));
+       const zone=x.country==="JP"?"Tokyo":"Beijing";
+       const reasons=Catalog.proof(x,day);
+       d.append(head,el("h3",x.title),el("p",x.org),
+         el("p",reasons||"The reviewed notice covers this round. Availability and remaining places can change."),
+         el("p","Opens · "+(x.start||x.acceptingFrom||"Not confirmed")+"   /   Deadline · "+(x.deadlineAt||x.date||"Not confirmed")+" · "+zone),
+         el("p","Editorial review · "+(x.reviewedOn||"Not recorded")+"   /   Last source match · "+(x.checked||"Unknown")),
+         el("p",x.deadlineAt?"The exact time takes priority.":"Closing hour not specified. Check the notice before submitting."));
+       if(/^https?:\/\//i.test(x.url||""))d.append(link("Official notice ↗",x.url));
+       if(x.attachment&&/^https:\/\//i.test(x.attachment))d.append(link("Application guide ↗",x.attachment));
+       if(x.conflict)d.append(btn("Compare notices",()=>StudyHealth.open("Deadlines",x.id)));
+       d.onclose=()=>CCTCMotion.remove(d);document.body.append(d);d.showModal();
+     },"whyDate");
+     strip.append(why);
+   }
    if(!isNews&&Catalog.status(x,today())==="Closed")strip.dataset.past="yes";
    card.insertBefore(strip,before);
  }
@@ -252,7 +280,33 @@ window.study = (() => {
      },400);
    }
  }
- function save(s){put("resume",s)}
+ function save(s){
+   put("resume",s);
+   try{sessionStorage.setItem(local("live"),JSON.stringify({s,time:Date.now()}))}catch{}
+ }
+ function stage(){
+   clearTimeout(delayed);
+   try{for(const k of Object.keys(sessionStorage))if(/^study:1:.*:(?:live|search)$/.test(k))sessionStorage.removeItem(k)}catch{}
+ }
+ async function recover(){
+   if(!StudyHealth.recovering)return;
+   await window.cctcSessionReady;
+   history.replaceState(null,"",location.pathname+location.hash);
+   let row;
+   try{row=JSON.parse(sessionStorage.getItem(local("live")))}catch{}
+   const state=row?.s;
+   if(!document.querySelector("dialog[open]")&&state?.label&&Date.now()-row.time<86400000&&
+     (state.mode==="monitor"||state.mode==="desk"||["Explore","Updates"].includes(state.tab))){
+     try{await restore(state)}catch{}
+   }
+   $("message").textContent="Window recovered in Light mode. Check your last edits. Change motion in Settings.";
+ }
+ addEventListener("DOMContentLoaded",recover,{once:true});
+ addEventListener("radar-out",stage);
+ document.addEventListener("click",e=>{
+   if(!e.target.closest?.("#backHome,[data-tab],#awardsOpen"))return;
+   try{sessionStorage.removeItem(local("live"));sessionStorage.removeItem(local("search"))}catch{}
+ },true);
  function capture(){const s=snapshot();if(s)save(s)}
  function snapshot(){
    if(document.querySelector("dialog[open]")&&!$("detail").open)return;
@@ -272,18 +326,35 @@ window.study = (() => {
    $("detail").scrollTop=0;capture();
  }
  $("detail").addEventListener("close",()=>{readingId=""});
- let delayed;
+ let delayed,resuming=false;
  function queue(){
+   if(resuming)return;
    const k=local("visit");clearTimeout(delayed);
    delayed=setTimeout(()=>{if(k===local("visit"))capture()},200);
  }
  addEventListener("scroll",queue,{passive:true});$("detail").addEventListener("scroll",queue);
  addEventListener("pagehide",capture);
+ document.addEventListener("input",e=>{
+   if(e.target.id==="q"&&tab==="Explore"){
+     if(!document.body.hasAttribute("data-browse")){try{sessionStorage.removeItem(local("live"))}catch{}}
+     else queue();
+     try{sessionStorage.setItem(local("search"),e.target.value.slice(0,400))}catch{}
+   }else if(e.target.closest("#advancedAwards,#newsLens,.layout"))queue();
+ });
+ addEventListener("radar-render",()=>{if(tab==="Updates"||document.body.hasAttribute("data-browse"))queue()});
+ addEventListener("DOMContentLoaded",async()=>{
+   if(!StudyHealth.recovering)return;
+   await window.cctcSessionReady;
+   try{if(!$("q").value&&tab==="Explore")$("q").value=sessionStorage.getItem(local("search"))||""}catch{}
+ });
  document.addEventListener("visibilitychange",()=>{if(document.hidden)capture()});
  async function restore(input){
    const s=input?.tab||input?.mode?input:read("resume"); if(!s)return;
    if(s.mode==="desk")return window.resumeDesk?.(s);
    if(s.mode==="monitor"){Fresh.restore(s.dates);return window.resumeMonitor?.(s)}
+   if(!["Explore","Updates"].includes(s.tab))return;
+   resuming=true;
+   try{
    navigate(s.tab);
    Fresh.restore(s.dates);
    if(s.tab==="Explore")hub.restore(s);
@@ -303,6 +374,7 @@ window.study = (() => {
      await new Promise(resolve=>setTimeout(resolve,120));
    }
    $("message").textContent="Your filters are back. This record is unavailable in the current results.";
+   }finally{resuming=false}
  }
  addEventListener("radar-render",()=>queueMicrotask(refresh));
  addEventListener("DOMContentLoaded",()=>{profileChanged();render()});

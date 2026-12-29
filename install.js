@@ -143,28 +143,55 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.15.3"), link("GitHub releases", latest));
-  const guide = link(
-    "Illustrated field guide · PDF, 125 pages",
-    "https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Illustrated-Guide.pdf",
-  );
-  if (window.cctcNative) {
-    guide.textContent = "Save the 125-page guide · offline PDF ↓";
-    guide.href = "CCTC-Illustrated-Guide.pdf";
-    guide.target = "_blank";
-    if (location.hostname === "appassets.androidplatform.net")
-      guide.onclick = (event) => {
-        event.preventDefault();
-        window.prompt(
-          "cctc.document",
-          JSON.stringify({ filename: "CCTC-Illustrated-Guide.pdf" }),
-        );
+  foot.append(el("small", "CCTC · v1.15.4"), link("GitHub releases", latest));
+  const library = el("section", "", "pdfLibrary");
+  library.id="publications";
+  const heading=el("h3","Guides & reports");
+  heading.id="guideTitle";
+  library.setAttribute("aria-labelledby",heading.id);
+  const libraryJump=btn("Guides & reports ↓",()=>{
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    library.scrollIntoView({block:"start",behavior:window.CCTCMotion?.enabled()?"smooth":"instant"});
+  });
+  libraryJump.classList.add("pdfJump");
+  library.append(heading,el("p","Open a PDF to read it, or download a copy. Check current dates in the app."));
+  const desktop=location.hostname==="cctc.invalid",android=location.hostname==="appassets.androidplatform.net";
+  const installed=desktop||android||window.cctcNative;
+  const publicRoot=installed ? url : new URL("./",location.href).href;
+  const documents=[
+    ["Quick start","Get set up and find your first opportunity","19 pages","guides/CCTC-Quick-Start.pdf"],
+    ["Illustrated field guide","Walk through the main study tools","128 pages","guides/CCTC-Illustrated-Guide.pdf"],
+    ["Student review","Review the student experience","8 pages","guides/CCTC-Student-Review.pdf"],
+    ["Daily briefing","Check the date on the latest published edition","Dated edition","Daily-Briefing.pdf"],
+    ["Verification report","Source checks and known gaps on 29 Dec 2026","5 pages · v1.15.3","CCTC-Verification-1-15-3.pdf"]
+  ];
+  for(const [name,summary,pages,file] of documents){
+    const row=el("article"),description=el("div"),actions=el("div","","pdfActions");
+    description.append(el("small","PDF  /  "+pages),el("h4",name),el("p",summary));
+    const filename=file.split("/").pop();
+    const open=link("Open",publicRoot+file);
+    open.ariaLabel="Open "+name+" PDF";
+    const download=link("Download ↓",installed?latest+"/download/"+filename:publicRoot+file);
+    download.textContent="Download ↓";
+    download.ariaLabel="Download "+name+" PDF";
+    if(!installed){
+      download.download=filename;
+      download.removeAttribute("target");
+    }else if(filename==="CCTC-Illustrated-Guide.pdf"&&(desktop||android)){
+      download.href=filename;
+      download.title="Save the guide included with this installation";
+      if(android)download.onclick=e=>{
+        e.preventDefault();window.prompt("cctc.document",JSON.stringify({filename}));
       };
+    }
+    actions.append(open,download);
+    row.append(description,actions);
+    library.append(row);
   }
-  guide.classList.add("guideEdition");
-  const quick = link("Quick start · PDF, 16 pages","https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest/download/CCTC-Quick-Start.pdf");
-  quick.classList.add("guideEdition");
-  dialog.append(close, head, shelf, offerBox, help, share, quick, guide, foot);
+  const utilities=trip.row(libraryJump,btn("Check sources",()=>window.StudyHealth.open("Sources")));
+  const shareTools=trip.row(link("Release notes",latest),link("File checksums",latest+"/download/SHA256SUMS.txt"));
+  dialog.append(close,head,utilities,shelf,offerBox,help,share,library,shareTools,foot);
   document.body.append(dialog);
   function update() {
     const active = done || running();

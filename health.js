@@ -4,6 +4,8 @@ window.StudyHealth=(()=>{
  save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
  let mode=read("cctc.performance","auto"),pressure=0,steady=0,last=0;
  if(!modes.includes(mode))mode="auto";
+ const recovering=location.hostname==="cctc.invalid"&&new URL(location.href).searchParams.get("recover")==="1";
+ if(recovering)mode="light";
  const events=[],known=new Set(["slow frame","long task","script error","network lost","network restored","resume","load","graphics reset","stalled timer","graphics fallback","slow interaction"]);
  const area=()=>document.querySelector("#studio[open]")?"tools":document.querySelector("dialog[open]")?"dialog":document.querySelector("#cards article")?"opportunities":"home";
  function note(kind,ms=0){
@@ -13,15 +15,41 @@ window.StudyHealth=(()=>{
    events.push({kind,ms:Math.round(ms),time,area:area(),count:1});
    if(events.length>40)events.shift();
  }
+ let lastSlow=0,overload=0;
  function adapt(ms){
    if(document.hidden||mode!=="auto")return;
-   if(ms>95){steady=0;pressure=Math.min(8,pressure+1)}
+   if(ms>115){
+     // Frame gaps, event timing and long tasks may all describe one stall.
+     const now=performance.now();
+     if(now-lastSlow<450)return;
+     if(!overload||now-lastSlow>2400)overload=now;
+     lastSlow=now;steady=0;
+     pressure=Math.min((now-overload>=6000||ms>=3000)?8:5,pressure+1);
+     if(ms>=3000)pressure=6;
+   }
    else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1)}
+   budgetChanged();
  }
+ const limited=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2;
+ let cooldown;
+ const light=()=>mode==="light"||mode==="auto"&&pressure>=6;
+ function budgetChanged(){
+   const reduced=light();
+   if(document.documentElement.hasAttribute("data-light")===reduced)return;
+   document.documentElement.toggleAttribute("data-light",reduced);
+   clearTimeout(cooldown);
+   if(reduced&&mode==="auto")cooldown=setTimeout(()=>{
+     if(mode==="auto"){pressure=3;steady=lastSlow=overload=0;budgetChanged()}
+   },60000);
+   dispatchEvent(new Event("graphics-changed"));
+ }
+ if(mode==="auto"&&limited)pressure=3;
+
+ budgetChanged();
  let observer, interactions;
  try{
    const type=PerformanceObserver.supportedEntryTypes.includes("long-animation-frame")?"long-animation-frame":"longtask";
-   observer=new PerformanceObserver(l=>{if(!document.hidden)for(const e of l.getEntries())if(e.duration>=80)note(type==="longtask"?"long task":"slow frame",e.duration)});
+   observer=new PerformanceObserver(l=>{if(!document.hidden)for(const e of l.getEntries())if(e.duration>=80){note(type==="longtask"?"long task":"slow frame",e.duration);if(e.duration>=180)adapt(e.duration)}});
    observer.observe({type,buffered:true});
  }catch{}
  // Store one duration per slow interaction, never the DOM target or typed text.
@@ -42,9 +70,9 @@ window.StudyHealth=(()=>{
  window.addEventListener("offline",()=>note("network lost"));
  window.addEventListener("online",()=>note("network restored"));
  document.addEventListener("visibilitychange",()=>{last=0;if(!document.hidden)note("resume")});
- setInterval(()=>{const t=performance.now();if(last&&!document.hidden&&t-last>1750)note("stalled timer",t-last-1000);last=t},1000);
+ setInterval(()=>{const t=performance.now();if(last&&!document.hidden&&t-last>1750&&t-last<20000){note("stalled timer",t-last-1000);adapt(t-last)}last=t},1000);
  window.addEventListener("load",()=>note("load",performance.now()));
- const fps=()=>Trust.budget(mode,pressure);
+ const fps=()=>mode==="auto"&&limited?12:Trust.budget(mode,pressure);
  let nativeEvents=[];
  async function getDesktop(clear=false){
    if(location.hostname!=="cctc.invalid")return;
@@ -57,17 +85,17 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.3",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.4",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
  function settings(panel){
    const section=tag("section",null,"healthZone"),sel=tag("select"),label=tag("label","Decorative motion "),desk=tag("details"),preview=tag("pre"),status=tag("small");
    sel.id="graphicsBudget";
-   modes.forEach((v,i)=>sel.append(new Option(["Automatic","Full","Balanced","Light"][i],v)));
+   modes.forEach((v,i)=>sel.append(new Option(["Automatic","Full","Balanced","Light · safe mode"][i],v)));
    sel.value=mode;
-   function show(){preview.textContent=report();status.textContent="Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
-   sel.onchange=()=>{mode=sel.value;pressure=steady=0;save("cctc.performance",mode);show()};
+   function show(){preview.textContent=report();status.textContent=(light()?"Safe mode · ":"")+"Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
+   sel.onchange=()=>{mode=sel.value;steady=lastSlow=overload=0;pressure=mode==="auto"&&limited?3:0;save("cctc.performance",mode);budgetChanged();show()};
    label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Slow interaction means at least 120 ms to the next paint on supported browsers. Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
     button("Refresh report",async()=>{await getDesktop();show()}),button("Export report",()=>{
       const url=URL.createObjectURL(new Blob([preview.textContent],{type:"application/json"})),a=tag("a");
@@ -88,7 +116,7 @@ window.StudyHealth=(()=>{
        const r=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(9000)});
        if(!r.ok)continue;
        const data=await r.json();
-       if(!Array.isArray(data.sources)||!Array.isArray(data.conflicts)||!data.papers||!Date.parse(data.asOf)||data.asOf<snapshot?.asOf)continue;
+       if(!Array.isArray(data.sources)||!Array.isArray(data.conflicts)||data.conflicts.some(g=>!g?.id||!Array.isArray(g.items)||g.items.length<2||g.items.some(i=>!i?.url||i.id!==g.id||!i.date))||!data.papers||!Date.parse(data.asOf)||data.asOf<snapshot?.asOf)continue;
        snapshot=data;refreshed=Date.now();window.dispatchEvent(new Event("watch-ready"));return snapshot;
      }catch{}
      throw Error("Snapshot unavailable. Reconnect and try again.");
@@ -103,7 +131,7 @@ window.StudyHealth=(()=>{
    else{const [h,m]=schedule.split(":").map(Number);d.setUTCHours(h,m,0,0);if(+d<=Date.now())d.setUTCDate(d.getUTCDate()+1)}
    return d.toLocaleString()
  }
- function open(tab="Sources"){
+ function open(tab="Sources",focusId=""){
    const d=tag("dialog",null,"healthZone"),nav=tag("div"),content=tag("div"),line=tag("p","Loading source history…"),close=button("Close ×",()=>d.close());
    d.id="trustCentre";d.ariaLabel="Evidence centre";line.role="status";
    const head=tag("header");head.append(close,tag("h2","Evidence centre"));
@@ -111,7 +139,7 @@ window.StudyHealth=(()=>{
    const update=button("Refresh snapshot",()=>start(true));
    for(const name of ["Sources","Deadlines","Research"])nav.append(button(name,()=>{tab=name;paint()}));
    nav.append(update);
-   d.onclose=()=>d.remove();d.showModal();
+   d.onclose=()=>window.CCTCMotion.remove(d);d.showModal();
    async function start(force){
      update.disabled=true;
      try{await load(force);line.textContent="Snapshot · "+stamp(snapshot.asOf)+" · Times shown on this device."}
@@ -129,7 +157,7 @@ window.StudyHealth=(()=>{
      };
      if(tab==="Deadlines"){
        content.append(tag("h3",snapshot.conflicts.length+" rounds need clarification"),tag("p","Compare the wording for the same intake and round. Confirm with admissions before relying on a disputed date."));
-       for(const group of snapshot.conflicts){
+               for(const group of snapshot.conflicts.slice().sort((a,b)=>Number(b.id===focusId)-Number(a.id===focusId))){
          const first=group.items[0];content.append(tag("h4",first.org+" · "+first.title));
          for(const item of group.items){
            const detail=item.date+" · "+(item.deadlineAt?"Your time "+stamp(item.deadlineAt):"Closing hour unknown");
@@ -146,7 +174,18 @@ window.StudyHealth=(()=>{
            content.append(box)
          }
          const advice=group.items.find(x=>x.advice)?.advice;
-         if(advice)content.append(tag("p",advice,"deadlineAdvice"));
+                   if(advice)content.append(tag("p",advice,"deadlineAdvice"));
+          const follow=tag("details"),question=tag("textarea"),hint=tag("small");
+          question.readOnly=true;question.rows=6;question.ariaLabel="Question for admissions";
+          question.style.width="100%";
+          question.value=["Could you confirm the last accepted day, exact time, time zone and applicant route for "+first.org+" ("+first.title+")?",
+            ...group.items.map(x=>[x.title,x.wording,x.date,x.url].filter(Boolean).join(" · "))].join("\n");
+          hint.role="status";
+          follow.append(tag("summary","Ask admissions to clarify"),question,button("Copy question",async()=>{
+            try{await navigator.clipboard.writeText(question.value);hint.textContent="Copied. Send it to the issuing office."}
+            catch{question.focus();question.select();hint.textContent="Select Copy on your device."}
+          }),hint);
+          content.append(follow);
        }
        return
      }
@@ -181,5 +220,5 @@ window.StudyHealth=(()=>{
    }
    start(false)
  }
- return {claims:()=>snapshot?.conflicts.flatMap(x=>x.items)||[],note,settings,fps,adapt,open,load,paper};
+ return {light,recovering,claims:()=>snapshot?.conflicts.flatMap(x=>x.items)||[],note,settings,fps,adapt,open,load,paper};
 })();

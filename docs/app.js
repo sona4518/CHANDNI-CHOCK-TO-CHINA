@@ -580,7 +580,7 @@ document
   .forEach((n) => (n.onclick = () => n.parentNode.close()));
 document
   .querySelectorAll("[data-tab]")
-  .forEach((n) => (n.onclick = () => navigate(n.dataset.tab)));
+  .forEach((n) => (n.onclick = () => CCTCMotion.page(()=>navigate(n.dataset.tab),n.dataset.tab==="Explore")));
 $("q").oninput = render;
 $("category").onchange = ()=>render("filters");
 let bulletinSnapshot="", updating=false, updateState="Checking sources…";
@@ -628,7 +628,7 @@ function pollPosts(){
 setInterval(pollPosts,120000);
 document.addEventListener("visibilitychange",pollPosts);
 navigate(tab);
-request("me")
+window.cctcSessionReady=request("me")
   .then((a) => {
     account = a; window.dispatchEvent(new Event("cctc-user-changed"));
     // A direct #login visit may open the form before session restoration.
@@ -776,6 +776,29 @@ $("alerts").onclick = () => {
   renderAlerts();
 };
 const form = $("edit");
+// Only the named public listing fields. Never collect auth, credentials or local activities.
+const pendingListing=()=>account.editor&&account.uid?"cctc:listing:"+account.uid:"";
+function discardListing(){
+  try{const k=pendingListing();if(k)sessionStorage.removeItem(k)}catch{}
+}
+form.addEventListener("input",()=>{
+  const k=pendingListing();if(!k)return;
+  const draft={};
+  for(const name of ["title","org","country","cat","url","deadline","description"])draft[name]=form.elements[name].value;
+  try{sessionStorage.setItem(k,JSON.stringify({editing,draft,time:Date.now()}))}catch{}
+});
+function offerDraft(){
+  const k=pendingListing();if(!k)return;
+  let row;
+  try{row=JSON.parse(sessionStorage.getItem(k))}catch{return}
+  if(!row?.draft||!(Date.now()-row.time<86400000))return discardListing();
+  const alert=$("listingDraft")||el("div");
+  alert.id="listingDraft";form.before(alert);
+  alert.replaceChildren(el("p","An unfinished listing is available in this tab."),btn("Resume draft",()=>{
+    populate({...row.draft,id:row.editing});alert.remove();
+  }),btn("Discard draft",()=>{discardListing();alert.remove()}));
+}
+addEventListener("radar-out",()=>{discardListing();$("listingDraft")?.remove();form.reset()});
 opts(form.elements.cat, categories);
 form.onreset = () => {
   editing = null;
@@ -841,6 +864,7 @@ $("admin").onclick = async () => {
   if (!account.editor) return;
   manage();
   $("desk").showModal();
+  offerDraft();
   await loadPosts();
   if (account.editor && $("desk").open) manage();
 };
@@ -859,6 +883,7 @@ form.onsubmit = async (e) => {
   e.submitter.disabled = true;
   try {
     await window.radarStore.publish(row);
+    discardListing();$("listingDraft")?.remove();
     form.reset();
     await loadPosts();
     manage();

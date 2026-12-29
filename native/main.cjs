@@ -57,7 +57,7 @@ function open() {
   });
   w.once("ready-to-show",bringForward);
   w.once("closed",()=>{if(currentWindow===w)currentWindow=null});
-  const load=monitor(w,dialog,home);
+  const load=monitor(w,dialog,home,{autoRecover:true});
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (url === home + "CCTC-Illustrated-Guide.pdf") {
       const name = "CCTC-Illustrated-Guide.pdf";

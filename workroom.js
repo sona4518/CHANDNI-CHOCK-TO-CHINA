@@ -259,6 +259,11 @@ window.workroom=(()=>{
    rows(matches,({x,hits,proof})=>{
      const row=card(x.title,x.info);
      if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
+     const records=x.links.filter(l=>l.label==="Doctoral defence record"&&urlOk(l.url));
+     if(records.length){
+       row.append(el("small","Past doctoral supervision · Confirm current availability with the department."));
+       for(const r of records)row.append(link("Graduate school · "+r.note,r.url));
+     }
      source(row,x);if(proof&&urlOk(proof.url))row.append(link("Additional role evidence",proof.url));
      else {
        const extra=x.links.find(l=>["Secondary reference","Published author biography"].includes(l.label));

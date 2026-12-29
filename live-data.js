@@ -87,6 +87,53 @@ const LiveData=(()=>{
     "proof": "https://iec.zzuli.edu.cn/_upload/article/files/1b/f4/5640fd0f46dd8840efccfc5b01a2/59dca57c-ec0f-45c7-9c16-cad6c88762e5.pdf#page=2"
   }
 ]);
+  reviews.push(...[
+  {
+    "url": "https://sie.cueb.edu.cn/Eng/scholarships/beijinggovernmentscholarship/index.htm",
+    "match": "Beijing Government Scholarship",
+    "org": "Capital University of Economics and Business",
+    "title": "Beijing Government Scholarship",
+    "status": "Date unconfirmed",
+    "info": "CUEB describes three funding levels. Ask the school for the dated application call before planning a submission. · Reviewed 29 Dec 2026",
+    "proof": "https://sie.cueb.edu.cn/zslq/jxj/6eb53894b52d46f9a07d05362127d730.htm"
+  },
+  {
+    "url": "https://sie.cueb.edu.cn/Eng/scholarships/chinesegovernmentscholarship/index.htm",
+    "match": "Chinese Government Scholarship",
+    "org": "Capital University of Economics and Business",
+    "title": "Chinese Government Scholarship",
+    "status": "Date unconfirmed",
+    "info": "The general November–March guidance varies by route. Confirm your embassy or university deadline in the current call. · Reviewed 29 Dec 2026",
+    "proof": "https://sie.cueb.edu.cn/zslq/jxj/95584730bbd944a0b2ea7cc1034d387d.htm"
+  },
+  {
+    "url": "https://sie.cueb.edu.cn/Eng/scholarships/confuciusinstitutescholarship/index.htm",
+    "match": "Confucius Institute Scholarship",
+    "org": "Capital University of Economics and Business",
+    "title": "Chinese language teacher scholarships",
+    "status": "Date unconfirmed",
+    "info": "Application dates depend on the programme. Look for the annual host notice for the specific intake. · Reviewed 29 Dec 2026",
+    "proof": "https://sie.cueb.edu.cn/zslq/jxj/index.htm"
+  },
+  {
+    "url": "https://sie.cueb.edu.cn/Eng/scholarships/cuebscholarship/index.htm",
+    "match": "CUEB Scholarship",
+    "org": "Capital University of Economics and Business",
+    "title": "CUEB Scholarship",
+    "status": "Date unconfirmed",
+    "info": "The linked university scholarship page has no current call. Contact the school to confirm whether this award is available. · Reviewed 29 Dec 2026",
+    "proof": "https://sie.cueb.edu.cn/zslq/jxj/282227adb33d48a19e9d3cfc0cead947.htm"
+  },
+  {
+    "url": "https://sie.cueb.edu.cn/zslq/jxj/6eb53894b52d46f9a07d05362127d730.htm",
+    "match": "北京来华留学生政府奖学金",
+    "org": "Capital University of Economics and Business",
+    "title": "Beijing Government Scholarship · Chinese edition",
+    "status": "Date unconfirmed",
+    "info": "The funding categories describe coverage. There is no closing date for a specific intake here. · Reviewed 29 Dec 2026",
+    "proof": "https://sie.cueb.edu.cn/zslq/jxj/6eb53894b52d46f9a07d05362127d730.htm"
+  }
+]);
   const review=x=>reviews.find(r=>r.url===x.url&&x.title?.replace(/\s/g,"").includes(r.match.replace(/\s/g,"")));
   const day=86400000;
   const when=value=>Number.isFinite(Date.parse(value))?Date.parse(value):0;

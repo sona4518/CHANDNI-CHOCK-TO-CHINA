@@ -42,7 +42,7 @@ createServer(async (req, res) => {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
         ![
-          "index.html", "trust.js","health.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
+          "Daily-Briefing.pdf","CCTC-Verification-1-15-3.pdf","guides/CCTC-Illustrated-Guide.pdf","guides/CCTC-Quick-Start.pdf","guides/CCTC-Student-Review.pdf","index.html", "trust.js","motion.js","motion.css","health.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
           "creator.jpeg",
           "launch.js",
           "research.js",
@@ -119,12 +119,12 @@ createServer(async (req, res) => {
       // The service worker can request the entire public snapshot as another
       // tab opens. Stream from one open handle per asset so a large catalogue
       // or a media seek does not block navigation or duplicate the whole file.
-      const asset = await open(file, "r");
+      const asset = await open(file.endsWith(".pdf")?"docs/"+file:file, "r");
       try {
         const { size } = await asset.stat();
         let start = 0, end = size - 1;
-        if (file.endsWith(".mp4")) {
-          res.setHeader("Content-Type", "video/mp4");
+        if (file.endsWith(".mp4") || file.endsWith(".pdf")) {
+          res.setHeader("Content-Type", file.endsWith(".pdf") ? "application/pdf" : "video/mp4");
           res.setHeader("Accept-Ranges", "bytes");
           const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
           if (range && (range[1] || range[2])) {

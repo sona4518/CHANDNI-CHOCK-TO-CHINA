@@ -142,6 +142,13 @@ export function mergeProfiles(existing,additional){
           !entry.links.some(l=>l.label===context.label)){
         entry={...entry,links:[...entry.links,context]};
       }
+      // The registrar's defence lists support historical supervision only.
+      if(old?.title===entry.title && old.org===entry.org &&
+         old.info.split(" · ")[0]===entry.info.split(" · ")[0]){
+        const records=old.links.filter(l=>l.label==="Doctoral defence record"&&
+          !entry.links.some(x=>x.label===l.label&&x.url===l.url));
+        if(records.length)entry={...entry,links:[...entry.links,...records]};
+      }
       const priorBio=old?.links?.find(l=>l.label==="Published author biography");
       if(priorBio && old.title===entry.title && old.org===entry.org &&
           old.info.split(" · ")[0]===entry.info.split(" · ")[0] &&

@@ -46,6 +46,7 @@ document.body.append(host);
 const mount = document.createElement("div");
 host.append(mount);
 const root = mount.attachShadow({ mode: "open" });
+(window as any).CCTCMotion?.connect(root);
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   root.getElementById(id) as T;
 const b = (act: string, text: string, active = false) =>
@@ -651,6 +652,16 @@ function render() {
   const missing = data.journals.filter(j=>!represented.has(j.id)).length;
   const coverage = [missing && missing + " with no papers in the catalogue", empty && empty + " returned no results on their last check", pending && pending + " to recheck"].filter(Boolean).join(" · ");
   root.innerHTML = `<style>${css}
+@media(prefers-reduced-motion:no-preference){
+  dialog[data-bloom]{transform-origin:var(--from-x,50%) var(--from-y,50%)}
+  @supports(transition-behavior:allow-discrete){
+    dialog[data-bloom]:not([open]){
+      opacity:0;scale:.14 .2;pointer-events:none;
+      transition:opacity .18s,scale .2s ease-in,display .2s allow-discrete,overlay .2s allow-discrete;
+    }
+    dialog[data-bloom]:not([open])::backdrop{pointer-events:none;opacity:0}
+  }
+}
 main[data-section="themes"] header{
   position:relative;isolation:isolate;overflow:hidden;color:#fff9eb;
   background:linear-gradient(114deg,#1b1420 1%,#461c27 55%,#742c27);
@@ -730,6 +741,40 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
   }
   if (page === "directory") journals();
 }
+// Short-lived, tab-local drafts never modify saved library notes automatically.
+const noteKey=(id:string)=>"study:note:"+String(ctx.user||"guest")+":"+id;
+const forgetNote=(id:string)=>{try{sessionStorage.removeItem(noteKey(id))}catch{}};
+function draftNote(id:string,saved?:Book){
+  const note=$<HTMLTextAreaElement>("note");
+  if(!note)return;
+  const folder=$<HTMLInputElement>("list"),own=$<HTMLInputElement>("own");
+  const original=[note.value,folder.value,own.value];
+  const hint=document.createElement("div");hint.id="draftAlert";hint.hidden=true;
+  note.after(hint);
+  function explain(text:string){
+    hint.hidden=false;
+    hint.replaceChildren(document.createTextNode(text+" "));
+    const discard=document.createElement("button");discard.textContent="Discard local draft";
+    discard.onclick=()=>{forgetNote(id);[note.value,folder.value,own.value]=original;hint.hidden=true};
+    hint.append(discard);
+  }
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(noteKey(id))||"null");
+    if(draft&&Date.now()-draft.time<86400000&&draft.values?.length===3&&draft.values.every((x:unknown)=>typeof x==="string")){
+      [note.value,folder.value,own.value]=draft.values;
+      explain("Recovered a draft from this tab. Save to keep it in your library.");
+    }else if(draft)forgetNote(id);
+  }catch{}
+  for(const field of [note,folder,own])field.addEventListener("input",()=>{
+    if(ctx.user!==getContext().user)return;
+    try{
+      const values=[note.value,folder.value,own.value];
+      if(values.every((v,i)=>v===original[i])){forgetNote(id);hint.hidden=true;return}
+      sessionStorage.setItem(noteKey(id),JSON.stringify({time:Date.now(),values}));
+      if(hint.hidden)explain("Draft kept in this tab for up to 24 hours. Save before closing.");
+    }catch{hint.hidden=false;hint.textContent="Draft unavailable. Save your changes before leaving."}
+  });
+}
 function reader(a: Article) {
   openId = a.id;
   const d = $<HTMLDialogElement>("reader"),
@@ -752,6 +797,7 @@ ${LiveData.paperReview(a)?"":`<h3>Citation</h3>${select("style", ["APA 7", "MLA 
     .map((x) => b("read:" + x.id, x.title))
     .join("")}`;
   if(!LiveData.paperReview(a)) (window as any).workroom?.paper(d,a,journal(a));
+  draftNote(a.id,saved);
   if (!d.open) d.showModal();
   d.scrollTop = 0;
 }
@@ -856,7 +902,9 @@ async function act(key: string) {
   if (k === "page") {
     clearTimeout(timer);
     if ($("q")) f.q = value("q");
-    return route(v);
+    route(v);
+    (window as any).CCTCMotion?.section(root.querySelector('main'));
+    return;
   }
   if (k === "read" || k === "save") return reader(a);
   if (k === "copy") {
@@ -882,6 +930,7 @@ async function act(key: string) {
       k === "remove" ? "article" : "",
       a.id,
     );
+    forgetNote(a.id);
     msg = k === "remove" ? "Removed" : "Saved to library";
   } else if (k === "curate" || k === "restore") {
     await save(
@@ -994,9 +1043,12 @@ host.onclose = () => {
   clearTimeout(timer);
   scroll[page] = host.scrollTop;
   history.replaceState(null, "", "#Explore");
-  root.innerHTML = "";
+  const empty = () => { if (!host.open) root.replaceChildren() };
+  if ((window as any).CCTCMotion?.enabled()) setTimeout(empty,215);
+  else empty();
 };
 addEventListener("radar-out", () => {
+  try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith("study:note:"))sessionStorage.removeItem(k)}}catch{}
   generation++;
   opening++;
   books = [];
@@ -1020,11 +1072,13 @@ root.addEventListener("scroll",scheduleSave,true);
 root.addEventListener("click",scheduleSave);
 root.addEventListener("input",scheduleSave);
 addEventListener("pagehide",rememberPaper);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberPaper()});
 Object.assign(window, {
   restorePaper:(s:any)=>{
     if(!host.open||!data||!s.f||!Array.isArray(s.f.tags)||!$("results"))return;
     f={...defaults(),...s.f};count=Math.min(2500,s.count);render();host.scrollTop=s.y;
-    const paper=filtered.find(a=>a.id===s.id);
+    const paper=filtered.find(a=>a.id===s.id)||currentPapers.find(a=>a.id===s.id);
+    if(s.id&&!paper){$("results")?.prepend(document.createTextNode("The saved paper is unavailable. Your filters have been restored."))}
     if(paper){reader(paper);$<HTMLDialogElement>("reader").scrollTop=s.inner}
   },
   openResearch: async (p: string, get: () => Context) => {
@@ -1064,6 +1118,8 @@ a{color:var(--primary);display:inline-block}button,a,select{cursor:pointer}butto
 header{color:white;padding:clamp(20px,4vw,46px);background:linear-gradient(100deg,#051f2afa,#143339af 68%,#24142242),url(jade.png) center/cover;border-radius:22px;margin:12px 0 22px}header small{color:white}h1,h2,h3 button{font-family:Georgia,"Noto Serif SC","Songti SC",serif;line-height:1.18;letter-spacing:-.02em}h1{font-size:clamp(36px,5vw,66px);font-weight:400;margin:14px 0}h2{font-size:27px;margin:14px auto 14px 0}h3{margin:10px 0}h3 button{background:none;border:none;padding:0;font-size:clamp(22px,3vw,30px)}h3 button:hover{text-decoration:underline}small{color:var(--muted);font-weight:600}
 article,.filter{background:var(--surface);border-radius:18px;border:1px solid var(--edge);margin-bottom:14px;padding:clamp(14px,2.6vw,28px)}article p{margin:7px 0}footer{border-top:1px solid var(--edge);padding-top:14px;justify-content:space-between}input:not([type=checkbox]),textarea{display:block;width:100%;margin-bottom:10px;font-size:16px;min-width:0}textarea{min-height:140px}label{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin:18px 0}.grid button{display:grid;align-content:space-between;gap:12px;padding:19px;border-top:3px solid #39998d;transition:transform .2s}.grid button:hover{transform:translateY(-2px)}.grid strong{font:600 18px/1.35 Georgia,serif}.grid button[aria-pressed=true] small{color:white}
+dialog[data-bloom]{transform-origin:var(--from-x,50%) var(--from-y,50%)}
+@media(prefers-reduced-motion:no-preference){@supports(transition-behavior:allow-discrete){dialog[data-bloom]:not([open]){pointer-events:none;opacity:0;scale:.15;transition:opacity .17s,scale .19s ease-in,display .2s allow-discrete,overlay .2s allow-discrete}}}
 dialog{background:var(--paper);color:inherit;border:none;border-radius:18px 0 0 18px;width:min(670px,100vw);max-width:100%;margin:0 0 0 auto;height:100%;max-height:100%;padding:clamp(18px,3vw,36px);overscroll-behavior:contain}dialog::backdrop{background:#05192399}dialog button{margin:3px}dialog p{white-space:pre-wrap}
 .scroll,.bars{overflow:auto;max-height:430px}.bars{display:flex;align-items:end;gap:8px;font-size:12px;text-align:center;padding:12px 0}.bars div{min-width:80px}.bars i{display:block;border-radius:5px;background:#269086}th{text-align:left;min-width:32px;font-size:12px}th:first-child{min-width:180px}td button{padding:5px;min-height:33px;min-width:32px;text-align:center}
 @media(max-width:600px){nav button{padding:7px;font-size:12px}.row select{flex:1;min-width:120px}.grid{grid-template-columns:1fr 1fr}.grid button{padding:10px}.grid strong{font-size:16px}header small{font-size:12px}}

@@ -4,7 +4,7 @@ import {EventEmitter,once} from 'node:events';
 import fs from 'node:fs/promises';
 import {monitor,mediaResponse} from '../native/window-health.cjs';
 const tick=()=>new Promise(r=>setImmediate(r));
-function harness(){
+function harness(options={}){
   let shown=false,closed=false,loads=0;
   const w=Object.assign(new EventEmitter(),{
     webContents:new EventEmitter(),isVisible:()=>shown,isDestroyed:()=>closed,
@@ -14,9 +14,15 @@ function harness(){
   const prompts=[],dialog={showMessageBox(_,config){
     return new Promise(resolve=>{prompts.push({config,choose:response=>resolve({response})});w.emit('prompt')});
   }};
-  const load=monitor(w,dialog,'https://cctc.invalid/',{delay:5});
+  const load=monitor(w,dialog,'https://cctc.invalid/',{delay:5,...options});
   return {w,prompts,load,count:()=>loads,crash(){w.webContents.emit("render-process-gone",{}, {reason:"crashed"})}};
 }
+test("Auto recovery never reloads live edits or loops after a second crash",async()=>{
+  const {w,crash,prompts,count}=harness({autoRecover:true});
+  w.emit("unresponsive");w.emit("responsive");await new Promise(r=>setTimeout(r,15));
+  assert.equal(count(),0);crash();await tick();assert.equal(count(),1);assert.equal(prompts.length,0);
+  crash();await tick();assert.equal(count(),1);assert.equal(prompts.length,1);w.close();
+});
 test("A crash during Keep waiting offers recovery without auto-reloading",async()=>{
  const {w,prompts,crash,count}=harness();
  const ready=once(w,'prompt');w.emit("unresponsive");await ready;

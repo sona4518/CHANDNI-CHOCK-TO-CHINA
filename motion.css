@@ -1,0 +1,42 @@
+.installer .pdfJump{background:var(--accent,#065d59);color:white;border-radius:999px;padding:.72rem 1.15rem}
+.installer .pdfLibrary{scroll-margin-top:3.75rem;margin:1.5rem 0;padding-top:.75rem;border-top:1px solid var(--line,#a7b5b899)}
+.installer .pdfLibrary h3{font:600 clamp(1.55rem,4vw,2.05rem)/1.2 Georgia,serif;margin:.35rem 0}
+.installer .pdfLibrary>p{font-size:.94rem;margin:.3rem 0 1rem}
+.installer .pdfLibrary article{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.2rem;padding:1.1rem 1.25rem;margin:.72rem 0;border:1px solid #b3956b69;border-radius:1.1rem;
+ background:linear-gradient(100deg,#092d35fa 10%,#0b303de8 49%,#18272db3),url(moon-bridge.webp) center 70%/cover;color:#fff}
+.installer .pdfLibrary article:nth-child(even){background-position:center 30%}
+.installer .pdfLibrary article>div:first-child{flex:1 1 15rem}
+.installer .pdfLibrary h4{color:#fffaf0;margin:.25rem 0;font:500 1.38rem/1.18 Georgia,serif}
+.installer .pdfLibrary article small{color:#ffdd9f;font-weight:650;font-size:.79rem;letter-spacing:.05em}
+.installer .pdfLibrary article p{color:#e6f2f0;margin:.2rem 0;line-height:1.35;font-size:.91rem}
+.pdfActions{display:flex;gap:.42rem;flex-wrap:wrap}
+.installer .pdfActions a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #daeae6aa;background:#062833cc;border-radius:2rem;min-height:44px;padding:.45rem .84rem;color:white;font-size:.91rem;text-decoration:none;transition:background .18s,color .18s}
+.installer .pdfActions a+a{color:#102e2b;background:#fff2d4;border-color:#fff2d4}
+.installer .pdfActions a:is(:hover,:focus-visible){background:white;color:#073b3d;outline:2px solid #efba65;outline-offset:2px}
+@media(max-width:470px){.installer .pdfLibrary article{padding:.9rem}.installer .pdfActions a{flex:1 0 auto}.pdfActions{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-light]) dialog[data-bloom]{transform-origin:var(--from-x,50%) var(--from-y,50%)}
+ @supports (transition-behavior:allow-discrete){
+   :root:not([data-light]) dialog[data-bloom]:not([open]){
+     pointer-events:none;opacity:0;scale:.12 .18;
+     transition:opacity .19s ease-in,scale .2s cubic-bezier(.44,0,.74,.3),display .2s allow-discrete,overlay .2s allow-discrete;
+   }
+   :root:not([data-light]) dialog[data-bloom]::backdrop{transition:opacity .18s,overlay .18s allow-discrete,display .18s allow-discrete}
+   :root:not([data-light]) dialog[data-bloom]:not([open])::backdrop{opacity:0;pointer-events:none}
+ }
+ :root[data-turn]::view-transition-group(root){animation-duration:.28s}
+ :root[data-turn]::view-transition-old(root){animation:quietPage .18s ease-out both}
+ :root[data-turn]::view-transition-new(root){transform-origin:var(--point);animation:unfoldPage .29s cubic-bezier(.17,.73,.25,1) both}
+ :root[data-turn=back]::view-transition-old(root){z-index:1;transform-origin:var(--point);animation:unfoldPage .23s cubic-bezier(.17,.73,.25,1) reverse both}
+ :root[data-turn=back]::view-transition-new(root){animation:quietPage .2s reverse both}
+}
+@keyframes quietPage{to{opacity:0}}
+@keyframes unfoldPage{from{opacity:.04;scale:.48 .57}to{opacity:1;scale:1}}
+:root[data-light] :is(.petal,.petals,.scenery,.animated){animation-play-state:paused!important}
+:root[data-light] *, :root[data-light] *::before,:root[data-light] *::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
+.sourceLine[data-fresh]{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem;line-height:1.5}
+.sourceLine[data-fresh] b{font-size:.82rem;border-radius:6px;padding:.18rem .5rem;background:#daf1e9;color:#154838}
+.sourceLine[data-fresh=review] b{background:#ffeaca;color:#70390a}
+.sourceLine[data-fresh=old] b{background:#e6e8ec;color:#343c48}
+.sourceLine .whyDate{padding:.35rem .5rem;min-height:36px;color:inherit;text-decoration:underline;background:transparent}
+#draftAlert{padding:.75em;background:#fcf1cd;color:#3e3213}
