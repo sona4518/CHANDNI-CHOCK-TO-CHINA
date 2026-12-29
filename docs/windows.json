@@ -24,7 +24,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:49:30.853Z",
+    "attemptedAt": "2026-12-29T20:53:11.463Z",
     "confirmedAt": "2026-12-29T03:44:15.720Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-30"
@@ -54,7 +54,7 @@
     "org": "Jilin Agricultural University",
     "posted": "2026-10-15",
     "hash": "d7c6f50a7cf848cf7c67c9979d135b85aa6ea77c93658d3e6ba84d3f149e65c7",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "calls": [
       {
         "id": "jlau-b-27",
@@ -66,10 +66,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:49:30.864Z",
-    "confirmedAt": "2026-12-29T03:44:15.729Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T20:53:11.468Z",
+    "confirmedAt": "2026-12-29T20:53:11.468Z"
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -104,7 +102,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:49:30.865Z",
+    "attemptedAt": "2026-12-29T20:53:11.469Z",
     "confirmedAt": "2026-12-28T09:55:13.729Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-30"
@@ -386,7 +384,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-29T20:49:30.871Z",
+    "attemptedAt": "2026-12-29T20:53:11.470Z",
     "confirmedAt": "2026-12-29T03:44:15.733Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-30"
@@ -747,9 +745,9 @@
     "attachment": "https://sie.cust.edu.cn/docs/2026-11/292a7b1359ac46c6a0b53630aac0823f.pdf",
     "attachmentHash": "19d67aa7f0bc7dcf501ae974a585394188b16c33fff60be65f3aade671f117fc",
     "hash": "7ac7ae7b28f69bf40ca3aa049f72d63e30a16240ca84d1fcd00f1f4e10c424a3",
-    "checked": "2026-12-28",
+    "checked": "2026-12-30",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-28T09:55:13.749Z",
+    "confirmedAt": "2026-12-29T20:53:11.470Z",
     "calls": [
       {
         "id": "cust-pre-admission-a-27",
@@ -760,9 +758,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-29T20:49:30.874Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T20:53:11.470Z"
   },
   {
     "url": "https://studyheu.hrbeu.edu.cn/info/1026/1463.htm",
@@ -898,7 +894,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2025-11-28",
     "hash": "878c4ad4efdc9fb2645e8c6aff8990be467d5daa64be27b468707a1613af2b79",
-    "checked": "2026-12-28",
+    "checked": "2026-12-30",
     "calls": [
       {
         "id": "sicau-csc-grad-27",
@@ -910,9 +906,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-29T20:49:30.875Z",
-    "confirmedAt": "2026-12-28T12:45:52.022Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-29T20:53:11.471Z",
+    "confirmedAt": "2026-12-29T20:53:11.471Z"
   }
 ]
