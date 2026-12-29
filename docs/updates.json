@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-29T03:46:45.423Z",
+  "attemptedAt": "2026-12-29T12:43:48.209Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-29T03:46:45.423Z",
-    "Peking University": "2026-12-29T03:46:45.423Z",
-    "Yenching Academy": "2026-12-29T03:46:45.423Z",
-    "Study in Japan": "2026-12-29T03:46:46.917Z",
-    "University of Tokyo": "2026-12-29T03:46:47.152Z",
-    "Waseda University": "2026-12-29T03:46:47.623Z",
-    "Zhejiang University": "2026-12-29T03:47:19.191Z",
-    "Kyoto University": "2026-12-29T03:46:47.367Z",
-    "Zhejiang Admissions": "2026-12-29T03:46:47.162Z",
-    "Fudan International": "2026-12-29T03:46:47.455Z"
+    "Schwarzman Scholars": "2026-12-29T12:43:48.209Z",
+    "Peking University": "2026-12-29T12:43:48.209Z",
+    "Yenching Academy": "2026-12-29T12:43:48.209Z",
+    "Study in Japan": "2026-12-29T12:43:50.731Z",
+    "University of Tokyo": "2026-12-29T12:43:50.853Z",
+    "Waseda University": "2026-12-29T12:43:51.550Z",
+    "Zhejiang University": "2026-12-29T12:44:01.686Z",
+    "Kyoto University": "2026-12-29T12:43:50.989Z",
+    "Zhejiang Admissions": "2026-12-29T12:43:50.187Z",
+    "Fudan International": "2026-12-29T12:43:59.351Z"
   },
   "failed": [],
   "items": [
@@ -29,6 +29,14 @@
       "url": "https://www.zju.edu.cn/english/2026/1229/c19936a3246606/page.psp",
       "date": "2026-12-29",
       "discovered": "2026-12-29T03:46:45.423Z"
+    },
+    {
+      "country": "CN",
+      "org": "Yenching Academy",
+      "title": "Ambassador’s Talk | Italian Ambassador Visits YCA",
+      "date": "2026-12-29",
+      "url": "https://yenchingacademy.pku.edu.cn/info/1039/5963.htm",
+      "discovered": "2026-12-29T12:43:48.209Z"
     },
     {
       "org": "Kyoto University",
@@ -55,6 +63,14 @@
       "discovered": "2026-12-28T20:54:27.353Z"
     },
     {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 3】Guanghua Law School & School of Management Global MBA Program — Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1228/c95473a3246492/page.htm",
+      "date": "2026-12-28",
+      "discovered": "2026-12-29T12:43:48.209Z"
+    },
+    {
       "country": "CN",
       "org": "Yenching Academy",
       "title": "My China Story | Quynh Anh Cao Le",
@@ -77,6 +93,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1224/c95473a3244660/page.htm",
       "date": "2026-12-24",
       "discovered": "2026-12-24T08:49:21.706Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 2】School of Economics — Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1224/c95473a3244660/page.htm",
+      "date": "2026-12-24",
+      "discovered": "2026-12-29T12:43:48.209Z"
     },
     {
       "org": "Zhejiang Admissions",
@@ -125,6 +149,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95473a3244387/page.htm",
       "date": "2026-12-23",
       "discovered": "2026-12-24T08:49:21.706Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 1】College of Computer Science and Technology — Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95473a3244387/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-29T12:43:48.209Z"
     },
     {
       "org": "University of Tokyo",
@@ -469,6 +501,14 @@
       "date": "2026-12-04",
       "url": "https://www.schwarzmanscholars.org/events-and-news/schwarzman_scholars_announces_three_new_board_members/",
       "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "International Bachelor Program in Sustainable Smart Cities",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1203/c95474a3246801/page.htm",
+      "date": "2026-12-03",
+      "discovered": "2026-12-29T12:43:48.209Z"
     },
     {
       "country": "CN",
