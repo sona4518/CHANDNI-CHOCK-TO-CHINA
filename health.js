@@ -15,32 +15,36 @@ window.StudyHealth=(()=>{
    events.push({kind,ms:Math.round(ms),time,area:area(),count:1});
    if(events.length>40)events.shift();
  }
- let lastSlow=0,overload=0;
+ let lastStall=0,paused=false;
  function adapt(ms){
-   if(document.hidden||mode!=="auto")return;
+   if(document.hidden||mode!=="auto"||paused)return;
    if(ms>115){
-     // Frame gaps, event timing and long tasks may all describe one stall.
+     // Reduce the render rate promptly. A burst of duplicate measurements
+     // from a single frame cannot by itself switch off motion.
      const now=performance.now();
-     if(now-lastSlow<450)return;
-     if(!overload||now-lastSlow>2400)overload=now;
-     lastSlow=now;steady=0;
-     pressure=Math.min((now-overload>=6000||ms>=3000)?8:5,pressure+1);
-     if(ms>=3000)pressure=6;
-   }
-   else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1)}
+     steady=0;
+     pressure=Math.min(8,pressure+1);
+     // Throttle sustained low frame rates. Reserve a full pause for
+     // separate stalls, including on devices with slow canvas readback.
+     if(ms>=1100&&(!lastStall||now-lastStall>1000)){
+       paused=!!lastStall&&now-lastStall<12000;
+       lastStall=now;
+     }
+     if(paused)pressure=8;
+   }else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1);lastStall=0}
    budgetChanged();
  }
  const limited=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2;
  let cooldown;
- const light=()=>mode==="light"||mode==="auto"&&pressure>=6;
+ const light=()=>mode==="light"||mode==="auto"&&paused;
  function budgetChanged(){
    const reduced=light();
    if(document.documentElement.hasAttribute("data-light")===reduced)return;
    document.documentElement.toggleAttribute("data-light",reduced);
    clearTimeout(cooldown);
    if(reduced&&mode==="auto")cooldown=setTimeout(()=>{
-     if(mode==="auto"){pressure=3;steady=lastSlow=overload=0;budgetChanged()}
-   },60000);
+     if(mode==="auto"){paused=false;pressure=3;steady=lastStall=0;budgetChanged()}
+   },12000);
    dispatchEvent(new Event("graphics-changed"));
  }
  if(mode==="auto"&&limited)pressure=3;
@@ -85,7 +89,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.4",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.5",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -95,7 +99,7 @@ window.StudyHealth=(()=>{
    modes.forEach((v,i)=>sel.append(new Option(["Automatic","Full","Balanced","Light · safe mode"][i],v)));
    sel.value=mode;
    function show(){preview.textContent=report();status.textContent=(light()?"Safe mode · ":"")+"Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
-   sel.onchange=()=>{mode=sel.value;steady=lastSlow=overload=0;pressure=mode==="auto"&&limited?3:0;save("cctc.performance",mode);budgetChanged();show()};
+   sel.onchange=()=>{mode=sel.value;paused=false;steady=lastStall=0;pressure=mode==="auto"&&limited?3:0;save("cctc.performance",mode);budgetChanged();show()};
    label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Slow interaction means at least 120 ms to the next paint on supported browsers. Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
     button("Refresh report",async()=>{await getDesktop();show()}),button("Export report",()=>{
       const url=URL.createObjectURL(new Blob([preview.textContent],{type:"application/json"})),a=tag("a");

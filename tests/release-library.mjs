@@ -20,16 +20,17 @@ try {
  await p.waitForFunction(()=>window.hub&&Fresh.sources().length);
  await p.evaluate(()=>{const s=document.createElement("select");StudyHealth.settings(s);s.querySelector("select").value="full";s.querySelector("select").onchange()});
  const tap=async s=>p.locator(s).first().click();
+ await p.evaluate(()=>document.addEventListener("click",e=>window.activatedAt=[e.clientX,e.clientY],{capture:true,once:true}));
  await tap("#getApp");
  const dialog=p.locator('.installer');
  await dialog.waitFor();
- await p.waitForTimeout(340);
+ await dialog.evaluate(async d=>{await new Promise(r=>requestAnimationFrame(r));await Promise.allSettled(d.getAnimations().map(a=>a.finished))});
  assert.equal(await dialog.locator(".pdfLibrary article").count(),5);
  assert.equal(await dialog.evaluate(d=>d.hasAttribute("data-bloom")),true);
  const delta=await dialog.evaluate(d=>{
-   const button=document.getElementById("getApp").getBoundingClientRect(),r=d.getBoundingClientRect();
-   return Math.hypot(r.left+parseFloat(d.style.getPropertyValue('--from-x'))-button.left-button.width/2,
-     r.top+parseFloat(d.style.getPropertyValue('--from-y'))-button.top-button.height/2);
+   const [x,y]=window.activatedAt,r=d.getBoundingClientRect();
+   return Math.hypot(r.left+parseFloat(d.style.getPropertyValue('--from-x'))-x,
+     r.top+parseFloat(d.style.getPropertyValue('--from-y'))-y);
  });
  assert(delta<4,"Opening origin drifted by "+delta);
  const links=await dialog.locator(".pdfActions").evaluateAll(rows=>rows.map(r=>[r.children[0].href,r.children[1].href,r.children[1].download]));
