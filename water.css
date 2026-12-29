@@ -1,0 +1,302 @@
+/* One material palette, including the independent research reader.
+   The moving scene stays on its own canvas. Long lists do not get blur layers. */
+body {
+  --water-edge:color-mix(in srgb,var(--primary) 19%,var(--edge));
+  --water-shade:color-mix(in srgb,var(--primary) 22%,#133444);
+  --water-spark:color-mix(in srgb,var(--surface) 38%,white);
+  --water-line:color-mix(in srgb,var(--water-spark) 82%,transparent);
+  --water-basin:color-mix(in srgb,var(--surface) 81%,var(--tint));
+  --water-soft:color-mix(in srgb,var(--ink) 12%,transparent);
+  --water-depth:inset 0 1.5px 0 var(--water-line),inset 1px 0 1px #ffffff42,inset 0 -2px 5px #123e4b0c,
+    0 3px 6px -4px #142e3d29,0 15px 31px -18px var(--water-soft);
+  --water-lens:linear-gradient(135deg,#ffffff27,transparent 29%,transparent 73%,#ffffff17),
+    linear-gradient(175deg,color-mix(in srgb,var(--surface) 91%,transparent),color-mix(in srgb,var(--water-basin) 88%,transparent));
+  --water-card:linear-gradient(114deg,var(--water-basin),color-mix(in srgb,var(--surface) 96%,transparent) 38%,color-mix(in srgb,var(--surface) 93%,var(--tint)));
+  --water-chip:linear-gradient(173deg,color-mix(in srgb,var(--surface) 95%,#fff),var(--water-basin));
+  --water-inset:inset 0 1px 0 var(--water-line),inset 0 -2px 3px #00263f0a,0 3px 7px -5px var(--water-soft);
+  --water-pool:radial-gradient(ellipse 65% 38rem at 93% -60px,color-mix(in srgb,var(--accent) 13%,transparent),transparent 93%),
+    radial-gradient(ellipse 80% 39rem at 6% 18rem,color-mix(in srgb,var(--primary) 14%,var(--tint)),transparent 85%),
+    linear-gradient(134deg,var(--paper),var(--tint) 64%,var(--paper));
+}
+body:is([data-theme="Night"],[data-theme="Midnight"],[data-theme="Coal"]){
+  --water-line:#ffffff25;
+  --water-soft:#020e1c91;
+  --water-lens:linear-gradient(150deg,#b0f5ff0a,transparent 28%,#ffc67a06),
+    linear-gradient(170deg,color-mix(in srgb,var(--surface) 94%,transparent),color-mix(in srgb,var(--water-basin) 93%,transparent));
+}
+/* Only redundant controls and explanatory captions may disappear at level two.
+   The canonical filters, active selections, evidence and every first-level
+   route remain reachable. Keep the accessible names on full-card targets. */
+body[data-simplify-shortcuts] .repeatAction,
+body #rail #minimalDouble[hidden] {display:none!important}
+body #rail #minimalDouble {
+  display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:5px;
+  border-radius:17px;width:100%;min-height:54px;margin:0 0 9px;padding:10px;
+  font-size:15px;font-weight:700;letter-spacing:-.025em;
+  color:white;background:linear-gradient(140deg,#10746d,#124857);
+  box-shadow:inset 0 1px 1px #c7fff9a6,0 6px 14px -6px #04344966;
+  border:1px solid #327172;
+}
+#minimalDouble::after {
+  content:"";flex:none;width:38px;height:22px;border-radius:30px;
+  background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px),#0c293c88;
+  box-shadow:inset 0 1px 3px #08162080,0 1px 0 #c0f9ff66;border:1px solid #eaffff99;
+}
+#minimalDouble[aria-checked=true]::after {background:radial-gradient(circle at 27px 50%,#093e45 7px,transparent 8px),#a4f6e3}
+#minimalSwitch:disabled{opacity:.64;cursor:not-allowed}
+body[data-theme=Contrast] #rail #minimalDouble{background:#143375;border-color:white}
+.minimalSettings{border:1px solid var(--edge);border-radius:18px;padding:1rem;margin-block:1rem}
+.minimalSettings h3{margin:0}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+  body[data-space]:not([data-theme=Contrast],[data-theme=Lite],[data-lite]){
+    background:var(--water-pool) no-repeat,var(--paper);
+    background-size:100% max(1100px,125vh);
+    background-attachment:scroll;
+  }
+  body[data-finish=Ink] { --water-pool:linear-gradient(155deg,var(--tint),var(--paper) 55%) }
+  body:is([data-finish=Glass],[data-finish="Liquid crystal"]) {
+    --water-card:linear-gradient(114deg,color-mix(in srgb,var(--water-basin) 85%,transparent),color-mix(in srgb,var(--surface) 90%,transparent));
+  }
+  body:not([data-theme=Contrast],[data-theme=Lite]) :is(header,article,aside,#dock,#routes) {
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  body:not([data-theme=Contrast],[data-theme=Lite]) {
+    & > header, & #rail, & :is(#money,.layout aside,#advancedAwards,#searchResults details,#listingStatus,#appliedFilters,.deviceShelf,.versionDesk,.minimalSettings),
+    & .layout #tabs, & :is(#toolFinder,#auth,#inbox,#journey,#studio,#detail,#desk,#searchResults,#workroom,#trustCentre,#activities,#bulletin,#compass,#fieldDesk,#comparison,dialog.healthZone,.installer,.comparison){
+      background:var(--water-lens),var(--water-basin);
+      border-color:var(--water-edge);
+      box-shadow:var(--water-depth);
+      color:var(--ink);
+    }
+    & > header{background:var(--water-lens),var(--surface);box-shadow:0 6px 20px -12px var(--water-soft),inset 0 -1px var(--water-line)}
+    & #rail {border-radius:26px;background:var(--water-lens);padding:12px}
+    & #rail :is(#routes,#dock){background:transparent;box-shadow:none;border:0}
+    & #rail #dock{border-radius:0;border-top:1px solid var(--water-edge)}
+    & #rail :is(#routes,#dock) button:not(.unheard) svg {
+      border-radius:10px;color:var(--ink);box-shadow:var(--water-inset);
+      background:var(--water-chip);border:1px solid var(--water-edge);
+    }
+    & #rail :is(#findTool,#cycle,#minimalSwitch), & header .bar :is(#toolsOpen,nav [aria-pressed=true]), & .listTools button:not([aria-pressed=true]) {
+      background:var(--water-chip);box-shadow:var(--water-inset);border:1px solid var(--water-edge);color:var(--ink);border-radius:16px;
+    }
+    & header .bar nav [aria-pressed=true]{box-shadow:var(--water-inset),inset 0 -3px var(--primary)}
+    & #rail button:not(.unheard){min-height:42px}
+    & #rail #destinations button{min-height:32px}
+    & #rail #minimalDouble{min-height:56px}
+    & #vista .hero, & #researchLaunch :is(#awardsOpen,button[data-rs]) {
+      box-shadow:inset 0 1px 1px #fff8,0 1px 0 #ffffff94,0 10px 20px -13px #06263980;
+      outline:1px solid #ffdca53b;outline-offset:-1px;
+    }
+    & #vista #finder {
+      background:linear-gradient(120deg,#fff,#effbfcf5);border:1px solid white;border-radius:32px;
+      box-shadow:inset 0 2px 5px #1838471c,0 1px 1px #071c275e,0 8px 26px #041a2c3b;
+    }
+    & #vista #finder #q{background:transparent;color:#102e39;box-shadow:none}
+    & #vista #finder #q::placeholder{color:#465c69;opacity:1}
+    & #vista #finder #goSearch{background:linear-gradient(145deg,#e3f5ef,#cde5e4);color:#114844;box-shadow:inset 0 1px 1px white,0 1px 3px #23485e3b}
+    & :is(#cards,#extended,.roomList,#trustCentre,#detail,#studio,#activities,#fieldDesk,#journey,#inbox,#searchResults,#compass) article {
+      background:var(--water-card);box-shadow:var(--water-depth);border:1px solid var(--water-edge);
+      border-radius:20px;color:var(--ink);
+    }
+    & :is(#news,.roomList,#trustCentre,#activities,#studio) article {box-shadow:var(--water-inset)}
+    & :is(#cards,#extended) article {box-shadow:var(--water-inset),0 8px 20px -16px var(--water-soft)}
+    & :is(#tabs,dialog,.alertFilters,.ageBar) :is(button[aria-pressed=true],button.solid), & .bar #login.solid, & .solid {
+      box-shadow:inset 0 1.5px 1.5px #ffffff67,inset 0 -2px 3px #00000016,0 4px 11px -6px #0429426b;
+      background-image:linear-gradient(175deg,#ffffff0e,transparent 56%,#001c2a0c);
+    }
+    & :where(#advancedAwards,.row,dialog,.ageBar,.listTools) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea) {
+      background-color:var(--surface);box-shadow:inset 0 1px 3px #061d2c13,0 1px 0 var(--water-line);
+      border-color:var(--water-edge);border-radius:13px;color:var(--ink);
+    }
+    & dialog:not(#overture,.film,#film,[aria-label="CCTC research desk"]):not(:fullscreen){background-color:var(--water-basin);border-radius:clamp(16px,2.2vw,29px)}
+    & dialog::backdrop {background:linear-gradient(140deg,#041f2a99,#101931ab)}
+    & :is(#detail,#inbox,#activities,#trustCentre,#bulletin) > header, & #workroom .roomHead {
+      border-bottom-color:var(--water-edge);
+    }
+    & :is(.sourceLine,#syncHealth,.roomNote,#fdCount){background:color-mix(in srgb,var(--tint) 70%,var(--surface));color:var(--ink)}
+    & :is(#studyBar,.studyBar) > button:not([hidden],[aria-pressed=true]){border:1px solid var(--water-edge);background:var(--water-chip);box-shadow:var(--water-inset);color:var(--ink);border-radius:20px;padding:9px 15px}
+    & dialog[aria-label="CCTC research desk"] {background:var(--water-pool) var(--paper)!important}
+  }
+  @media (min-width:861px) and (prefers-reduced-motion:no-preference){
+    @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+      html:not([data-light],[data-economy]) body:not([data-motion=false],[data-quiet],[data-lite],[data-theme=Lite],[data-theme=Contrast]) > header {
+        background:var(--water-lens);-webkit-backdrop-filter:blur(12px) saturate(1.16);backdrop-filter:blur(12px) saturate(1.16);
+      }
+    }
+  }
+  @media(hover:hover){
+    body:not([data-theme=Contrast],[data-theme=Lite]) #rail :is(#routes,#dock) button:not(.unheard):hover{
+      background:var(--water-chip);box-shadow:inset 3px 0 var(--accent),var(--water-inset);
+    }
+  }
+}
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more){
+  body :is(header,#rail,aside,dialog,article,#dock,#routes){background-color:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+body #researchLaunch button:focus-visible,body #vista #finder:focus-within,body #rail button:focus-visible,body :is(dialog,.layout,header) :is(button,a,summary,select,input,textarea):focus-visible{
+  outline:3px solid var(--ink)!important;outline-offset:2px!important;box-shadow:0 0 0 3px var(--surface)!important;
+}
+body #vista #finder:focus-within{outline-color:#fff!important;box-shadow:0 0 0 3px #173743!important}
+body #rail :is(#routes,#dock) button:focus-visible{outline-offset:0!important}
+
+/* Curved reflections, anchored in the scenery so they never scroll as a separate layer. */
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast],[data-lite]) {
+   --water-stream:color-mix(in srgb,var(--primary) 10%,transparent);
+   background-image:
+     radial-gradient(ellipse 53% 24rem at 3% 1%,transparent 70%,#ffffff21 76%,transparent 76.5%),
+     radial-gradient(ellipse 76% 34rem at 70% 27rem,transparent 56%,#ffffff1c 58%,transparent 58.4%),
+     radial-gradient(ellipse 70% 52rem at 110% 0%,var(--water-stream) 28%,transparent 62%),
+     var(--water-pool);
+   background-size:100% max(1160px,135vh);
+ }
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast],[data-lite]) #vista #times {
+   background:linear-gradient(123deg,#d2f3ff28,#062a4345 55%,#ffdda925),#091e3161;
+   box-shadow:inset 0 1px 1px #ffffff54,inset 0 -5px 10px #3867892e,0 8px 20px -10px #041a2c9e;
+   border:1px solid #d1eef846;border-radius:20px;width:fit-content;max-width:100%;padding:11px 17px;gap:12px 20px;
+   flex-wrap:wrap;
+ }
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast]) #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child {
+   background:linear-gradient(135deg,#133e52ac,#0e2233db);
+   box-shadow:inset 0 1px 1px #ffffff54,0 4px 12px #041c295e;border:1px solid #fff4;
+ }
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast]) #rail #routes button.unheard svg {background:#042f3c9e;border:1px solid #f9e0a459;box-shadow:inset 0 1px 1px #ffffff31;color:#fff5b5}
+ body:not([data-theme=Lite],[data-theme=Contrast]) :is(#studyBar,.layout,dialog:not(.film)) :is(article,details) summary{cursor:pointer}
+ body:not([data-theme=Lite],[data-theme=Contrast]) :is(#studyBar,.layout,dialog) :where(.versionDesk,.healthZone,.studyBar,.roomProof,.decisionOptions,.intakeReview) {
+   box-shadow:var(--water-inset);border-radius:17px;
+ }
+ body:not([data-theme=Lite],[data-theme=Contrast]) dialog:not(.film,#overture,#film,[aria-label="CCTC research desk"]) :is(button:not([class],[aria-pressed=true]),select) {
+   border-radius:14px;
+ }
+ body:not([data-theme=Lite],[data-theme=Contrast]) :is(#workroom,#trustCentre,#journey,#studio,#detail,#compass,#fieldDesk,#searchResults,#desk,#activities,#inbox,#toolFinder,#auth,#bulletin,.installer) {
+    background:radial-gradient(ellipse 78% 280px at 18% 0%,var(--tint),transparent),
+      linear-gradient(151deg,var(--surface),var(--water-basin) 80%,var(--surface));
+    box-shadow:var(--water-depth),0 24px 65px -8px #02142876;
+ }
+ body:not([data-theme=Lite],[data-theme=Contrast]) #workroom nav{background:var(--water-card);box-shadow:var(--water-inset)}
+}
+@media(max-width:760px) {
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast],[data-lite]) #vista #times{padding:6px 10px;gap:6px 12px;margin-block:7px 12px;border-radius:13px}
+}
+@media(max-width:500px){
+ body[data-space]:not([data-theme=Lite],[data-theme=Contrast]) #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child{background:none;border:0;box-shadow:none}
+}
+.offlineBook {grid-column:1/-1;font-size:.92rem}
+.offlineBook :is(button,a,small){margin:.3rem .7rem .2rem 0}
+.offlineBook small{display:block;color:var(--ink)}
+.offlineBook [hidden],#workroom [hidden]{display:none!important}
+#workroom .decisionOptions,.healthStats {display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:var(--water-basin);margin-block:12px}
+.healthStats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));border-radius:16px}
+.healthStats strong {font-size:1.45em;font-variant-numeric:tabular-nums;display:block}
+.healthStats button {text-align:start;min-height:66px;white-space:normal;border:1px solid var(--water-edge);border-radius:12px;color:var(--ink);background:var(--surface)}
+#workroom article details {background:var(--water-basin);border:1px solid var(--edge);border-radius:16px;padding:8px 14px;margin-top:.7rem}
+#workroom article details :is(label,small){display:block;overflow-wrap:anywhere;margin-block:6px}
+#workroom article details :is(input,select){display:block;width:100%;min-width:0;max-width:100%;min-height:44px}
+#workroom .roomHead{flex-wrap:wrap}
+#workroom .roomHead button{flex-shrink:0}
+#workroom .roomHead h2{font-size:clamp(1.2rem,4vw,1.8rem)}
+#workroom .roomHead button:last-child{font-size:.94rem;order:-1}
+body #workroom .roomList article {padding:clamp(14px,2vw,24px);margin:14px auto}
+body #workroom .roomList article h3 {margin-top:0;line-height:1.22}
+body #workroom .roomList article small {display:block;line-height:1.5;margin-block:.6em}
+body #workroom .roomList article details{margin-top:1rem}
+body #workroom .roomHead h2{margin-inline-end:auto}
+body #workroom .roomHead button:focus-visible{outline-color:#fff!important;box-shadow:0 0 0 3px #061823!important}
+.versionDesk .syncTest{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9rem;padding:12px;border:1px solid var(--edge);border-radius:12px}
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+ body #vista #times{background:#082432;color:white}
+ body[data-space] #rail,body[data-space]>header{background:var(--surface)!important}
+}
+
+#waterScene{position:absolute;pointer-events:none;inset:0 0 auto;z-index:-1;height:min(1150px,max(95vh,760px));overflow:hidden;mask-image:linear-gradient(#000 74%,transparent)}
+#waterScene svg{width:100%;height:100%}
+body{isolation:isolate}
+body:is([data-quiet],[data-theme=Lite],[data-theme=Contrast],[data-reading=Quiet],[data-lite]) #waterScene,html[data-light] #waterScene{display:none}
+body:is([data-theme=Night],[data-theme=Coal],[data-theme=Midnight]) #waterScene{opacity:.4}
+body[data-finish=Ink] #waterScene{opacity:.55}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference) {
+ body:not([data-theme=Lite],[data-theme=Contrast],[data-lite]) {
+   --wet-facet:linear-gradient(152deg,#ffffff4d,transparent 20%,#ffffff10 65%,transparent 68%),
+     linear-gradient(120deg,color-mix(in srgb,var(--surface) 58%,transparent),color-mix(in srgb,var(--tint) 47%,transparent));
+   --wet-rim:inset 0 1.5px 1px #ffffffc9,inset 1px 0 0 #ffffff78,inset 0 -2px 3px #284c5c14,inset -2px -1px 2px #ffffff65,
+     0 1px 1px #143a462b,0 9px 24px -10px #1439423b;
+   & #rail,& #money,& .layout aside,& #advancedAwards,& #listingStatus,& .layout #tabs{
+     background:var(--wet-facet);border:1px solid #ffffff82;
+     box-shadow:var(--wet-rim);
+   }
+   & #rail #minimalDouble {background:radial-gradient(ellipse 85px 45px at var(--shine-x,22%) var(--shine-y,-14px),#75f1d55e,transparent),linear-gradient(157deg,#036b65,#0c3e52);box-shadow:inset 0 2px 2px #ffffff94,inset 0 -3px 6px #00192366,0 6px 14px -8px #062936bd}
+   & #rail :is(#cycle,#minimalSwitch,#findTool), & .bar nav button[aria-pressed=true], & .bar #toolsOpen {
+     background:radial-gradient(ellipse 90px 40px at var(--shine-x,60%) var(--shine-y,-8px),#fff6,transparent),var(--wet-facet);
+     box-shadow:inset 0 1px 1px #ffffffd1,inset 0 -1px 3px #12354914,0 2px 4px #0c324117;
+     border:1px solid var(--water-edge);
+   }
+   & .bar nav button[aria-pressed=true] {box-shadow:inset 0 1.5px 1px #fffe,inset 0 -3px 0 var(--primary),0 2px 5px #0c32411f}
+   & .bar #login.solid,& #tabs button[aria-pressed=true]{background-image:linear-gradient(175deg,#ffffff31 2%,transparent 48%,#06283006 75%,#0013242e);color:#fff}
+   & #rail :is(#routes,#dock) button:not(.unheard):hover{background:radial-gradient(ellipse 74px 55px at var(--shine-x,60%) var(--shine-y,-8px),#ffffff4a,transparent),var(--wet-facet)}
+   & #rail #routes #announcements.unheard svg {background:#00313ad9;border-color:#ffffff43;box-shadow:inset 0 1px 1px #ffffff36}
+   & #vista #times {border:1px solid #ffffff4a;background:
+     radial-gradient(ellipse 92px 55px at var(--shine-x,27%) var(--shine-y,-26px),#ffffff47,transparent),
+     linear-gradient(128deg,#a2e6fd35,#02223b1c 39%,#d9f6fc10 66%,#fff2d839),#08203382;
+     box-shadow:inset 0 1px 1px #ffffff98,inset 1px -2px 4px #b9e8f83d,inset 0 -9px 16px #052c4030,0 6px 15px -5px #03142557;
+   }
+   & #vista #finder{background:radial-gradient(ellipse 118px 74px at var(--shine-x,16%) var(--shine-y,-4px),#ffffffbf,transparent),
+     linear-gradient(140deg,#fffffff0,#eefaffcd 54%,#edffffe0);
+     border:1px solid #fffc;box-shadow:inset 0 1.5px 1px #fff, inset 2px -3px 4px #ffffffb0, inset 0 -6px 12px #11415017,0 10px 18px #04192836,0 1px 2px #00142775}
+   & #vista #finder #goSearch {background:radial-gradient(ellipse 75% 68% at 44% 16%,#ecffff,#b6e1de 75%,#b4d6d1);box-shadow:inset 1px 1px 1px #fff,inset 0 -2px 4px #275c6680,0 1px 3px #03162544}
+   & #vista .hero, & #researchLaunch :is(#awardsOpen,button[data-rs]){
+     box-shadow:0 2px 5px #081e3619,0 12px 22px -12px #0414276b;
+     outline-color:#ffffff57;
+   }
+   & #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child{border-radius:32px}
+   & #rail :is(#routes,#dock) button:not(.unheard) svg{border-color:var(--water-edge);background:var(--wet-facet);box-shadow:inset 0 1.3px 1px #fff8,0 1px 3px #0c324117}
+   & :is(#trustCentre,#workroom,#activities,#detail,#studio,#auth,#toolFinder,#searchResults,#fieldDesk,#journey,#compass,#bulletin,#inbox,.installer) {
+     background:radial-gradient(ellipse 88% 445px at 5% -2%,color-mix(in srgb,var(--primary) 26%,transparent),transparent 95%),
+       radial-gradient(ellipse 55% 500px at 105% 52%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 90%),
+       linear-gradient(132deg,color-mix(in srgb,var(--surface) 96%,transparent),color-mix(in srgb,var(--tint) 96%,transparent));
+     box-shadow:var(--wet-rim),0 28px 100px #0008;
+   }
+ }
+ @media(min-width:700px){
+   body:not([data-theme=Lite],[data-theme=Contrast]) #researchLaunch :is(#awardsOpen,button[data-rs]) span:last-child{
+     background:radial-gradient(ellipse 92px 40px at var(--shine-x,31%) var(--shine-y,-18px),#ffffff4d,transparent),linear-gradient(150deg,#081e36b3,#001726db);
+     box-shadow:inset 0 1px 1px #ffffff89,inset 0 -2px 6px #caeeff23,0 6px 15px #05273830;color:#fff;
+   }
+ }
+ @media(prefers-reduced-motion:no-preference){
+   html:not([data-light],[data-economy]) body:not([data-theme=Contrast],[data-theme=Lite],[data-lite],[data-quiet],[data-reading=Quiet],[data-motion=false]) {
+      & #vista #times {backdrop-filter:blur(5px) saturate(1.4);-webkit-backdrop-filter:blur(5px) saturate(1.4)}
+      & #vista #times[data-lens] {backdrop-filter:url("#waterRim") blur(2.5px) saturate(1.3)}
+      & #vista #finder{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+      & #vista #finder[data-lens]{backdrop-filter:url("#searchRim") blur(6px) saturate(1.3)}
+      & > header {background:var(--wet-facet),color-mix(in srgb,var(--surface) 43%,transparent)}
+   }
+ }
+}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce),(prefers-contrast:more),print{
+ #waterScene{display:none}
+ body #vista :is(#finder,#times),body>header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ body[data-space] #vista #times{background:#082432!important}
+ body[data-space] #vista #finder{background:white!important}
+ body[data-space] :is(header,#rail,#money,aside,dialog,article,#routes,#dock){background-color:var(--surface)!important}
+}
+html[data-light] body[data-space] :is(header,#rail,#money,aside,dialog,article,#routes,#dock){backdrop-filter:none!important}
+
+body[data-simplify-captions] #researchLaunch :is(button[data-rs],#awardsOpen) > span:last-child,
+body[data-simplify-captions] #dispatch > span + span{
+  position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;
+  height:1px!important;width:1px!important;white-space:nowrap;padding:0!important;border:0!important;
+}
+body[data-simplify-captions] #dispatch{
+  background:linear-gradient(108deg,#082f3b,#11534d);border-radius:17px;
+  padding:12px clamp(14px,2vw,24px);margin-block:10px;min-height:50px;
+  box-shadow:inset 0 1px 1px #fff6,0 5px 12px #05232f18;
+}
+body[data-simplify-captions] #dispatch>span:first-child{display:flex;gap:4px 18px;align-items:baseline;flex-wrap:wrap}
+body[data-simplify-captions] #dispatch::after{content:"→";font-size:21px;color:#fff9e1}
+body[data-simplify-captions] #dispatch strong{font-size:19px}
+body[data-simplify-captions] #dispatch small{margin:0}
+body[data-simplify-captions][data-browse] #vista .hero{min-height:0;height:auto;padding-block:clamp(20px,3vw,34px);gap:15px}
+body .minimalSettings details{margin-top:15px;border-top:1px solid var(--edge);padding-block:8px}
+body .minimalSettings details label{display:flex;align-items:center;gap:11px;cursor:pointer;padding:8px 0;min-height:44px;line-height:1.4}
+body .minimalSettings input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:var(--primary)}
+body .minimalSettings summary{font-weight:600;cursor:pointer;min-height:38px;padding-block:10px}

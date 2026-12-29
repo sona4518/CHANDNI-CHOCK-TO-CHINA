@@ -104,7 +104,7 @@
   host.onclose = () => {
     if (!host.open) {
       epoch++;
-      stage.replaceChildren();
+      CCTCMotion.afterClose(host,()=>stage.replaceChildren());
       forced = false;
     }
   };
@@ -602,7 +602,7 @@
     detail.textContent = "All three films and their music will stop playing on launch. To skip a single film, use Skip during the opening.";
     confirm.append(title, detail, keep, next);
     document.body.append(confirm);
-    confirm.onclose = () => { confirm.remove(); toggle.focus(); };
+    confirm.onclose = () => { CCTCMotion.remove(confirm); toggle.focus(); };
     confirm.showModal();
     keep.focus();
   }

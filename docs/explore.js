@@ -246,7 +246,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
     const phrase={thanks:"Thank you",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening"}[cue];
     const line=phrase+(name?", "+name+" ji":"")+"!";
     // Only known clips are loaded. Never insert user input into a URL.
-    const speaker=Math.random()<.5?"female":"male";
+    const speaker=window.chooseCctcVoice();
     const personal=/^(shubham|शुभम)$/iu.test(name)?"-shubham":"";
     async function show(){
       waiting=null;
@@ -279,7 +279,10 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
             listen();
             return;
           }
-          if(current===player&&notice)notice.append(btn("Play greeting",listen));
+          if(current!==player||!notice)return;
+          if(error.name==="NotSupportedError"||player.error?.code===4){
+            notice.append(el("small"," Audio unavailable on this device."));
+          }else notice.append(btn("Play greeting",listen));
         });
       }
       listen();
@@ -617,7 +620,7 @@ const voicePermission=uid=>"cctc.nameAudio.v1."+uid;
 
   document
     .querySelector(".brand")
-    .addEventListener("click", () => navigate("Explore"));
+    .addEventListener("click", () => CCTCMotion.page(()=>navigate("Explore"),true));
   // The initial request can complete before all deferred scripts are ready.
   render();
   setTimeout(checkSurface, 1200);

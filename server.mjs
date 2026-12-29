@@ -42,7 +42,7 @@ createServer(async (req, res) => {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
         ![
-          "Daily-Briefing.pdf","CCTC-Verification-1-15-3.pdf","guides/CCTC-Illustrated-Guide.pdf","guides/CCTC-Quick-Start.pdf","guides/CCTC-Student-Review.pdf","index.html", "trust.js","motion.js","motion.css","health.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
+          "Daily-Briefing.pdf","CCTC-Verification-1-15-3.pdf","guides/CCTC-Illustrated-Guide.pdf","guides/CCTC-Quick-Start.pdf","guides/CCTC-Student-Review.pdf","index.html", "trust.js","motion.js","motion.css","health.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
           "creator.jpeg",
           "launch.js",
           "research.js",
@@ -123,8 +123,8 @@ createServer(async (req, res) => {
       try {
         const { size } = await asset.stat();
         let start = 0, end = size - 1;
-        if (file.endsWith(".mp4") || file.endsWith(".pdf")) {
-          res.setHeader("Content-Type", file.endsWith(".pdf") ? "application/pdf" : "video/mp4");
+        if (/\.(mp4|mp3|pdf)$/.test(file)) {
+          res.setHeader("Content-Type", file.endsWith(".pdf") ? "application/pdf" : file.endsWith(".mp3") ? "audio/mpeg" : "video/mp4");
           res.setHeader("Accept-Ranges", "bytes");
           const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
           if (range && (range[1] || range[2])) {

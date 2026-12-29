@@ -20,7 +20,7 @@ try{
   await p.fill("#toolFinder input","zzzz");
   assert.equal(await p.locator("#toolFinder>div button").count(),0);
   for(const name of ["Settings","Dashboard","Research desk"]){
-   if(!await p.isVisible("#toolFinder"))await p.click("#findTool");
+   if(!await p.isVisible("#toolFinder[open]"))await p.click("#findTool");
    await p.fill("#toolFinder input",name);
    await p.keyboard.press("Enter");
    const view=p.locator(name==="Research desk"?"#fieldDesk[open]":'#panel[data-view="'+name+'"]');

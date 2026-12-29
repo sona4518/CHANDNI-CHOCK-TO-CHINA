@@ -1,6 +1,6 @@
 // The package and the web interface can have different versions.
 (() => {
-  const version="1.15.5",desktop=location.hostname==="cctc.invalid",
+  const version="1.15.6",desktop=location.hostname==="cctc.invalid",
     native=desktop||window.cctcNative||window.cctcIOS,
     release="https://github.com/sona4518/CHANDNI-CHOCK-TO-CHINA/releases/latest";
   const kind=desktop?"Desktop":window.cctcIOS?"iOS":native?"Android":
@@ -21,6 +21,7 @@
       box.querySelector("output").textContent=message;
       box.querySelector("button").disabled=busy;
       box.querySelector(".loadLatest").hidden=!changed;
+      box.querySelector("details")?.dispatchEvent(new Event("cctc-refresh"));
     }
   }
   const labels={
@@ -71,6 +72,37 @@
     const reload=btn("Reload CCTC",()=>location.reload(),"loadLatest");reload.hidden=!changed;
     section.append(el("strong","App updates · "+kind+" · "+version),status,
       btn("Check for updates",()=>check(true)),reload,link("Latest release",release));
+    const details=el("details"),summary=el("summary","Compare installations"),text=el("pre","","syncTest");
+    let generation=0;
+    async function inspect(){
+      const id=++generation;
+      const lines=["CCTC "+version+" · "+kind,navigator.onLine?"Network available":"Offline",message];
+      const registration=sw?await sw.getRegistration().catch(()=>null):null;
+      if(generation!==id)return;
+      if(!native)lines.push("Offline interface · "+(registration?.waiting?"Waiting to activate":registration?.installing?"Installing":sw?.controller?"Active":registration?.active?"Reopen to activate":"Unavailable"));
+      if(checked)lines.push("Last check attempt · "+new Date(checked).toLocaleString());
+      if(!native&&sw?.controller){
+        try{
+          const who=new MessageChannel();
+          const id=await new Promise(resolve=>{
+            const timeout=setTimeout(()=>resolve("unreported"),1100);
+            who.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data?.version||"unreported")};
+            sw.controller.postMessage({type:"CCTC_INTERFACE"},[who.port2]);
+          });who.port1.close();
+          lines.push("Active cache · "+id);
+        }catch{lines.push("Cache details unavailable")}
+      }
+      if(generation===id)text.textContent=lines.filter(Boolean).join("\n");
+    }
+    details.ontoggle=()=>{if(details.open)inspect()};
+    const copy=btn("Copy update details",async()=>{
+      await inspect();
+      try{await navigator.clipboard.writeText(text.textContent);copy.textContent="Copied"}
+      catch{const range=document.createRange();range.selectNodeContents(text);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent="Choose Copy"}
+    });
+    details.addEventListener("cctc-refresh",()=>{if(details.open)inspect()});
+    details.append(summary,text,el("p","Compare this report on each device. Save your work and quit every CCTC window before reopening. A desktop launcher and its interface may have different versions."),copy);
+    section.append(details);
     return section;
   }
   window.cctcVersionBox=box;

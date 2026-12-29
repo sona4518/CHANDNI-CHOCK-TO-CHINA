@@ -38,6 +38,8 @@ window.StudyHealth=(()=>{
  let cooldown;
  const light=()=>mode==="light"||mode==="auto"&&paused;
  function budgetChanged(){
+   const economy=limited||mode==="balanced"||light()||mode==="auto"&&pressure>=3;
+   if(document.documentElement.hasAttribute("data-economy")!==economy)document.documentElement.toggleAttribute("data-economy",economy);
    const reduced=light();
    if(document.documentElement.hasAttribute("data-light")===reduced)return;
    document.documentElement.toggleAttribute("data-light",reduced);
@@ -89,7 +91,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.5",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.15.6",graphics:mode,decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -98,9 +100,19 @@ window.StudyHealth=(()=>{
    sel.id="graphicsBudget";
    modes.forEach((v,i)=>sel.append(new Option(["Automatic","Full","Balanced","Light · safe mode"][i],v)));
    sel.value=mode;
-   function show(){preview.textContent=report();status.textContent=(light()?"Safe mode · ":"")+"Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
+   const advice=tag("p");advice.setAttribute("role","status");
+   function explain(){
+     const failures=nativeEvents.filter(e=>e.kind==="renderer exited"||e.kind==="graphics process exited");
+     const costly=events.filter(e=>["stalled timer","long task","slow frame","slow interaction"].includes(e.kind));
+     const worst=costly.slice().sort((a,b)=>b.ms-a.ms)[0];
+     const n=costly.reduce((s,x)=>s+x.count,0);
+     advice.textContent=[failures.length?failures.length+" desktop process exits recorded. Check for updates.":"",
+       !worst?"No slow samples in this report.":n+" slow samples · longest "+worst.ms+" ms in "+worst.area+".",
+       (failures.length||n>=4)&&!light()?"Try Light mode if scrolling stalls.":""].filter(Boolean).join(" ");
+   }
+   function show(){explain();preview.textContent=report();status.textContent=(light()?"Safe mode · ":"")+"Up to "+fps()+" fps for scenery. Reduced motion always takes priority."}
    sel.onchange=()=>{mode=sel.value;paused=false;steady=lastStall=0;pressure=mode==="auto"&&limited?3:0;save("cctc.performance",mode);budgetChanged();show()};
-   label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Slow interaction means at least 120 ms to the next paint on supported browsers. Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),preview,
+   label.append(sel);desk.append(tag("summary","Local diagnostics"),tag("p","Slow interaction means at least 120 ms to the next paint on supported browsers. Up to 40 recent window events and 20 desktop events. Review before sharing. No names, searches or notes are collected."),advice,preview,
     button("Refresh report",async()=>{await getDesktop();show()}),button("Export report",()=>{
       const url=URL.createObjectURL(new Blob([preview.textContent],{type:"application/json"})),a=tag("a");
       a.href=url;a.download="CCTC-diagnostics.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
@@ -206,14 +218,31 @@ window.StudyHealth=(()=>{
        filter.add(new Option("Updates","notice"));filter.add(new Option("All tracked DOIs",""));filter.add(new Option("Needs review","review"));
        content.append(tag("p","Crossref update links for public catalogue papers. Missing links do not establish that a paper is safe to cite. Check the publisher."));
      }
+     const sources=tab==="Sources";
+     if(sources)filter.add(new Option("Recent changes","changed"));
+     const day=Date.now(),newChange=x=>x.changed&&day>=Date.parse(x.changed)&&day-Date.parse(x.changed)<7*86400000;
+     const missing=x=>x.problem||x.failed||x.recheck||!(sources?x.last:x.checked);
+     const late=x=>!!x.last&&day-Date.parse(x.last)>(x.schedule==="hourly"?3:48)*3600000;
+     if(sources)filter.add(new Option("Overdue","late"));
+     const dashboard=tag("div",null,"healthStats");
+     for(const [label,value,test] of [
+       [sources?"Sources":"Tracked DOIs","",()=>true],
+       ["Needs review","review",missing],
+       sources?["Changed in 7 days","changed",newChange]:["With notices","notice",x=>x.notes?.length],
+       ...(sources?[["Overdue","late",late]]:[])
+     ]){
+       const n=records.filter(test).length;
+       const b=button(label,()=>{q.value="";filter.value=value;limit=20;draw()});b.prepend(tag("strong",String(n)));dashboard.append(b);
+     }
+     content.append(dashboard,tag("small",sources?"Counts can overlap. Overdue means no fresh success for 3 hours on hourly feeds or 48 hours on daily feeds. Changed includes the first recorded difference in a monitored source.":"Checking metadata and linked notices is only a first step. Read the primary paper and verify the version you intend to cite."));
      function draw(){
        const term=q.value.toLowerCase().trim(),k=filter.value;
-       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="review"?x.problem||x.failed||x.recheck:k==="notice"?x.notes?.length:x.group===k)));
-       count.textContent=matches.length+" results";list.replaceChildren();
+       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="review"?missing(x):k==="changed"?newChange(x):k==="late"?late(x):k==="notice"?x.notes?.length:x.group===k)));
+       count.textContent=matches.length+" results";count.role="status";list.replaceChildren();
        for(const x of matches.slice(0,limit)){
          if(x.group)list.append(row(x.group+" · "+x.name,[x.result,"Attempt "+stamp(x.attempt),"Last success "+stamp(x.last),"Change observed "+stamp(x.changed),"Next scheduled "+next(x.schedule)].join("   ·   "),x.url));
          else{
-           list.append(row(x.doi,(x.failed&&x.registrar==="CNKI"?"CNKI registration only · publisher notices unconfirmed":x.failed||x.recheck?"Recheck required":"Metadata checked")+" · "+stamp(x.failed&&x.registrar==="CNKI"?x.registeredAt:x.checked),"https://doi.org/"+x.doi));
+           list.append(row(x.doi,(x.failed&&x.registrar==="CNKI"?"CNKI registration only · publisher notices unconfirmed":x.failed||x.recheck||!x.checked?"Recheck required":"Metadata checked")+" · "+stamp(x.failed&&x.registrar==="CNKI"?x.registeredAt:x.checked),"https://doi.org/"+x.doi));
            for(const n of x.notes||[])list.append(row(n.type,n.source+" · "+stamp(n.date),n.doi?"https://doi.org/"+n.doi:""))
          }
        }

@@ -1,23 +1,26 @@
-# CCTC 1.15.5
+# CCTC 1.15.6
 
-## Download and share
+## A quieter home screen
 
-Choose **Guides & reports** for separate Open and Download actions on Quick start, Illustrated field guide, Student review, Daily briefing and the dated 1.15.3 verification report. Check the date printed on the document. The app links to current source checks separately. Online access is required for hosted documents.
+Choose **Make Minimalist** in the menu, then **Minimalist 2x**. The second level keeps every tool from the first. It trims repeated card captions, shortens the briefing banner, pauses petals and water motion, and hides duplicate search, sorting and date shortcuts. Your search, deadline alerts, open calls, source checks and saved work remain available. Use **Filter opportunities**, **Deadline first** and the research date filter for those actions.
 
-## A steadier return to work
+In Settings, **Customise Minimalist 2x** lets you keep captions, shortcuts or scenery. To restore all tools, select **Show both Minimalist controls**, then turn off **Minimalist 2x** first and **Make Minimalist** second.
 
-The desktop app can reopen a crashed renderer once in Light mode. A second crash within two minutes prompts for a decision. A slow window with unsaved changes still offers a choice. Install this desktop build for native crash recovery. A browser or site update alone cannot replace the native window manager.
+## Reading, movement and sound
 
-Continue restores filters, reading position and in-session research note drafts where available. Check edits after recovery. Private browsing or clearing site data can remove drafts. Opening a panel follows the point of interaction. Light mode and reduced motion skip these effects.
+Glass edges and highlights now follow the available graphics settings. Supported Chromium surfaces refract the artwork behind the clock and search box. Light mode, high contrast and reduced motion have simpler treatments. Panels open from the selected control and ease back when closed. Research Monitor has a **Previous tab** action and restores the original route on close.
 
-## Source checks and deadlines
+Greeting and announcement playback selects the female voice with 90% probability and the male voice with 10% probability. Your name audio still requires the existing permission. Playback depends on device support. A text greeting stays available when audio cannot play.
 
-An application listed as open needs evidence of its start, a current reviewed notice and a recent successful source check. **Check dates** keeps unresolved cases accessible. Compare notices and copy a question for the issuing office without sending anything from the app. Five CUEB scholarship listings have more context about uncertain dates.
+## Decisions and evidence
 
-## Research and supervision
+- In **My workspace → Decisions**, review calls by status and watch a deadline. Record your own follow-up and check date on this device. A changed deadline or status starts a new check.
+- In **Supervisors**, track a department reply separately from the evidence for a past role. There are 427 listed profiles. Another institution corroborates a role for 138 of them. Ask the department about current intake.
+- The **Evidence centre** shows source changes, delays and review needs. Scheduled checks can lag. Confirm closing times and eligibility on the issuing institution’s site.
+- The reading index includes 2,506 papers across 209 of 213 journals at release. An archival [press law study](https://journals.sagepub.com/doi/10.1177/152263790200300402) has been added. Read publisher notices and check original sources before citing.
 
-An archival [European Journal of Communication article](https://journals.sagepub.com/doi/10.1177/02673231221150873) brings the collection at build time to 2,508 entries. The reader includes 2,505 papers from 208 of 213 journals after duplicate and document-type checks.
+## Downloads and updates
 
-Four Communication University of China profiles now link to doctoral defence records. These document past supervision. Confirm intake with the department. The separate count with role evidence from another institution remains 133 out of 422.
+**Install → Guides & reports** offers five publications. The three guides now start with the current controls and include navigation on the dated reference pages. The daily briefing and verification report carry their own dates. Where offered, use **Offline copy** to save or remove a document in this browser. Clearing browser storage can remove local copies.
 
-The Windows and Mac packages are unsigned. The web app is available at [CCTC](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).
+Use **App updates** to compare the installed interface with the published version. The Windows and Mac packages are unsigned. You can also [open CCTC in a browser](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).

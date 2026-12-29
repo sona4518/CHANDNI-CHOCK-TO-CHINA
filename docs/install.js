@@ -143,7 +143,7 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.15.5"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.15.6"), link("GitHub releases", latest));
   const library = el("section", "", "pdfLibrary");
   library.id="publications";
   const heading=el("h3","Guides & reports");
@@ -159,6 +159,49 @@
   const desktop=location.hostname==="cctc.invalid",android=location.hostname==="appassets.androidplatform.net";
   const installed=desktop||android||window.cctcNative;
   const publicRoot=installed ? url : new URL("./",location.href).href;
+  // Store only an explicitly chosen, fully received public document. Existing copies
+  // remain accessible when the shell changes or a replacement download fails.
+  function offline(row,href,name){
+    if(!window.isSecureContext||!("caches" in window))return;
+    const zone=el("details","","offlineBook"),summary=el("summary","Offline copy"),state=el("small","");
+    state.role="status";
+    const key=new URL(href);key.searchParams.set("copy","saved");
+    const shelf=()=>caches.open("cctc-guides-"+new URL(publicRoot).pathname);
+    const saved=el("a","Read saved PDF ↗");
+    saved.href=key.href;saved.target="_blank";saved.rel="noopener";
+    saved.ariaLabel="Read saved "+name+" PDF";
+    const store=btn("Save offline",async()=>{
+      busy(true);state.textContent="Saving…";
+      try{
+        const r=await fetch(href,{cache:"no-store",signal:AbortSignal.timeout(90000)});
+        if(!r.ok||r.status===206||!r.headers.get("content-type")?.includes("application/pdf"))throw Error();
+        const blob=await r.blob();
+        if(!((await blob.slice(0,5).text())==="%PDF-"&&(await blob.slice(-1024).text()).includes("%%EOF")))throw Error();
+        const c=await shelf();
+        await c.put(key.href,new Response(blob,{headers:{"Content-Type":"application/pdf","Content-Length":String(blob.size),"X-CCTC-Saved":new Date().toISOString()}}));
+        await inspect();
+      }catch{state.textContent="Could not save this edition. Check your connection and free space. Existing copies are unchanged."}
+      finally{busy(false)}
+    });
+    const remove=btn("Remove copy",async()=>{
+      busy(true);
+      try{await (await shelf()).delete(key.href);await inspect()}
+      catch{state.textContent="Could not remove this copy. Check browser storage."}finally{busy(false)}
+    });
+    function busy(value){store.disabled=remove.disabled=value}
+    async function inspect(){
+      try{
+        const entry=await (await shelf()).match(key.href);
+        saved.hidden=remove.hidden=!entry;
+        store.textContent=entry?"Update copy":"Save offline";
+        state.textContent=entry?"Saved "+new Date(entry.headers.get("X-CCTC-Saved")).toLocaleString()+" · "+(Number(entry.headers.get("Content-Length"))/1048576).toFixed(1)+" MB":"Stored in this browser until removed or storage is cleared.";
+        if(entry)entry.body?.cancel().catch(()=>{});
+      }catch{state.textContent="Storage unavailable. Use Download instead."}
+    }
+    zone.ontoggle=()=>{if(zone.open)inspect()};
+    saved.hidden=remove.hidden=true;
+    zone.append(summary,state,store,saved,remove);row.append(zone);
+  }
   const documents=[
     ["Quick start","Get set up and find your first opportunity","19 pages","guides/CCTC-Quick-Start.pdf"],
     ["Illustrated field guide","Walk through the main study tools","128 pages","guides/CCTC-Illustrated-Guide.pdf"],
@@ -187,6 +230,7 @@
     }
     actions.append(open,download);
     row.append(description,actions);
+    if(!installed&&navigator.serviceWorker)offline(row,publicRoot+file,name);
     library.append(row);
   }
   const utilities=trip.row(libraryJump,btn("Check sources",()=>window.StudyHealth.open("Sources")));

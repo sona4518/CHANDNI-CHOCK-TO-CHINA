@@ -657,7 +657,7 @@ function render() {
   @supports(transition-behavior:allow-discrete){
     dialog[data-bloom]:not([open]){
       opacity:0;scale:.14 .2;pointer-events:none;
-      transition:opacity .18s,scale .2s ease-in,display .2s allow-discrete,overlay .2s allow-discrete;
+      transition:opacity .29s,scale .31s cubic-bezier(.47,.03,.72,.33),display .31s allow-discrete,overlay .31s allow-discrete;
     }
     dialog[data-bloom]:not([open])::backdrop{pointer-events:none;opacity:0}
   }
@@ -692,6 +692,7 @@ main .grid button{border-radius:16px;min-height:82px;padding:16px;border:1px sol
 main .grid button small{letter-spacing:.07em}
 main .paperTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--surface);border:1px solid var(--edge);border-radius:17px;padding:12px 15px;margin:0 0 18px}
 .paperTools strong{margin-right:auto;font-variant-numeric:tabular-nums;color:var(--primary)}
+main .paperTools button[hidden]{display:none!important}
 main .paperTools button{padding:9px 13px;border-radius:12px}
 main #results > article:nth-of-type(n+5){content-visibility:auto;contain-intrinsic-size:auto 270px}
 main #results article small{display:block;letter-spacing:.022em;line-height:1.6}
@@ -711,16 +712,33 @@ main[data-section="monitor"] header .searchHint{max-width:52ch}
 @media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{animation:none!important;transition:none!important}}
 main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-height:1.5}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){main .grid button{transition:transform .2s,box-shadow .2s}main .grid button:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px);box-shadow:0 12px 26px #132f4624}}
- .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}${galleryCSS}</style><main data-section="${page}"><nav>${Object.keys(pages)
+ .publication{padding:12px 18px;border-bottom:1px solid #9aa9ae}.publication summary{cursor:pointer;font-weight:bold}.publication div{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.publication label{display:inline-flex;align-items:center;gap:5px}.publication input{width:18px;min-width:0;height:18px}${galleryCSS}
+@media screen and (forced-colors:none) and (prefers-contrast:no-preference){
+ main[data-section] nav {background:var(--water-card,var(--surface));border:1px solid var(--water-edge,var(--edge));border-radius:0 0 21px 21px;padding:12px;box-shadow:var(--water-depth)}
+ main[data-section] nav button:not([aria-pressed=true]){color:var(--ink);background:var(--water-chip,var(--surface));border:1px solid var(--water-edge,var(--edge));border-radius:18px;box-shadow:var(--water-inset)}
+ main[data-section] :is(#results article,.audit,#readingSet,.publication,.bench section,.panel,#reader) {
+   background:var(--water-card,var(--surface));color:var(--ink);box-shadow:var(--water-inset);border-radius:19px;border-color:var(--water-edge,var(--edge))
+ }
+ main[data-section] #reader{background-color:var(--surface);box-shadow:var(--water-depth),-18px 0 52px #02192d35}
+ main[data-section] #reader::backdrop{background:#061e2e9e}
+ main[data-section] header{box-shadow:var(--water-depth);border-radius:22px;overflow:hidden}
+ main[data-section] :is(input[type=search],textarea,select){box-shadow:inset 0 2px 5px #04152312,0 1px 1px var(--water-line);border-radius:14px}
+ main[data-section] :is(button[aria-pressed=true],button.primary){box-shadow:inset 0 1.5px 1.5px #ffffff5e,0 5px 12px -8px #06243b68}
+}
+@media(max-width:560px){main[data-section] nav{padding:7px;border-radius:0 0 14px 14px}}
+</style><main data-section="${page}"><nav>${Object.keys(pages)
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${currentPapers.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${trail.length?b("trail","← Previous tab"):""}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${currentPapers.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     const actions=document.createElement("div");actions.className="paperTools";
     actions.innerHTML='<strong id="paperSummary" role="status"></strong>'+b("papers","Jump to papers ↓")+
       b("density","Compact rows",compactResearch)+b("recent","Last 30 days",f.date==="30 days")+
       b("refreshPapers","Check for updates");
+    // Keep a selected date shortcut visible so it can always be cleared.
+    if(document.body.hasAttribute("data-simplify-shortcuts") && f.date!=="30 days" && $("date"))
+      actions.querySelector<HTMLElement>('[data-do="recent"]')?.setAttribute("hidden","");
     root.querySelector("header")!.after(actions);
     if(page==="themes"){
       const nav=root.querySelector("nav")!;
@@ -816,12 +834,29 @@ function download(items: Article[], fmt: string) {
   setTimeout(() => URL.revokeObjectURL(url), 15000);
 }
 const value = (id: string) => $<HTMLInputElement>(id).value.trim();
-function route(p: string) {
+let fromHash = "";
+function restoreResearchRoute(){
+  if(location.hash.startsWith("#research/"))
+    history.replaceState(history.state, "", fromHash || location.pathname+location.search);
+}
+// The close event can run after a rapid reload. Restore the URL in the
+// same task as the close so the previous dialog cannot open by mistake.
+host.addEventListener("beforetoggle",e=>{
+  if((e as ToggleEvent).newState==="closed")restoreResearchRoute();
+});
+host.addEventListener("cancel",restoreResearchRoute);
+const trail: string[] = [];
+function route(p: string, record=true) {
+  if (record && p !== page && root.querySelector('main[data-section]')) {
+    trail.push(page);
+    if(trail.length>16) trail.shift();
+  }
   scroll[page] = host.scrollTop;
   page = p;
-  history.replaceState(null, "", "#research/" + p);
+  history.replaceState(history.state, "", "#research/" + p);
   render();
   host.scrollTop = scroll[p] || 0;
+  if(!host.getAnimations().length)(window as any).CCTCMotion?.section(root.querySelector('main'));
 }
 function showError(e: unknown) {
   const target = $("feedback") || $("msg");
@@ -894,16 +929,25 @@ async function act(key: string) {
   if (k === "setbib") return download(selected(), "bib");
   if (k === "exit") {
     rememberPaper();
-    history.replaceState(null, "", "#Explore");
+    restoreResearchRoute();
     host.close();
     return;
   }
   if (k === "back") return $<HTMLDialogElement>("reader").close();
+  if(k==="trail"){
+    clearTimeout(timer);
+    if($("q")) f.q=value("q");
+    const prior=trail.pop();
+    if(prior){
+      route(prior,false);
+      root.querySelector<HTMLElement>('nav [data-do="page:'+prior+'"]')?.focus({preventScroll:true});
+    }
+    return;
+  }
   if (k === "page") {
     clearTimeout(timer);
     if ($("q")) f.q = value("q");
     route(v);
-    (window as any).CCTCMotion?.section(root.querySelector('main'));
     return;
   }
   if (k === "read" || k === "save") return reader(a);
@@ -1042,9 +1086,10 @@ host.onclose = () => {
   if (host.open) return;
   clearTimeout(timer);
   scroll[page] = host.scrollTop;
-  history.replaceState(null, "", "#Explore");
+  restoreResearchRoute();
+  trail.length=0;
   const empty = () => { if (!host.open) root.replaceChildren() };
-  if ((window as any).CCTCMotion?.enabled()) setTimeout(empty,215);
+  if ((window as any).CCTCMotion?.afterClose) (window as any).CCTCMotion.afterClose(host,empty);
   else empty();
 };
 addEventListener("radar-out", () => {
@@ -1091,7 +1136,10 @@ Object.assign(window, {
       count = 15;
     }
     ctx = get();
-    if (!host.open) host.showModal();
+    if (!host.open) {
+      if(!location.hash.startsWith("#research/"))fromHash=location.hash;
+      trail.length=0;host.showModal();
+    }
     integrity?.load().catch(()=>{});
     root.innerHTML = `<style>${css}</style><main><h2>Opening research library…</h2><progress></progress></main>`;
     const request = ++opening;
@@ -1101,7 +1149,7 @@ Object.assign(window, {
       adopt(next);
       ctx = get();
       await userData();
-      if (request === opening && host.open) {adopt(newest||next);route(p)}
+      if (request === opening && host.open) {adopt(newest||next);route(p,false)}
     } catch {
       if (request !== opening || !host.open) return;
       root.innerHTML =
@@ -1119,7 +1167,7 @@ header{color:white;padding:clamp(20px,4vw,46px);background:linear-gradient(100de
 article,.filter{background:var(--surface);border-radius:18px;border:1px solid var(--edge);margin-bottom:14px;padding:clamp(14px,2.6vw,28px)}article p{margin:7px 0}footer{border-top:1px solid var(--edge);padding-top:14px;justify-content:space-between}input:not([type=checkbox]),textarea{display:block;width:100%;margin-bottom:10px;font-size:16px;min-width:0}textarea{min-height:140px}label{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin:18px 0}.grid button{display:grid;align-content:space-between;gap:12px;padding:19px;border-top:3px solid #39998d;transition:transform .2s}.grid button:hover{transform:translateY(-2px)}.grid strong{font:600 18px/1.35 Georgia,serif}.grid button[aria-pressed=true] small{color:white}
 dialog[data-bloom]{transform-origin:var(--from-x,50%) var(--from-y,50%)}
-@media(prefers-reduced-motion:no-preference){@supports(transition-behavior:allow-discrete){dialog[data-bloom]:not([open]){pointer-events:none;opacity:0;scale:.15;transition:opacity .17s,scale .19s ease-in,display .2s allow-discrete,overlay .2s allow-discrete}}}
+@media(prefers-reduced-motion:no-preference){@supports(transition-behavior:allow-discrete){dialog[data-bloom]:not([open]){pointer-events:none;opacity:0;scale:.15;transition:opacity .29s,scale .31s cubic-bezier(.47,.03,.72,.33),display .31s allow-discrete,overlay .31s allow-discrete}}}
 dialog{background:var(--paper);color:inherit;border:none;border-radius:18px 0 0 18px;width:min(670px,100vw);max-width:100%;margin:0 0 0 auto;height:100%;max-height:100%;padding:clamp(18px,3vw,36px);overscroll-behavior:contain}dialog::backdrop{background:#05192399}dialog button{margin:3px}dialog p{white-space:pre-wrap}
 .scroll,.bars{overflow:auto;max-height:430px}.bars{display:flex;align-items:end;gap:8px;font-size:12px;text-align:center;padding:12px 0}.bars div{min-width:80px}.bars i{display:block;border-radius:5px;background:#269086}th{text-align:left;min-width:32px;font-size:12px}th:first-child{min-width:180px}td button{padding:5px;min-height:33px;min-width:32px;text-align:center}
 @media(max-width:600px){nav button{padding:7px;font-size:12px}.row select{flex:1;min-width:120px}.grid{grid-template-columns:1fr 1fr}.grid button{padding:10px}.grid strong{font-size:16px}header small{font-size:12px}}

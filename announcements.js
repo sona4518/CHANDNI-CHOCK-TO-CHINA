@@ -246,7 +246,7 @@ Aapki rai~Sirf labels, optional filter ya reviewed archive? Kaunsi purani post a
     if (active) return;
     if (!panel.open) acknowledge();
     dispatchEvent(new Event("cctc-bulletin-start"));
-    const speaker=Math.random()<.5?"female":"male";
+    const speaker=window.chooseCctcVoice();
     const player = new Audio("voice-"+speaker+"-news.mp3");
     const run = (active = { player, owner: trip.who() });
     function finish(ok) {

@@ -108,8 +108,8 @@ window.study = (() => {
          el("p","Opens · "+(x.start||x.acceptingFrom||"Not confirmed")+"   /   Deadline · "+(x.deadlineAt||x.date||"Not confirmed")+" · "+zone),
          el("p","Editorial review · "+(x.reviewedOn||"Not recorded")+"   /   Last source match · "+(x.checked||"Unknown")),
          el("p",x.deadlineAt?"The exact time takes priority.":"Closing hour not specified. Check the notice before submitting."));
-       if(/^https?:\/\//i.test(x.url||""))d.append(link("Official notice ↗",x.url));
-       if(x.attachment&&/^https:\/\//i.test(x.attachment))d.append(link("Application guide ↗",x.attachment));
+       if(/^https?:\/\//i.test(x.url||""))d.append(link("Official notice",x.url));
+       if(x.attachment&&/^https:\/\//i.test(x.attachment))d.append(link("Application guide",x.attachment));
        if(x.conflict)d.append(btn("Compare notices",()=>StudyHealth.open("Deadlines",x.id)));
        d.onclose=()=>CCTCMotion.remove(d);document.body.append(d);d.showModal();
      },"whyDate");

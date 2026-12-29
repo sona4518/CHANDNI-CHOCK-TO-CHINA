@@ -1,26 +1,53 @@
 (()=>{
   const body=document.body, control=btn("Make Minimalist",toggle);
-  control.id="minimalSwitch"; control.setAttribute("role","switch");
+  const second=btn("Minimalist 2x",toggleSecond);
+  control.id="minimalSwitch"; second.id="minimalDouble";
+  for(const item of [control,second])item.setAttribute("role","switch");
+  second.title="Simplify card captions and repeated shortcuts, and pause decorative motion. Customise in Settings.";
   $("appearance").after(control);
-  let compact=false,owner,shown=false,browsing=false,lastRows;
+  let compact=false,extra=false,owner,shown=false,browsing=false,lastRows;
+  const choices=[
+    ["Captions","Keep full card captions and the larger briefing banner"],
+    ["Shortcuts","Keep duplicate search, sorting and 30-day shortcuts"],
+    ["Scenery","Keep drifting petals and water reflections when motion is allowed"]
+  ];
+  const keep={};
   function appearance(){
     if(owner!==trip.who()){
-      owner=trip.who();compact=trip.pref("minimalMode",false);shown=false;
+      owner=trip.who();compact=trip.pref("minimalMode",false)===true;
+      extra=compact&&trip.pref("minimalDouble",false)===true;
+      for(const [id] of choices)keep[id]=trip.pref("minimalKeep"+id,false)===true;
+      shown=false;
     }
     body.toggleAttribute("data-minimal",compact);
+    body.toggleAttribute("data-minimal-double",extra);
+    for(const [id] of choices)body.toggleAttribute("data-simplify-"+id.toLowerCase(),extra&&!keep[id]);
     for(const label of document.querySelectorAll('button[data-view=books] small')){
       const n=compact?"02":"08";if(label.textContent!==n)label.textContent=n;
     }
+    if(compact&&!second.isConnected)control.after(second);
+    if(!compact&&second.isConnected)second.remove();
     control.hidden=compact&&!shown;
+    control.disabled=extra;
+    control.title=extra?"Turn off Minimalist 2x first":"Make Minimalist";
     control.setAttribute("aria-checked",String(compact));
+    second.hidden=!compact||extra&&!shown;
+    second.setAttribute("aria-checked",String(extra));
+    if(extra&&shown&&second.nextElementSibling!==control)control.before(second);
+    if(!extra&&compact&&control.nextElementSibling!==second)control.after(second);
+  }
+  function remember(field,value){
+    try{trip.savePref(field,value);return true}catch{return false}
+  }
+  function notice(text,stored){
+    $("message").textContent=text+(stored?"":" Storage unavailable. This change may last only for this visit.");
   }
   function toggle(){
-    let stored=true;
-    try{trip.savePref("minimalMode",!compact)}catch{stored=false}
+    if(extra)return;
+    const stored=remember("minimalMode",!compact);
     compact=!compact;shown=false;appearance();
     if(compact){
-      $("cycle").focus({preventScroll:true});
-      // The menu follows the cards on smaller screens. Return to the visible hub.
+      second.focus({preventScroll:true});
       if(tab==="Explore"&&!browsing){
         requestAnimationFrame(()=>{
           if(!compact||tab!=="Explore"||browsing||document.querySelector("dialog[open]"))return;
@@ -31,17 +58,42 @@
           }
         });
       }
-      $("message").textContent="Minimal view · Restore the switch in Settings.";
-    }else $("message").textContent="";
-    if(!stored)$("message").textContent+=" Storage unavailable. This change lasts for this visit.";
+    }
+    notice(compact?"Minimal view · Restore the switch in Settings.":"",stored);
+  }
+  function toggleSecond(){
+    if(!compact)return;
+    const stored=remember("minimalDouble",!extra);
+    extra=!extra;shown=!extra;appearance();
+    (extra?$("cycle"):control).focus({preventScroll:true});
+    notice(extra?"Minimalist 2x · Restore both switches in Settings.":"Minimal view · Turn off Make Minimalist for all tools.",stored);
   }
   function settings(panel){
     if(!compact)return;
-    panel.append(el("h3","Minimalist mode"),el("p","Bring the switch back to the menu, then turn it off to restore all tools."),
-      btn("Show Minimalist Control",()=>{
+    const box=el("section","","minimalSettings");
+    const preferences=el("details"),saveState=el("small");saveState.role="status";
+    preferences.append(el("summary","Customise Minimalist 2x"),
+      el("p","Choose what stays visible in 2x. All menu tools from the first level stay available. Search and sort are always in Filter opportunities and Deadline first. In Research, use the date filter for 30 days."));
+    for(const [id,caption] of choices){
+      const option=el("label"),tick=el("input");tick.type="checkbox";tick.checked=keep[id];
+      tick.onchange=()=>{
+        keep[id]=tick.checked;
+        const stored=remember("minimalKeep"+id,tick.checked);
+        appearance();
+        saveState.textContent=stored?"Saved on this device.":"Storage unavailable. Applies for this visit.";
+      };
+      option.append(tick,caption);preferences.append(option);
+    }
+    preferences.append(saveState);
+    box.append(el("h3",extra?"Minimalist 2x":"Minimalist mode"),
+      el("p",extra?"Your tools, deadlines and alerts stay available. To return to the full menu, restore both switches and turn off Minimalist 2x first.":"Bring the switch back to the menu, then turn it off to restore all tools."),
+      btn(extra?"Show both Minimalist controls":"Show Minimalist Control",()=>{
         $("studio").close();if(tab!=="Explore")navigate("Explore");
-        shown=true;appearance();control.focus();control.scrollIntoView({block:"center"});
+        shown=true;appearance();
+        const target=extra?second:control;
+        target.focus({preventScroll:true});target.scrollIntoView({block:"center",behavior:"instant"});
       },"solid"));
+    box.append(preferences);panel.append(box);
   }
   const labels={};
   const filters=el("details"), options={}, fields={};
@@ -99,7 +151,7 @@
   const newsDate=el("div");$("newsLens").before(newsDate);Fresh.mount(newsDate);
   const searchDate=el("div");
   const hint=el("p");hint.id="awardHint";filters.after(hint);
-  const back=btn("← Explore",()=>CCTCMotion.page(()=>{navigate("Explore");$("awardsOpen").focus()},true));
+  const back=btn("← Explore",()=>CCTCMotion.page(()=>{navigate("Explore");$("awardsOpen").focus({preventScroll:true});$("awardsOpen").scrollIntoView({block:"nearest",behavior:"instant"})},true));
   back.id="backHome";$("title").parentElement.before(back);
   function leave(){
     applied.hidden=true;appliedKey=null;
@@ -118,7 +170,7 @@
     const origin=document.activeElement;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!browsing || tab!=="Explore" || document.activeElement!==origin || document.querySelector("dialog[open]"))return;
-      back.focus({preventScroll:true});back.scrollIntoView({block:"start"});
+      back.focus({preventScroll:true});back.scrollIntoView({block:"start",behavior:"instant"});
     }));
   }
   $("awardsOpen").onclick=()=>CCTCMotion.page(()=>open());
@@ -280,6 +332,7 @@
     $("order").selectedIndex=1;render("filters");
     $("cards").scrollIntoView({block:"start"});
   });
+  focusSearch.classList.add("repeatAction");chronological.classList.add("repeatAction");
   action.append(focusSearch,chronological,btn("My deadline alerts",()=>window.workroom.open("Deadline alerts")));
   runway.append(heading,action);$("tabs").before(runway);
   function listSummary(total,shown,soon,entries){
@@ -516,7 +569,7 @@
  }
  function sync(){
    const active=!window.StudyHealth?.light()&&!lost.size&&ink&&upper&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
-      !document.body.matches("[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
+      !document.body.matches("[data-simplify-scenery],[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
    layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
    if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
@@ -554,6 +607,7 @@
  for(const n of [stage,hero]){observer.observe(n);resizing.observe(n)}
  resizing.observe($("vista"));
  for(const card of cards)resizing.observe(card);
+ new MutationObserver(()=>{sync();queueMeasure()}).observe(document.body,{attributes:true,attributeFilter:["data-simplify-scenery","data-simplify-captions"]});
  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-quiet","data-lite","data-motion","data-reading","data-deep-reading","data-theme","open"]});
  document.addEventListener("visibilitychange",()=>{
    clearTimeout(resume);scrolling=false;

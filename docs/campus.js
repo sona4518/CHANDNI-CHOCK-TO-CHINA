@@ -1103,7 +1103,7 @@
   };
   const thumb = row(
     ...["Explore", "Updates", "My applications"].map((t) =>
-      btn(t, () => navigate(t)),
+      btn(t, () => CCTCMotion.page(()=>navigate(t),t==="Explore")),
     ),
     btn("Settings", () => ui.open("Settings")),
   );

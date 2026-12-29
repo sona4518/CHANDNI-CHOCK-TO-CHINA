@@ -19,18 +19,18 @@
  @supports (transition-behavior:allow-discrete){
    :root:not([data-light]) dialog[data-bloom]:not([open]){
      pointer-events:none;opacity:0;scale:.12 .18;
-     transition:opacity .19s ease-in,scale .2s cubic-bezier(.44,0,.74,.3),display .2s allow-discrete,overlay .2s allow-discrete;
+     transition:opacity .29s ease-in,scale .31s cubic-bezier(.47,.03,.72,.33),display .31s allow-discrete,overlay .31s allow-discrete;
    }
-   :root:not([data-light]) dialog[data-bloom]::backdrop{transition:opacity .18s,overlay .18s allow-discrete,display .18s allow-discrete}
+   :root:not([data-light]) dialog[data-bloom]::backdrop{transition:opacity .28s,overlay .31s allow-discrete,display .31s allow-discrete}
    :root:not([data-light]) dialog[data-bloom]:not([open])::backdrop{opacity:0;pointer-events:none}
  }
- :root[data-turn]::view-transition-group(root){animation-duration:.28s}
- :root[data-turn]::view-transition-old(root){animation:quietPage .18s ease-out both}
- :root[data-turn]::view-transition-new(root){transform-origin:var(--point);animation:unfoldPage .29s cubic-bezier(.17,.73,.25,1) both}
- :root[data-turn=back]::view-transition-old(root){z-index:1;transform-origin:var(--point);animation:unfoldPage .23s cubic-bezier(.17,.73,.25,1) reverse both}
- :root[data-turn=back]::view-transition-new(root){animation:quietPage .2s reverse both}
+ :root[data-turn]::view-transition-group(root){animation-duration:.42s}
+ :root[data-turn]::view-transition-old(root){animation:quietPage .36s ease-in both}
+ :root[data-turn]::view-transition-new(root){transform-origin:var(--point);animation:unfoldPage .42s cubic-bezier(.17,.73,.25,1) both}
+ :root[data-turn=back]::view-transition-old(root){z-index:1;transform-origin:var(--point);animation:unfoldPage .34s cubic-bezier(.17,.73,.25,1) reverse both}
+ :root[data-turn=back]::view-transition-new(root){animation:quietPage .31s reverse both}
 }
-@keyframes quietPage{to{opacity:0}}
+@keyframes quietPage{0%,55%{opacity:1}to{opacity:0}}
 @keyframes unfoldPage{from{opacity:.04;scale:.48 .57}to{opacity:1;scale:1}}
 :root[data-light] :is(.petal,.petals,.scenery,.animated){animation-play-state:paused!important}
 :root[data-light] *, :root[data-light] *::before,:root[data-light] *::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
@@ -40,3 +40,12 @@
 .sourceLine[data-fresh=old] b{background:#e6e8ec;color:#343c48}
 .sourceLine .whyDate{padding:.35rem .5rem;min-height:36px;color:inherit;text-decoration:underline;background:transparent}
 #draftAlert{padding:.75em;background:#fcf1cd;color:#3e3213}
+@supports selector(details::details-content){
+ @media(prefers-reduced-motion:no-preference){
+  html:not([data-light],[data-economy]) body:not([data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]) details::details-content {
+    opacity:0;transform-origin:10% 0;translate:0 -5px;
+    transition:opacity .22s,translate .28s cubic-bezier(.2,.72,.26,1),content-visibility .24s allow-discrete;
+  }
+  html:not([data-light],[data-economy]) body:not([data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]) details[open]::details-content {opacity:1;translate:0 0}
+ }
+}

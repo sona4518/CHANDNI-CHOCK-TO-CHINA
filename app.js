@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+// Choose once per message. Its name clip, fallback and retries keep the same voice.
+window.chooseCctcVoice = (draw = Math.random()) => draw < .9 ? "female" : "male";
 const categories = [
   "Scholarship",
   "University admission",

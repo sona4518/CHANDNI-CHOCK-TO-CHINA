@@ -1,8 +1,8 @@
 importScripts("live-data.js");
-const version = "cctc-v1155-courtyard";
+const version = "cctc-v1156-water";
 const files = [
   "./",
-  "index.html", "trust.js","motion.js","motion.css","health.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "trust.js","motion.js","motion.css","health.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",
@@ -77,18 +77,34 @@ self.addEventListener("install", (event) =>
       .then(async c => {
         // An unavailable feed must not strand an otherwise complete interface.
         // Keep scripts and styles atomic and retry a transient failure once.
-        const shell=essential.filter(url=>!url.endsWith(".json"));
-        const request=url=>new Request(url,{cache:"reload",signal:AbortSignal.timeout(60000)});
-        try { await c.addAll(shell.map(request)); }
-        catch { await c.addAll(shell.map(request)); }
-        const feeds=essential.filter(url=>url.endsWith(".json"));
+        const shell=essential.filter(url=>!url.endsWith(".json")&&!url.endsWith(".mp3"));
+        const request=url=>new Request(url,{cache:"reload",signal:AbortSignal.timeout(45000)});
+        // Avoid repeating dozens of full downloads on a single file failure.
+        // Each URL must succeed before switching to this worker.
+        const jobs=shell.slice();
+        async function fill(){
+          while(jobs.length){
+            const url=jobs.shift();
+            try{await c.add(request(url))}catch{await c.add(request(url))}
+          }
+        }
+        await Promise.all(Array.from({length:8},fill));
+        const feeds=essential.filter(url=>url.endsWith(".json")||url.endsWith(".mp3"));
+        const stop=Date.now()+18000;
         async function seed(url){
           const prior=await caches.match(url,{ignoreVary:true});
-          if(prior){await c.put(url,prior);return}
-          const res=await fetch(new Request(url,{cache:"default",signal:AbortSignal.timeout(25000)}));
-          if(res.ok){await res.clone().json();await c.put(url,res)}
+          if(prior&&url.endsWith(".json")){await c.put(url,prior);return}
+          const remaining=stop-Date.now();
+          if(remaining<=0)return;
+          const res=await fetch(new Request(url,{cache:"default",signal:AbortSignal.timeout(remaining)}));
+          if(res.ok){if(url.endsWith(".json"))await res.clone().json();await c.put(url,res)}
         }
-        for(let i=0;i<feeds.length;i+=3)await Promise.allSettled(feeds.slice(i,i+3).map(seed));
+        // Start with the public data on slow links. Optional media can fill on demand.
+        feeds.sort((a,b)=>Number(a.endsWith(".mp3"))-Number(b.endsWith(".mp3")));
+        async function hydrate(){
+          while(feeds.length){const url=feeds.shift();try{await seed(url)}catch{}}
+        }
+        await Promise.all(Array.from({length:5},hydrate));
       })
       .then(() => self.skipWaiting()),
   ),
@@ -144,6 +160,17 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(version);
       const cached = await cache.match(url.href, { ignoreVary: true });
+      // A media decoder can request a short initial byte range before playback.
+      // Never cache a partial response as the whole file.
+      if(url.pathname.endsWith(".mp3")){
+        if(cached&&cached.status===200)return sliceAsset(r,cached,"audio/mpeg");
+        const res=await fetch(r);
+        if(res.status===200){
+          cache.put(url.href,res.clone()).catch(()=>{});
+          return sliceAsset(r,res,"audio/mpeg");
+        }
+        return res;
+      }
       // Keep one release of the document, scripts and styles through slow reloads.
       // JSON, including the daily feeds, still checks the network first.
       if (cached && (url.pathname === home.pathname || /\.(html|css|js)$/.test(url.pathname)))
@@ -226,3 +253,30 @@ self.addEventListener("notificationclick", (e) => {
     ),
   );
 });
+
+// Saved editions use a separate URL. Online Open and Download always request
+// the public original. Only explicitly saved files are served from this cache.
+self.addEventListener("fetch",event=>{
+  const u=new URL(event.request.url),home=new URL(self.registration.scope);
+  if(event.request.method!=="GET"||u.origin!==home.origin||!u.pathname.startsWith(home.pathname)||!u.pathname.endsWith(".pdf")||u.search!=="?copy=saved")return;
+  event.respondWith((async()=>{
+    const library=await caches.open("cctc-guides-"+home.pathname);
+    const saved=await library.match(u.href);
+    if(!saved)return new Response("Copy unavailable. Go back and save it again in Guides & reports.",{status:404,headers:{"Content-Type":"text/plain"}});
+    return sliceAsset(event.request,saved,"application/pdf");
+  })());
+});
+
+self.addEventListener("message",e=>{if(e.data?.type==="CCTC_INTERFACE")e.ports[0]?.postMessage({version})});
+
+async function sliceAsset(request,saved,type){
+    const range=request.headers.get("Range");
+    if(!range)return saved;
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    const file=await saved.blob(),total=file.size;
+    if(!match||(!match[1]&&!match[2]))return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+total}});
+    const lo=match[1]?Number(match[1]):Math.max(total-Number(match[2]),0);
+    const hi=match[1]&&match[2]?Math.min(total-1,Number(match[2])):total-1;
+    if(!Number.isSafeInteger(lo)||!Number.isSafeInteger(hi)||lo>hi)return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+total}});
+    return new Response(file.slice(lo,hi+1),{status:206,headers:{"Content-Type":type,"Accept-Ranges":"bytes","Content-Range":"bytes "+lo+"-"+hi+"/"+total,"Content-Length":String(hi-lo+1)}});
+}

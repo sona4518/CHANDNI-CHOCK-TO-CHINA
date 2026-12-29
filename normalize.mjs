@@ -206,7 +206,7 @@ function ingest(b) {
       if (j.scope === "International" && !cls.relevance) continue;
       if (
         j.broad &&
-        !/media|social network|journalis|communication|news|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform/i.test(
+        !/\b(?:multi|mass)?media\b|social network|journalis|communication|news|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform/i.test(
           parsed.title + " " + parsed.abstract,
         )
       )
