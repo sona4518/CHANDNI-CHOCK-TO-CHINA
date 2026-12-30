@@ -199,7 +199,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-21",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Published Notification of the First Round Recommended Candidates List of Chinese Government Scholarship in 2020",
@@ -209,7 +209,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-21",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Notification of Final Result of Chinese Government Scholarship in 2019",
@@ -219,7 +219,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-21",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Published Notification of the First-round Recommended Candidates for Chinese Government Scholarship Programs in 2019",
@@ -229,7 +229,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-21",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "2025“汉语桥”中文+影视配音主题夏令营成功举办",
@@ -1099,7 +1099,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Postgraduate（Chinese Government Scholarship, CSC）研究生",
@@ -1109,7 +1109,7 @@
       "type": "Funding",
       "lang": "中文",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Chinese Govt Scholarship",
@@ -1279,7 +1279,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Youth of Excellence Scheme of China Program Chinese Government Scholarship",
@@ -1289,7 +1289,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "SCUT International Scholarship for Excellence",
@@ -1299,7 +1299,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "Guangdong Provincial Government Outstanding Foreign Student Scholarship",
@@ -1309,7 +1309,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "International Chinese Language Teachers Scholarship",
@@ -1319,7 +1319,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "International Chinese Language Teachers Scholarship Online Chinese Language Program",
@@ -1329,7 +1329,7 @@
       "type": "Funding",
       "lang": "Other",
       "seen": "2026-12-19",
-      "last": "2026-12-29"
+      "last": "2026-12-30"
     },
     {
       "title": "中国政府奖学金中国高校自主招生项目",
@@ -36059,9 +36059,8 @@
       "name": "北京理工大学",
       "url": "https://isc.bit.edu.cn/",
       "attempted": "2026-12-30",
-      "count": 0,
-      "last": "2026-12-29",
-      "issue": "ETIMEDOUT"
+      "count": 2,
+      "last": "2026-12-30"
     },
     {
       "group": "Notices",
@@ -36174,9 +36173,8 @@
       "name": "华南理工大学",
       "url": "https://sie.scut.edu.cn/",
       "attempted": "2026-12-30",
-      "count": 0,
-      "last": "2026-12-29",
-      "issue": "ETIMEDOUT"
+      "count": 10,
+      "last": "2026-12-30"
     },
     {
       "group": "Notices",
