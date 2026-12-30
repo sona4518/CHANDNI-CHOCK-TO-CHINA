@@ -407,7 +407,10 @@
    // Under pressure, keep both halves of the same flight at one scale.
    // A dense display should not turn a minor resize into two full HD uploads.
    const economical=document.documentElement.hasAttribute("data-economy");
-   const scale=Math.min(economical?1:1.5,devicePixelRatio||1,Math.sqrt((economical?850000:1900000)/Math.max(1,widthArea())));
+   // A large high-DPI canvas readback may compete with input after rotation.
+   // Share one pixel budget across both panels, including on the recovery frame.
+   const maxPixels=economical?480000:1450000;
+   const scale=Math.min(economical?1:1.35,devicePixelRatio||1,Math.sqrt(maxPixels/Math.max(1,widthArea())));
    function widthArea(){return skyW*skyH+w*h}
    // Changing a canvas dimension clears it, even if the value is unchanged.
    function fit(canvas,c,width,height){
@@ -548,7 +551,7 @@
    const cap=window.StudyHealth?.fps()||24;
    if(ms-last<1000/cap-1)return;
    window.StudyHealth?.adapt(ms-last);
-   if(!frame)return;
+   if(!frame||!on||document.hidden)return;
    t+=Math.min(ms-last,85)*.001;last=ms;
 
    if(!visible.has(stage)){wind();return}
@@ -556,6 +559,11 @@
    ctx.save();ctx.beginPath();
    for(const box of areas)ctx.roundRect(...box,17);
    ctx.clip();
+   // Preserve the falling path under pressure. The static artwork already
+   // contains the lanterns, so extra glow passes can wait for a quiet frame.
+   if(cap<=12||document.documentElement.hasAttribute("data-economy")){
+     wind();ctx.restore();return;
+   }
    ctx.globalCompositeOperation="lighter";
    glow(left+.637*artWidth,.14*h,h*.255,.135+.04*Math.sin(t*.65));
    glow(left+.76*artWidth,.787*h,h*.087,.26+.075*Math.sin(t*2));

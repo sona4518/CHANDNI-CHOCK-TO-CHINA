@@ -74,7 +74,7 @@ for(const engine of [chromium,webkit]){
  assert.equal(await trust.locator("select").inputValue(),"");
  await trust.getByRole("button",{name:"Close ×"}).click();
  await click("#getApp");
- await click(".installer .versionDesk summary");await p.locator(".installer .syncTest").getByText(/1\.15\./).first().waitFor();
+ await click(".installer .versionDesk summary");await p.locator(".installer .syncTest").getByText(/1\.16\./).first().waitFor();
  await p.keyboard.press("Escape");await click('button[data-rs=themes]');
  await p.getByPlaceholder(/Title, author, journal/).waitFor();
  await snap("themes");

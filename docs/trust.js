@@ -48,6 +48,58 @@ const Trust=(()=>{
    if(!Number.isFinite(last)||last>now+300000)return "unknown";
    return now-last>(row.schedule==="hourly"?3:48)*3600000?"overdue":"current";
  }
- return {conflicts,key,updates,budget,quality,protection};
+ // A notice is about a particular publication. A second feed reporting it
+ // should not alert twice. A new correction on that paper must still surface.
+ function paperInbox(refs,lookup,seen=[]){
+   const unique=new Map(),items=[],read=new Set(seen);
+   let missing=0,unconfirmed=0;
+   for(const ref of refs){
+     const doi=key(ref.doi),valid=/^10\.\d{4,9}\/\S+$/.test(doi);
+     const id=valid?doi:"id:"+ref.id;
+     if(unique.has(id))continue;
+     unique.set(id,ref);
+     if(!valid){missing++;continue}
+     const record=lookup(doi);
+     if(!record?.checked||record.failed||record.recheck)unconfirmed++;
+     const ids=new Set();
+     for(const n of Array.isArray(record?.notes)?record.notes:[]){
+       if(!n||typeof n.type!=="string")continue;
+       const target=key(n.doi),refId=/^10\.\d{4,9}\/\S+$/.test(target)?target:"";
+       const type=n.type.trim().toLowerCase();
+       const token=JSON.stringify([doi,type,refId||n.record||"",n.date||""]);
+       if(ids.has(token))continue;
+       ids.add(token);
+       items.push({ref,doi,token,refId,n,read:read.has(token),checked:record.checked,
+         priority:/retract|withdraw|concern|removal/.test(type)?0:1});
+     }
+   }
+   items.sort((a,b)=>Number(a.read)-Number(b.read)||a.priority-b.priority||String(b.n.date||"").localeCompare(a.n.date||""));
+   return {items,total:unique.size,missing,unconfirmed,unread:items.filter(x=>!x.read).length};
+ }
+ // Leave calendar dates in campus time. Only convert an explicit instant.
+ function routeTime(x,campus,device,locale){
+   const stamp=x.deadlineAt;
+   if(!stamp||!/(?:Z|[+-]\d\d:\d\d)$/i.test(stamp)||!Number.isFinite(Date.parse(stamp)))return null;
+   const time=new Date(stamp);
+   const format=zone=>time.toLocaleString(locale,{timeZone:zone,year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
+   try{return {campus:format(campus),device:format(device)}}catch{return null}
+ }
+ function revision(a,b){
+   if(!a||a.url!==b.url)return "";
+   if(b.warning||b.status==="Check dates")return !a.warning&&a.status!=="Check dates"?"Recheck source":"";
+   if((a.confirmedStatus||a.status)==="Closed"&&b.status==="Open"&&a.end!==b.end)return "Reopened";
+   if(b.end!==a.end){
+     const sameDay=a.end&&b.end&&a.end.slice(0,10)===b.end.slice(0,10);
+     if(sameDay&&(!a.end.includes("T")||!b.end.includes("T")))return "Closing time revised";
+     const change=Date.parse(b.end)-Date.parse(a.end);
+     if(!Number.isFinite(change))return "Date revised";
+     if(change)return change>0?"Extended":"Earlier deadline";
+   }
+   if(a.start!==b.start)return "Opening date revised";
+   if(a.title!==b.title)return "Title revised";
+   if(a.status!==b.status)return b.status;
+   return a.warning?"Source restored":"";
+ }
+ return {paperInbox,routeTime,revision,conflicts,key,updates,budget,quality,protection};
 })();
 if(typeof module!=="undefined")module.exports=Trust;

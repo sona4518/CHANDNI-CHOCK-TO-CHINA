@@ -110,3 +110,31 @@ body #workroom .roomList :is(.intakeLane,.decisionOptions) button[aria-pressed="
     border:3px double Highlight;background:Highlight!important;color:HighlightText!important
   }
 }
+
+/* Keep long institution names, DOI labels and route comparisons within a small screen. */
+#workroom .facultyFilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;width:100%;margin:12px 0}
+#workroom .facultyFilter label{min-width:0;font-size:.93em;font-weight:600}
+#workroom .facultyFilter select{display:block;width:100%;max-width:100%;margin:6px 0 0}
+#workroom .facultyCampus,#workroom .noticeType{display:block;font-size:.88rem;letter-spacing:.02em;margin-bottom:.45rem}
+#workroom .routeTable,#workroom .routeClock,.roomProof .routeTable{width:100%;box-sizing:border-box;padding:.65rem .85rem;border-radius:12px;background:var(--tint);overflow-wrap:anywhere}
+:is(.roomProof,#workroom) .routeTable>div>div{display:grid;gap:.22rem;border-top:1px solid var(--edge);padding:.85rem 0}
+:is(.roomProof,#workroom) .routeTable>div>small{display:block;padding-bottom:.65rem}
+#workroom .roomList .paperNotice{border-inline-start:5px solid #328078;overflow-wrap:anywhere}
+#workroom .roomList .paperNotice[data-severity=urgent]{border-inline-start-color:#c65635}
+#workroom .roomList .paperNotice .noticeType{font-weight:700;text-transform:capitalize}
+@media(max-width:600px){#workroom .intakeLane{min-width:0}#workroom .roomList .intakeLane select{max-width:100%;min-width:0}}
+
+/* Selected controls need an opaque text pair over translucent themes. */
+body #workroom :is(nav,.roomList) button:is([aria-pressed="true"],.solid),
+body #studyBar .roomLaunch.hasChange{
+  background:#07574f!important;color:#fff!important;border-color:#07574f!important;
+  box-shadow:inset 0 -3px 0 #f1cb87!important;
+}
+body #studyBar .roomLaunch.hasChange{background:#803b23!important;border-color:#803b23!important}
+body #workroom button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+body #workroom :is(nav,.roomList) button:is([aria-pressed="true"],.solid):focus-visible{
+  box-shadow:inset 0 0 0 3px #eed184,0 0 0 3px #123d42!important
+}
+@media(forced-colors:active){
+ body #workroom :is(nav,.roomList) button:is([aria-pressed="true"],.solid){border:3px double Highlight!important}
+}

@@ -1,4 +1,23 @@
-# CCTC 1.15.9
+# CCTC 1.16.0
+
+## Study and research
+
+- Open **My workspace → Paper alerts** to check saved papers and the reading queue for corrections, withdrawals and retractions. Open the linked notice and mark it reviewed. New notices can return to the inbox. Reading notes stay on this device.
+- **Decisions** groups the application routes in each notice. Match your degree, award and round. An explicit deadline includes the time in your zone. A date without an hour stays a calendar date. Watch a call for changes and check the institution before applying.
+- In **Supervisors**, filter by institution and degree, combine keywords and request additional evidence. This release adds 54 profiles with a second institution documenting the role. A previous supervision role does not guarantee a current place.
+- Research Monitor adds 59 records across 27 journals. The catalogue includes 2,589 articles outside the review queue. Corrections coverage is incomplete. Read the current publisher version before citing.
+
+## Performance and downloads
+
+- A saved application schedule can appear while online checks run. A late local response cannot replace the successful network update. Failed checks remain visible.
+- Long research results use smaller batches. Opening the correction monitor again reuses the current index. Show more keeps the earlier rows in place.
+- Navigation can finish if the graphics layer skips the transition. High-density displays and devices under pressure use smaller animation surfaces.
+- **Install → Guides & reports** includes the rebuilt [Quick start](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/guides/CCTC-Quick-Start.pdf), [Illustrated guide](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/guides/CCTC-Illustrated-Guide.pdf) and [Student review](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/guides/CCTC-Student-Review.pdf). The briefing and verification report retain their historical dates.
+- Check **Settings → App updates** and reopen when ready. Windows and Mac packages are unsigned. You can also [open CCTC in a browser](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).
+
+## Earlier releases
+
+## CCTC 1.15.9
 
 - In Settings, open Freshness & quality. Inspect individual source checks, failures and the next scheduled run. The counts reflect retrieval status. They cannot establish eligibility.
 - Save the Offline search index to look up articles, books and funding on this device. Recheck the latest notice online before applying. Updates preserve the previous index if a required collection is unavailable.
@@ -7,8 +26,6 @@
 - Journal checks can try another public metadata provider after a failure. Extra searches also rotate through empty international journal results. New records still pass journal and subject checks.
 - Automatic graphics protection responds to sustained load, including supported heap and local resource signals. The account reminder waits while another dialog is open or you are typing.
 - Desktop launchers from the previous release continue to support resumable interface updates. Keep unsaved edits safe by finishing your work before reopening.
-
-## Earlier releases
 
 ## CCTC 1.15.8
 
@@ -40,9 +57,3 @@ Greeting and announcement playback selects the female voice with 90% probability
 - In **Supervisors**, track a department reply separately from the evidence for a past role. There are 427 listed profiles. Another institution corroborates a role for 139 of them. Ask the department about current intake.
 - The **Evidence centre** shows source changes, delays and review needs. Scheduled checks can lag. Confirm closing times and eligibility on the issuing institution’s site.
 - The reading index includes 2,506 papers across 209 of 213 journals at release. An archival [press law study](https://journals.sagepub.com/doi/10.1177/152263790200300402) has been added. Read publisher notices and check original sources before citing.
-
-## Downloads and updates
-
-**Install → Guides & reports** offers five publications. The three guides now start with the current controls and include navigation on the dated reference pages. The daily briefing and verification report carry their own dates. Where offered, use **Offline copy** to save or remove a document in this browser. Clearing browser storage can remove local copies.
-
-Use **App updates** to compare the installed interface with the published version. The Windows and Mac packages are unsigned. You can also [open CCTC in a browser](https://sona4518.github.io/CHANDNI-CHOCK-TO-CHINA/).

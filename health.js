@@ -15,7 +15,7 @@ window.StudyHealth=(()=>{
    events.push({kind,ms:Math.round(ms),time,area:area(),count:1});
    if(events.length>40)events.shift();
  }
- let lastStall=0,paused=false;
+ let lastStall=0,paused=false,settleUntil=0;
  function adapt(ms){
    if(document.hidden||mode!=="auto"||paused)return;
    if(ms>115){
@@ -31,7 +31,7 @@ window.StudyHealth=(()=>{
        lastStall=now;
      }
      if(paused)pressure=8;
-   }else if(++steady>=90){steady=0;pressure=Math.max(0,pressure-1);lastStall=0}
+   }else if(performance.now()>=settleUntil&&++steady>=90){steady=0;pressure=Math.max(0,pressure-1);lastStall=0}
    budgetChanged();
  }
  const limited=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2;
@@ -55,6 +55,9 @@ window.StudyHealth=(()=>{
  }
  const light=()=>mode==="light"||mode==="auto"&&(paused||!!reason);
  function budgetChanged(){
+   // A long frame can be reported by more than one observer. Hold the
+   // reduced surface after recovery instead of reallocating it repeatedly.
+   if(mode==="auto"&&(light()||pressure>=3&&!document.documentElement.hasAttribute("data-economy")))settleUntil=performance.now()+15000;
    const economy=limited||mode==="balanced"||light()||mode==="auto"&&pressure>=3;
    if(document.documentElement.hasAttribute("data-economy")!==economy)document.documentElement.toggleAttribute("data-economy",economy);
    const reduced=light();
@@ -62,7 +65,7 @@ window.StudyHealth=(()=>{
    document.documentElement.toggleAttribute("data-light",reduced);
    clearTimeout(cooldown);
    cooldown=undefined;if(paused&&mode==="auto")cooldown=setTimeout(()=>{cooldown=undefined;
-     if(mode==="auto"){paused=false;pressure=3;steady=lastStall=0;budgetChanged()}
+     if(mode==="auto"){paused=false;pressure=6;settleUntil=performance.now()+15000;steady=lastStall=0;budgetChanged()}
    },12000);
    dispatchEvent(new Event("graphics-changed"));
  }
@@ -108,7 +111,7 @@ window.StudyHealth=(()=>{
    }catch{}
  }
  function report(){
-   return JSON.stringify({version:"1.15.9",graphics:mode,protection:reason||"none",decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.16.0",graphics:mode,protection:reason||"none",decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -156,6 +159,9 @@ window.StudyHealth=(()=>{
    })().finally(()=>pending=null);
    return pending;
  }
+ // One index per validated snapshot. A new snapshot discards both the
+ // ordering and the search results of the previous revision.
+ const paperIndexes=new WeakMap();
  function paper(doi){return snapshot?.papers[Trust.key(doi)]}
  const stamp=x=>x?String(x).length===10?x:new Date(x).toLocaleString():"Unknown";
  function next(schedule){
@@ -305,7 +311,7 @@ window.StudyHealth=(()=>{
        }
        return
      }
-     const q=tag("input"),filter=tag("select"),count=tag("p"),list=tag("div"),more=button("Show more",()=>{limit+=20;draw()});
+     const q=tag("input"),filter=tag("select"),count=tag("p"),list=tag("div"),more=button("Show more",()=>{clearTimeout(timer);draw(true)});
      q.type="search";q.placeholder=tab==="Sources"?"University, journal or source":"Search by DOI";q.ariaLabel=q.placeholder;filter.ariaLabel="Filter record status";
      let records,limit=20;
      const severe=x=>!!x.notes?.some(n=>/retract|withdraw|concern/i.test(n.type));
@@ -317,13 +323,17 @@ window.StudyHealth=(()=>{
        for(const key of new Set(records.map(x=>x.group)))filter.add(new Option(key,key));
        content.append(tag("p","Scheduled checks can run late. A failed check leaves availability unknown. Change dates start with the first recorded difference."));
      }else{
-       records=Object.entries(snapshot.papers).map(([doi,v])=>({...v,doi,name:snapshot.titles?.[doi]}));
+       records=paperIndexes.get(snapshot);
+       if(!records){
+         records=Object.entries(snapshot.papers).map(([doi,v])=>({...v,doi,name:snapshot.titles?.[doi],urgent:severe(v),newest:latest(v)}));
+         records.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||b.newest-a.newest);
+         paperIndexes.set(snapshot,records);
+       }
        q.placeholder="Paper with a notice or DOI";q.ariaLabel=q.placeholder;
        const archive=snapshot.archive;
        content.append(tag("h3","Research correction monitor"));
        if(archive?.checked)content.append(tag("p","Retraction Watch · "+archive.rows.toLocaleString()+" records compared with "+archive.compared.toLocaleString()+" catalogue DOIs · "+archive.hits+" matches · "+stamp(archive.checked)));
        if(!archive?.checked||archive.failed)content.append(tag("p","Archive comparison unavailable. Earlier notices stay visible."));
-       records.sort((a,b)=>Number(severe(b))-Number(severe(a))||latest(b)-latest(a));
        filter.add(new Option("Updates","notice"));filter.add(new Option("All tracked DOIs",""));filter.add(new Option("Needs review","review"));
        filter.add(new Option("Retractions & concerns","severe"));filter.add(new Option("Corrections","corrected"));
        content.append(tag("p","Crossref update links for public catalogue papers. Missing links do not establish that a paper is safe to cite. Check the publisher."));
@@ -349,11 +359,16 @@ window.StudyHealth=(()=>{
        const b=button(label,()=>{q.value="";filter.value=value;limit=20;draw()});b.prepend(tag("strong",String(n)));dashboard.append(b);
      }
      content.append(dashboard,tag("small",sources?"Counts can overlap. Overdue means no fresh success for 3 hours on hourly feeds or 48 hours on daily feeds. Changed includes the first recorded difference in a monitored source.":"Checking metadata and linked notices is only a first step. Read the primary paper and verify the version you intend to cite."));
-     function draw(){
+     let lastTerm,lastFilter,matches;
+     function draw(append=false){
        const term=q.value.toLowerCase().trim(),k=filter.value;
-       const matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="drill"?x.group===groupFilter&&Trust.quality(x,day)===bucketFilter:k==="review"?missing(x):k==="changed"?newChange(x):k==="late"?late(x):k==="notice"?x.notes?.length:k==="severe"?severe(x):k==="corrected"?corrected(x):x.group===k)));
-       count.textContent=matches.length+" results";count.role="status";list.replaceChildren();
-       for(const x of matches.slice(0,limit)){
+       const same=lastTerm===term&&lastFilter===k;
+       const from=append&&same?limit:0;
+       limit=from+20;
+       lastTerm=term;lastFilter=k;
+       if(!same)matches=records.filter(x=>(!term||[x.name,x.url,x.doi].some(a=>a?.toLowerCase().includes(term)))&&(!k||(k==="drill"?x.group===groupFilter&&Trust.quality(x,day)===bucketFilter:k==="review"?missing(x):k==="changed"?newChange(x):k==="late"?late(x):k==="notice"?x.notes?.length:k==="severe"?severe(x):k==="corrected"?corrected(x):x.group===k)));
+       count.textContent=matches.length+" results";count.role="status";if(!from)list.replaceChildren();
+       for(const x of matches.slice(from,limit)){
          if(x.group)list.append(row(x.group+" · "+x.name,[x.result,"Attempt "+stamp(x.attempt),"Last success "+stamp(x.last),"Change observed "+stamp(x.changed),"Next scheduled "+next(x.schedule)].join("   ·   "),x.url));
          else{
            list.append(row(x.name?x.name+" · "+x.doi:x.doi,(x.failed&&x.registrar==="CNKI"?"CNKI registration only · publisher notices unconfirmed":x.failed||x.recheck||x.archiveReview||!x.checked?"Recheck required":"Metadata checked")+" · "+stamp(x.failed&&x.registrar==="CNKI"?x.registeredAt:x.checked),"https://doi.org/"+x.doi));

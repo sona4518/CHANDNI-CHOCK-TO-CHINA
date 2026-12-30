@@ -4,13 +4,14 @@ window.workroom=(()=>{
  const key=()=>"cctc:workspace:1:"+scope();
  const previous=[];
  let owner, data, page="Searches", generation=0, limit=12, busy=false;
- const fresh=()=>({checks:{},searches:[],queue:[],follow:[],events:[],last:{},range:7,topic:"",seen:0});
+ const fresh=()=>({library:[],noticeSeen:[],checks:{},searches:[],queue:[],follow:[],events:[],last:{},range:7,topic:"",seen:0});
  function read(){
    if(owner===key())return;
-   owner=key();data=fresh();
+   owner=key();data=fresh();invalidateInbox();watchAttempt=0;
    try{
     const v=JSON.parse(localStorage.getItem(owner));
     if(v&&["events","queue","searches","follow"].every(k=>Array.isArray(v[k]))&&v.last&&typeof v.last==="object")Object.assign(data,v);
+    for(const k of ["library","noticeSeen"])if(!Array.isArray(data[k]))data[k]=[];
     if(!data.checks||typeof data.checks!=='object'||Array.isArray(data.checks))data.checks={};
    }catch{}
  }
@@ -37,7 +38,7 @@ window.workroom=(()=>{
  }
  function source(node,x){if(urlOk(x.url))node.append(link(x.org||"Original source",x.url))}
  function rows(items,draw,empty){
-   if(!items.length)list.append(el("p",empty,"roomEmpty"));
+   if(!items.length&&empty)list.append(el("p",empty,"roomEmpty"));
    items.slice(0,limit).forEach(draw);
    if(items.length>limit)list.append(btn("Show more · "+(items.length-limit),()=>{limit+=12;paint()}));
  }
@@ -68,46 +69,137 @@ window.workroom=(()=>{
    },"Choose Filter opportunities → Save this search, or save filters in Updates, Research Monitor or Theme Explorer.");
  }
  function watched(x){
-   const live=calls.find(c=>c.id===x.id)||x;
+   const live=callById.get(x.id)||x;
    return data.follow.includes(x.id)||brief.followsId(x.id)||!!applicationStage(live)||!!activities.stateFor(live,"Opportunity")?.saved;
  }
  // Keep evidence for dated public calls independently of private folder records.
  function sample(x){
    return {id:x.id,title:x.title,url:x.url,org:x.org,end:x.deadlineAt||x.date,start:x.start||x.acceptingFrom||"",status:Catalog.status(x,campusDay(x.country||place)),checked:x.checked||"",warning:!!(x.changed||x.unavailable||x.conflict)};
  }
- function difference(a,b){
-   if(!a||a.url!==b.url)return "";
-   if(b.warning||b.status==="Check dates")return !a.warning&&a.status!=="Check dates"?"Recheck source":"";
-   if(a.status==="Closed"&&b.status==="Open"&&a.end!==b.end)return "Reopened";
-   if(b.end!==a.end){
-     if(b.end.slice(0,10)===a.end.slice(0,10)&&(!a.end.includes("T")||!b.end.includes("T")))return "Closing time revised";
-     return Date.parse(b.end)>Date.parse(a.end)?"Extended":"Earlier deadline";
-   }
-   if(a.start!==b.start)return "Opening date revised";
-   if(a.title!==b.title)return "Title revised";
-   if(a.status!==b.status)return b.status;
-   return a.warning?"Source restored":"";
- }
- let calls=[];
+ const difference=Trust.revision;
+ let calls=[],callById=new Map(),priorSources,priorScope;
  function sync(){
    read();updateSave.hidden=tab!=="Updates";
-   const current=Fresh.sources().flatMap(s=>s.calls.map(c=>({...s,...c,reviewed:true}))).filter(inPlace);
-   calls=current;
+   const sources=Fresh.sources();
+   if(sources!==priorSources||priorScope!==owner){
+     calls=sources.flatMap(s=>s.calls.map(c=>({...s,...c,sourceRecord:true,sourceHash:s.hash,reviewed:true}))).filter(inPlace);
+     callById=new Map(calls.map(c=>[c.id,c]));
+     priorSources=sources;priorScope=owner;
+   }
+   const current=calls;
    let dirty=false;
    for(const x of current){
      const now=sample(x),prev=data.last[x.id];
-     if(JSON.stringify(now)===JSON.stringify(prev))continue;
+     if(prev&&Object.keys(now).every(k=>now[k]===prev[k]))continue;
      if(prev?.checked>now.checked)continue;
      const kind=difference(prev,now);
      if(kind)data.events.unshift({kind,prev,now,time:Date.now()});
      // An unavailable source may not replace the last confirmed dates.
-     data.last[x.id]=now.warning&&prev&&prev.url===now.url?{...prev,status:now.status,warning:true}:now;
+     const update=(now.warning||now.status==="Check dates")&&prev&&prev.url===now.url?
+       {...prev,status:now.status,warning:true,confirmedStatus:prev.confirmedStatus||prev.status}:now;
+     if(!kind&&prev&&Object.keys(update).every(k=>update[k]===prev[k]))continue;
+     data.last[x.id]=update;
      dirty=true;
    }
    if(dirty){data.events.length=Math.min(data.events.length,250);save()}
-   const n=data.events.filter(e=>e.time>data.seen&&watched(e.now)).length;
-   launch.textContent="My workspace"+(n?" · "+n+" new alerts":"");
+   refreshBadge();
+   if(references())checkNotices();
+ }
+ // Match locally. Never put bookmark notes, private tags or account IDs in a request.
+ let inbox,watchStamp="",watchAttempt=0,watchFailed=false;
+ function references(){return data.queue.length+data.library.length}
+ function invalidateInbox(){inbox=null}
+ function notices(){
+   return inbox??=Trust.paperInbox([...data.queue,...data.library],doi=>StudyHealth.paper(doi),data.noticeSeen);
+ }
+ function library(user,records,index){
+   if((user||null)!==(account.uid||null))return;
+   read();
+   const refs=records.map(({article})=>{
+      const a=index.get(article);
+      return a?{id:article,doi:a.doi||"",title:a.title}:{id:article};
+   });
+   let dirty=JSON.stringify(refs)!==JSON.stringify(data.library);
+   for(const x of data.queue){
+     const a=index.get(x.id);
+     if(a?.doi&&x.doi!==a.doi){x.doi=a.doi;dirty=true}
+   }
+   if(dirty){data.library=refs;save();invalidateInbox()}
+   refreshBadge();
+   if(references())checkNotices();
+ }
+ function checkNotices(force=false){
+   if(!references()||!force&&Date.now()-watchAttempt<900000)return;
+   watchAttempt=Date.now();
+   StudyHealth.load(force).then(w=>{
+     watchFailed=false;watchStamp=w.asOf;
+     if(room.open&&page==="Paper alerts")paint();
+   }).catch(()=>{
+     watchFailed=true;watchAttempt=Date.now()-840000;
+     if(room.open&&page==="Paper alerts")paint();
+   });
+ }
+ function paperAlerts(){
+   const state=notices();
+   note("Saved library and reading queue on this device. Open Research Monitor to sync your library. Always check the publisher before citing.");
+   const panel=el("section","","intakeLane");
+   const count=el("h3",state.unread+" unread · "+state.total+(state.total===1?" saved reference":" saved references"));
+   const message=watchFailed?"Refresh failed. Any earlier notices remain visible.":watchStamp?"Notice index · "+date(watchStamp):state.total?"Checking the notice index…":"Save a paper or add it to the reading queue to follow its notices.";
+   panel.append(count,el("p",message),el("small",state.missing+" without a DOI · "+state.unconfirmed+" awaiting a metadata check. Coverage may be incomplete."));
+   if(state.total){
+     panel.append(btn("Check for notices",e=>{e.currentTarget.disabled=true;e.currentTarget.textContent="Checking…";checkNotices(true)}));
+     if(state.unread)panel.append(btn("Mark all reviewed",()=>review(state.items.map(n=>n.token))));
+   }
+   list.append(panel);
+   function review(tokens){
+     data.noticeSeen=[...new Set([...tokens,...data.noticeSeen])].slice(0,1000);
+     invalidateInbox();refreshBadge();paint();save();
+   }
+   rows(state.items,x=>{
+     const {n,ref}=x;
+     const row=card(ref.title||x.doi,[n.source,n.also,n.date||"Date unavailable",n.record&&"Record "+n.record].filter(Boolean).join(" · "));
+     row.classList.add("paperNotice");row.dataset.severity=x.priority?"update":"urgent";
+     row.prepend(el("strong",(x.read?"Reviewed":"Unread")+" · "+n.type,"noticeType"));
+     row.append(el("small","Metadata checked · "+date(x.checked)));
+     if(x.refId)row.append(link("Read notice ↗","https://doi.org/"+x.refId));
+     row.append(link("Original paper ↗","https://doi.org/"+x.doi));
+     if(!x.read)row.append(btn("Mark reviewed",()=>review([x.token]),"solid"));
+   },state.total&&!watchFailed&&watchStamp?"No linked notices in the current index.":"");
+ }
+ function refreshBadge(){
+   const n=data.events.filter(e=>e.time>data.seen&&watched(e.now)).length+notices().unread;
+   const caption="My workspace"+(n?" · "+n+" new alerts":"");
+   if(launch.textContent!==caption)launch.textContent=caption;
    launch.classList.toggle("hasChange",n>0);
+ }
+ addEventListener("watch-ready",()=>{
+   read();invalidateInbox();refreshBadge();
+   if(room.open&&page==="Paper alerts")paint();
+ });
+ function routePanel(node,x){
+   const campus=place==="JP"?"Asia/Tokyo":"Asia/Shanghai";
+   const local=Trust.routeTime(x,campus);
+   if(local)node.append(el("p","Campus · "+local.campus+"  /  Your time · "+local.device,"routeClock"));
+   else node.append(el("small","Calendar date at the institution. Confirm the closing time."));
+   const others=calls.filter(y=>y.id!==x.id&&y.url===x.url&&y.org===x.org);
+   if(!others.length)return;
+   const details=el("details","","routeTable");
+   details.append(el("summary","Compare routes in this notice · "+(others.length+1)));
+   details.ontoggle=()=>{
+     if(!details.open)return;
+     const content=el("div");
+     content.append(el("small","Different awards, degrees and rounds can have different dates. Each line is a separate application route."));
+     for(const c of [x,...others].sort((a,b)=>a.date.localeCompare(b.date))){
+       const line=el("div"),time=Trust.routeTime(c,campus);
+       const status=Catalog.status(c,campusDay(place));
+       line.append(el("strong",(c.id===x.id?"Selected · ":"")+c.title),el("span",status+" · "+(c.start||c.acceptingFrom||"Unconfirmed start")+" → "+(time?.campus||c.date||"Unconfirmed close")));
+       if(time)line.append(el("small","Your time · "+time.device));
+       if(status==="Check dates")line.append(el("small",Catalog.proof(c,campusDay(place))||"Ask the institution before using this date."));
+       content.append(line);
+     }
+     details.querySelector("div")?.remove();details.append(content);
+   };
+   node.append(details);
  }
  function follow(x){
    const label=()=>data.follow.includes(x.id)?"Stop watching":"Watch deadline";
@@ -125,7 +217,8 @@ window.workroom=(()=>{
      const active=calls.filter(watched);
      list.append(el("h3","Watching · "+active.length));
      for(const x of active){
-       const row=card(x.title,Catalog.status(x,today())+" · "+(x.deadlineAt||x.date));
+       const row=card(x.title,Catalog.status(x,campusDay(place))+" · "+(x.deadlineAt||x.date));
+       routePanel(row,x);
        if(data.follow.includes(x.id))row.append(btn("Stop watching",()=>{data.follow=data.follow.filter(k=>k!==x.id);save();sync();paint()}));
        if(brief.followsId(x.id)||applicationStage(x)||activities.stateFor(x,"Opportunity")?.saved)row.append(el("small","Also followed, saved or tracked. Manage at the original record."));
        source(row,x)
@@ -155,7 +248,7 @@ window.workroom=(()=>{
    const status=x.reviewed?LiveData.explain(x,today()):"Unconfirmed · check the current intake and closing hour.";
    panel.append(el("p",status),el("p","Published · "+(x.posted||"Unknown")+"   /   Checked · "+(x.checked||raw.last||"Unknown")));
    source(panel,x);
-   if(x.reviewed)panel.append(follow(x));
+   if(x.reviewed){panel.append(follow(x));if(callById.has(x.id))routePanel(panel,callById.get(x.id))}
    if(x.quote||raw.quote)panel.append(el("blockquote",x.quote||raw.quote));
    panel.append(el("h3","Eligibility check"));
    const profile=trip.matchProfile();
@@ -189,6 +282,8 @@ window.workroom=(()=>{
    const picked=data.queue.filter(x=>x.topic===topic||topic===groups[0]);
    rows(picked,(x,i)=>{
      const row=card(x.title,x.topic+" · "+x.date);
+     const hits=notices().items.filter(a=>a.doi===Trust.key(x.doi));
+     if(hits.length)row.append(btn("Publisher notices · "+hits.length,()=>open("Paper alerts")));
      source(row,x);
      for(const dir of [-1,1]){
        const y=picked[i+dir],b=btn(dir<0?"↑":"↓",()=>{
@@ -197,7 +292,7 @@ window.workroom=(()=>{
        });
        b.disabled=!y;b.ariaLabel=dir<0?"Move up":"Move down";row.append(b);
      }
-     row.append(btn(x.done?"Read again":"Mark finished",()=>{x.done=!x.done;paint();save()}),btn("Remove",()=>{data.queue=data.queue.filter(t=>t!==x);paint();save()}));
+     row.append(btn(x.done?"Read again":"Mark finished",()=>{x.done=!x.done;paint();save()}),btn("Remove",()=>{data.queue=data.queue.filter(t=>t!==x);invalidateInbox();refreshBadge();paint();save()}));
      if(x.done)row.prepend(el("small","Finished ✓"))
    },"Open a paper in Research Monitor and choose Add to queue.");
  }
@@ -214,9 +309,10 @@ window.workroom=(()=>{
    input.value=existing?.topic||"To read";
    const button=btn(existing?"Update queue":"Add to queue",()=>{
      if(target!==key())return;
-     const entry={id:x.id,url:x.url,org,title:x.title,date:x.date,topic:input.value.trim()||"To read"};
+     const entry={id:x.id,doi:x.doi||"",url:x.url,org,title:x.title,date:x.date,topic:input.value.trim()||"To read"};
      const prior=data.queue.find(y=>y.id===x.id);
      if(prior)Object.assign(prior,entry);else data.queue.push(entry);
+     invalidateInbox();refreshBadge();checkNotices();
      button.textContent=save()?"In reading queue ✓":"Storage unavailable";
    });
    input.oninput=()=>button.textContent=data.queue.some(y=>y.id===x.id)?"Update queue":"Add to queue";
@@ -243,7 +339,7 @@ window.workroom=(()=>{
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
  let corroboratedOnly=false;
- let intakeFilter="";
+ let intakeFilter="",degreeFilter="",schoolFilter="",allTerms=false;
  const facultyId=x=>"faculty|"+x.url+"|"+x.title+"|"+x.org;
  function availability(entry){
    if(!entry)return "Not checked";
@@ -284,15 +380,43 @@ window.workroom=(()=>{
    const crossChecks=faculty.filter(x=>x.links.some(l=>l.label==="External role evidence")).length;
    note((info.saved?"Saved directory":"Directory")+" · latest profile check "+date(info.at));
    lane.insertBefore(el("p",crossChecks+" of "+faculty.length+" profiles have a role recorded by another institution. "+(faculty.length-crossChecks)+" await a second source."),filter);
-   const q=[...new Set(terms(subject))];
-   const matches=faculty.map(x=>{
+   const school=x=>x.org.split(" · ")[0];
+    const schoolSelect=el("select"),degreeSelect=el("select");
+    const field=(label,control)=>{const wrap=el("label",label);control.ariaLabel=label;wrap.append(control);return wrap};
+    const choices=[...new Set(faculty.map(school))].sort((a,b)=>a.localeCompare(b));
+    schoolSelect.add(new Option("All institutions",""));
+    for(const name of choices)schoolSelect.add(new Option(name,name));
+    if(!choices.includes(schoolFilter))schoolFilter="";
+    schoolSelect.value=schoolFilter;
+    degreeSelect.add(new Option("All recorded roles",""));
+    degreeSelect.add(new Option("Doctoral supervision","doctoral"));
+    degreeSelect.add(new Option("Master’s supervision","masters"));
+    degreeSelect.value=degreeFilter;
+    const change=()=>{degreeFilter=degreeSelect.value;schoolFilter=schoolSelect.value;limit=12;paint()};
+    schoolSelect.onchange=degreeSelect.onchange=change;
+    const match=btn("Match every keyword",()=>{allTerms=!allTerms;limit=12;paint()});
+    match.setAttribute("aria-pressed",String(allTerms));
+    const reset=btn("Clear filters",()=>{
+      subject=degreeFilter=schoolFilter=intakeFilter="";trackingOnly=corroboratedOnly=allTerms=false;limit=12;paint()
+    });
+    const grid=el("div","","facultyFilter");
+    grid.append(field("Institution",schoolSelect),field("Recorded role",degreeSelect));
+    lane.insertBefore(grid,filter);lane.append(match,reset);
+    const q=[...new Set(terms(subject))];
+   const matches=faculty.filter(x=>{
+      if(schoolFilter&&school(x)!==schoolFilter)return false;
+      const roles=x.info.split(" · ")[0];
+      if(degreeFilter==="doctoral")return /doctoral (?:and master[’']s )?supervisor|PhD supervisor/i.test(roles);
+      if(degreeFilter==="masters")return /master[’']?s? supervisor/i.test(roles);
+      return true;
+    }).map(x=>{
      const text=[x.title,x.org,x.info].join(" ").toLowerCase();
      return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
-   }).filter(y=>(!trackingOnly||data.checks[facultyId(y.x)])&&(!intakeFilter||availability(data.checks[facultyId(y.x)])===intakeFilter)&&(!corroboratedOnly||y.proof)&&(!q.length||y.hits.length)).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
+   }).filter(y=>(!trackingOnly||data.checks[facultyId(y.x)])&&(!intakeFilter||availability(data.checks[facultyId(y.x)])===intakeFilter)&&(!corroboratedOnly||y.proof)&&(!q.length||(allTerms?y.hits.length===q.length:y.hits.length))).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
    list.append(el("strong",matches.length+(matches.length===1?" profile":" profiles")));
    rows(matches,({x,hits,proof})=>{
      const summary=x.info.split(" · ").filter(s=>s!=="Confirm current intake."&&s!==proof?.note).join(" · ");
-     const row=card(x.title,summary);
+     const row=card(x.title,summary);row.prepend(el("small",school(x),"facultyCampus"));
      const intake=el("details","","intakeReview");
      const key=facultyId(x),stored=data.checks[key];
      const title=el("summary",intakeLabel(stored));
@@ -356,7 +480,8 @@ window.workroom=(()=>{
      const row=card(x.title,"Indexed "+date(x.added)+" · "+x.authors.join(", "));
      source(row,x);
      const add=btn("Add to queue",()=>{
-       if(!data.queue.some(y=>y.id===x.id))data.queue.push({id:x.id,title:x.title,date:x.date,url:x.url,topic:data.topic||"To read"});
+       if(!data.queue.some(y=>y.id===x.id))data.queue.push({id:x.id,doi:x.doi||"",title:x.title,date:x.date,url:x.url,topic:data.topic||"To read"});
+       invalidateInbox();refreshBadge();checkNotices();
        add.textContent=save()?"In queue ✓":"Storage unavailable";
      });row.append(add);
    },"No matching additions. Try Weekly or clear the topic.");
@@ -398,7 +523,7 @@ window.workroom=(()=>{
      row.append(follow(x));
      const d=el("details");d.append(el("summary","Check this deadline"));
      localReview(d,"deadline",x.id+"|"+x.url+"|"+(x.start||x.acceptingFrom||"")+"|"+(x.deadlineAt||x.date)+"|"+state,["To check","Asked admissions","Reply received","Recheck required"]);
-     d.append(el("small","Private progress only. New dates or a changed status need a fresh review."));row.append(d);
+     d.append(el("small","Private progress only. New dates or a changed status need a fresh review."));row.append(d);routePanel(row,x);
    },items.length?"No calls in this view. Choose another group.":"No reviewed rounds loaded for this destination. Check Sources or try again online.");
  }
  function localReview(container,group,id,stages){
@@ -447,7 +572,7 @@ window.workroom=(()=>{
    const scopeKey=owner;
    container.append(label,reminder,commit,clear,message);show();
  }
- const pages={"Searches":searches,"Decisions":decisions,"Deadline alerts":()=>events(false),"Reading queue":queue,"My digest":digest,"Supervisors":supervisors,"History":id=>events(true,id)};
+ const pages={"Searches":searches,"Decisions":decisions,"Deadline alerts":()=>events(false),"Paper alerts":paperAlerts,"Reading queue":queue,"My digest":digest,"Supervisors":supervisors,"History":id=>events(true,id)};
  async function paint(){
    back.hidden=!previous.length;
    const id=++generation;list.replaceChildren();
@@ -455,7 +580,7 @@ window.workroom=(()=>{
    try{await pages[page](id)}catch{if(id===generation)note("The index could not be loaded. Select this tab to retry.")}
  }
  function open(name="Searches"){
-   if(!room.open)previous.length=0;
+   if(!room.open)previous.length=0;else if(owner!==key())return;
    else if(page!==name){previous.push({name:page,y:room.scrollTop,limit});if(previous.length>15)previous.shift()}
    read();page=name;limit=12;sync();paint();
    if(!room.open)room.showModal();
@@ -463,6 +588,7 @@ window.workroom=(()=>{
  }
  for(const name of Object.keys(pages))tabs.append(btn(name,()=>open(name)));
  addEventListener("radar-sync",async e=>{
+   read();checkNotices(!!e.detail?.manual);
    if(!room.open||!["Supervisors","My digest"].includes(page))return;
    const when=generation,people=page==="Supervisors",name=people?"faculty-checks":"research";
    const v=await LiveData.revisions([people?"directory":"monitor"],e.detail?.manual);
@@ -472,11 +598,11 @@ window.workroom=(()=>{
    const y=room.scrollTop;await paint();room.scrollTop=y;
  });
  room.onclose=()=>{if(!room.open){generation++;CCTCMotion.afterClose(room,()=>list.replaceChildren())}};
- addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=false;intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
+ addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=corroboratedOnly=allTerms=false;schoolFilter=degreeFilter=intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
  addEventListener("radar-render",()=>{
    if(busy)return;busy=true;queueMicrotask(()=>{
     busy=false;
-    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics"}
+    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics";trackingOnly=corroboratedOnly=allTerms=false;schoolFilter=degreeFilter=intakeFilter=""}
     sync();saveCall.textContent=updateSave.textContent="Save this search";
     if(room.open&&page==="Decisions"&&decisionVersion!==callVersion()){
       const refresh=()=>{const y=room.scrollTop;paint().then(()=>{if(room.open&&page==="Decisions")room.scrollTop=y})};
@@ -489,5 +615,5 @@ window.workroom=(()=>{
  });
  addEventListener("storage",e=>{if(e.key===key()){owner=null;sync();if(room.open)paint()}});
  sync();
- return {open,keep,researchButtons,paper,evidence,difference,sync};
+ return {open,keep,library,researchButtons,paper,evidence,difference,sync};
 })();

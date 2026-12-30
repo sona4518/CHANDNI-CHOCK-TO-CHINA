@@ -107,11 +107,23 @@ const lang = (a: Article) =>
     : a.lang === "en"
       ? "English"
       : "Other";
-const tags = (a: Article) =>
-  changes.find((c) => c.article === a.id)?.tags || a.tags;
-const book = (a: Article) => books.find((x) => x.article === a.id);
+// These arrays are replaced atomically on sync. Resolve per-paper lookups
+// once per version, even when an author has saved thousands of records.
+let bookRows:Book[]|undefined,overrideRows:Override[]|undefined;
+let byBook=new Map<string,Book>(),byOverride=new Map<string,Override>();
+const tags = (a: Article) => {
+  if(overrideRows!==changes){
+    overrideRows=changes;byOverride=new Map(changes.map(c=>[c.article,c]));
+  }
+  return byOverride.get(a.id)?.tags || a.tags;
+};
+const book = (a: Article) => {
+  if(bookRows!==books){bookRows=books;byBook=new Map(books.map(x=>[x.article,x]))}
+  return byBook.get(a.id);
+};
+let articleIndex=new Map<string,Article>();
 const index = new Map<string, string>();
-function matches(a: Article, s: Filters) {
+function lowerDate(s:Filters){
   const dt =
     s.date === "Today"
       ? day()
@@ -122,6 +134,9 @@ function matches(a: Article, s: Filters) {
           : s.date === "Custom"
             ? s.from
             : "";
+  return dt;
+}
+function matches(a:Article,s:Filters,dt=lowerDate(s)){
   if (
     a.date < dt ||
     (s.date === "Custom" && s.to && a.date > s.to) ||
@@ -149,7 +164,7 @@ const local = () => "cctc:scholar:" + (ctx.user || "guest");
 // up reading, and a late response must not replace filters under the reader.
 let newest: Data | undefined;
 let checkedAt = 0, opening = 0;
-let pendingApply=0, failedCheck=false;
+let pendingApply=0, failedCheck=false, warmTask=0, warmed=0;
 function searchable(a:Article){
   let value=index.get(a.id);
   if(value===undefined){
@@ -159,20 +174,23 @@ function searchable(a:Article){
   return value;
 }
 function adopt(next:Data){
-  if(data===next && index.size===next.articles.length)return;
-  sourcesById=new Map(next.journals.map(j=>[j.id,j]));
-  data=next;
-  currentPapers=next.articles.filter(a=>!LiveData.paperReview(a));
-  index.clear();
-  // Let the first results paint before warming search. Early queries can resolve a missing row.
-  let offset=0;
-  function warm(){
-    if(data!==next || !host.open)return;
-    const end=performance.now()+5;
-    while(offset<next.articles.length && performance.now()<end)searchable(next.articles[offset++]);
-    if(offset<next.articles.length)window.setTimeout(warm,24);
+  if(data!==next){
+    sourcesById=new Map(next.journals.map(j=>[j.id,j]));
+    data=next;
+    currentPapers=next.articles.filter(a=>!LiveData.paperReview(a));
+    articleIndex=new Map(next.articles.map(a=>[a.id,a]));
+    index.clear();
+    warmed=0;
   }
-  window.setTimeout(warm,70);
+  // Only one warm-up may run, even when local and remote finish together.
+  clearTimeout(warmTask);
+  function warm(){
+    if(data!==next || !host.open || document.hidden)return;
+    const end=performance.now()+4;
+    while(warmed<next.articles.length && performance.now()<end)searchable(next.articles[warmed++]);
+    if(warmed<next.articles.length)warmTask=window.setTimeout(warm,32);
+  }
+  if(warmed<next.articles.length)warmTask=window.setTimeout(warm,90);
 }
 function applyPending(){
   if(!newest||!data||!host.open||stamp(newest)<=stamp(data)||!$("results"))return;
@@ -241,6 +259,10 @@ async function catalogue() {
   finally { loading = undefined; }
 }
 
+function syncNoticeLibrary() {
+  if (!data || ctx.user !== getContext().user) return;
+  (window as any).workroom?.library(ctx.user, books, articleIndex);
+}
 async function userData() {
   const id = ++generation;
   books = [];
@@ -254,6 +276,7 @@ async function userData() {
       alerts = d.alerts || [];
     } catch {}
   }
+  if (!ctx.user) syncNoticeLibrary();
   if (!ctx.db) return;
   const signal = AbortSignal.timeout(6500);
   const read = (table: string) => {
@@ -274,6 +297,7 @@ async function userData() {
     books = o.data || [];
     alerts = w.data || [];
     queue = q.data || [];
+    if (!o.error) syncNoticeLibrary();
   }
   if (a.error || o.error || w.error || q.error)
     msg = "Sync unavailable. Reconnect before editing cloud collections.";
@@ -300,6 +324,7 @@ async function save(table: string, row: object, remove = "", v = "") {
         ...alerts.filter((w) => w.name !== (v || (row as Watch).name)),
       ];
     localStorage.setItem(local(), JSON.stringify({ books, alerts }));
+    if (table === 'rs_bookmarks') syncNoticeLibrary();
   }
 }
 
@@ -423,18 +448,19 @@ window.addEventListener("activities-updated",()=>{
 declare const Fresh:{reset:()=>void,applies:(d:string)=>boolean,mount:(root:HTMLElement)=>HTMLElement};
 window.addEventListener("publication-filter",()=>{if(host.open&&root.getElementById("results")){count=15;results();refreshMap()}});
 function results() {
-  const savedById=new Map(books.map(x=>[x.article,x]));
-  const book=(a:Article)=>savedById.get(a.id);
+  const since=lowerDate(f);
   const score = (a: Article) =>
     tags(a).filter((t) => !f.tags.length || f.tags.includes(t)).length;
   filtered = (page === "library" ? data.articles : currentPapers).filter(
     (a) =>
-      (page === "library" || (Fresh.applies(a.date) && study?.match(a)!==false && !localActivities?.hidden(a,"Research"))) && matches(a, f) &&
-      (page !== "library" ||
-        (book(a) &&
-          (f.folder === "All lists" || f.folder === book(a)?.folder))),
+      (page !== "library" || (book(a) && (f.folder === "All lists" || f.folder === book(a)?.folder))) &&
+      matches(a,f,since) &&
+      (page === "library" || (Fresh.applies(a.date) && study?.match(a)!==false && !localActivities?.hidden(a,"Research"))),
   );
-  if (f.order === "Most overlap") filtered.sort((a, b) => score(b) - score(a));
+  if (f.order === "Most overlap") {
+    const overlap=new Map(filtered.map(a=>[a.id,score(a)]));
+    filtered.sort((a,b)=>overlap.get(b.id)!-overlap.get(a.id)!);
+  }
   if (f.order === "Relevance") {
     const needle=queryKey(f.q);
     const inTitle=new Map(filtered.map(a=>[a.id,Number(norm(a.title).includes(needle))]));
@@ -444,6 +470,9 @@ function results() {
         b.relevance - a.relevance,
     );
   }
+  // Render no more than 45 cards. Export and search still use the full result set.
+  count=Math.max(15,Math.min(Math.ceil(filtered.length/15)*15,Number.isSafeInteger(count)?count:15));
+  const start=count>45?count-45:0;
   const visible=$("results");
   visible.inert=false;
   visible.removeAttribute("aria-busy");
@@ -452,8 +481,8 @@ function results() {
   if(summary)summary.textContent=filtered.length.toLocaleString()+" matches · "+filtered.filter(x=>x.oa).length.toLocaleString()+" open access";
   $("results").innerHTML =
     `<div id="readingSet" hidden></div><div class="row"><h2>${filtered.length} papers</h2><label>${input("alertName", "Alert name")}</label>${b("follow", "＋ Follow this search")}${select("format", ["BibTeX", "RIS", "CSV"], "BibTeX")}${b("export", "Export results")}</div>${
-      filtered
-        .slice(0, count)
+      (start?b("earlier","← Earlier papers")+" ":"") + (filtered.length?"<small role=\"status\">Showing "+(start+1)+"–"+Math.min(count,filtered.length)+"</small>":"") + (filtered
+        .slice(start, count)
         .map(
           (a) =>
             `<article><small>${h(journal(a))} · ${h(publicationLabel(a))} · ${lang(a)} · ${h(sourcesById.get(a.journal)?.scope)} ${a.oa ? " · Open access" : ""}</small><h3>${b("read:" + a.id, a.title)}</h3><div data-integrity="${h(a.id)}">${integrityLabel(a)}</div><p>${h(a.authors.join(", ") || "Author not supplied")}</p><div class="row">${tags(
@@ -465,10 +494,10 @@ function results() {
               )}</div><footer>${link(a.url, a.doi || "Publisher")} ${LiveData.paperReview(a)?"":b("pick:" + a.id, "＋ Compare paper")} ${b("save:" + a.id, book(a) ? "✓ " + book(a)!.folder : "＋ Save")}</footer></article>`,
         )
         .join("") ||
-      "<p>No results here. Clear a filter or widen the dates.</p>"
+      "<p>No results here. Clear a filter or widen the dates.</p>")
     }${count < filtered.length ? b("more", "Load more") : ""}`;
   if(localActivities) $("results").querySelectorAll("article footer").forEach((row,i)=>{
-    if(filtered[i])row.append(localActivities.button(filtered[i],"Research"));
+    if(filtered[start+i])row.append(localActivities.button(filtered[start+i],"Research"));
   });
   updateDesk();
 }
@@ -587,14 +616,12 @@ function journals() {
       .join("") || "No matching journals.";
 }
 function digest() {
+  const now=Date.now(),recent=currentPapers.filter(x=>!x.archiveImport&&x.source!=="OpenAlex archive"&&Date.parse(x.added)>now-86400000&&Date.parse(x.added)<=now);
   return `<h2>Daily digest</h2><p>New matches from the past 24 hours. Follow any combination of keywords, journals and themes.</p>${
     alerts
       .map((w, i) => {
-        const a = currentPapers.filter(
-          (x) =>
-            !x.archiveImport && x.source!=="OpenAlex archive" && Date.parse(x.added) > Date.now() - 86400000 &&
-            matches(x, w.filters),
-        );
+        const since=lowerDate(w.filters);
+        const a=recent.filter(x=>matches(x,w.filters,since));
         return `<article><h3>${h(w.name)} · ${a.length} new</h3>${a
           .slice(0, 8)
           .map((x) => b("read:" + x.id, x.title))
@@ -621,6 +648,10 @@ function integrityLabel(a:Article) {
  return '<p role="status"><strong>'+(check.notes.some((n:any)=>/retract|withdraw|concern/i.test(n.type))?"Citation warning · ":"Publisher update · ")+h(check.notes.map((n:any)=>n.type).join(", "))+'</strong> · Check before citing</p>';
 }
 const editorialContext:Record<string,string>={
+ "61df414c1e567f3f1b394f51b6cf29eb":"Book review in a journal. Cite the book separately when referring to the original work.",
+ "af3c850adaa00eab9787df404fecf178":"Book review in a journal. Distinguish the reviewer from the book editor.",
+ "c0807d188eaed7727f123d09a59bdd2c":"The index identifies this item as a book review.",
+ "c822cf4db5ed7286db863f0506ddc6c6":"The index identifies this item as a book review.",
  "f037be22533530e8d45598a4f8324f91":"Renmin University posted this article on 20 August 2025. The bibliographic reference gives issue 7 of 2025. The exact journal day is unconfirmed.",
  "b71c864e34099f5d4d0e3d272098564c":"The print issue is February 2003. This study of social networks and economic relationships in China was posted online in 2023.",
  "216d9145fcf6348133ba90655f30ed81":"This scoping review looks at culturally specific communication with robots, including Chinese and British student perceptions.",
@@ -638,13 +669,13 @@ function updateWatch(){
  if(!data||!host.open)return;
  const visible=root.querySelectorAll<HTMLElement>("[data-integrity]");
  if(visible.length){
-   const byId=new Map(data.articles.map(a=>[a.id,a]));
+   const byId=articleIndex;
    visible.forEach(node=>{const a=byId.get(node.dataset.integrity!);if(a)node.innerHTML=integrityLabel(a)});
  }
  const summary=$("savedWatch");
  if(summary){
   const ids=new Set(books.map(b=>b.article)),saved=data.articles.filter(a=>ids.has(a.id)&&integrity?.paper(a.doi)?.notes?.length);
-  summary.innerHTML=saved.length?'<section class="audit"><strong>Updates to saved papers</strong><div class="row">'+saved.map(a=>b('read:'+a.id,a.title)).join('')+'</div></section>':'';
+  summary.innerHTML=saved.length?'<section class="audit"><strong>Updates to saved papers</strong>'+b('paperalerts','Review notices')+'<div class="row">'+saved.map(a=>b('read:'+a.id,a.title)).join('')+'</div></section>':'';
  }
  const reader=$("integrityStatus"),paper=data.articles.find(x=>x.id===openId);
  if(reader&&paper)reader.innerHTML=evidenceFor(paper);
@@ -874,9 +905,7 @@ function showError(e: unknown) {
 }
 async function act(key: string) {
   const [k, v] = key.split(":");
-  const a = data.articles.find(
-    (a) => a.id === (k === "read" || k === "save" ? v : openId),
-  )!;
+  const a=articleIndex.get(k === "read" || k === "save" ? v : openId)!;
   msg = "";
   if(k==="density"){
     compactResearch=!compactResearch;
@@ -935,6 +964,7 @@ async function act(key: string) {
     );
   if (k === "brief") return brief();
   if (k === "setbib") return download(selected(), "bib");
+  if (k === 'paperalerts') return (window as any).workroom?.open('Paper alerts');
   if (k === "exit") {
     rememberPaper();
     restoreResearchRoute();
@@ -1024,9 +1054,17 @@ async function act(key: string) {
     f = defaults();
     f.journal = data.journals.find((j) => j.id === v)!.name;
     return route("monitor");
-  } else if (k === "more") {
-    count += 15;
-    return results();
+  } else if (k === "more" || k==="earlier") {
+    const forward=k==="more",old=count;
+    count=forward?old+15:Math.max(45,old-15);
+    const format=value("format"),alert=value("alertName");
+    results();
+    $<HTMLInputElement>("alertName").value=alert;
+    $<HTMLSelectElement>("format").value=format;
+    const card=$("results").querySelectorAll<HTMLElement>("article h3 button")[forward?Math.min(old,30):0];
+    card?.focus({preventScroll:true});
+    card?.scrollIntoView({block:"center"});
+    return;
   } else if (k === "pair") {
     f.tags = [...new Set(v.split(",").map(Number))];
     f.all = true;
@@ -1092,7 +1130,7 @@ root.addEventListener("change", (e) => {
 });
 host.onclose = () => {
   if (host.open) return;
-  clearTimeout(timer);
+  clearTimeout(timer);clearTimeout(warmTask);
   scroll[page] = host.scrollTop;
   restoreResearchRoute();
   trail.length=0;
@@ -1104,6 +1142,7 @@ addEventListener("radar-out", () => {
   try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith("study:note:"))sessionStorage.removeItem(k)}}catch{}
   generation++;
   opening++;
+  bookRows=overrideRows=undefined;byBook.clear();byOverride.clear();
   books = [];
   alerts = [];
   queue = [];
@@ -1129,7 +1168,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberPap
 Object.assign(window, {
   restorePaper:(s:any)=>{
     if(!host.open||!data||!s.f||!Array.isArray(s.f.tags)||!$("results"))return;
-    f={...defaults(),...s.f};count=Math.min(2500,s.count);render();host.scrollTop=s.y;
+    f={...defaults(),...s.f};count=s.count;render();host.scrollTop=s.y;
     const paper=filtered.find(a=>a.id===s.id)||currentPapers.find(a=>a.id===s.id);
     if(s.id&&!paper){$("results")?.prepend(document.createTextNode("The saved paper is unavailable. Your filters have been restored."))}
     if(paper){reader(paper);$<HTMLDialogElement>("reader").scrollTop=s.inner}

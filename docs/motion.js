@@ -40,7 +40,7 @@ window.CCTCMotion=(()=>{
    if(!area||area.matches(".film,#film,#overture"))return;
    let changed;
    const observer=new MutationObserver(records=>{
-     if(click!==point||view)return;
+     if(click!==point||view||changed)return;
      for(const rec of records){
        const part=rec.target;
        if(rec.type==="attributes"){
@@ -112,7 +112,10 @@ window.CCTCMotion=(()=>{
    if(!back)home=dest;
     if(!enabled()||!click||performance.now()-click.time>800)return action();
    const root=document.documentElement;
-   if(document.startViewTransition&&!view&&!document.querySelector("dialog[open]")){
+   // Capturing the whole page on a busy device can hold navigation behind
+   // two oversized compositor surfaces. Use a bounded local transition instead.
+   const pixels=innerHeight*innerWidth*(devicePixelRatio||1)**2;
+   if(document.startViewTransition&&!view&&!root.hasAttribute("data-economy")&&pixels<=4500000&&!document.querySelector("dialog[open]")){
      root.style.setProperty("--point",dest.x+"px "+dest.y+"px");
      root.dataset.turn=back?"back":"forward";
      let ran=false;
@@ -122,8 +125,16 @@ window.CCTCMotion=(()=>{
         view=document.startViewTransition(swap);
        const current=view;
        // A skipped snapshot must not repeat navigation.
-       const done=()=>{if(current===view){view=null;pending=null;delete root.dataset.turn}};
-       current.finished.then(done,done);
+       const deadline=setTimeout(()=>{
+          if(current!==view)return;
+          current.skipTransition?.();
+          try{swap()}finally{done()}
+        },700);
+        // The callback can be skipped on a visibility or GPU change. Navigation
+        // must commit exactly once, even if the transition never becomes ready.
+        const done=()=>{clearTimeout(deadline);if(current===view){view=null;pending=null;delete root.dataset.turn}};
+       const finish=()=>{try{swap()}finally{done()}};
+        current.finished.then(finish,finish);
        return;
      }catch{delete root.dataset.turn;if(ran)return}
    }
@@ -131,6 +142,11 @@ window.CCTCMotion=(()=>{
    action();
    const panel=document.querySelector(document.body.hasAttribute("data-browse")||tab!=="Explore"?".layout":"#researchLaunch");
    if(panel?.animate){
+     if(root.hasAttribute("data-economy")||pixels>4500000||panel.offsetHeight>innerHeight*1.7){
+       const part=document.body.hasAttribute("data-browse")?document.querySelector("#cards"):panel;
+       if(part)section(part,true);
+       return;
+     }
      origin(panel,dest);
      panel.animate([{opacity:.25,scale:".94",transformOrigin:"var(--from-x) var(--from-y)"},{opacity:1,scale:"1"}],{duration:325,easing:breathe});
    }

@@ -1,0 +1,44 @@
+name: App preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: ['qa/verify-*']
+permissions:
+  contents: read
+concurrency:
+  group: cctc-preflight-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test navigation, research integrity and recovery
+        run: |
+          node --test tests/*.test.mjs tests/trust.mjs tests/faculty-evidence24.mjs tests/window-health.mjs tests/research-publication.mjs tests/editorial-check.mjs tests/guide-reviews.mjs tests/publication-review.mjs tests/monitor-archive.mjs tests/notice-index.mjs
+      - name: Test both browser engines
+        run: |
+          failures=0
+          for gate in visual-gate paint-integrity reader-integrity decisions continuity evidence; do
+            echo "::group::$gate"
+            node "tests/$gate.mjs" || failures=$((failures+1))
+            echo "::endgroup::"
+          done
+          test "$failures" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cctc-browser-evidence
+          retention-days: 3
+          path: |
+            qa/paint-*.jpg
+            qa/visual/
+            qa/water/

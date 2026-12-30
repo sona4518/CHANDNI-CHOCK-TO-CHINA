@@ -2,7 +2,7 @@
 const Fresh=(()=>{
   const selected=new Set(), controls=new Set();
   let accepted;
-  let remoteStamp=0,version=0, sequence=0, loading=false, state="Checking application windows…", snapshot="", reviewed=[], timer;
+  let version=0, sequence=0, loading=false, state="Checking application windows…", snapshot="", reviewed=[], timer;
   const bands=[["1","Past month"],["3","1–3 months"],["6","3–6 months"],["older","Over 6 months"],["unknown","Undated"]];
   const stamp=()=>version;
   let dayCache;
@@ -71,25 +71,11 @@ const Fresh=(()=>{
     loading=true;
     try{
       const live=LiveData.published();
-      let backup=false;
-      const get=async(url,ms)=>{
-        const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(ms)});
-        if(!response.ok)throw Error();
-        const sources=LiveData.choose("windows",await response.clone().json());
-        if(!LiveData.windows(sources)||LiveData.older("windows",sources,accepted))throw Error();
-        return response;
-      };
-      let r;
-      if(live){
-        try{r=await get("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/windows.json",6500)}
-        catch{backup=true}
-      }
-      if(!r)try{r=await get("windows.json",10000)}catch{
-        backup=true;
-        r=new Response(JSON.stringify(LiveData.choose("windows",null)));
-      }
-      if(backup&&remoteStamp)throw Error();
-      const raw=await r.json(),rows=[],ids=new Set();
+      // Paint a validated snapshot immediately. A stalled external source must
+      // never delay the local bundle or replace a newer cached observation.
+      const install=(raw,mode)=>{
+      if(!LiveData.windows(raw)||LiveData.older("windows",raw,accepted))throw Error("Incomplete or older windows");
+      const rows=[],ids=new Set();
       if(!Array.isArray(raw)||!raw.length)throw Error();
       // A window check can supply dates alone. Empty strings must not erase the
       // matching notice in search, the briefing, citations or the funding finder.
@@ -113,16 +99,34 @@ const Fresh=(()=>{
       const conflicts=new Set(Trust.conflicts([...rows,...(window.StudyHealth?.claims()||[])]).map(x=>x.id));
       for(const row of rows)if(conflicts.has(row.id))row.conflict=true;
       for(const s of sources)for(const call of s.calls)if(conflicts.has(call.id))call.conflict=true;
-      const newest=Math.max(...sources.map(s=>Date.parse(s.checked)));
-      if(newest<remoteStamp||!["anso","ucas","grad"].every(id=>ids.has(id)))throw Error();
-      if(live&&!backup)remoteStamp=newest;
-      accepted=sources;LiveData.store("windows",raw);
       const warnings=sources.filter(s=>s.changed||s.unavailable).length;
-      state=backup?"Live check failed · saved dates":r.headers.get("X-CCTC-Cache")?"Offline · saved application dates":warnings?warnings+" source checks need review":"";
+      const message=warnings?warnings+" source checks need review":"";
+      state=[mode,message].filter(Boolean).join(" · ");
       const next=JSON.stringify(rows);
+      if(!accepted||snapshot!==next)accepted=sources;
+      if(snapshot!==next&&mode!=="Saved dates")LiveData.store("windows",raw);
       if(snapshot!==next){
         snapshot=next;reviewed=rows;catalogCache=null;version++;render();clock();
       }
+      };
+      const failed="Live check failed · saved dates";
+      if(!accepted)try{install(LiveData.choose("windows",null),"Saved dates")}catch{}
+      const request=async(url,ms,remote)=>{
+        const response=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(ms)});
+        if(!response.ok)throw Error("Source unavailable");
+        const raw=await response.json();
+        if(!remote&&remoteApplied)return;
+        const mode=response.headers.get("X-CCTC-Cache")?"Offline · saved application dates":live&&!remote?"Checking for newer dates…":"";
+        install(raw,mode);
+        if(remote)remoteApplied=true;
+      };
+      let remoteApplied=false;
+      const loads=[];
+      if(live)loads.push(request("https://raw.githubusercontent.com/sona4518/CHANDNI-CHOCK-TO-CHINA/main/windows.json",6500,true));
+      if(!live||!accepted)loads.push(request("windows.json",10000,false));
+      const results=await Promise.allSettled(loads);
+      if(!accepted)throw Error("No usable application dates");
+      if(live&&!remoteApplied||results.every(x=>x.status==="rejected"))state=failed;
     }catch{state="Application date refresh failed · check the official pages"}
     finally{loading=false;window.hub?.sync();window.brief?.sync()}
   }

@@ -13,24 +13,39 @@ try{
  const ctx=await b.newContext({serviceWorkers:"block",viewport:{width:1366,height:768}});
  const p=await ctx.newPage(),errors=[];
  p.setDefaultTimeout(15000);
+ p.on("console",m=>{if(m.text().startsWith("Stall "))console.warn(m.text())});
  p.on("pageerror",err=>{errors.push(err.message);console.error(err.message)});
  p.on("crash",()=>errors.push("renderer crash"));
  await p.addInitScript(()=>{localStorage.setItem("cctcFilm","false");localStorage.setItem("trip:guest:rotateStyle","false");
-   let prev=performance.now();window.maxGap=0;
-   setInterval(()=>{const now=performance.now();if(!document.hidden)window.maxGap=Math.max(window.maxGap,now-prev-200);prev=now},200);
+   let prev=performance.now(),longest=0,lastAction="startup";window.maxGap=0;
+   document.addEventListener("click",event=>{
+     const element=event.target.closest("button,a,summary");
+     lastAction=(document.querySelector("dialog[open]")?.id||"main")+" / "+(element?.id||element?.tagName||"other");
+   },true);
+   if(PerformanceObserver.supportedEntryTypes.includes("longtask"))new PerformanceObserver(list=>{
+     for(const entry of list.getEntries())longest=Math.max(longest,Math.round(entry.duration));
+     window.maxTask=longest;
+   }).observe({type:"longtask",buffered:true});
+   setInterval(()=>{const now=performance.now();if(!document.hidden){
+     const gap=Math.round(now-prev-200);
+     if(gap>500)console.warn("Stall "+JSON.stringify({gap,lastAction,elapsed:Math.round(now),longest}));
+     window.maxGap=Math.max(window.maxGap,gap);
+   }prev=now},200);
  });
  await p.route("**/*",r=>r.request().url().startsWith(base)?r.continue():r.fulfill({status:503,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:"{}"}));
  await p.goto(base,{waitUntil:"domcontentloaded"});
  await p.waitForFunction(()=>window.workroom&&Fresh.sources().length);
  await p.addLocatorHandler(p.locator("#lantern[open]"),async()=>{await p.getByLabel("Close for now",{exact:true}).click()});
  const cdp=await ctx.newCDPSession(p);
- const start=Date.now();let cycles=0,peakGap=0;
+ const start=Date.now();let cycles=0,peakGap=0,hostGap=0,prev=performance.now();
+ const host=setInterval(()=>{const now=performance.now();hostGap=Math.max(hostGap,Math.round(now-prev-200));prev=now},200);
+ host.unref();
  const click=async sel=>{await p.locator(sel).first().click();await p.waitForTimeout(550)};
  const measure=async()=>{
-   const stats=await p.evaluate(()=>({dom:document.getElementsByTagName("*").length,gap:Math.round(window.maxGap),dialogs:document.querySelectorAll("dialog[open]").length}));
+   const stats=await p.evaluate(()=>({dom:document.getElementsByTagName("*").length,maxTask:window.maxTask,gap:Math.round(window.maxGap),dialogs:document.querySelectorAll("dialog[open]").length}));
    const heap=Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1048576);
    peakGap=Math.max(stats.gap,peakGap);
-   console.log(JSON.stringify({seconds:Math.round((Date.now()-start)/1000),cycles,heapMiB:heap,...stats}));
+   console.log(JSON.stringify({seconds:Math.round((Date.now()-start)/1000),cycles,hostGap,heapMiB:heap,...stats}));
    assert(stats.dom<15000&&stats.dialogs<=1&&heap<600,"unbounded UI or heap");
  };
  while(Date.now()-start<minutes*60000){

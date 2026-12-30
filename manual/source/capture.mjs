@@ -8,7 +8,7 @@ try {
   for (const [name, engine, base, w, height] of [
     ["Windows", chromium, null, 1380, 856],
     ["Mac", webkit, null, 1300, 815],
-    ["Android", chromium, "Pixel 7", 412, 890],
+    ...(process.env.CCTC_SKIP_ANDROID ? [] : [["Android", chromium, "Pixel 7", 412, 890]]),
     ["iPhone", webkit, "iPhone 13", 390, 844],
     ["iPad", webkit, "iPad Pro 11", 834, 1100],
   ]) {
@@ -23,17 +23,22 @@ try {
         serviceWorkers: "block",
         colorScheme: "light",
       });
-      await p.addInitScript(() => localStorage.setItem("cctcFilm","false"));
-  p.setDefaultTimeout(24000);
-      await p.route("**/main/research.json", (r) => r.abort());
+      await p.addInitScript(() => {
+        localStorage.setItem("cctcFilm","false");
+        localStorage.setItem("trip:guest:rotateStyle","false");
+      });
+      await p.addLocatorHandler(p.locator("#lantern[open]"),async()=>p.getByLabel("Close for now",{exact:true}).click());
+  p.setDefaultTimeout(40000);
+      await p.route("**/*", r => ["http://127.0.0.1:4818/","data:","blob:"].some(prefix=>r.request().url().startsWith(prefix))? r.continue() : r.fulfill({status:503, headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:"{}"}));
       await p.goto("http://127.0.0.1:4818/", { waitUntil: "domcontentloaded" });
       const click = (s) => p.locator(s).first().click();
       const shot = async (id) => {
-        await p.waitForTimeout(380);
+        console.log("Guide image",id);
+        await p.waitForTimeout(650);
         await p.screenshot({ path: "qa/guide-" + id + ".png" });
       };
       await p.waitForSelector("#awardsOpen");
-      await p.waitForSelector("#money svg",{state:"attached"});
+      await p.waitForFunction(()=>window.workroom&&Fresh.sources().length);
       await shot(name);
       await click("#getApp");
       await shot(name + "-install");

@@ -35,8 +35,20 @@ export function readWatch(stream,keys,minRows=50000){
     });
   });
 }
+// A long transfer may keep making progress on a slow connection. Stop stalled
+// reads independently of the absolute cap. Never publish a partial CSV.
 export async function loadWatch(keys){
-  const r=await fetch(dataset,{signal:AbortSignal.timeout(120000)});
+  const stall=new AbortController();
+  const signal=AbortSignal.any([stall.signal,AbortSignal.timeout(360000)]);
+  let timer;
+  const progress=()=>{clearTimeout(timer);timer=setTimeout(()=>stall.abort(),60000);timer.unref?.()};
+  progress();
+  try{return await downloadWatch(keys,signal,progress)}
+  finally{clearTimeout(timer)}
+}
+async function downloadWatch(keys,signal,progress){
+  const r=await fetch(dataset,{signal});
+  progress();
   if(!r.ok||!r.body)throw Error("Retraction Watch unavailable");
   // The HTTP response can start with a one-byte frame. Present the
   // complete header and UTF-8 characters to the CSV parser.
@@ -45,6 +57,7 @@ export async function loadWatch(keys){
     let size=0,header="";
     body.setEncoding("utf8");
     for await(const chunk of body){
+      progress();
       size+=Buffer.byteLength(chunk);
       if(size>150*1024*1024)throw Error("Unexpected archive size");
       if(header!==null){
@@ -56,7 +69,7 @@ export async function loadWatch(keys){
     }
     if(header)yield header;
   }
-  return readWatch(Readable.from(frames()),keys);
+  try{return await readWatch(Readable.from(frames()),keys)}finally{body.destroy()}
 }
 export function mergeNotices(prior,found,at){
   const key=n=>JSON.stringify([n.type.toLowerCase(),n.doi||n.date||n.record||""]);

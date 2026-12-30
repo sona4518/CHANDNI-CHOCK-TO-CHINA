@@ -53,6 +53,16 @@ try{
    await d.screenshot({path:path+'/'+name+'-deadlines.png'});
    await d.getByRole("button",{name:"Research"}).click();
    assert.match(await d.innerText(),/Crossref/);
+   // Pagination must keep earlier rows and keyboard position intact.
+   await d.getByLabel("Filter record status").selectOption({label:"All tracked DOIs"});
+   const first=await d.locator("article").first().elementHandle();
+   const before=await d.locator("article").count();
+   await d.getByText("Show more",{exact:true}).click();
+   assert(await first.evaluate(n=>n.isConnected));
+   assert((await d.locator("article").count())>=before+20);
+   await d.getByLabel("Filter record status").selectOption("notice");
+   assert(!(await first.evaluate(n=>n.isConnected)));
+   await first.dispose();
    await d.getByRole("button",{name:"Close ×"}).click();
    await p.keyboard.press("Escape");
    await p.waitForFunction(()=>!document.querySelector("#studio").open);

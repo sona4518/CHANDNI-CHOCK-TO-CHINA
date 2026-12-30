@@ -38,7 +38,7 @@ field(243,"Kaunsa option aapke liye sahi hai?","A  Labels first     /     B  Opt
 field(352,"Kaunsi purani post ab bhi kaam ki hai?","Public source link, intake, application route aur deadline agar maloom ho toh likhein.",69,"example")
 field(482,"Is post ko kaise dikhana chahiye, aur kyun?","Kya proof chahiye? Agar do dates alag hon, toh aap kya dekhna chahenge?",77,"decision")
 field(623,"Naye profile aur Day view par aapki rai?","26 interests mein kya missing hai? Sun ki roshni, greeting aur petals kaise lage?",69,"concern")
-txt(38,757,"Settings > Show Minimalist Control restores the switch. Turn it off for all tools.",11,teal,"hebo")
+txt(38,757,"In Settings restore the controls, then turn off 2x first and Make Minimalist next.",11,teal,"hebo")
 txt(38,777,"Save a copy locally. Omit names, contact details, private links and application numbers.",10.5)
 titles=["Priorities and options","Deadline evidence","Difficult cases","Testing and approval","Aapki rai"]
 for i in range(5):
@@ -50,14 +50,14 @@ for i in range(5):
    if a.get("uri"):
     p.insert_link(dict(kind=pdf.LINK_URI,uri=a["uri"],**{"from":a["from"]}))
  p.draw_line((38,810),(562,810),width=.6,color=gold)
- txt(38,832,"C C T C    /    STUDENT REVIEW     1.14.2",9,navy,"hebo")
+ txt(38,832,"C C T C    /    STUDENT REVIEW     1.16.0",9,navy,"hebo")
  for x,cap,d in [(251,"Full guide",target),(335,"Previous",i-1),(410,"Next",i+1),(462,"Your notes",4)]:
   if isinstance(d,int) and (d<0 or d>4 or d==i):continue
   txt(x,832,cap,10,teal,"hebo")
   p.insert_link({"kind":pdf.LINK_URI if isinstance(d,str) else pdf.LINK_GOTO,"from":pdf.Rect(x-4,817,x+56,840),**({"uri":d} if isinstance(d,str) else {"page":d,"to":pdf.Point(0,0)})})
  txt(543,832,str(i+1)+" / 5",10,rust,"hebo")
 out.set_toc([[1,t,i+1] for i,t in enumerate(titles)])
-out.set_metadata({"title":"CCTC | Feed review and student worksheet","subject":"Hinglish discussion draft | 27 December 2026","author":"CCTC"})
+out.set_metadata({"title":"CCTC | Feed review and student worksheet","subject":"Hinglish discussion draft | 30 December 2026","author":"CCTC"})
 dest=Path('output/pdf/CCTC-Student-Review.pdf')
 out.save(dest,garbage=4,deflate=True)
 f=pdf.open(dest)
