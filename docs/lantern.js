@@ -358,7 +358,10 @@
       reset();
       return;
     }
-    if (document.querySelector("#auth[open],.installer[open],#journey[open],.film") || (current==="install" && window.study?.quiet())) return;
+    // Keep reminders due until the user returns. Never steal another dialog's
+    // focus or interrupt an edit, selection or an active system picker.
+    if(document.activeElement?.matches("input,textarea,select,[contenteditable=true]")||window.getSelection()?.isCollapsed===false)return;
+    if (document.querySelector("dialog[open],.film") || (current==="install" && window.study?.quiet())) return;
     offer(current);
     if (
       current === "install" &&

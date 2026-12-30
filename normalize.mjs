@@ -87,9 +87,15 @@ const previous = new Map(
 function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
-  if (b.provider === "Crossref" || b.provider === "OpenAlex") {
+  if(b.supplement && b.provider==="OpenAlex"){
+    if(targeted)Object.assign(j,previousSources.get(j.id));
+    j.additionalCheck={provider:b.provider,checkedAt:b.checkedAt,records:b.data.length};
+  }else if (b.provider === "Crossref" || b.provider === "OpenAlex") {
     const prior=previousSources.get(j.id);
     if(b.error!==deferredJournal)j.attemptedAt=b.checkedAt||time;
+    if(prior?.additionalCheck)j.additionalCheck=prior.additionalCheck;
+    if(b.fallback)j.fallback=b.fallback;
+    else if(b.error===deferredJournal&&prior?.fallback)j.fallback=prior.fallback;
     j.issns = b.meta?.issns || prior?.issns || [j.id];
     j.status = b.error
       ? "Retry · " + b.error

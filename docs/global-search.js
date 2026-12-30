@@ -1,4 +1,4 @@
-importScripts("live-data.js");
+importScripts("live-data.js","offline-index.js");
 // Index public records only, off the UI thread. Retry failed collections on the next query.
 const files={research:{articles:"Articles",journals:"Journals"},field:{books:"Books",papers:"Articles",notes:"Notices"},discovery:{books:"Books",toc:"Journal issues",notices:"Notices"},catalogue:{records:"Articles"},supplement:{records:"Articles",books:"Books",additional:"Other research"},shelf:{books:"Books",records:"Articles"},updates16:{dossiers:"Dossiers",circulars:"Circulars"}};
 const cache=new Map();
@@ -18,10 +18,12 @@ async function load(name,versions){
    const text=clean([title,org,x.authors,x.editors,x.issns,x.isbn,x.doi,x.date,x.abstract,x.info,x.description,x.subject,x.translatedTitle,x.keywords].join(" "));
    rows.push({text,group,title,url,org,date:x.posted||x.date});
  }
- return {rows,saved:result.saved};
+ return {rows,saved:result.saved,observed:result.at};
 }
 let latest,loaded=Date.now();
-onmessage=async({data:{terms,id}})=>{
+onmessage=async({data})=>{
+ if(data.offline)return handleIndex(data);
+ const {terms,id}=data;
  latest=id;
  if(Date.now()-loaded>900000){cache.clear();loaded=Date.now()}
  const errors=[],groups={},seen=new Set();
@@ -43,3 +45,32 @@ onmessage=async({data:{terms,id}})=>{
  }
  postMessage({id,groups,errors});
 };
+// An opt-in, text-only index. The worker holds no user library or search history.
+// Replace the last good edition only after all collections have been validated.
+const handleIndex=publicIndex(data=>postMessage(data),makeIndex);
+async function makeIndex(){
+ const versions=LiveData.revisions(),seen=new Set(),rows=[],sources={},saved=[];
+ const keep=(group,title,url,org,date,detail)=>{
+   if(!title||!url||!(url.startsWith("https://")||url.startsWith("http://")))return;
+   const key=group+"|"+url+"|"+clean(title);
+   if(seen.has(key))return;
+   seen.add(key);rows.push({group,title,url,org,date,text:clean([title,org,date,detail].join(" "))});
+ };
+ for(const name of ["research","field","discovery","catalogue","supplement","shelf"]){
+   postMessage({progress:"Indexing "+name+"…"});
+   const part=await load(name,versions);
+   if(!part.rows.length)throw Error("Empty source");
+   sources[name]=part.observed;
+   if(part.saved)saved.push(name);
+   for(const r of part.rows)if(["Books","Articles"].includes(r.group))
+     keep(r.group,r.title,r.url,r.org,r.date,r.text.slice(0,700));
+ }
+ const res=await fetch("windows.json",{cache:"no-cache",signal:AbortSignal.timeout(12000)});
+ if(!res.ok)throw Error("No admission records");
+ const calls=await res.json();
+ if(!LiveData.windows(calls))throw Error("Unrecognised application data");
+ sources.windows=LiveData.time("windows",calls);
+ for(const s of calls)for(const c of s.calls)keep("Funding",c.title,s.url,s.org,c.date,c.desc);
+ for(const group of ["Articles","Books","Funding"])if(!rows.some(x=>x.group===group))throw Error("Missing group");
+ return {rows,sources,saved,built:Date.now()};
+}

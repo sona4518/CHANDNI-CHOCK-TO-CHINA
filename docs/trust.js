@@ -25,6 +25,29 @@ const Trust=(()=>{
    if(level==="light"||level==="auto"&&slow>=6)return 12;
    return level==="balanced"||level==="auto"&&slow>=3?18:24;
  }
- return {conflicts,key,updates,budget};
+ // Single short spikes should not switch modes or continuously repaint the page.
+ function protection(){
+   let strikes=0,quiet=0,reason="";
+   return ({heap=0,lag=0,reads=0,visible=true}={})=>{
+     if(!visible){strikes=quiet=0;return reason}
+     const fault=heap>=0.8?"memory":lag>=350?"busy thread":reads>=2?"slow local reads":"";
+     if(fault){
+       quiet=0;
+       if(++strikes>=2||heap>=0.93||lag>=1500)reason=fault;
+     }else{
+       strikes=0;
+       if(++quiet>=10&&heap<0.72)reason="";
+     }
+     return reason;
+   };
+ }
+ function quality(row,now=Date.now()){
+   const last=Date.parse(row.last), latest=String(row.result||"");
+   if(/partial|review issn/i.test(latest))return "partial";
+   if(row.problem||row.failed||row.recheck)return "failed";
+   if(!Number.isFinite(last)||last>now+300000)return "unknown";
+   return now-last>(row.schedule==="hourly"?3:48)*3600000?"overdue":"current";
+ }
+ return {conflicts,key,updates,budget,quality,protection};
 })();
 if(typeof module!=="undefined")module.exports=Trust;

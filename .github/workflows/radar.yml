@@ -35,6 +35,9 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           cp updates.json docs/updates.json
           cp windows.json docs/windows.json
+          node trust-scan.mjs --sources-only
+          cp watch.json docs/watch.json
+          git add watch.json docs/watch.json
           git add windows.json docs/windows.json updates.json docs/updates.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh official education notices"
@@ -62,6 +65,9 @@ jobs:
           node -e "if(!require('./live-data.js').windows(require('./windows.json')))throw Error('Invalid retry payload')"
           node notice-audit.mjs --check
           cp windows.json docs/windows.json
+          node trust-scan.mjs --sources-only
+          cp watch.json docs/watch.json
+          git add watch.json docs/watch.json
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add windows.json docs/windows.json

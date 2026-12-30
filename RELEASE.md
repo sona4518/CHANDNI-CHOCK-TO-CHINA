@@ -1,4 +1,16 @@
-# CCTC 1.15.8
+# CCTC 1.15.9
+
+- In Settings, open Freshness & quality. Inspect individual source checks, failures and the next scheduled run. The counts reflect retrieval status. They cannot establish eligibility.
+- Save the Offline search index to look up articles, books and funding on this device. Recheck the latest notice online before applying. Updates preserve the previous index if a required collection is unavailable.
+- Compare conflicting deadlines side by side by round, route and source. Bring the question to the admissions office.
+- Supervisor profiles distinguish separate institutional role evidence from current places. Thirteen more profiles now have two institutional sources.
+- Journal checks can try another public metadata provider after a failure. Extra searches also rotate through empty international journal results. New records still pass journal and subject checks.
+- Automatic graphics protection responds to sustained load, including supported heap and local resource signals. The account reminder waits while another dialog is open or you are typing.
+- Desktop launchers from the previous release continue to support resumable interface updates. Keep unsaved edits safe by finishing your work before reopening.
+
+## Earlier releases
+
+## CCTC 1.15.8
 
 - Windows and Mac desktop packages can resume a partial interface download after a connection drops. A slow startup check offers the installed copy without overwriting the saved update. Install this desktop release once to receive the new launcher logic.
 - Opportunities shows local source times and keeps stale or incomplete evidence out of Open. Follow the official notice for the final deadline and eligibility.

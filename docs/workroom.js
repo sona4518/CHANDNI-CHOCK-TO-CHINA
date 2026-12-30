@@ -262,7 +262,7 @@ window.workroom=(()=>{
    subject??=trip.matchProfile()?.subject||"";
    form(subject,"Research keywords, name or school",v=>{subject=v;paint()});
    const toggle=btn("With additional institutional evidence",()=>{
-     corroboratedOnly=!corroboratedOnly;paint();
+     corroboratedOnly=!corroboratedOnly;limit=12;paint();
    });
    toggle.setAttribute("aria-pressed",String(corroboratedOnly));
    const track=btn("My intake checks",()=>{trackingOnly=!trackingOnly;limit=12;paint()});
@@ -281,7 +281,9 @@ window.workroom=(()=>{
    if(id!==generation)return;
    loading.remove();
    const info=recent.get("faculty-checks");
+   const crossChecks=faculty.filter(x=>x.links.some(l=>l.label==="External role evidence")).length;
    note((info.saved?"Saved directory":"Directory")+" · latest profile check "+date(info.at));
+   lane.insertBefore(el("p",crossChecks+" of "+faculty.length+" profiles have a role recorded by another institution. "+(faculty.length-crossChecks)+" await a second source."),filter);
    const q=[...new Set(terms(subject))];
    const matches=faculty.map(x=>{
      const text=[x.title,x.org,x.info].join(" ").toLowerCase();
@@ -314,7 +316,7 @@ window.workroom=(()=>{
        catch{question.focus();question.select();b.textContent="Choose Copy"}
      }));
      row.append(intake,ask);
-     if(proof?.note)row.append(el("small",proof.note));
+     if(proof?.note)row.append(el("small",proof.note+(proof.checked?" · Evidence reviewed "+proof.checked:"")));
      if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
      const records=x.links.filter(l=>l.label==="Doctoral defence record"&&urlOk(l.url));
      if(records.length){

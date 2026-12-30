@@ -64,10 +64,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:31.504Z",
-    "confirmedAt": "2026-12-30T01:56:12.064Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:08.985Z",
+    "confirmedAt": "2026-12-30T12:19:08.985Z"
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -102,10 +100,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:31.505Z",
-    "confirmedAt": "2026-12-29T22:36:41.900Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:09.017Z",
+    "confirmedAt": "2026-12-30T12:19:09.017Z"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
@@ -204,10 +200,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:31.505Z",
-    "confirmedAt": "2026-12-30T01:56:12.065Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:09.020Z",
+    "confirmedAt": "2026-12-30T12:19:09.020Z"
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
@@ -406,10 +400,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:31.507Z",
-    "confirmedAt": "2026-12-30T01:54:06.213Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:09.021Z",
+    "confirmedAt": "2026-12-30T12:19:09.021Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
@@ -428,10 +420,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:31.508Z",
-    "confirmedAt": "2026-12-30T01:56:12.067Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:09.022Z",
+    "confirmedAt": "2026-12-30T12:19:09.022Z"
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
@@ -450,10 +440,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T09:28:36.387Z",
-    "confirmedAt": "2026-12-30T01:56:17.434Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:13.945Z",
+    "confirmedAt": "2026-12-30T12:19:13.945Z"
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
@@ -753,7 +741,7 @@
     "hash": "7ac7ae7b28f69bf40ca3aa049f72d63e30a16240ca84d1fcd00f1f4e10c424a3",
     "checked": "2026-12-30",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-30T01:56:12.068Z",
+    "confirmedAt": "2026-12-30T12:23:32.201Z",
     "calls": [
       {
         "id": "cust-pre-admission-a-27",
@@ -764,9 +752,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-30T09:28:31.509Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:23:32.201Z"
   },
   {
     "url": "https://studyheu.hrbeu.edu.cn/info/1026/1463.htm",
@@ -914,10 +900,8 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-30T09:28:31.510Z",
-    "confirmedAt": "2026-12-30T01:56:12.069Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:09.024Z",
+    "confirmedAt": "2026-12-30T12:19:09.024Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1218/9211.htm",
@@ -936,10 +920,8 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T09:28:38.152Z",
-    "confirmedAt": "2026-12-30T01:56:18.408Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:17.263Z",
+    "confirmedAt": "2026-12-30T12:19:17.263Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9221.htm",
@@ -958,10 +940,8 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T09:28:40.577Z",
-    "confirmedAt": "2026-12-30T01:56:19.340Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:18.375Z",
+    "confirmedAt": "2026-12-30T12:19:18.375Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9231.htm",
@@ -980,9 +960,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T09:28:43.046Z",
-    "confirmedAt": "2026-12-30T01:56:20.271Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-30"
+    "attemptedAt": "2026-12-30T12:19:19.285Z",
+    "confirmedAt": "2026-12-30T12:19:19.285Z"
   }
 ]

@@ -93,7 +93,8 @@ test("Aborted visible recovery without a replacement navigation prompts again",a
 });
 test("A visible recovery that stalls does not stay blank indefinitely",async()=>{
  const {w,prompts,crash}=harness();w.webContents.isLoadingMainFrame=()=>true;
- w.loadURL=()=>new Promise(()=>{});crash();prompts[0].choose(0);
- await new Promise(r=>setTimeout(r,35));assert.equal(prompts.length,2);
+ w.loadURL=()=>new Promise(()=>{});crash();
+ const nextPrompt=once(w,"prompt",{signal:AbortSignal.timeout(2000)});
+ prompts[0].choose(0);await nextPrompt;assert.equal(prompts.length,2);
  w.webContents.emit("did-finish-load");prompts[1].choose(1);await tick();w.close();
 });

@@ -73,6 +73,8 @@ export interface Journal {
   index?: string;
   issns?: string[];
   status?: string;
+  additionalCheck?: {provider:string;checkedAt:string;records:number};
+  fallback?: {primary:string;problem:string;attemptedAt:string;alternative:string;url?:string;issue?:string};
 }
 export interface Report {
   time: string;

@@ -35,10 +35,10 @@ for(const [name,items] of [['Discovery',read('discovery').checks],['Field',read(
 const byJournal=new Map();
 for(const a of research.articles){const rows=byJournal.get(a.journal)||[];rows.push(a.id);byJournal.set(a.journal,rows)}
 for(const j of research.journals){
- const issue=!j.status||/Retry|Review|unavailable|failed/i.test(j.status);
+ const issue=!!j.fallback||!j.status||/Retry|Review|unavailable|failed/i.test(j.status);
  const stamp=j.attemptedAt;
  record("Journal",j.id,j.name,j.home||"https://portal.issn.org/resource/ISSN/"+j.id,stamp,
-   j.successAt||(!issue?stamp:null),j.status||"Unknown",issue?null:(byJournal.get(j.id)||[]).sort(),issue,"01:20");
+   j.successAt||(!issue?stamp:null),j.fallback?.url?"Partial · "+j.fallback.primary+" failed · "+j.status:j.status||"Unknown",issue?null:(byJournal.get(j.id)||[]).sort(),issue,"01:20");
 }
 const claims=read('deadline-claims');
 const conflicts=Trust.conflicts([...claims,...windows.flatMap(s=>s.calls.map(c=>({...c,url:s.url,org:s.org})))]);
@@ -46,7 +46,8 @@ const papers=previous.papers||{};
 const ids=[...new Set(research.articles.map(a=>Trust.key(a.doi)).filter(d=>/^10\.\d{4,9}\/\S+$/.test(d)))];
 ids.sort((a,b)=>Number(!!papers[a]?.checked)-Number(!!papers[b]?.checked)||(papers[a]?.attempt||'').localeCompare(papers[b]?.attempt||''));
 let failures=0,checked=0,misses=0;
-const max=Number(process.argv[2]??ids.length);
+const sourceOnly=process.argv.includes("--sources-only");
+const max=sourceOnly?0:Number(process.argv[2]??ids.length);
 for(let i=0;i<Math.min(max,ids.length);i+=16){
  const batch=ids.slice(i,Math.min(i+16,max));
  const url=new URL("https://api.crossref.org/works");
@@ -73,7 +74,7 @@ for(let i=0;i<Math.min(max,ids.length);i+=16){
  await new Promise(r=>setTimeout(r,1200));
 }
 let archive=previous.archive;
-try{
+if(!sourceOnly)try{
  const report=await loadWatch(new Set(ids));
  archive=applyWatch(papers,ids,report,now);
  console.log("Retraction Watch",archive);
