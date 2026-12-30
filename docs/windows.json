@@ -902,5 +902,65 @@
     "reviewedOn": "2026-12-28",
     "attemptedAt": "2026-12-29T20:53:11.471Z",
     "confirmedAt": "2026-12-29T20:53:11.471Z"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1218/9211.htm",
+    "org": "Sichuan Agricultural University",
+    "posted": "2026-12-01",
+    "hash": "ddec7038ab0bd8efd98c3e09d392dcf16ab35e158f0fd35c244a7e71dda87670",
+    "checked": "2026-12-30",
+    "calls": [
+      {
+        "id": "sicau-bachelor-admission-27",
+        "title": "Bachelor’s admission for international students · 2027",
+        "start": "2026-12-01",
+        "date": "2027-05-31",
+        "desc": "High school graduates and final-year students may apply. Provide the required CSCA test results and HSK 4 with at least 180 points. The age limit is 30. This is the admission deadline. Scholarship deadlines can be earlier. Confirm the closing hour with the university.",
+        "cat": "University admission"
+      }
+    ],
+    "reviewedOn": "2026-12-30",
+    "attemptedAt": "2026-12-30T00:53:10.833Z",
+    "confirmedAt": "2026-12-30T00:53:10.833Z"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1217/9221.htm",
+    "org": "Sichuan Agricultural University",
+    "posted": "2026-12-01",
+    "hash": "6a0d4dedf263ca47f05a96f4a094292e0d135909505c053c8b3bd003a284f272",
+    "checked": "2026-12-30",
+    "calls": [
+      {
+        "id": "sicau-master-admission-27",
+        "title": "Master’s admission for international students · 2027",
+        "start": "2026-12-01",
+        "date": "2027-05-31",
+        "desc": "Bachelor’s degree holders and final-year undergraduates may apply. Chinese-taught courses require HSK 5 or higher. Check the separate English-taught requirements. The age limit is 35. This is the admission deadline. Scholarship deadlines can be earlier. Confirm the closing hour with the university.",
+        "cat": "University admission"
+      }
+    ],
+    "reviewedOn": "2026-12-30",
+    "attemptedAt": "2026-12-30T00:53:14.161Z",
+    "confirmedAt": "2026-12-30T00:53:14.161Z"
+  },
+  {
+    "url": "https://ghc.sicau.edu.cn/info/1217/9231.htm",
+    "org": "Sichuan Agricultural University",
+    "posted": "2026-12-02",
+    "hash": "88c576f8034e8ece760d1db097a5ec2dd8eb898850c125fe990d2ae930651c1d",
+    "checked": "2026-12-30",
+    "calls": [
+      {
+        "id": "sicau-phd-admission-27",
+        "title": "Doctoral admission for international students · 2027",
+        "start": "2026-12-01",
+        "date": "2027-05-31",
+        "desc": "Master’s degree holders and final-year master’s students may apply. Chinese-taught courses require HSK 5 or higher. Check the separate English-taught requirements. The age limit is 40. This is the admission deadline. Scholarship deadlines can be earlier. Confirm the closing hour with the university.",
+        "cat": "University admission"
+      }
+    ],
+    "reviewedOn": "2026-12-30",
+    "attemptedAt": "2026-12-30T00:53:15.132Z",
+    "confirmedAt": "2026-12-30T00:53:15.132Z"
   }
 ]
