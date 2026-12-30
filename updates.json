@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-30T01:55:32.093Z",
+  "attemptedAt": "2026-12-30T09:27:51.437Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-30T01:55:32.093Z",
-    "Peking University": "2026-12-30T01:55:32.093Z",
-    "Yenching Academy": "2026-12-30T01:55:32.093Z",
-    "Study in Japan": "2026-12-30T01:55:34.233Z",
-    "University of Tokyo": "2026-12-30T01:55:33.781Z",
-    "Waseda University": "2026-12-30T01:55:34.452Z",
-    "Zhejiang University": "2026-12-30T01:55:41.968Z",
-    "Kyoto University": "2026-12-30T01:55:34.344Z",
-    "Zhejiang Admissions": "2026-12-30T01:55:34.383Z",
-    "Fudan International": "2026-12-30T01:55:33.986Z"
+    "Schwarzman Scholars": "2026-12-30T09:27:51.437Z",
+    "Peking University": "2026-12-30T09:27:51.437Z",
+    "Yenching Academy": "2026-12-30T09:27:51.437Z",
+    "Study in Japan": "2026-12-30T09:27:54.077Z",
+    "University of Tokyo": "2026-12-30T09:27:54.233Z",
+    "Waseda University": "2026-12-30T09:27:54.997Z",
+    "Zhejiang University": "2026-12-30T09:28:05.371Z",
+    "Kyoto University": "2026-12-30T09:27:54.275Z",
+    "Zhejiang Admissions": "2026-12-30T09:27:53.527Z",
+    "Fudan International": "2026-12-30T09:27:55.148Z"
   },
   "failed": [],
   "items": [
@@ -165,6 +165,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95472a3244386/page.htm",
       "date": "2026-12-23",
       "discovered": "2026-12-30T01:55:32.093Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "Zhejiang University 2027 International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95472a3244386/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-30T09:27:51.437Z"
     },
     {
       "org": "University of Tokyo",
@@ -565,6 +573,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1124/c95472a3230496/page.htm",
       "date": "2026-11-24",
       "discovered": "2026-12-17T15:07:03.655Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "2027 Application Timeline for Graduate Scholarship Programs",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1124/c95472a3230496/page.htm",
+      "date": "2026-11-24",
+      "discovered": "2026-12-30T09:27:51.437Z"
     },
     {
       "country": "CN",
