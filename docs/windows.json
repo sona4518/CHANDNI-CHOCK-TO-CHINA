@@ -4,7 +4,7 @@
     "org": "Dalian University of Technology",
     "posted": "",
     "hash": "7fe1cdf9734f14155dc15fc0a35c95b76e2cc69a6f76eb8c247d990a63b95b13",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "dut-grad-27",
@@ -24,10 +24,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T17:45:33.388Z",
-    "confirmedAt": "2026-12-30T09:28:31.496Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:04.109Z",
+    "confirmedAt": "2026-12-30T19:29:04.109Z"
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
@@ -74,7 +72,7 @@
     "org": "Jilin Normal University",
     "posted": "2026-10-23",
     "hash": "c0444b6fc8c822fcbcc279326df7fc12d0e2e588112be75501defd5073944d9b",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "jlnu-csc-27",
@@ -102,10 +100,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T17:45:33.398Z",
-    "confirmedAt": "2026-12-30T12:19:09.017Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:04.124Z",
+    "confirmedAt": "2026-12-30T19:29:04.124Z"
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
@@ -372,7 +368,7 @@
     "org": "Xi’an Shiyou University",
     "posted": "2026-11-20",
     "hash": "d223134c9bfa242da2c302523a7f80ddeb6bccc69ec94daf25ba9fbdb2d329fe",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "xsyu-b27",
@@ -384,10 +380,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T17:45:33.400Z",
-    "confirmedAt": "2026-12-30T09:28:31.506Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:04.125Z",
+    "confirmedAt": "2026-12-30T19:29:04.125Z"
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
@@ -894,7 +888,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2025-11-28",
     "hash": "878c4ad4efdc9fb2645e8c6aff8990be467d5daa64be27b468707a1613af2b79",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "sicau-csc-grad-27",
@@ -906,17 +900,15 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-30T17:45:33.401Z",
-    "confirmedAt": "2026-12-30T12:19:09.024Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:04.127Z",
+    "confirmedAt": "2026-12-30T19:29:04.127Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1218/9211.htm",
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-01",
     "hash": "ddec7038ab0bd8efd98c3e09d392dcf16ab35e158f0fd35c244a7e71dda87670",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "sicau-bachelor-admission-27",
@@ -928,17 +920,15 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T17:45:38.119Z",
-    "confirmedAt": "2026-12-30T12:19:17.263Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:17.055Z",
+    "confirmedAt": "2026-12-30T19:29:17.055Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9221.htm",
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-01",
     "hash": "6a0d4dedf263ca47f05a96f4a094292e0d135909505c053c8b3bd003a284f272",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "sicau-master-admission-27",
@@ -950,17 +940,15 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T17:45:40.450Z",
-    "confirmedAt": "2026-12-30T12:19:18.375Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:20.962Z",
+    "confirmedAt": "2026-12-30T19:29:20.962Z"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9231.htm",
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-02",
     "hash": "88c576f8034e8ece760d1db097a5ec2dd8eb898850c125fe990d2ae930651c1d",
-    "checked": "2026-12-30",
+    "checked": "2026-12-31",
     "calls": [
       {
         "id": "sicau-phd-admission-27",
@@ -972,9 +960,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T17:45:42.712Z",
-    "confirmedAt": "2026-12-30T12:19:19.285Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-30T19:29:24.117Z",
+    "confirmedAt": "2026-12-30T19:29:24.117Z"
   }
 ]
