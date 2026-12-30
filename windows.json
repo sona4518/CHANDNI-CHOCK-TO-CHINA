@@ -24,7 +24,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.958Z",
+    "attemptedAt": "2026-12-30T23:43:47.034Z",
     "confirmedAt": "2026-12-30T19:29:04.109Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -66,7 +66,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.967Z",
+    "attemptedAt": "2026-12-30T23:43:47.042Z",
     "confirmedAt": "2026-12-30T17:42:14.667Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -104,7 +104,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.967Z",
+    "attemptedAt": "2026-12-30T23:43:47.042Z",
     "confirmedAt": "2026-12-30T19:29:04.124Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -206,7 +206,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.969Z",
+    "attemptedAt": "2026-12-30T23:43:47.043Z",
     "confirmedAt": "2026-12-30T17:42:14.670Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -388,7 +388,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.971Z",
+    "attemptedAt": "2026-12-30T23:43:47.044Z",
     "confirmedAt": "2026-12-30T19:29:04.125Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -430,7 +430,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.973Z",
+    "attemptedAt": "2026-12-30T23:43:47.045Z",
     "confirmedAt": "2026-12-30T17:42:14.676Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -452,7 +452,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:57.881Z",
+    "attemptedAt": "2026-12-30T23:43:52.228Z",
     "confirmedAt": "2026-12-30T17:42:26.401Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -502,7 +502,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:48.973Z",
+    "attemptedAt": "2026-12-30T23:43:47.046Z",
     "confirmedAt": "2026-12-30T17:42:14.676Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -559,7 +559,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:40:58.912Z",
+    "attemptedAt": "2026-12-30T23:43:52.391Z",
     "confirmedAt": "2026-12-30T17:42:25.411Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -609,7 +609,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:41:01.202Z",
+    "attemptedAt": "2026-12-30T23:43:54.620Z",
     "confirmedAt": "2026-12-30T17:42:26.339Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -640,7 +640,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:41:03.492Z",
+    "attemptedAt": "2026-12-30T23:43:57.325Z",
     "confirmedAt": "2026-12-30T17:42:27.267Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -671,7 +671,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-30T23:41:05.800Z",
+    "attemptedAt": "2026-12-30T23:43:59.907Z",
     "confirmedAt": "2026-12-30T17:42:28.193Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -776,7 +776,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-30T23:40:48.974Z",
+    "attemptedAt": "2026-12-30T23:43:47.046Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
   },
@@ -790,7 +790,7 @@
     "checked": "2026-12-31",
     "reviewedOn": "2026-12-28",
     "confirmedAt": "2026-12-30T17:42:14.678Z",
-    "attemptedAt": "2026-12-30T23:40:48.974Z",
+    "attemptedAt": "2026-12-30T23:43:47.047Z",
     "calls": [
       {
         "id": "heu-ug-27-b1",
@@ -928,7 +928,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-30T23:40:48.975Z",
+    "attemptedAt": "2026-12-30T23:43:47.048Z",
     "confirmedAt": "2026-12-30T19:29:04.127Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -950,7 +950,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T23:41:00.099Z",
+    "attemptedAt": "2026-12-30T23:43:53.254Z",
     "confirmedAt": "2026-12-30T19:29:17.055Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -972,7 +972,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T23:41:02.519Z",
+    "attemptedAt": "2026-12-30T23:43:55.868Z",
     "confirmedAt": "2026-12-30T19:29:20.962Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
@@ -994,7 +994,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-30T23:41:04.727Z",
+    "attemptedAt": "2026-12-30T23:43:58.561Z",
     "confirmedAt": "2026-12-30T19:29:24.117Z",
     "issue": "ETIMEDOUT",
     "unavailable": "2026-12-31"
