@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['native/ios/**', '.github/workflows/apple.yml', 'tests/apple-preview.swift']
+    paths: ['native/ios/**', '.github/workflows/apple.yml', 'tests/apple-preview.swift', 'tests/apple_shutdown*.py']
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
       matrix:
         family: [iPhone, iPad]
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       FAMILY: ${{ matrix.family }}
       APP: build/Build/Products/Debug-iphonesimulator/CCTC.app
@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check simulator cleanup
+        run: python3 -B ../../tests/apple_shutdown_test.py
       - name: Start simulator before compilation
         timeout-minutes: 3
         run: |
@@ -126,6 +128,6 @@ jobs:
           path: native/ios/*.png
           if-no-files-found: warn
       - name: Shut down simulator
-        timeout-minutes: 2
+        timeout-minutes: 5
         if: always() && env.DEVICE_ID != ''
-        run: xcrun simctl shutdown "$DEVICE_ID"
+        run: python3 -B ../../tests/apple_shutdown.py "$DEVICE_ID"
