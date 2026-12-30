@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-29T20:52:35.291Z",
+  "attemptedAt": "2026-12-30T01:55:32.093Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-29T20:52:35.291Z",
-    "Peking University": "2026-12-29T20:52:35.291Z",
-    "Yenching Academy": "2026-12-29T20:52:35.291Z",
-    "Study in Japan": "2026-12-29T20:52:38.237Z",
-    "University of Tokyo": "2026-12-29T20:52:37.713Z",
-    "Waseda University": "2026-12-29T20:52:38.727Z",
-    "Zhejiang University": "2026-12-29T20:52:49.041Z",
-    "Kyoto University": "2026-12-29T20:52:38.030Z",
-    "Zhejiang Admissions": "2026-12-29T20:52:37.781Z",
-    "Fudan International": "2026-12-29T20:52:38.404Z"
+    "Schwarzman Scholars": "2026-12-30T01:55:32.093Z",
+    "Peking University": "2026-12-30T01:55:32.093Z",
+    "Yenching Academy": "2026-12-30T01:55:32.093Z",
+    "Study in Japan": "2026-12-30T01:55:34.233Z",
+    "University of Tokyo": "2026-12-30T01:55:33.781Z",
+    "Waseda University": "2026-12-30T01:55:34.452Z",
+    "Zhejiang University": "2026-12-30T01:55:41.968Z",
+    "Kyoto University": "2026-12-30T01:55:34.344Z",
+    "Zhejiang Admissions": "2026-12-30T01:55:34.383Z",
+    "Fudan International": "2026-12-30T01:55:33.986Z"
   },
   "failed": [],
   "items": [
@@ -157,6 +157,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95473a3244387/page.htm",
       "date": "2026-12-23",
       "discovered": "2026-12-29T12:43:48.209Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "2027 Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1223/c95472a3244386/page.htm",
+      "date": "2026-12-23",
+      "discovered": "2026-12-30T01:55:32.093Z"
     },
     {
       "org": "University of Tokyo",
