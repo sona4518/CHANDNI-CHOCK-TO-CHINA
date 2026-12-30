@@ -55,7 +55,10 @@
     "date": "2026-10-31",
     "wording": "Chinese · before the course starts",
     "evidence": "https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1",
-    "advice": "The two language versions give different years. Ask for the correct intake and deadline before applying."
+    "advice": "The Chinese line gives 31 October 2026. The English line says before 31 October 2027, after the March start. Ask admissions for written clarification.",
+    "locator": "One-semester study · note under the March 2027 table",
+    "checked": "2026-12-30",
+    "excerpt": "申请截止日期为2026年10月31日"
   },
   {
     "id": "qfnu-spring-2027",
@@ -65,7 +68,10 @@
     "date": "2027-10-31",
     "wording": "English · after the stated March 2027 start",
     "evidence": "https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1",
-    "advice": "The two language versions give different years. Ask for the correct intake and deadline before applying."
+    "advice": "The Chinese line gives 31 October 2026. The English line says before 31 October 2027, after the March start. Ask admissions for written clarification.",
+    "locator": "One-semester study · note under the March 2027 table",
+    "checked": "2026-12-30",
+    "excerpt": "before October 31st, 2027"
   },
   {
     "id": "ynufe-2026",

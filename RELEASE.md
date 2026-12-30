@@ -1,4 +1,23 @@
-# CCTC 1.16.0
+# CCTC 1.16.1
+
+## Research and saved work
+
+- Start browsing the public catalogue while a slow connection retrieves your personal library. A status line explains when saved notes are ready to edit. If the library cannot load, the reader protects your notes and offers a retry.
+- Research now includes 49 additional papers across 25 journals. OpenAlex and Crossref metadata agree on journal, title and DOI. Check the publisher's version and any notices before citing.
+- See additional journal searches separately from routine search results in the collection log. Older papers keep their original publication dates.
+
+## Finding opportunities
+
+- Explore prepares notices in small batches and compares editions when you open a source. The glass effect and falling petals spread their drawing work across frames.
+- The supervisor directory adds 40 profiles with role evidence from two institutions. These sources document supervision history. Ask the department about current intake.
+- The Qufu Normal University semester guide gives conflicting years. Both readings stay visible for review. Read the programme-specific evidence before relying on any date.
+- Extra checks recovered 31 public pages at 14 universities. A page returning successfully does not confirm that a call is open.
+
+## Updating
+
+Reopen CCTC while online to pick up a ready interface update. If a new interface is still being checked, finish your work and reopen when ready. The PDF guides retain their own edition dates.
+
+## Previous edition · CCTC 1.16.0
 
 ## Study and research
 

@@ -33,44 +33,96 @@
  // Sample the normal of a rounded glass edge. Snell's law maps rays in air to
  // glass (index 1.50). A neutral centre keeps the underlying art undistorted.
  const layers=new WeakMap();
- let wait;
- function refract(clock,id){
-   if(!clock?.isConnected||!CSS.supports("backdrop-filter","url(#waterRim)")||!window.chrome)return;
-   let {size,filter}=layers.get(clock)||{};
-   const w=Math.round(clock.offsetWidth),h=Math.round(clock.offsetHeight);
-   if(!w||!h||w*h>56000){delete clock.dataset.lens;return}
-   if(w+"x"+h===size){clock.dataset.lens="";return}
-   const buffer=document.createElement("canvas");buffer.width=w;buffer.height=h;
-   const ctx=buffer.getContext("2d");if(!ctx)return;
-   const pixels=ctx.createImageData(w,h),d=pixels.data,r=Math.min(parseFloat(getComputedStyle(clock).borderRadius)||18,h/2);
-   const edge=Math.min(12,r);
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-     const i=(y*w+x)*4,px=x+.5-w/2,py=y+.5-h/2;
-     const dx=Math.max(0,Math.abs(px)-w/2+r),dy=Math.max(0,Math.abs(py)-h/2+r);
-     const len=Math.sqrt(dx*dx+dy*dy),t=Math.min(1,Math.max(0,(r-len)/edge));
-     let bend=0;
-     if(t>0&&t<1){
-       const slope=Math.acos(t),ray=slope-Math.asin(Math.sin(slope)/1.5);
-       bend=Math.min(1,(.5+Math.sqrt(2*t-t*t))*Math.tan(ray))*123/len;
+ const search=document.getElementById("finder");
+ const controls=[[clock,"waterRim"],[search,"searchRim"]];
+ let wait,revision=0;
+ // The displacement field is symmetric. Compute the curved part once per
+ // quadrant and fill the straight runs, including the flat centre, by row.
+ function rimPixels(pixels,w,h,r){
+   const d=pixels.data,edge=Math.min(12,r);
+   const mirrored=new Uint32Array(d.buffer,d.byteOffset,w*h);
+   const half=Math.ceil(w/2),corner=Math.min(half,Math.ceil(r));
+   for(let y=0;y<Math.ceil(h/2);y++){
+     const dy=Math.max(0,r-y-.5),left=y*w,right=(h-1-y)*w;
+     function paint(x){
+       const dx=Math.max(0,r-x-.5),len=Math.sqrt(dx*dx+dy*dy);
+       const t=Math.min(1,Math.max(0,(r-len)/edge));
+       let bend=0;
+       if(t>0&&t<1){
+         const slope=Math.acos(t),ray=slope-Math.asin(Math.sin(slope)/1.5);
+         bend=Math.min(1,(.5+Math.sqrt(2*t-t*t))*Math.tan(ray))*123/len;
+       }
+       const row=(start,green)=>{
+         const a=4*(start+x),b=4*(start+w-1-x);
+         d[a]=128+bend*dx;d[b]=128-bend*dx;
+         d[a+1]=d[b+1]=green;d[a+2]=d[b+2]=128;d[a+3]=d[b+3]=255;
+       };
+       row(left,128+bend*dy);row(right,128-bend*dy);
      }
-     d[i]=128-bend*dx*Math.sign(px);d[i+1]=128-bend*dy*Math.sign(py);d[i+2]=128;d[i+3]=255;
+     for(let x=0;x<corner;x++)paint(x);
+     if(corner<half){
+       paint(corner);
+       mirrored.fill(mirrored[left+corner],left+corner,left+w-corner);
+       mirrored.fill(mirrored[right+corner],right+corner,right+w-corner);
+     }
+     if(!dy){
+       for(let i=left+w;i<right;i+=w)mirrored.copyWithin(i,left,left+w);
+       break;
+     }
    }
-   ctx.putImageData(pixels,0,0);
+ }
+ function install(task,src,token){
+   const {node,id,size}=task;
+   if(revision!==token||quiet()||!node.isConnected)return;
+   let filter=layers.get(node)?.filter;
    if(!filter){
      filter=document.createElementNS("http://www.w3.org/2000/svg","svg");
      filter.setAttribute("width","0");filter.setAttribute("height","0");
      filter.style.position="absolute";filter.ariaHidden="true";document.body.append(filter);
    }
-   filter.innerHTML=`<defs><filter id="${id}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feImage href="${buffer.toDataURL()}" result="surface" width="100%" height="100%" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="surface" xChannelSelector="R" yChannelSelector="G" scale="14"/></filter></defs>`;
-   layers.set(clock,{size:w+"x"+h,filter});clock.dataset.lens="";
+   filter.innerHTML=`<defs><filter id="${id}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feImage href="${src}" result="surface" width="100%" height="100%" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="surface" xChannelSelector="R" yChannelSelector="G" scale="14"/></filter></defs>`;
+   layers.set(node,{size,filter});node.dataset.lens="";
  }
- const search=document.getElementById("finder");
- function renderEdges(){
+ function renderEdges(token){
+   if(token!==revision||quiet())return;
+   // Read geometry together. Encoding a canvas synchronously used to wait
+   // for the GPU on the same frame as the first scholarship list.
+   const jobs=[];
+   for(const [node,id] of controls){
+     if(!node?.isConnected)continue;
+     const w=node.offsetWidth,h=node.offsetHeight;
+     const r=Math.min(parseFloat(getComputedStyle(node).borderRadius)||18,w/2,h/2);
+     const size=[w,h,r].join("/");
+     jobs.push({node,id,size,w,h,r});
+   }
+   for(const job of jobs){
+     const {node,w,h,size,r}=job;
+     if(!w||!h||w*h>56000){delete node.dataset.lens;continue}
+     if(layers.get(node)?.size===size){if(!node.hasAttribute("data-lens"))node.dataset.lens="";continue}
+     const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+     const ctx=canvas.getContext("2d",{willReadFrequently:true});
+     if(!ctx)continue;
+     const pixels=ctx.createImageData(w,h);
+     rimPixels(pixels,w,h,r);
+     ctx.putImageData(pixels,0,0);
+     canvas.toBlob(blob=>{
+       if(!blob||token!==revision||quiet())return;
+       const reader=new FileReader();
+       reader.onload=()=>install(job,reader.result,token);
+       reader.readAsDataURL(blob);
+     });
+   }
+ }
+ function schedule(){
+   const token=++revision;
+   clearTimeout(wait);
    if(quiet()){clean();return}
-   refract(clock,"waterRim");
-   refract(search,"searchRim");
+   if(!window.chrome||!CSS.supports("backdrop-filter","url(#waterRim)"))return;
+   wait=setTimeout(()=>{
+     if("requestIdleCallback" in window)requestIdleCallback(()=>renderEdges(token),{timeout:900});
+     else renderEdges(token);
+   },310);
  }
- function schedule(){clearTimeout(wait);wait=setTimeout(renderEdges,210)}
  if(clock&&typeof ResizeObserver==="function"){
    const observer=new ResizeObserver(schedule);observer.observe(clock);if(search)observer.observe(search);
    const watch=new MutationObserver(schedule);

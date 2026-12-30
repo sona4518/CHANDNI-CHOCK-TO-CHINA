@@ -159,8 +159,8 @@ const LiveData=(()=>{
     "org": "South China University of Technology",
     "title": "Language teachers scholarship",
     "status": "Date unconfirmed",
-    "info": "The programme page points to routes for different start months. Check the specific intake and teaching format. · Reviewed 30 Dec 2026",
-    "proof": "https://sie.scut.edu.cn/29048/list.htm"
+    "info": "The 2027 guide lists September 2027 and March 2028 starts for semester students. Confirm the application deadline for your intake with the host and recommending institution. · Reviewed 30 Dec 2026",
+    "proof": "https://sie.scut.edu.cn/_upload/article/files/93/2d/2279a6b648d3880e55ce14cc18bf/cef98e23-dea5-4a97-8e09-3c9931cbc5d2.pdf#page=2"
   },
   {
     "url": "https://sie.scut.edu.cn/29050/list.htm",
@@ -204,8 +204,8 @@ const LiveData=(()=>{
     "org": "Guangdong University of Finance",
     "title": "International admissions 2026",
     "status": "Date unconfirmed",
-    "info": "The university links a 2026 PDF. The 25 May posting is separate from the application period. · Reviewed 30 Dec 2026",
-    "proof": "https://gjjy.gduf.edu.cn/info/1052/1990.htm"
+    "info": "The 2026 brochure lists documents on page 9 and the application process on page 10. Neither page gives a deadline. Ask the admissions office about your intake. · Reviewed 30 Dec 2026",
+    "proof": "https://gjjy.gduf.edu.cn/__local/3/D5/B1/30D9DFE09DC2D53E64D1D03F852_8341A7C5_1D53EAE.pdf#page=10"
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1102/3937.htm",
@@ -231,7 +231,7 @@ const LiveData=(()=>{
     "org": "Zhengzhou University of Light Industry",
     "title": "Scholarship directory",
     "status": "Date unconfirmed",
-    "info": "The scholarship directory lists contact details. No confirmed submission window for a particular award. · Reviewed 30 Dec 2026",
+    "info": "The regulations describe scholarship administration. For a closing date, request the annual notice naming your award and intake. · Reviewed 30 Dec 2026",
     "proof": "https://iec.zzuli.edu.cn/18424/list.htm"
   },
   {
@@ -240,8 +240,8 @@ const LiveData=(()=>{
     "org": "Qufu Normal University",
     "title": "Spring language scholarship",
     "status": "Conflicting dates",
-    "info": "The two language versions give different years for the October closing day. Ask admissions to confirm the March 2027 intake in writing. · Reviewed 30 Dec 2026",
-    "proof": "https://sice.qfnu.edu.cn/info/1226/2017.htm"
+    "info": "For March 2027 the Chinese table says 31 October 2026. The English line says before 31 October 2027. Confirm the correct year with admissions in writing. · Reviewed 30 Dec 2026",
+    "proof": "https://sice.qfnu.edu.cn/__local/E/04/C4/8BE33E812378CB9118D42FC262B_1563241C_934492.pdf#page=1"
   },
   {
     "url": "https://www2.nynu.edu.cn/yuanxi/gjjy/jxj/nysfxygjxsjxj.htm",

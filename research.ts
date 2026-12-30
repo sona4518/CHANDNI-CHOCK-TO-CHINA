@@ -263,8 +263,13 @@ function syncNoticeLibrary() {
   if (!data || ctx.user !== getContext().user) return;
   (window as any).workroom?.library(ctx.user, books, articleIndex);
 }
+let collectionState:"loading"|"ready"|"failed"="ready";
+const libraryHint=()=>collectionState==="loading"
+  ? "You can read now. Your saved library is loading…"
+  : collectionState==="failed" ? "Library unavailable. Reopen Research to retry before editing saved items." : "";
 async function userData() {
   const id = ++generation;
+  collectionState=ctx.user ? "loading" : "ready";
   books = [];
   alerts = [];
   changes = [];
@@ -277,21 +282,34 @@ async function userData() {
     } catch {}
   }
   if (!ctx.user) syncNoticeLibrary();
-  if (!ctx.db) return;
+  if (!ctx.db) { if(ctx.user)collectionState="failed"; return; }
   const signal = AbortSignal.timeout(6500);
   const read = (table: string) => {
     const result = ctx.db!.from(table).select("*");
     return typeof result.abortSignal === "function" ? result.abortSignal(signal) : result;
   };
+  const unavailable = { data: null, error: true };
+  const safeRead = async (table: string) => {
+    if (signal.aborted) return unavailable;
+    let stop: () => void = () => {};
+    const timeout = new Promise<typeof unavailable>(resolve => {
+      stop = () => resolve(unavailable);
+      signal.addEventListener("abort",stop,{once:true});
+    });
+    try { return await Promise.race([read(table),timeout]); }
+    catch { return unavailable; }
+    finally { signal.removeEventListener("abort",stop); }
+  };
   const [a, o, w, q] = await Promise.all([
-    read("rs_overrides"),
+    safeRead("rs_overrides"),
     ...["rs_bookmarks", "rs_alerts", "rs_queue"].map((t) =>
       ctx.user
-        ? read(t)
+        ? safeRead(t)
         : Promise.resolve({ data: [], error: null }),
     ),
   ]);
-  if (id !== generation) return;
+  if (id !== generation || ctx.user!==getContext().user) return;
+  if(ctx.user)collectionState=o.error||w.error?"failed":"ready";
   changes = a.data || [];
   if (ctx.user) {
     books = o.data || [];
@@ -305,6 +323,7 @@ async function userData() {
 async function save(table: string, row: object, remove = "", v = "") {
   if (getContext().user !== ctx.user)
     throw Error("Account changed. Reopen Research.");
+  if (ctx.user && collectionState!=="ready") throw Error(libraryHint());
   if (ctx.user && ctx.db) {
     const t = ctx.db.from(table);
     const { error } = remove
@@ -611,7 +630,7 @@ function journals() {
       )
       .map(
         (j) =>
-          `<article><small>${checkSource(j) ? "Manual check recommended" : "Indexed"} · ${indexed.has(j.id) ? "Latest indexed publication " + h(indexed.get(j.id)!.last) : "No papers in this catalogue"}</small><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status==="No records returned"?"No results on last check":j.status)} ${j.additionalCheck ? "<br>Extra check · "+h(j.additionalCheck.provider)+" · "+h(j.additionalCheck.checkedAt)+" · "+j.additionalCheck.records+" records screened" : ""} ${j.fallback ? "</p><p>Primary check · "+h(j.fallback.primary)+" · "+h(j.fallback.problem)+" · "+h(j.fallback.attemptedAt)+"<br>Alternative · "+h(j.fallback.alternative)+" · "+(j.fallback.url?link(j.fallback.url,"View metadata query"):h(j.fallback.issue || "No confirmation")) : ""} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, (indexed.get(j.id)?.count || 0) + " papers →")}</article>`,
+          `<article><small>${checkSource(j) ? "Manual check recommended" : "Indexed"} · ${indexed.has(j.id) ? "Latest indexed publication " + h(indexed.get(j.id)!.last) : "No papers in this catalogue"}</small><h3>${h(j.name)}</h3><p>ISSN ${h(j.issns?.join(" / ") || j.id)} · ${j.scope === "Chinese language" ? "Chinese" : "English"} · ${h(j.scope)}</p><p>${h(j.status==="No records returned"?"No results on last routine check":j.status)} ${j.additionalCheck ? "<br>Extra check · "+h(j.additionalCheck.provider)+" · "+h(j.additionalCheck.checkedAt)+" · "+j.additionalCheck.records+" records screened" : ""} ${j.fallback ? "</p><p>Primary check · "+h(j.fallback.primary)+" · "+h(j.fallback.problem)+" · "+h(j.fallback.attemptedAt)+"<br>Alternative · "+h(j.fallback.alternative)+" · "+(j.fallback.url?link(j.fallback.url,"View metadata query"):h(j.fallback.issue || "No confirmation")) : ""} · Indexing ${h(j.index || "unverified")} · Peer review policy needs independent review</p>${link(j.home || "https://portal.issn.org/resource/ISSN/" + j.id, "Journal record")} ${b("journal:" + j.id, (indexed.get(j.id)?.count || 0) + " papers →")}</article>`,
       )
       .join("") || "No matching journals.";
 }
@@ -630,7 +649,7 @@ function digest() {
           )}<footer>${b("watch:" + i, "All matches") + b("drop:" + i, "Unfollow")}</footer></article>`;
       })
       .join("") || "No saved searches yet."
-  }<h2>Collection log</h2>${data.logs.map((l) => `<p>${h(new Date(l.time).toLocaleString())} · +${l.added} papers · ${l.checked} journals checked · ${l.empty===undefined ? l.errors+" empty or unavailable" : l.empty+" without results · "+l.errors+" to recheck · "+(l.deferred||0)+" deferred"}</p>`).join("")}`;
+  }<h2>Collection log</h2>${data.logs.map((l) => `<p>${h(new Date(l.time).toLocaleString())} · +${l.added} papers · ${l.checked} journals checked · ${l.supplemental?l.supplemental+" with extra searches · ":""}${l.empty===undefined ? l.errors+" empty or unavailable" : l.empty+" without results · "+l.errors+" to recheck · "+(l.deferred||0)+" deferred"}</p>`).join("")}`;
 }
 const pages: Record<string, string> = {
   monitor: "Research Monitor",
@@ -689,7 +708,7 @@ function render() {
   const pending = data.journals.filter(j => !j.status || /^(Retry|Review)|unavailable|failed/i.test(j.status)).length;
   const represented = new Set(currentPapers.map(a=>a.journal));
   const missing = data.journals.filter(j=>!represented.has(j.id)).length;
-  const coverage = [missing && missing + " with no papers in the catalogue", empty && empty + " returned no results on their last check", pending && pending + " to recheck"].filter(Boolean).join(" · ");
+  const coverage = [missing && missing + " with no papers in the catalogue", empty && empty + " returned no results on their last routine check", pending && pending + " to recheck"].filter(Boolean).join(" · ");
   root.innerHTML = `<style>${css}
 @media(prefers-reduced-motion:no-preference){
   dialog[data-bloom]{transform-origin:var(--from-x,50%) var(--from-y,50%)}
@@ -769,7 +788,7 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
     .map((p) => b("page:" + p, pages[p], page === p))
     .join(
       "",
-    )}${trail.length?b("trail","← Previous tab"):""}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${currentPapers.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
+    )}${trail.length?b("trail","← Previous tab"):""}${b("books", "Book watch")}${b("cnki", "Chinese journals")}${b("exit", "Close ×")}</nav><header><small>CCTC　/　中国传媒研究　·　${ctx.user ? "Private cloud library" : "Guest · saved on this device"}</small><h1>${pages[page]}</h1><p>${currentPapers.length} papers　/　${data.journals.length} journals${coverage ? '　/　' + coverage : ''}<br>Last sync ${new Date(last.time).toLocaleString()}</p>${view ? '<span class="searchHint">'+(page==="themes"?"Choose Match ALL for papers at the intersection of your themes, or Match ANY to explore more widely.":page==="monitor"?"Start with a topic or DOI. Narrow by language and date, then open a paper to check its source.":"Use a list to group readings by chapter. Check the original before citing.")+'</span>' : ""}</header><div id="savedWatch" aria-live="polite"></div><div role="status" id="catalogueUpdate">${updateAvailable()}</div><div role="status" id="collectionState">${h(libraryHint())}</div><p role="status" id="msg">${h(msg)}</p>${view ? filters() + (page === "themes" ? themeGallery() : "") + '<section id="results"></section>' : page === "directory" ? directory() : digest()}<dialog id="reader"></dialog></main>`;
   if (view) {
     const actions=document.createElement("div");actions.className="paperTools";
     actions.innerHTML='<strong id="paperSummary" role="status"></strong>'+b("papers","Jump to papers ↓")+
@@ -832,6 +851,10 @@ function draftNote(id:string,saved?:Book){
     }catch{hint.hidden=false;hint.textContent="Draft unavailable. Save your changes before leaving."}
   });
 }
+function paperLibrary(saved?:Book){
+  if(collectionState!=="ready")return '<p role="status">'+h(libraryHint())+'</p>';
+  return `<h3>Reading list</h3>${input("list", "List name", saved?.folder || "To read")}${input("own", "Private tags", saved?.tags)}<textarea id="note" maxlength="25000" placeholder="Private notes · Markdown" aria-label="Private notes">${h(saved?.notes)}</textarea>${b("store", "Save notes & list", true)}${saved ? b("remove", "Remove from library") : ""}`;
+}
 function reader(a: Article) {
   openId = a.id;
   const d = $<HTMLDialogElement>("reader"),
@@ -847,7 +870,7 @@ function reader(a: Article) {
   }
 ${ctx.editor ? `<details><summary>Curate labels</summary>${topics.map((t, i) => `<label><input type="checkbox" value="${i}" ${tags(a).includes(i) ? "checked" : ""}> ${h(t)}</label>`).join("")}${b("curate", "Publish labels") + b("restore", "Restore automatic labels")}</details>` : ""}
 ${LiveData.paperReview(a)?"":`<h3>Citation</h3>${select("style", ["APA 7", "MLA 9", "Chicago", "Harvard"], "APA 7")}<p id="citation">${h(reading)}</p>${b("copy", "Copy citation") + b("bib", "BibTeX") + b("ris", "RIS") + b("csv", "CSV")}<p>Draft only. Check author order, pagination and missing fields before submission.</p>`}
-<h3>Reading list</h3>${input("list", "List name", saved?.folder || "To read")}${input("own", "Private tags", saved?.tags)}<textarea id="note" maxlength="25000" placeholder="Private notes · Markdown" aria-label="Private notes">${h(saved?.notes)}</textarea>${b("store", "Save notes & list", true)}${saved ? b("remove", "Remove from library") : ""}<p id="feedback" role="status"></p>
+<div id="paperLibrary">${paperLibrary(saved)}</div><p id="feedback" role="status"></p>
 <h3>Related papers</h3>${currentPapers
     .filter((x) => x.id !== a.id && tags(x).some((t) => tags(a).includes(t)))
     .slice(0, 5)
@@ -907,6 +930,9 @@ async function act(key: string) {
   const [k, v] = key.split(":");
   const a=articleIndex.get(k === "read" || k === "save" ? v : openId)!;
   msg = "";
+  if(ctx.user && collectionState!=="ready" && ["store","remove","follow","drop","watch"].includes(k)){
+    throw Error(libraryHint());
+  }
   if(k==="density"){
     compactResearch=!compactResearch;
     try{localStorage.setItem("cctcResearchDensity",compactResearch?"compact":"full")}catch{}
@@ -1142,6 +1168,7 @@ addEventListener("radar-out", () => {
   try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith("study:note:"))sessionStorage.removeItem(k)}}catch{}
   generation++;
   opening++;
+  collectionState="ready";
   bookRows=overrideRows=undefined;byBook.clear();byOverride.clear();
   books = [];
   alerts = [];
@@ -1195,8 +1222,40 @@ Object.assign(window, {
       if (request !== opening || !host.open) return;
       adopt(next);
       ctx = get();
-      await userData();
-      if (request === opening && host.open) {adopt(newest||next);route(p,false)}
+      // A slow cloud library must not block the public catalogue. Keep note
+      // editing locked until existing notes are known to avoid overwriting one.
+      const owner = ctx.user;
+      const pending = userData();
+      const syncId = generation;
+      const current=()=>request===opening && host.open && syncId===generation && owner===get().user;
+      const synced=await Promise.race([pending.then(()=>true),new Promise<false>(r=>setTimeout(()=>r(false),110))]);
+      if(!current())return;
+      adopt(newest||next);
+      route(p,false);
+      if(!synced)void pending.then(()=>{
+        if(!current())return;
+        const status=$("collectionState");
+        if(status)status.textContent=libraryHint();
+        const panel=$("paperLibrary");
+        const reading=$<HTMLDialogElement>("reader")?.open;
+        if(reading&&panel&&!panel.querySelector("#note")){
+          const paper=articleIndex.get(openId);
+          if(paper){
+            const saved=book(paper);
+            panel.innerHTML=paperLibrary(saved);
+            draftNote(openId,saved);
+          }
+        }
+        // Late results must not erase input, scroll position or a guest draft.
+        if(!reading&&!root.activeElement?.matches("input,select,textarea")&&!$<HTMLInputElement>("alertName")?.value&&!bench.size){
+          if(page==="library"||page==="digest"||changes.length||books.length||alerts.length){
+            const position=host.scrollTop;
+            render();
+            host.scrollTop=position;
+          }
+        }
+        if(msg&&$("msg")&&!$("msg").textContent)$("msg").textContent=msg;
+      }).catch(showError);
     } catch {
       if (request !== opening || !host.open) return;
       root.innerHTML =

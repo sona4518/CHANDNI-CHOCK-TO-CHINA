@@ -950,10 +950,35 @@ async function loadNotices(manual=false){
   else if($("message").textContent===warning)$("message").textContent="";
   if(!changed)return;
   const rows=Object.values(snapshots).flatMap(s=>s.rows);
-  loadNotices.rows=CCTCEditions.merge(rows);
-  notices=CCTCEditions.ordered(loadNotices.rows).map(CCTCEditions.opportunity);
-  dispatchEvent(new Event("catalog-ready"));
+  // Prepare off the visible list. A partial refresh must never remove a saved
+  // edition or expose new source rows alongside yesterday's cards.
+  // Yield to the browser between batches, including while it has input or
+  // a paint pending. Timers also complete on pages whose animation is paused.
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
+  const byEdition=new Map(), next=[];
+  await pause();
+  let until=performance.now()+6;
+  for(let i=0;i<rows.length;i+=32){
+    CCTCEditions.collect(byEdition,rows.slice(i,i+32));
+    if(performance.now()>=until){
+      await pause();
+      until=performance.now()+6;
+    }
+  }
+  const merged=[...byEdition.values()];
+  byEdition.clear();
+  for(const row of CCTCEditions.ordered(merged)){
+    next.push(CCTCEditions.opportunity(row));
+    if(next.length%32===0&&performance.now()>=until){
+      await pause();
+      until=performance.now()+6;
+    }
+  }
+  await pause();
+  loadNotices.rows=merged;
+  notices=next;
   CCTCView.index(loadNotices.rows,rawFeed.items);
+  dispatchEvent(new Event("catalog-ready"));
   render();
   } finally {loadNotices.busy=false}
 }

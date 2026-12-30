@@ -447,9 +447,12 @@
  atlas.width=tile*petals.length;atlas.height=tile*phases;
  const ink=atlas.getContext("2d",{willReadFrequently:true});
  const ready=new Uint8Array(phases*petals.length);
+ let posesLeft=0,poseUntil=0;
  function pose(p,i,n){
    const slot=i*phases+n;
-   if(ready[slot])return;
+   if(ready[slot])return true;
+   if(posesLeft<=0 || performance.now()>=poseUntil)return false;
+   posesLeft--;
    const c=ink,x=16,y=16,roll=0;
    const a=n*2*Math.PI/phases;
    const yaw=a,pitch=.74*Math.cos(a*2+i);
@@ -495,7 +498,7 @@
        c.strokeStyle=j===0?"rgba(255,212,174,.55)":"rgba(255,218,182,.31)";c.stroke();
      }
    }
-   c.restore();ready[slot]=1;
+   c.restore();ready[slot]=1;return true;
  }
 
  function blossom(c,p,i,x,y,life){
@@ -511,19 +514,23 @@
    const opacity=Math.min(1,life*27,(1-life)*25)*(.61+.39*p.depth)*visibility;
    const phase=(.68*a+.48*Math.sin(a*1.89+i)+Math.PI*2)*phases/(2*Math.PI);
    const n=Math.floor(phase)%phases,next=(n+1)%phases,u=phase%1;
-   pose(p,i,n);pose(p,i,next);
+   const currentReady=pose(p,i,n),nextReady=pose(p,i,next);
+   // Use an adjacent pose for the whole blend until both are ready.
+   // Unseen petals join gradually on first paint instead of stalling input.
+   if(!currentReady&&!nextReady)return;
    c.save();
    c.translate(x,y);c.rotate(.85*Math.sin(a*1.23)+i*1.7+.18*a);
-   c.globalAlpha=opacity*(1-u);
-   c.drawImage(atlas,i*tile,n*tile,tile,tile,-side/2,-side/2,side,side);
-   c.globalAlpha=opacity*u;
-   c.drawImage(atlas,i*tile,next*tile,tile,tile,-side/2,-side/2,side,side);
+   c.globalAlpha=opacity*(nextReady?1-u:1);
+   if(currentReady)c.drawImage(atlas,i*tile,n*tile,tile,tile,-side/2,-side/2,side,side);
+   c.globalAlpha=opacity*(currentReady?u:1);
+   if(nextReady)c.drawImage(atlas,i*tile,next*tile,tile,tile,-side/2,-side/2,side,side);
    c.restore();
  }
  function erase(c){
    c.save();c.resetTransform();c.clearRect(0,0,c.canvas.width,c.canvas.height);c.restore();
  }
  function wind(){
+   posesLeft=6;poseUntil=performance.now()+4;
    if(visible.has(hero)&&upper&&skyW&&skyH)erase(upper);
    const top=skyW&&skyH?skyY:0,origin=skyW?skyX:0,width=skyW||w;
    const step=window.StudyHealth?.fps()===12?2:1;

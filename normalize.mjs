@@ -84,16 +84,25 @@ function add(a) {
 const previous = new Map(
   old.articles.flatMap((a) => duplicate(a).map((k) => [k, a])),
 );
+// A historical supplement may span several windows per ISSN. Report those
+// windows separately and preserve the primary collector's last observation.
+const supplements=new Map();
+for(const b of batches){
+ if(!b.supplement||b.provider!=="OpenAlex")continue;
+ const prev=supplements.get(b.id);
+ supplements.set(b.id,{provider:b.provider,checkedAt:[prev?.checkedAt,b.checkedAt].filter(Boolean).sort().at(-1),records:(prev?.records||0)+b.data.length});
+}
+const primary=new Set(batches.filter(b=>!b.supplement).map(b=>b.id));
 function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
   if(b.supplement && b.provider==="OpenAlex"){
-    if(targeted)Object.assign(j,previousSources.get(j.id));
-    j.additionalCheck={provider:b.provider,checkedAt:b.checkedAt,records:b.data.length};
+    if(targeted&&!primary.has(j.id))Object.assign(j,previousSources.get(j.id));
+    j.additionalCheck=supplements.get(j.id);
   }else if (b.provider === "Crossref" || b.provider === "OpenAlex") {
     const prior=previousSources.get(j.id);
     if(b.error!==deferredJournal)j.attemptedAt=b.checkedAt||time;
-    if(prior?.additionalCheck)j.additionalCheck=prior.additionalCheck;
+    if(prior?.additionalCheck&&!supplements.has(j.id))j.additionalCheck=prior.additionalCheck;
     if(b.fallback)j.fallback=b.fallback;
     else if(b.error===deferredJournal&&prior?.fallback)j.fallback=prior.fallback;
     j.issns = b.meta?.issns || prior?.issns || [j.id];
@@ -271,9 +280,10 @@ const report = {
     .length,
   checked: new Set(batches.filter(b=>b.error!==deferredJournal).map(b=>b.id)).size,
   deferred: batches.filter(b=>b.error===deferredJournal).length,
-  empty: journals.filter(j=>attempted.has(j.id)&&j.status?.startsWith("No records returned")).length,
+  ...(supplements.size?{supplemental:supplements.size}:{}),
+  empty: journals.filter(j=>primary.has(j.id)?j.status?.startsWith("No records returned"):supplements.get(j.id)?.records===0).length,
   errors: journals.filter(
-    (j) => attempted.has(j.id) && !j.status?.startsWith("Retry · "+deferredJournal) &&
+    (j) => primary.has(j.id) && !j.status?.startsWith("Retry · "+deferredJournal) &&
       (!j.status || /Retry|Review|unavailable|failed/i.test(j.status)),
   ).length,
 };

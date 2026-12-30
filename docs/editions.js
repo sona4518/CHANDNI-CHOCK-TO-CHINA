@@ -28,8 +28,7 @@
     return out;
   }
   function key(x){return JSON.stringify([x.url,facts(x)])}
-  function merge(...groups){
-    const byEdition=new Map();
+  function collect(byEdition,...groups){
     for(const rows of groups)for(const x of rows||[]){
       if(!x?.url)continue;
       const k=key(x), old=byEdition.get(k);
@@ -41,7 +40,10 @@
       }
       byEdition.set(k,next);
     }
-    return [...byEdition.values()];
+    return byEdition;
+  }
+  function merge(...groups){
+    return [...collect(new Map(),...groups).values()];
   }
   // Compact UI and application IDs only. Equality and local hides use the full edition key.
   function short(k){
@@ -55,7 +57,8 @@
       .map(k=>({field:k,label:dimensions[k],before:f[k]??"",after:g[k]??""}));
   }
   function opportunity(x){
-    return {...x,id:"notice-"+short(key(x)),editionKey:key(x),notice:true,country:x.country||"CN",date:/^\d{4}-\d\d-\d\d$/.test(x.deadline)?x.deadline:"",
+    const identity=key(x);
+    return {...x,id:"notice-"+short(identity),editionKey:identity,notice:true,country:x.country||"CN",date:/^\d{4}-\d\d-\d\d$/.test(x.deadline)?x.deadline:"",
       cat:x.type==="Funding"?"Scholarship":"University admission",
       desc:(x.posted?"Published "+x.posted+" · ":"")+((Array.isArray(x.signals)?x.signals.join(" · "):x.signals)||x.desc||"Check the intake year and eligibility on the original page."),
       more:x.more||"This notice may be archived. Confirm deadlines and funding directly with the institution."};
@@ -81,7 +84,7 @@
       reviewedDate:review[0],values:{...evidence?.values,Deadline:review[0]},
       links:[...(evidence?.links||[]),{label:"Official deadline image · reviewed 28 Dec 2026",url:new URL(review[1],row.url).href}]};
   }
-  const api={facts,key,merge,short,details,opportunity,ordered,checkedGuide};
+  const api={facts,key,collect,merge,short,details,opportunity,ordered,checkedGuide};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.CCTCEditions=api;
 })(globalThis);

@@ -1,14 +1,21 @@
 // A public source can carry several announcements. No age or relevance decision here.
 window.CCTCView=(()=>{
  const E=window.CCTCEditions, groups=new Map();
+ // The source URL is part of every edition key. Only the editions for
+ // a link being opened need an ordered comparison, never the full feed.
  function index(...sources){
    groups.clear();
-   for(const row of E.ordered(E.merge(...sources))){
-     if(!groups.has(row.url))groups.set(row.url,[]);
-     groups.get(row.url).push(row);
+   for(const source of sources)for(const row of source||[]){
+     if(!row?.url)continue;
+     if(!groups.has(row.url))groups.set(row.url,{rows:[]});
+     groups.get(row.url).rows.push(row);
    }
  }
- const list=x=>groups.get(x.url)||[];
+ function list(x){
+   const group=groups.get(x.url);
+   if(!group)return [];
+   return group.ordered??=E.ordered(E.merge(group.rows));
+ }
  const raw=x=>list(x).find(a=>E.key(a)===x.editionKey)||x;
  const text=v=>typeof v==="object"?JSON.stringify(v):String(v??"");
  function signal(x){
@@ -87,7 +94,11 @@ window.CCTCView=(()=>{
    const names=watches();
    box.hidden=!names.length;box.replaceChildren();
    if(!names.length)return;
-   const found=[...groups.values()].flat().filter(x=>names.includes(x.org)&&inPlace(x));
+   const found=[],following=new Set(names);
+   for(const group of groups.values()){
+     if(!group.rows.some(x=>following.has(x.org)))continue;
+     for(const row of list(group.rows[0]))if(following.has(row.org)&&inPlace(row))found.push(row);
+   }
    box.append(el("summary","Following · "+names.length+" institutions · "+found.length+" source records"),
      el("p","On this browser · newest publications first. Following does not change the main feed or send alerts."));
    for(const name of names)box.append(btn("Unfollow "+name,()=>{trip.savePref("watchSchools",watches().filter(n=>n!==name));refresh()}));

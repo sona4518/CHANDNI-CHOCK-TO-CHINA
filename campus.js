@@ -446,6 +446,7 @@
   async function rates(manual = false) {
     if (busy) return;
     busy = true;
+    let preview=false,requested=false;
     try {
       if (!series.length) {
         series = await fetch("rates.json")
@@ -463,7 +464,7 @@
           )
             series = recent;
         } catch {}
-        chart();
+        preview=series.length>0;
       }
       if (
         !manual &&
@@ -476,6 +477,8 @@
           pref("quiet"))
       )
         return;
+      requested=true;
+      if(preview)chart();
       lastRateAttempt = Date.now();
       const from = new Date(Date.now() - 95 * 86400000)
         .toISOString()
@@ -505,9 +508,11 @@
       offline = true;
     } finally {
       busy = false;
+      if(requested||preview||!$("money").firstElementChild){
       const editing=$("money").querySelector("input:focus");
       if(editing)editing.addEventListener("blur",()=>setTimeout(()=>{if(editing.isConnected)chart()},0),{once:true});
       else chart();
+      }
     }
   }
   function chart() {

@@ -81,6 +81,7 @@ export interface Report {
   added: number;
   checked: number;
   errors: number;
+  supplemental?: number;
   empty?: number;
   deferred?: number;
 }
