@@ -347,7 +347,15 @@ window.study = (() => {
    const k=local("visit");clearTimeout(delayed);
    delayed=setTimeout(()=>{if(k===local("visit"))capture()},200);
  }
- addEventListener("scroll",queue,{passive:true});$("detail").addEventListener("scroll",queue);
+ // Do not postpone a pending save on repeated stationary scroll events.
+ let lastY=scrollY;
+ addEventListener("scroll",()=>{
+   const y=scrollY;
+   if(y===lastY)return;
+   lastY=y;
+   if(tab==="Updates"||document.body.hasAttribute("data-browse"))queue();
+ },{passive:true});
+ $("detail").addEventListener("scroll",queue);
  addEventListener("pagehide",capture);
  document.addEventListener("input",e=>{
    if(e.target.id==="q"&&tab==="Explore"){

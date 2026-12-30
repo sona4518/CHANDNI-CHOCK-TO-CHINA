@@ -96,7 +96,14 @@ window.StudyHealth=(()=>{
  window.addEventListener("offline",()=>note("network lost"));
  window.addEventListener("online",()=>note("network restored"));
  document.addEventListener("visibilitychange",()=>{last=slowReads=0;protection({visible:false});if(!document.hidden)note("resume")});
- setInterval(()=>{const t=performance.now();sample(last?t-last-1000:0);if(last&&!document.hidden&&t-last>1750&&t-last<20000){note("stalled timer",t-last-1000);adapt(t-last)}last=t},1000);
+ // Count lateness only. Two isolated 800 ms delays must not be mistaken
+ // for two 1800 ms stalls. Sustained pressure still uses the safety monitor.
+ setInterval(()=>{
+   const t=performance.now(),lag=last?Math.max(0,t-last-1000):0;
+   last=t;
+   sample(lag);
+   if(!document.hidden&&lag>750&&lag<19000){note("stalled timer",lag);adapt(lag)}
+ },1000);
  window.addEventListener("load",()=>note("load",performance.now()));
  const fps=()=>mode==="auto"&&(limited||light())?12:Trust.budget(mode,pressure);
  let nativeEvents=[];

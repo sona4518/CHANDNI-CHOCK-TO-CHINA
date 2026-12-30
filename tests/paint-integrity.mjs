@@ -72,18 +72,30 @@ try{
      const distinct=new Set(states.map(x=>x.signature)).size;
      assert(distinct>4,JSON.stringify({name,width,distinct,samples:states.length,rests,last:states.at(-1),mode:await p.evaluate(()=>[StudyHealth.light(),StudyHealth.fps(),document.hidden,document.getElementById("blossomSky").hidden])}));
      console.log(name,width,"peak pixels in one row",Math.max(...states.map(x=>x.max)));
-     if(width===1280)await p.screenshot({path:"qa/paint-"+name+".jpg",quality:86,scale:"css"});
    }
    // No-op scroll notifications must not repeatedly suppress animation.
    await p.evaluate(()=>{window.scrollProbe=setInterval(()=>window.dispatchEvent(new Event("scroll")),75)});
    const scrollFrames=new Set();
    try{
+     let rests=0;
+     // Measure active motion, keeping the synthetic scroll stream running
+     // through a real safety pause. A stuck or repeated pause must fail too.
      for(let i=0;i<20&&scrollFrames.size<3;i++){
        await p.waitForTimeout(175);
-       scrollFrames.add((await sample()).signature);
+       const mode=await p.evaluate(()=>[StudyHealth.light(),document.getElementById("blossomSky").hidden]);
+       if(mode[0]){
+         assert.equal(++rests,1,"Repeated protection during stationary scroll");
+         console.log(name,"stationary scroll protection, checking recovery");
+         await p.waitForFunction(()=>!StudyHealth.light()&&!document.getElementById("blossomSky").hidden,undefined,{timeout:15000});
+         scrollFrames.clear();i=-1;continue;
+       }
+       assert(!mode[1],"Stationary scroll hid visible scenery");
+       const frame=await sample();
+       if(frame.active>0)scrollFrames.add(frame.signature);
      }
-     assert(scrollFrames.size>=3,"Stationary scroll events must not freeze the sky");
+     assert(scrollFrames.size>=3,"Stationary scroll events must not freeze the sky "+JSON.stringify({name,rests,frames:scrollFrames.size}));
    }finally{await p.evaluate(()=>clearInterval(window.scrollProbe))}
+   await p.screenshot({path:"qa/paint-"+name+".jpg",quality:86,scale:"css"});
    const budget=await p.evaluate(()=>[document.documentElement.hasAttribute("data-economy"),...["blossomSky","riverLight"].map(id=>document.getElementById(id)).map(c=>c.width*c.height)]);
    assert(budget[1]+budget[2]<=(budget[0]?855000:1905000),JSON.stringify(budget));
 // Decorative context loss can be simultaneous. No repaint until both are back.
