@@ -24,7 +24,9 @@ for(const name of new Set([...Object.keys(updates.checks),...updates.failed])){
  const entries=updates.items.filter(x=>x.org===name);
  record("News",name,name,entries[0]?.url||"",updates.attemptedAt,updates.checks[name],failed?"Retrieval failed":entries.length+" notices",failed?null:entries.map(x=>[x.url,x.title,x.date]).sort(),failed,"hourly");
 }
-for(const x of windows)record('Funding',x.url,x.org,x.url,x.attemptedAt,x.confirmedAt||x.checked,x.issue||(x.changed?'Source changed':x.unavailable?'Unavailable':'Checked'),x.changed||x.unavailable?null:x.hash,!!(x.changed||x.unavailable),"hourly");
+for(const x of windows){record('Funding',x.url,x.org,x.url,x.attemptedAt,x.confirmedAt||x.checked,x.issue||(x.changed?'Source changed':x.unavailable?'Unavailable':'Checked'),x.changed||x.unavailable?null:x.hash,!!(x.changed||x.unavailable),"hourly");
+ const target=sources.at(-1);target.retry=x.retry;target.changes=x.changes;target.review=x.changed===true;
+}
 for(const [name,items] of [['Discovery',read('discovery').checks],['Field',read('field').checks]]){
  for(const x of items){
    const error=x.error||x.issue||x.state&&!['Matched','No match','OK'].includes(x.state);

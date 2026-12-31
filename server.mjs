@@ -42,7 +42,7 @@ createServer(async (req, res) => {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (
         ![
-          "Daily-Briefing.pdf","CCTC-Verification-1-15-3.pdf","guides/CCTC-Illustrated-Guide.pdf","guides/CCTC-Quick-Start.pdf","guides/CCTC-Student-Review.pdf","index.html", "trust.js","intakes.js","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
+          "Daily-Briefing.pdf","CCTC-Verification-1-15-3.pdf","guides/CCTC-Illustrated-Guide.pdf","guides/CCTC-Quick-Start.pdf","guides/CCTC-Student-Review.pdf","index.html", "trust.js","intakes.js","review-watch.js","intake-watch.json","issue-index.json","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","brief.js","brief.css","edition.css","live-data.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","interface.json","catalog.js","global-search.js","hub.css", "field.js","field.json","lens.js","supplement.json","access.json","library.js","catalogue.json","portals.json","shelf.json","updates16.json",
           "creator.jpeg",
           "launch.js",
           "research.js",

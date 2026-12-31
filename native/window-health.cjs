@@ -1,5 +1,6 @@
 // Keep the window recoverable even if the renderer exits during the wait prompt.
-function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=120000}={}) {
+function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=120000,powerMonitor}={}) {
+  let sleeping=false;
   let launchTimer, navigation=0, incident=0, timer, gone=false, asking=false, stopped=false, hung=false;
   function clear() { clearTimeout(timer); timer=undefined; }
   const closed=()=>stopped || w.isDestroyed();
@@ -37,7 +38,7 @@ function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=1200
     });
   }
   async function prompt(){
-    if(closed() || asking || !(gone || hung))return;
+    if(closed() || asking || sleeping || !(gone || hung))return;
     asking=true;
     // Scope the answer to the incident that actually opened this dialog.
     const failed=gone, ticket=incident;
@@ -67,7 +68,7 @@ function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=1200
     }
   }
   function arm(){
-    if(timer || closed())return;
+    if(sleeping || timer || closed())return;
     timer=setTimeout(()=>{timer=undefined;prompt()},delay);
   }
   w.once("ready-to-show",endLaunch);
@@ -83,7 +84,24 @@ function monitor(w, dialog, home, {delay=12000,autoRecover=false,retryAfter=1200
   });
   w.on("unresponsive",()=>{if(!gone){hung=true;arm()}});
   w.on("responsive",()=>{if(!gone && hung){incident++;hung=false;clear()}});
-  w.on("closed",()=>{stopped=true;endLaunch();clear()});
+  // An OS suspend can outlive the whole watchdog delay. Give the existing
+  // document a fresh interval to answer after wake. Never discard live edits.
+  function suspend(){
+    sleeping=true;clear();
+    if(!gone)incident++;
+  }
+  function resume(){
+    if(closed())return;
+    sleeping=false;clear();
+    if(gone)prompt();
+    else if(hung)arm();
+  }
+  powerMonitor?.on("suspend",suspend);
+  powerMonitor?.on("resume",resume);
+  w.on("closed",()=>{
+    stopped=true;endLaunch();clear();
+    powerMonitor?.off("suspend",suspend);powerMonitor?.off("resume",resume);
+  });
   w.webContents.on("render-process-gone",(_,info)=>{
     if(info.reason==="clean-exit"||closed())return;
     // Restart a dead renderer once. A slow but live page may hold unsaved work.

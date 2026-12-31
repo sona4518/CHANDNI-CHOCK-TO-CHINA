@@ -1,8 +1,8 @@
 importScripts("live-data.js");
-const version = "cctc-v1162-evidence";
+const version = "cctc-v1163-observations";
 const files = [
   "./",
-  "index.html", "trust.js","intakes.js","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "trust.js","intakes.js","review-watch.js","intake-watch.json","issue-index.json","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",
@@ -194,9 +194,15 @@ self.addEventListener("fetch", (event) => {
       // Inspect a separate stream. The cached response may already be on screen
       // when a slow or out-of-date mirror sends its reply.
       const kind = url.pathname.match(/\/(windows|updates)\.json$/)?.[1];
-      const previous = (research || kind) && cached ? cached.clone().json().catch(()=>null) : null;
+      const report=/\/(issue-index|intake-watch)\.json$/.test(url.pathname);
+      const previous = (report || research || kind) && cached ? cached.clone().json().catch(()=>null) : null;
       const network = fetch(r,{signal:AbortSignal.timeout(18000)})
         .then(async (res) => {
+          if(report){
+            if(!res.ok)return cached?fallback():res;
+            const body=await res.clone().json().catch(()=>null),prior=await previous;
+            if(!Array.isArray(body?.rows)||!body.rows.length||!Date.parse(body.asOf)||Date.parse(body.asOf)>Date.now()+300000||Date.parse(body.asOf)<Date.parse(prior?.asOf))return fallback();
+          }
           if (kind) {
             if (!res.ok) return cached ? fallback() : res;
             const body=await res.clone().json().catch(()=>null), prior=await previous;

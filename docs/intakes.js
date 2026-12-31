@@ -205,6 +205,16 @@
         "王四新",
         "Communication University of China",
         "https://yz.cuc.edu.cn/2026/1130/c15061a276910/page.htm#:~:text=%E7%8E%8B%E5%9B%9B%E6%96%B0"
+      ],
+      [
+        "刘东建",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276910/page.htm#:~:text=%E5%88%98%E4%B8%9C%E5%BB%BA"
+      ],
+      [
+        "王晓红",
+        "Communication University of China · School of Television",
+        "https://tvs.cuc.edu.cn/2018/1025/c238a5794/page.htm"
       ]
     ]
   },
@@ -222,6 +232,11 @@
         "李继东",
         "Communication University of China",
         "https://yz.cuc.edu.cn/2026/1130/c15061a276908/page.htm#:~:text=%E6%9D%8E%E7%BB%A7%E4%B8%9C"
+      ],
+      [
+        "李智",
+        "Communication University of China · School of Television",
+        "https://tvs.cuc.edu.cn/2018/1025/c238a5774/page.htm"
       ]
     ]
   },
@@ -251,6 +266,26 @@
         "袁庆丰",
         "Communication University of China",
         "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E8%A2%81%E5%BA%86%E4%B8%B0"
+      ],
+      [
+        "王青亦",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E7%8E%8B%E9%9D%92%E4%BA%A6"
+      ],
+      [
+        "魏晓阳",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%AD%8F%E6%99%93%E9%98%B3"
+      ],
+      [
+        "杨红",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E6%9D%A8%E7%BA%A2"
+      ],
+      [
+        "郑宁",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%83%91%E5%AE%81"
       ]
     ]
   },
@@ -263,7 +298,18 @@
       "邹煜"
     ],
     "en": "Public opinion and social governance",
-    "matches": []
+    "matches": [
+      [
+        "程南昌",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E7%A8%8B%E5%8D%97%E6%98%8C"
+      ],
+      [
+        "邹煜",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E9%82%B9%E7%85%9C"
+      ]
+    ]
   },
   {
     "programme": "0503J8 · 新闻舆论学(舆论与认知传播)",
@@ -276,7 +322,13 @@
       "邹欣"
     ],
     "en": "Public opinion and cognition",
-    "matches": []
+    "matches": [
+      [
+        "隋岩",
+        "Communication University of China · School of Journalism",
+        "https://xinwenxueyuan.cuc.edu.cn/2021/0607/c7648a182518/page.htm"
+      ]
+    ]
   },
   {
     "programme": "0503J8 · 新闻舆论学(舆论生态与治理)",
@@ -442,6 +494,16 @@
         "赵新利",
         "Communication University of China",
         "https://yz.cuc.edu.cn/2026/1130/c15061a276896/page.htm#:~:text=%E8%B5%B5%E6%96%B0%E5%88%A9"
+      ],
+      [
+        "张磊",
+        "Communication University of China",
+        "https://yz.cuc.edu.cn/2026/1130/c15061a276896/page.htm#:~:text=%E5%BC%A0%E7%A3%8A"
+      ],
+      [
+        "顾洁",
+        "Communication University of China · School of Television",
+        "https://tvs.cuc.edu.cn/2018/1025/c238a5768/page.htm"
       ]
     ]
   },
@@ -473,6 +535,7 @@
     ]
   }
 ];
+ if(typeof module!=="undefined"&&module.exports){module.exports=records;return}
  window.CCTCProgrammeList=records;
  window.CCTCIntakes=records.flatMap(({source,programme,en,matches})=>matches.map(([person,org,profile])=>
    ({person,org,profile,programme,en,cycle:"2027",source,checked:"2026-12-31"})));

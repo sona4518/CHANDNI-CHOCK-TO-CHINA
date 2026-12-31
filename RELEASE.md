@@ -1,4 +1,20 @@
-# CCTC 1.16.2
+# CCTC 1.16.3
+
+## Find changes and check coverage
+
+- In Settings → Performance & sources, open Research coverage. Choose a journal and year to compare a sample of Crossref records with CCTC. Local collection also includes previous years. Empty issues may be outside the subject scope or have incomplete indexing.
+- Changes & retries shows the official page, last successful check, categories of observed changes and next eligible retry. Failed requests retain the last evidence. Review the original institution notice before applying.
+- In My workspace → Supervisors, watch a profile and any linked intake notices on this device. A change calls for review. A listed name or a confirmed role cannot establish a vacant place.
+- The collection adds 126 matching citations from 46 journals. OpenAlex and Crossref agreed on DOI, title, date and journal. The library includes 2,821 visible papers across 213 journals. This is a metadata check. Read the underlying article and any correction notices.
+- Of 587 profiles, 302 have additional institutional role evidence. The 58 linked programme entries cover the 2027 intake at Communication University of China. Check with the department for current availability.
+
+## Startup and recovery
+
+- The home screen defers community and archive loading and reduces graphics work on high-density displays. Large issue lists expand in batches.
+- Desktop windows give the renderer time to respond after system sleep. Install the desktop package to update that part of CCTC. The web interface updates separately.
+- Keep drafts open when a source is slow. The Evidence centre separates missing or expired checks from current evidence. Individual follows remain on this device.
+
+## Previous edition · CCTC 1.16.2
 
 ## Reading, recovery and source checks
 

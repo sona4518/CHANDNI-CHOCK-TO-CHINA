@@ -409,7 +409,7 @@
    const economical=document.documentElement.hasAttribute("data-economy");
    // A large high-DPI canvas readback may compete with input after rotation.
    // Share one pixel budget across both panels, including on the recovery frame.
-   const maxPixels=economical?480000:1450000;
+   const maxPixels=economical?480000:Math.min(1250000,devicePixelRatio>1.8?980000:1250000);
    const scale=Math.min(economical?1:1.35,devicePixelRatio||1,Math.sqrt(maxPixels/Math.max(1,widthArea())));
    function widthArea(){return skyW*skyH+w*h}
    // Changing a canvas dimension clears it, even if the value is unchanged.
@@ -586,9 +586,12 @@
    ctx.restore();
  }
  function sync(){
-   const active=!window.StudyHealth?.light()&&!lost.size&&ink&&upper&&ctx?.roundRect&&w&&h&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
+   const active=!window.StudyHealth?.light()&&!!w&&!!h&&!lost.size&&ink&&upper&&ctx?.roundRect&&on&&!document.hidden&&!still.matches&&!document.querySelector(".film,dialog[open]")&&
       !document.body.matches("[data-simplify-scenery],[data-motion=false],[data-lite],[data-quiet],[data-deep-reading],[data-theme=Lite],[data-reading=Quiet]");
-   layer.hidden=sky.hidden=!active;sky.style.visibility=active?"visible":"hidden";
+   if(layer.hidden===!!active)layer.hidden=!active;
+   if(sky.hidden===!!active)sky.hidden=!active;
+   const visibility=active?"visible":"hidden";
+   if(sky.style.visibility!==visibility)sky.style.visibility=visibility;
    if(active&&!frame&&!scrolling){last=performance.now();frame=requestAnimationFrame(draw)}
    else if(!active&&frame){cancelAnimationFrame(frame);frame=0}
  }
@@ -641,5 +644,5 @@
  document.fonts?.ready.then(queueMeasure);
  window.addEventListener("resize",queueMeasure,{passive:true});
  window.addEventListener("pageshow",queueMeasure);
- still.addEventListener("change",sync);measure();
+ still.addEventListener("change",sync);queueMeasure();
 })();

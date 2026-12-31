@@ -92,7 +92,7 @@ const Fresh=(()=>{
           ids.add(c.id);
           const base=byId.get(c.id);
           if(!c.title?.trim())throw Error();
-          rows.push({...base,...c,sourceRecord:true,sourceHash:s.hash,attachment:s.attachment,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
+          rows.push({...base,...c,sourceRecord:true,sourceHash:s.hash,retry:s.retry,changes:s.changes,attachment:s.attachment,reviewedOn:s.reviewedOn,confirmedAt:s.confirmedAt,attemptedAt:s.attemptedAt,issue:s.issue,date:c.date,org:s.org,url:s.url,posted:s.posted,checked:s.checked,reviewed:true,
             changed:s.changed,unavailable:s.unavailable,more:base?.more||"Review the original notice for eligibility, documents and any changes before applying."});
         }
       }

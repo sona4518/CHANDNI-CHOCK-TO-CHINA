@@ -61,3 +61,33 @@
 #workroom .noticeProof{flex-basis:100%;max-width:100%;box-sizing:border-box}
 #trustCentre .conflictRound[hidden],#trustCentre .deskSummary[hidden]{display:none!important}
 @media(max-width:520px){.healthZone .pulseTable>div{grid-template-columns:1fr}.healthZone .deskSummary,#workroom .noticeProof{padding:.8rem}}
+
+.evidenceGrid,.proofWatch{--teal:color-mix(in srgb,currentColor 12%, transparent);min-width:0;overflow-wrap:anywhere}
+.evidenceGrid>h3{font:600 clamp(1.35rem,3vw,2rem)/1.22 Georgia,serif;letter-spacing:-.025em;margin:1rem 0 .5rem}
+.evidenceGrid p,.proofWatch p{line-height:1.54;margin:.5rem 0}
+.evidenceFilters{display:flex;align-items:end;flex-wrap:wrap;gap:.45rem;margin:.85rem 0}
+.evidenceFilters>*{min-width:0;max-width:100%;flex:1 1 155px}
+.evidenceGrid article{border:1px solid var(--teal);border-inline-start:3px solid #209686;padding:1rem;margin:.8rem 0;border-radius:14px}
+.evidenceGrid article a,.proofWatch a{display:inline-block;margin:.5rem 1rem .25rem 0;text-underline-offset:4px}
+.issueCells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:6px;margin-top:.7rem}
+.issueCells span{border-radius:8px;padding:.5rem .75rem;box-shadow:inset 0 0 0 1px var(--teal);font-size:.9rem;font-variant-numeric:tabular-nums}
+.issueCells [data-gap="empty"],.reviewFlag{background:color-mix(in srgb,#da952d 12%,transparent);border-left:3px solid #b17c2a}
+.issueCells [data-gap="linked"]{background:color-mix(in srgb,#289381 13%,transparent)}
+.issueCells [data-gap="unknown"]{border:1px dashed currentColor}
+.proofWatch{border-radius:12px;background:var(--teal);padding:.7rem;margin:.5rem 0}
+.proofWatch small{display:block;margin:.4rem 0}
+.proofWatch details>summary{cursor:pointer;padding:.6rem 0}
+.proofWatch button,.evidenceGrid button{min-height:44px}
+#facultyWatchAlert[hidden],.evidenceGrid [hidden]{display:none!important}
+
+
+.issueCells [data-gap="local"]{background:color-mix(in srgb,#289381 8%,transparent)}
+@media(max-width:600px){
+ #trustCentre>header+div{display:flex;overflow-x:auto;gap:.3rem;padding:.2rem 0 .5rem;scrollbar-width:thin}
+ #trustCentre>header+div button{white-space:nowrap;flex:none;margin:0}
+ #trustCentre .evidenceFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+ #trustCentre .evidenceFilters input,#trustCentre .evidenceFilters select:first-of-type{grid-column:1/-1}
+ #trustCentre .evidenceFilters>*{margin:0;width:100%;padding:.5rem}
+ #trustCentre .evidenceFilters select[hidden]+button{grid-column:1/-1}
+ #trustCentre .evidenceGrid article{padding:.75rem}
+}

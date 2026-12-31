@@ -4864,11 +4864,17 @@
     "url": "https://chm.ahnu.edu.cn/info/1033/1024.htm",
     "org": "Anhui Normal University · Journalism and Communication",
     "date": "2026-12-24",
-    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department.",
+    "info": "Master’s supervisor · Role listed on faculty profile · Confirm current intake with the department. · Master’s role corroborated by another institution",
     "links": [
       {
         "label": "School directory",
         "url": "https://chm.ahnu.edu.cn/yjsjy/sssdsml.htm"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.hsu.edu.cn/9a/f7/c98a170743/page.htm",
+        "note": "Master’s role documented by Huangshan University in June 2023 and on the home profile. Confirm current intake with the department.",
+        "checked": "2026-12-31"
       }
     ]
   },
@@ -9837,6 +9843,158 @@
       {
         "label": "External role evidence",
         "url": "https://xwcbpl.whu.edu.cn/xszx/2025-03-23/279.html",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "刘东建",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276910/page.htm#:~:text=%E5%88%98%E4%B8%9C%E5%BB%BA",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Internet information · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276910/page.htm#:~:text=%E5%88%98%E4%B8%9C%E5%BB%BA"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://webplus.hainnu.edu.cn/_s58/2026/0511/c2513a164998/page.psp",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "王青亦",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E7%8E%8B%E9%9D%92%E4%BA%A6",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Cultural development · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E7%8E%8B%E9%9D%92%E4%BA%A6"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://xwcb.hlju.edu.cn/info/1018/5004.htm",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "魏晓阳",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%AD%8F%E6%99%93%E9%98%B3",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Cultural development · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%AD%8F%E6%99%93%E9%98%B3"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.bift.edu.cn/xwgg/bfxw/5fc9f6875a594e9e9bfb9eaed272abcf.htm",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "杨红",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E6%9D%A8%E7%BA%A2",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Cultural development · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E6%9D%A8%E7%BA%A2"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://lib.ncpu.edu.cn/index/index/zixun_show.html?c_id=7&id=1637",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "郑宁",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%83%91%E5%AE%81",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Cultural development · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276907/page.htm#:~:text=%E9%83%91%E5%AE%81"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://www.culr.edu.cn/xzky/xzjz/b5b5249aa7b347b38264c48640118c30.htm",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "程南昌",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E7%A8%8B%E5%8D%97%E6%98%8C",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Public opinion and social governance · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E7%A8%8B%E5%8D%97%E6%98%8C"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://ai.gxmzu.edu.cn/info/1003/37491.htm",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "邹煜",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E9%82%B9%E7%85%9C",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · Public opinion and social governance · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276906/page.htm#:~:text=%E9%82%B9%E7%85%9C"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://webadm.suse.edu.cn/_s58/2025/0721/c2527a198022/page.psp",
+        "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+        "checked": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "title": "张磊",
+    "org": "Communication University of China",
+    "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276896/page.htm#:~:text=%E5%BC%A0%E7%A3%8A",
+    "date": "2026-12-31",
+    "info": "Doctoral supervisor · International communication · Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
+    "links": [
+      {
+        "label": "Doctoral directory",
+        "url": "https://yz.cuc.edu.cn/2026/1130/c15061a276896/page.htm#:~:text=%E5%BC%A0%E7%A3%8A"
+      },
+      {
+        "label": "External role evidence",
+        "url": "https://comm.xmu.edu.cn/info/1038/39552.htm",
         "note": "Doctoral role corroborated by another institution. Confirm current intake and eligibility with the department.",
         "checked": "2026-12-31"
       }

@@ -360,7 +360,7 @@ window.workroom=(()=>{
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
  let corroboratedOnly=false;
- let officialOnly=false,intakeFilter="",degreeFilter="",schoolFilter="",allTerms=false;
+ let watchedOnly=false,officialOnly=false,intakeFilter="",degreeFilter="",schoolFilter="",allTerms=false;
  const facultyId=x=>"faculty|"+x.url+"|"+x.title+"|"+x.org;
  function availability(entry){
    if(!entry)return "Not checked";
@@ -409,6 +409,9 @@ window.workroom=(()=>{
      limit=12;officialOnly=!officialOnly;paint();
    });
    official.id="officialIntake";official.setAttribute("aria-pressed",String(officialOnly));
+   const watched=btn("Watched profiles",()=>{watchedOnly=!watchedOnly;limit=12;paint()});watched.ariaPressed=String(watchedOnly);
+   const total=el("small","");total.id="facultyWatchCount";total.role="status";
+   const selected=ReviewWatch.follows();lane.append(watched,total,btn("Changes & retries",()=>StudyHealth.open("Changes")));ReviewWatch.counts();
    lane.append(official,el("small","A programme listing records a planned intake. Check availability, international eligibility and funding separately."));
    const catalogue=el("details","","programmeProof");
    catalogue.append(el("summary","Browse the 2027 CUC doctoral catalogue"));
@@ -456,13 +459,14 @@ window.workroom=(()=>{
     const match=btn("Match every keyword",()=>{allTerms=!allTerms;limit=12;paint()});
     match.setAttribute("aria-pressed",String(allTerms));
     const reset=btn("Clear filters",()=>{
-      subject=degreeFilter=schoolFilter=intakeFilter="";trackingOnly=corroboratedOnly=allTerms=officialOnly=false;limit=12;paint()
+      subject=degreeFilter=schoolFilter=intakeFilter="";watchedOnly=trackingOnly=corroboratedOnly=allTerms=officialOnly=false;limit=12;paint()
     });
     const grid=el("div","","facultyFilter");
     grid.append(field("Institution",schoolSelect),field("Recorded role",degreeSelect));
     lane.insertBefore(grid,filter);lane.append(match,reset);
     const q=[...new Set(terms(subject))];
    const matches=faculty.filter(x=>{
+      if(watchedOnly&&!selected.has(ReviewWatch.identity(x)))return false;
       if(officialOnly&&!linked.has(x))return false;
       if(schoolFilter&&school(x)!==schoolFilter)return false;
       const roles=x.info.split(" · ")[0];
@@ -507,8 +511,9 @@ window.workroom=(()=>{
        try{await navigator.clipboard.writeText(question.value);b.textContent="Copied"}
        catch{question.focus();question.select();b.textContent="Choose Copy"}
      }));
+     ReviewWatch.mount(row,x,listings.map(r=>r.source),()=>{if(watchedOnly&&generation===id)paint()});
      row.append(intake,ask);
-     if(proof?.note)row.append(el("small",proof.note+(proof.checked?" · Evidence reviewed "+proof.checked:"")));
+     if(proof?.note)row.append(el("small",(ReviewWatch.expired(proof.checked,180)?"Historical role · Recheck source. ":"")+proof.note+(proof.checked?" · Evidence reviewed "+proof.checked:"")));
      if(hits.length)row.append(el("p","Matched · "+hits.join(", ")));
      const records=x.links.filter(l=>l.label==="Doctoral defence record"&&urlOk(l.url));
      if(records.length){
@@ -647,10 +652,11 @@ window.workroom=(()=>{
    for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===page));
    try{await pages[page](id)}catch{if(id===generation)note("The index could not be loaded. Select this tab to retry.")}
  }
- function open(name="Searches"){
+ function open(name="Searches",showWatched=false){
    if(!room.open)previous.length=0;else if(owner!==key())return;
    else if(page!==name){previous.push({name:page,y:room.scrollTop,limit});if(previous.length>15)previous.shift()}
-   read();page=name;limit=12;sync();paint();
+   read();if(showWatched&&name==="Supervisors"){subject=degreeFilter=schoolFilter=intakeFilter="";trackingOnly=corroboratedOnly=allTerms=officialOnly=false;watchedOnly=true}
+   page=name;limit=12;sync();paint();
    if(!room.open)room.showModal();
    room.scrollTop=0;
  }
@@ -666,11 +672,11 @@ window.workroom=(()=>{
    const y=room.scrollTop;await paint();room.scrollTop=y;
  });
  room.onclose=()=>{if(!room.open){generation++;CCTCMotion.afterClose(room,()=>list.replaceChildren())}};
- addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
+ addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;watchedOnly=trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
  addEventListener("radar-render",()=>{
    if(busy)return;busy=true;queueMicrotask(()=>{
     busy=false;
-    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics";trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter=""}
+    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics";watchedOnly=trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter=""}
     sync();saveCall.textContent=updateSave.textContent="Save this search";
     if(room.open&&page==="Decisions"&&decisionVersion!==callVersion()){
       const refresh=()=>{const y=room.scrollTop;paint().then(()=>{if(room.open&&page==="Decisions")room.scrollTop=y})};
@@ -685,3 +691,4 @@ window.workroom=(()=>{
  sync();
  return {open,keep,reviewed,review,library,researchButtons,paper,evidence,difference,sync};
 })();
+ReviewWatch.launch();

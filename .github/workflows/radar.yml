@@ -24,7 +24,7 @@ jobs:
       - id: windows
         run: |
           node review-windows.mjs
-          node -e "console.log('retry='+require('./windows.json').some(x=>x.unavailable && !x.changed))" >> "$GITHUB_OUTPUT"
+          node -e "console.log('retry='+require('./windows.json').some(x=>x.unavailable && !(Date.parse(x.retry?.after)>Date.now())))" >> "$GITHUB_OUTPUT"
       - run: npm run refresh
         id: bulletins
         continue-on-error: true

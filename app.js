@@ -278,7 +278,7 @@ function render(reason) {
   const cards = $("cards"), expanded=$("extended"), more=$("goMore");
   if(!localFilter)expanded.hidden=more.hidden=true;
   // Do not rebuild off-screen lists or collapse expanded results on a data refresh.
-  if(tab==="Explore" && window.hub && !document.body.hasAttribute("data-browse"))return;
+  if(tab==="Explore" && (window.hub||document.readyState!=="complete") && !document.body.hasAttribute("data-browse"))return;
   const search=JSON.stringify([Fresh.filterStamp(),window.study?.stamp(),tab,place,filter,query,window.hub?.options,$("category").value,$("order").value]);
   if(lastSearch!==search){lastSearch=search;limitCards=10;}
   if(tab!=="Explore") expanded.replaceChildren();
@@ -633,7 +633,12 @@ async function refresh(){
 let posts = [],
   editing = null, postRequest = 0, postPending = false, postsChecked = 0;
 $("refresh").onclick = ()=>refreshAll(true);
-loadPosts();
+// Leave the first frame for navigation. Do not hold input on archive and community reads.
+function afterFirstPaint(task,timeout){
+  const run=()=>{if(window.requestIdleCallback)requestIdleCallback(()=>task(),{timeout});else setTimeout(task,Math.min(150,timeout))};
+  if(document.hidden)run();else requestAnimationFrame(()=>setTimeout(run,0));
+}
+afterFirstPaint(()=>{if(!postPending&&!postsChecked)loadPosts()},350);
 function pollPosts(){
   if(!document.hidden && !postPending && Date.now()-postsChecked>=120000)loadPosts();
 }
@@ -648,11 +653,12 @@ window.cctcSessionReady=request("me")
       $("form").reset();
       showAuth();
     }
-    render();
+    scheduleFeedRender();
   })
   .catch((e) => ($("message").textContent = e.message));
-refresh();
 Fresh.refresh();
+refresh();
+addEventListener("load",()=>{if(!window.hub&&tab==="Explore")scheduleFeedRender()},{once:true});
 let lastRefresh=Date.now();
 function refreshAll(manual=false){
   if(!manual&&Date.now()-lastRefresh<60000)return;
@@ -992,4 +998,4 @@ async function loadNotices(manual=false){
   scheduleFeedRender();
   } finally {loadNotices.busy=false}
 }
-loadNotices();
+afterFirstPaint(()=>{if(!loadNotices.busy&&!loadNotices.rows)loadNotices()},700);

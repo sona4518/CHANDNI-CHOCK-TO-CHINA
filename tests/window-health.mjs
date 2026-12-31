@@ -98,3 +98,17 @@ test("A visible recovery that stalls does not stay blank indefinitely",async()=>
  prompts[0].choose(0);await nextPrompt;assert.equal(prompts.length,2);
  w.webContents.emit("did-finish-load");prompts[1].choose(1);await tick();w.close();
 });
+
+test("System sleep leaves live edits intact and resets the warning clock",async()=>{
+  const powerMonitor=new EventEmitter();
+  const {w,count,prompts}=harness({powerMonitor});
+  w.emit("unresponsive");powerMonitor.emit("suspend");
+  await new Promise(r=>setTimeout(r,25));assert.equal(prompts.length,0);
+  powerMonitor.emit("resume");w.emit("responsive");
+  await new Promise(r=>setTimeout(r,25));assert.equal(prompts.length,0);assert.equal(count(),0);
+  powerMonitor.emit("suspend");w.emit("unresponsive");
+  const warning=once(w,"prompt");powerMonitor.emit("resume");await warning;
+  powerMonitor.emit("suspend");prompts[0].choose(1);await tick();assert.equal(count(),0);
+  powerMonitor.emit("resume");w.emit("responsive");w.close();
+  for(const e of ["suspend","resume"])assert.equal(powerMonitor.listenerCount(e),0);
+});

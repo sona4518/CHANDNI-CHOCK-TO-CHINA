@@ -134,7 +134,14 @@ window.StudyHealth=(()=>{
  window.addEventListener("unhandledrejection",()=>note("script error"));
  window.addEventListener("offline",()=>note("network lost"));
  window.addEventListener("online",()=>note("network restored"));
- document.addEventListener("visibilitychange",()=>{last=slowReads=0;protection({visible:false});if(!document.hidden)note("resume")});
+ function resetTiming(){
+   last=slowReads=lastStall=0;
+   protection({visible:false});
+ }
+ document.addEventListener("visibilitychange",()=>{resetTiming();if(!document.hidden)note("resume")});
+ document.addEventListener("freeze",resetTiming);
+ document.addEventListener("resume",()=>{resetTiming();note("resume")});
+ window.addEventListener("pageshow",e=>{if(e.persisted){resetTiming();note("resume")}});
  // Count lateness only. Two isolated 800 ms delays must not be mistaken
  // for two 1800 ms stalls. Sustained pressure still uses the safety monitor.
  setInterval(()=>{
@@ -161,7 +168,7 @@ window.StudyHealth=(()=>{
      (limited?"limited hardware":paused?"repeated stalls":crowded?"repeated slow frames":pressure>=3?"reduced effects":"none");
  }
  function report(){
-   return JSON.stringify({version:"1.16.2",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.16.3",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -211,7 +218,7 @@ window.StudyHealth=(()=>{
      const tick=()=>{if(!desk.open||!desk.isConnected)return;if(!document.hidden)show();desk.pulse=setTimeout(tick,3000)};
      clearTimeout(desk.pulse);desk.pulse=setTimeout(tick,3000)
    };
-   section.append(tag("h3","Performance & sources"),label,status,recovery,tag("small","Recovery keeps tabs, searches and drafts open. New launches skip the film and use quieter graphics during protection."),heading,desk,button("Freshness & quality",()=>open("Freshness")),button("Offline search",()=>open("Offline")),button("Source health",()=>open("Sources")),button("Deadline conflicts",()=>open("Deadlines")),button("Research integrity",()=>open("Research")));
+   section.append(tag("h3","Performance & sources"),label,status,recovery,tag("small","Recovery keeps tabs, searches and drafts open. New launches skip the film and use quieter graphics during protection."),heading,desk,button("Freshness & quality",()=>open("Freshness")),button("Offline search",()=>open("Offline")),button("Source health",()=>open("Sources")),button("Deadline conflicts",()=>open("Deadlines")),button("Research integrity",()=>open("Research")),button("Research coverage",()=>open("Coverage")),button("Changes & retries",()=>open("Changes")));
    panel.append(section);show();
  }
  let snapshot,pending,refreshed=0;
@@ -321,7 +328,8 @@ window.StudyHealth=(()=>{
    d.append(head,nav,line,content);document.body.append(d);
    const update=button("Refresh snapshot",()=>start(true));
    let teardown,groupFilter="",bucketFilter="";
-   for(const name of ["Sources","Freshness","Deadlines","Research","Offline"])nav.append(button(name,()=>{tab=name;groupFilter=bucketFilter="";if(name!=="Offline"&&!snapshot)start(false);else paint()}));
+   const independent=()=>["Coverage","Changes","Offline"].includes(tab);
+   for(const name of ["Sources","Freshness","Deadlines","Research","Coverage","Changes","Offline"])nav.append(button(name,()=>{tab=name;groupFilter=bucketFilter="";if(!independent()&&!snapshot)start(false);else paint()}));
    nav.append(update);
    d.onclose=()=>{teardown?.();window.CCTCMotion.remove(d)};d.showModal();
    async function start(force){
@@ -333,16 +341,17 @@ window.StudyHealth=(()=>{
        (navigator.onLine===false?" · Offline copy":"")+" · Local times";
      }
      catch(e){line.textContent=e.message+(snapshot?" Showing "+stamp(snapshot.asOf):"")}
-     finally{update.disabled=false;if(d.open&&snapshot&&tab!=="Offline")paint()}
+     finally{update.disabled=false;if(d.open&&snapshot&&!independent())paint()}
    }
    function paint(){
      if(!d.open)return;
-     if(!snapshot&&tab!=="Offline")return;
+     if(!snapshot&&!independent())return;
      teardown?.();teardown=null;
      for(const b of nav.children)b.setAttribute("aria-pressed",String(b.textContent===tab));
+     requestAnimationFrame(()=>{if(d.open&&nav.scrollWidth>nav.clientWidth){const active=nav.querySelector('[aria-pressed="true"]');if(active)nav.scrollLeft+=active.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-active.offsetWidth)/2}});
      content.replaceChildren();
-     update.hidden=tab==="Offline";
-     line.hidden=tab==="Offline";
+     update.hidden=line.hidden=independent();
+     if(tab==="Coverage"||tab==="Changes"){teardown=ReviewWatch.render(content,tab,snapshot);return}
      const row=(title,detail,url)=>{
        const item=tag("article"),a=tag("strong",title);item.append(a,tag("p",detail));
        if(/^https:\/\//.test(url)){const link=tag("a","Original source ↗");link.href=url;link.target="_blank";link.rel="noopener noreferrer";item.append(link)}
@@ -552,7 +561,7 @@ window.StudyHealth=(()=>{
      filter.onchange=()=>{clearTimeout(timer);limit=20;draw()};
      content.append(q,filter,count,list,more);draw();
    }
-   if(tab==="Offline"){line.textContent="Search on this device";paint()}else start(false)
+   if(independent())paint();else start(false)
  }
  return {light,get recovering(){return recovering},claims:()=>snapshot?.conflicts.flatMap(x=>x.items)||[],note,settings,fps,adapt,open,load,paper};
 })();

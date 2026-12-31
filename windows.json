@@ -24,10 +24,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:23:23.174Z",
-    "confirmedAt": "2026-12-31T09:05:18.330Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:27:55.156Z",
+    "confirmedAt": "2026-12-31T15:27:55.156Z",
+    "observed": {
+      "signature": "b3b076cdf4e1b073ce375bc7afdacc8e5df427b37336471ce0e470af8fedd2a3",
+      "fields": {
+        "Dates": "7b1436c2960863e9628d",
+        "Fees and funding": "41f20de91cbcd05bfc69",
+        "Requirements": "010c281b4a2784412f4b",
+        "Intake": "8a2d0bdddbc25e373eb6"
+      }
+    }
   },
   {
     "url": "https://iso.nenu.edu.cn/info/1038/3116.htm",
@@ -46,8 +53,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.596Z",
-    "confirmedAt": "2026-12-31T15:21:29.596Z"
+    "attemptedAt": "2026-12-31T15:27:55.169Z",
+    "confirmedAt": "2026-12-31T15:27:55.169Z",
+    "observed": {
+      "signature": "7d32081f77c3565c0b66f328f75cce393fec5736dca1db03747a27f50333dc4a",
+      "fields": {
+        "Dates": "78a3494be063b25ab24e",
+        "Fees and funding": "da48da602611f59e89eb",
+        "Requirements": "322feac4f547f381674c",
+        "Intake": "0b8e5c47c52503f45dfe"
+      }
+    }
   },
   {
     "url": "https://gjjy.jlau.edu.cn/info/1039/1733.htm",
@@ -66,10 +82,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:23:23.182Z",
-    "confirmedAt": "2026-12-31T09:05:18.437Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:27:55.171Z",
+    "confirmedAt": "2026-12-31T15:27:55.171Z",
+    "observed": {
+      "signature": "2756a0486e5048114c88758f182dbb02cacccf9586cb2a4a89842ae49ba9e524",
+      "fields": {
+        "Dates": "8dfb1d82ffcc37d9d76a",
+        "Fees and funding": "c6d470e4fc06c5ac9099",
+        "Requirements": "ec4eeaecc1289bf71066",
+        "Intake": "c2134dfbd92b6724c620"
+      }
+    }
   },
   {
     "url": "https://www.jlnu.edu.cn/gjjlxy/info/1158/1428.htm",
@@ -104,10 +127,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:23:23.183Z",
-    "confirmedAt": "2026-12-31T09:05:18.441Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:27:55.173Z",
+    "confirmedAt": "2026-12-31T15:27:55.173Z",
+    "observed": {
+      "signature": "3b67345c48a6403fe5bc48fdc714aa8e1cae874c7cb39fdab7f1267bebb8bd80",
+      "fields": {
+        "Dates": "69c5442932394db91d19",
+        "Fees and funding": "b464cd1bd6a2f75b9ad4",
+        "Requirements": "338fba68c5e366f03fcb",
+        "Intake": "bf0bea50043c71ff5502"
+      }
+    }
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1030/2075.htm",
@@ -186,9 +216,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.599Z",
-    "confirmedAt": "2026-12-31T06:34:58.280Z",
-    "changed": true
+    "attemptedAt": "2026-12-31T15:27:55.175Z",
+    "confirmedAt": "2026-12-31T15:27:55.175Z",
+    "observed": {
+      "signature": "e069468b355a3f59ecf172b0337b000da8aef29925913e6fbf710e45d577bf83",
+      "fields": {
+        "Dates": "836da774e033936b81bc",
+        "Fees and funding": "d8d9e15a23e28f6d2653",
+        "Requirements": "99dd9e299650b0b7e205",
+        "Intake": "4df74127da04ed617140"
+      }
+    }
   },
   {
     "url": "https://gjjiaoyu.sdutcm.edu.cn/info/1158/2261.htm",
@@ -207,8 +245,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.600Z",
-    "confirmedAt": "2026-12-31T15:21:29.600Z"
+    "attemptedAt": "2026-12-31T15:27:55.176Z",
+    "confirmedAt": "2026-12-31T15:27:55.176Z",
+    "observed": {
+      "signature": "4a6e0703a078cdcb55a4e12f49b36825801cdb22b2bcce406030a72c74675cd8",
+      "fields": {
+        "Dates": "fcbcc6cb8dd3c24871f1",
+        "Fees and funding": "fbd1c2e616e1b8e9825b",
+        "Requirements": "19c8b45a0c29c7842e32",
+        "Intake": "dd1ea82bbb054df11c46"
+      }
+    }
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6825-cas-anso-scholarship-2027-call-for-applications-to-study-at-ucas",
@@ -227,8 +274,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.601Z",
-    "confirmedAt": "2026-12-31T15:21:29.601Z"
+    "attemptedAt": "2026-12-31T15:27:55.177Z",
+    "confirmedAt": "2026-12-31T15:27:55.177Z",
+    "observed": {
+      "signature": "837d3fcaabdf74916b33cbd5019a0d373273673508121919ca53e39d9d05955a",
+      "fields": {
+        "Dates": "8b167215010f1190ea32",
+        "Fees and funding": "c84754c4ea53d93a6c84",
+        "Requirements": "1b90e5ca0aae6048f3a7",
+        "Intake": "e456c1e5dde9e1ec4fd5"
+      }
+    }
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/financial-aid/6827-ucas-scholarship-for-international-students-2027-call-for-application",
@@ -247,8 +303,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:35.044Z",
-    "confirmedAt": "2026-12-31T15:21:35.044Z"
+    "attemptedAt": "2026-12-31T15:28:02.175Z",
+    "confirmedAt": "2026-12-31T15:28:02.175Z",
+    "observed": {
+      "signature": "637c286492f964930e36e3788318bb174aa452782bec39d2d12deba3c0bba7ae",
+      "fields": {
+        "Dates": "3306dd8f4db8543fafe0",
+        "Fees and funding": "074e1ad1847b90d99c40",
+        "Requirements": "ec0c5b594dac8e4edb7f",
+        "Intake": "11a4765d1ec8f6eda96b"
+      }
+    }
   },
   {
     "url": "https://english.ucas.ac.cn/index.php/admission/international-students/notice/6821-call-for-2027-master-s-doctoral-degree-programs-for-international-students",
@@ -267,8 +332,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:36.461Z",
-    "confirmedAt": "2026-12-31T15:21:36.461Z"
+    "attemptedAt": "2026-12-31T15:28:04.061Z",
+    "confirmedAt": "2026-12-31T15:28:04.061Z",
+    "observed": {
+      "signature": "de33a3cf3efdc993d9cf48110f8fa8629addf7755409211c5225d5ad3646fe4c",
+      "fields": {
+        "Dates": "50bcef45a0d144c22633",
+        "Fees and funding": "12c0fa2c0735b370b5a8",
+        "Requirements": "5a68bb0066770f07f8c3",
+        "Intake": "21e4fdf775d252e9832b"
+      }
+    }
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1589/10594.htm",
@@ -287,8 +361,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.602Z",
-    "confirmedAt": "2026-12-31T15:21:29.602Z"
+    "attemptedAt": "2026-12-31T15:27:55.177Z",
+    "confirmedAt": "2026-12-31T15:27:55.177Z",
+    "observed": {
+      "signature": "0f603ee015c70ba29d6a19a7150c159a9c2031c9a7e5476628da069fabd506c0",
+      "fields": {
+        "Dates": "1f0ac595e44825ca8f65",
+        "Fees and funding": "e667a107709faced26a2",
+        "Requirements": "d0eaf2b31691a0e0ea95",
+        "Intake": "53c6639abc7e9623b2ac"
+      }
+    }
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1569/10564.htm",
@@ -307,8 +390,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:36.819Z",
-    "confirmedAt": "2026-12-31T15:21:36.819Z"
+    "attemptedAt": "2026-12-31T15:28:02.968Z",
+    "confirmedAt": "2026-12-31T15:28:02.968Z",
+    "observed": {
+      "signature": "039317aa3f41c98ab244959231ab0d0b224e76a7cfa593f74968aa905213fdaf",
+      "fields": {
+        "Dates": "664d4f03a3e2ba6a9613",
+        "Fees and funding": "87cf4250aedbe717eb36",
+        "Requirements": "cf8d22fafdb2a62ddde6",
+        "Intake": "2a097aef12cce7910cc0"
+      }
+    }
   },
   {
     "url": "https://sie.hainanu.edu.cn/info/1559/10644.htm",
@@ -327,8 +419,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:38.616Z",
-    "confirmedAt": "2026-12-31T15:21:38.616Z"
+    "attemptedAt": "2026-12-31T15:28:04.078Z",
+    "confirmedAt": "2026-12-31T15:28:04.078Z",
+    "observed": {
+      "signature": "c4780295393a5ad5a5cb511565abbeadb3e02bc6973f96f5ddb49afa651b778d",
+      "fields": {
+        "Dates": "e2dc04ed3a2a130708d4",
+        "Fees and funding": "3683567de91efd27d518",
+        "Requirements": "a1ddb414a163a898d18d",
+        "Intake": "e231eb3e82d56d9cd8b3"
+      }
+    }
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419233/page.htm",
@@ -347,8 +448,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.603Z",
-    "confirmedAt": "2026-12-31T15:21:29.603Z"
+    "attemptedAt": "2026-12-31T15:27:55.178Z",
+    "confirmedAt": "2026-12-31T15:27:55.178Z",
+    "observed": {
+      "signature": "9615500e70864e3ec9926fb9b0d2e9049c06924b374f1c2986f895c8e188c98d",
+      "fields": {
+        "Dates": "f25d2c1e6e28e57e343a",
+        "Fees and funding": "b46d48dba03225d2c863",
+        "Requirements": "1a044dcd33f928463a0e",
+        "Intake": "0391af714263e10a74ce"
+      }
+    }
   },
   {
     "url": "https://cie.nuaa.edu.cn/2026/1130/c16510a419230/page.htm",
@@ -367,8 +477,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:36.601Z",
-    "confirmedAt": "2026-12-31T15:21:36.601Z"
+    "attemptedAt": "2026-12-31T15:28:06.433Z",
+    "confirmedAt": "2026-12-31T15:28:06.433Z",
+    "observed": {
+      "signature": "0b06c280edc7b00ea332d7bcaea14a73fd62345513bf4a32950127e56c6aedbd",
+      "fields": {
+        "Dates": "f09c7c779fc8bfbbe984",
+        "Fees and funding": "b46d48dba03225d2c863",
+        "Requirements": "ded6558060ccb3c3d15f",
+        "Intake": "09478c5e466f51d83939"
+      }
+    }
   },
   {
     "url": "https://cie.xsyu.edu.cn/info/1052/3163.htm",
@@ -387,10 +506,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:23:23.183Z",
-    "confirmedAt": "2026-12-31T09:05:18.460Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:27:55.179Z",
+    "confirmedAt": "2026-12-31T15:27:55.179Z",
+    "observed": {
+      "signature": "da05220d737f82825909efd96cf17ad081b9d7e9a468f4901be59e4b91d0a8da",
+      "fields": {
+        "Dates": "a91625b7a47f4a23b32e",
+        "Fees and funding": "0f4415472adcee4a7fa9",
+        "Requirements": "3565efb69de44041e576",
+        "Intake": "8db6f12e8491becc2a57"
+      }
+    }
   },
   {
     "url": "https://isa.tjfsu.edu.cn/info/1057/1953.htm",
@@ -409,8 +535,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.605Z",
-    "confirmedAt": "2026-12-31T15:21:29.605Z"
+    "attemptedAt": "2026-12-31T15:27:55.180Z",
+    "confirmedAt": "2026-12-31T15:27:55.180Z",
+    "observed": {
+      "signature": "886e31daa25189bdaf2eb5e4356e7cdbd36fee19ab794f1b907215e9c431d5a9",
+      "fields": {
+        "Dates": "c2eb77273a05bb2f72cf",
+        "Fees and funding": "3b6012e1a2537e7c774f",
+        "Requirements": "18df40c2a10ce12d4a71",
+        "Intake": "0065a20e640656aec2e6"
+      }
+    }
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30463.htm",
@@ -429,8 +564,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.605Z",
-    "confirmedAt": "2026-12-31T15:21:29.605Z"
+    "attemptedAt": "2026-12-31T15:27:55.180Z",
+    "confirmedAt": "2026-12-31T15:27:55.180Z",
+    "observed": {
+      "signature": "f55064366e9e6e303fca16aaab25ceca147e63b7f5cf322eb243f94f42abfb81",
+      "fields": {
+        "Dates": "92c825c7565833efa08b",
+        "Fees and funding": "0f1bcdda75b141dcfe98",
+        "Requirements": "0ee6afa3622809333826",
+        "Intake": "a2ca02d990f1acf44291"
+      }
+    }
   },
   {
     "url": "https://rwxy.ahtcm.edu.cn/info/1051/30443.htm",
@@ -449,8 +593,17 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:38.188Z",
-    "confirmedAt": "2026-12-31T15:21:38.188Z"
+    "attemptedAt": "2026-12-31T15:28:05.388Z",
+    "confirmedAt": "2026-12-31T15:28:05.388Z",
+    "observed": {
+      "signature": "138fdf552a801bf4b4901497eeeb5e7388144a71da7901be3bdf6291ada8aba0",
+      "fields": {
+        "Dates": "5b169389ece27c49e0ad",
+        "Fees and funding": "9c36c4d24d33737e2124",
+        "Requirements": "cad11bae42de75678b8d",
+        "Intake": "293fd86b250baa86f95a"
+      }
+    }
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4051.htm",
@@ -497,8 +650,18 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:29.606Z",
-    "confirmedAt": "2026-12-31T15:21:29.606Z"
+    "attemptedAt": "2026-12-31T15:27:55.181Z",
+    "confirmedAt": "2026-12-31T15:27:55.181Z",
+    "observed": {
+      "signature": "213dd9abad50bf84695605a8b9a5d9cb8cda306a8ec9a3d9b67781b75948b2ac",
+      "fields": {
+        "Dates": "65bf3e02c14dc146e60a",
+        "Fees and funding": "6242f1c156344863bd98",
+        "Requirements": "ad653d900760d4b54d63",
+        "Intake": "708b0e53fb6f5b0e4c90",
+        "Images": "38c19d6126f798d1559c9e7ccff695de03c9b8801dbc185df67664a9ba037f60"
+      }
+    }
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4052.htm",
@@ -552,8 +715,18 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:36.886Z",
-    "confirmedAt": "2026-12-31T15:21:36.886Z"
+    "attemptedAt": "2026-12-31T15:28:05.585Z",
+    "confirmedAt": "2026-12-31T15:28:05.585Z",
+    "observed": {
+      "signature": "3ce835121106b407aa1b09453523cdfd6abd9d49507414ff76af6df59a4ed3e0",
+      "fields": {
+        "Dates": "f04c8c2fec55a7933f54",
+        "Fees and funding": "6242f1c156344863bd98",
+        "Requirements": "bcf011be9affab18d371",
+        "Intake": "bac3a22bc3fe058bf348",
+        "Images": "476b990e56ef92caafb44fe41530d686477f51aed7837735fdcc152a2b817165"
+      }
+    }
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4053.htm",
@@ -600,8 +773,18 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:37.829Z",
-    "confirmedAt": "2026-12-31T15:21:37.829Z"
+    "attemptedAt": "2026-12-31T15:28:06.452Z",
+    "confirmedAt": "2026-12-31T15:28:06.452Z",
+    "observed": {
+      "signature": "3d3c0fb3a5c25fdfa21a05f1f8c75dc070a641701ef0e48bec89af7431d727d0",
+      "fields": {
+        "Dates": "9e52fc3da8fd87e44288",
+        "Fees and funding": "6242f1c156344863bd98",
+        "Requirements": "bcf011be9affab18d371",
+        "Intake": "b3588f13cf4a38a4f7be",
+        "Images": "b713d77ef7fca6c04052cf7b56dc5d7a6f47877bcb316dea1f2af9cc2933ae96"
+      }
+    }
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4049.htm",
@@ -629,8 +812,18 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:38.773Z",
-    "confirmedAt": "2026-12-31T15:21:38.773Z"
+    "attemptedAt": "2026-12-31T15:28:07.322Z",
+    "confirmedAt": "2026-12-31T15:28:07.322Z",
+    "observed": {
+      "signature": "b77c9c3ff0939cabcd5c9ebaa39b79275e9a71e108510f0ac791f08536d6b7c5",
+      "fields": {
+        "Dates": "0f4c60462078de23e3b2",
+        "Fees and funding": "56636c6cea202009f56e",
+        "Requirements": "5a9c5f0200b3c0495ad4",
+        "Intake": "3d0a9298ec660d2be556",
+        "Images": "a2960ad86e2cc09c179b3a06308006806a69315bef7a3d56e9251fbfaf9bc147"
+      }
+    }
   },
   {
     "url": "https://www.istudy.sdu.edu.cn/info/1282/4050.htm",
@@ -658,8 +851,18 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:21:39.715Z",
-    "confirmedAt": "2026-12-31T15:21:39.715Z"
+    "attemptedAt": "2026-12-31T15:28:08.175Z",
+    "confirmedAt": "2026-12-31T15:28:08.175Z",
+    "observed": {
+      "signature": "aecb77de8fb9e001129f4745f287b149082b5c1010cb1c5c1e375507b5d7aa31",
+      "fields": {
+        "Dates": "7ea156c3c24987844cf9",
+        "Fees and funding": "56636c6cea202009f56e",
+        "Requirements": "5a9c5f0200b3c0495ad4",
+        "Intake": "4c8cb2038b76b9d86bee",
+        "Images": "482a636aa45ede6059ea4c20befd5ae87e6b11f00f7441549e2d6595ea17234e"
+      }
+    }
   },
   {
     "url": "https://npuinternationalcollege.nwpu.edu.cn/info/1422/11608.htm",
@@ -738,8 +941,17 @@
       }
     ],
     "reviewedOn": "2026-12-27",
-    "attemptedAt": "2026-12-31T15:21:34.768Z",
-    "confirmedAt": "2026-12-31T15:21:34.768Z"
+    "attemptedAt": "2026-12-31T15:28:01.506Z",
+    "confirmedAt": "2026-12-31T15:28:01.506Z",
+    "observed": {
+      "signature": "850ee71fe9f8249689ee44709d64985ba36d6f48bba17bbbf33c9bf9bd7746d0",
+      "fields": {
+        "Dates": "370f0a5096064f17f8cb",
+        "Fees and funding": "c578c220b19d5904cc6e",
+        "Requirements": "84af44a35f0b49f24a01",
+        "Intake": "28c997b84cfd1e83817d"
+      }
+    }
   },
   {
     "url": "https://sie.cust.edu.cn/Notice/8b50a8ee985b42188c06a655176c1e2e.htm",
@@ -748,9 +960,9 @@
     "attachment": "https://sie.cust.edu.cn/docs/2026-11/292a7b1359ac46c6a0b53630aac0823f.pdf",
     "attachmentHash": "19d67aa7f0bc7dcf501ae974a585394188b16c33fff60be65f3aade671f117fc",
     "hash": "7ac7ae7b28f69bf40ca3aa049f72d63e30a16240ca84d1fcd00f1f4e10c424a3",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T15:21:29.607Z",
+    "confirmedAt": "2026-12-31T16:35:35.009Z",
     "calls": [
       {
         "id": "cust-pre-admission-a-27",
@@ -761,7 +973,17 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-31T15:21:29.607Z"
+    "attemptedAt": "2026-12-31T16:35:35.009Z",
+    "observed": {
+      "signature": "f9d28a77a05467bf5d3adca44c90d993b6d8a628a9e0fb7b0c342ae3563ffb76",
+      "fields": {
+        "Dates": "48a6e482704e71acd5c4",
+        "Fees and funding": "d1e28f102c2754819276",
+        "Requirements": "e3b0c44298fc1c149afb",
+        "Intake": "bb1e11000a2a4fa5d84d",
+        "Attachment": "19d67aa7f0bc7dcf501ae974a585394188b16c33fff60be65f3aade671f117fc"
+      }
+    }
   },
   {
     "url": "https://studyheu.hrbeu.edu.cn/info/1026/1463.htm",
@@ -772,8 +994,8 @@
     "hash": "3bd2a5326d738bcb33f1a3fbaf605c4817cc310cb328a441eb00f871f61f48f2",
     "checked": "2026-12-31",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T06:34:58.287Z",
-    "attemptedAt": "2026-12-31T15:23:23.184Z",
+    "confirmedAt": "2026-12-31T15:27:55.182Z",
+    "attemptedAt": "2026-12-31T15:27:55.182Z",
     "calls": [
       {
         "id": "heu-ug-27-b1",
@@ -848,8 +1070,16 @@
         "desc": "Degree admissions in Harbin. Batch 4 of 4. See the application timeline on printed page 7. Check scholarship dates separately."
       }
     ],
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "observed": {
+      "signature": "ef9b3da2cc2b3ce7f07837888e8eec1c8621612ccfe17f8c63b30b49d3b545fc",
+      "fields": {
+        "Dates": "a56959cf81a32d7476b5",
+        "Fees and funding": "a6f5253818c401959bd1",
+        "Requirements": "e3b0c44298fc1c149afb",
+        "Intake": "5f27bf623cb2fea2a453",
+        "Attachment": "4e28cc5db7eb9dc2577d5aca73cdb789726f0c21756c263ba638cf62cfffdc8a"
+      }
+    }
   },
   {
     "url": "https://www.ynufe.edu.cn/sooe/info/1241/10601.htm",
@@ -860,8 +1090,8 @@
     "hash": "0d532e2afe2814dd0089da5db587d5509674f56519e606a2f4284e2240c7af8d",
     "checked": "2026-12-31",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T15:21:29.608Z",
-    "attemptedAt": "2026-12-31T15:21:29.608Z",
+    "confirmedAt": "2026-12-31T15:27:55.183Z",
+    "attemptedAt": "2026-12-31T15:27:55.183Z",
     "calls": [
       {
         "id": "yufe-graduate-27",
@@ -871,7 +1101,17 @@
         "cat": "Scholarship",
         "desc": "Full-time master’s and doctoral programmes. Submit before the end of 20 February in Beijing. Read pages 3 and 5 of the university guide for application steps."
       }
-    ]
+    ],
+    "observed": {
+      "signature": "2470ae812e4b9860191c2b61c4086bbf226b54b61e8d0b030f8b8d48d2b17aa0",
+      "fields": {
+        "Dates": "8dfba34cb58bf82bc176",
+        "Fees and funding": "240f841fabcab6e9700d",
+        "Requirements": "51bb501883e9814fbbce",
+        "Intake": "fca3665d6ebe09945fbb",
+        "Attachment": "a6268d30ec5be9765c114e40bf64a36e95ed52418c3544e66238323f659be2d9"
+      }
+    }
   },
   {
     "url": "https://www.ynufe.edu.cn/sooe/info/1251/10621.htm",
@@ -882,8 +1122,8 @@
     "hash": "9bb3b3f7b3652dbe92d06f445dde97522153cf43178dd96a243f3e94de8f9b33",
     "checked": "2026-12-31",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T15:22:08.344Z",
-    "attemptedAt": "2026-12-31T15:22:08.344Z",
+    "confirmedAt": "2026-12-31T15:28:31.783Z",
+    "attemptedAt": "2026-12-31T15:28:31.783Z",
     "calls": [
       {
         "id": "yufe-provincial-27",
@@ -892,7 +1132,17 @@
         "cat": "Scholarship",
         "desc": "Submit before 6 January 2027. No closing hour is given. Page 5 asks for early submission. Page 7 lists 6 January as the deadline. February is for supplementary CSCA scores only."
       }
-    ]
+    ],
+    "observed": {
+      "signature": "4c546bba96c860140e2c4e020834ef4e06409e33142e7e6e734bcab557baad27",
+      "fields": {
+        "Dates": "62b22d7e7955f6921b62",
+        "Fees and funding": "cfaa74a761b9449e88ed",
+        "Requirements": "51bb501883e9814fbbce",
+        "Intake": "c1265fb0d92092115e8c",
+        "Attachment": "b93121f48254d68a624759f1808949d060eac1c757aa913fdc74cfb0f9c35e09"
+      }
+    }
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1102/7669.htm",
@@ -911,10 +1161,17 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-31T15:23:23.185Z",
-    "confirmedAt": "2026-12-31T09:05:18.481Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:27:55.183Z",
+    "confirmedAt": "2026-12-31T15:27:55.183Z",
+    "observed": {
+      "signature": "6db72f2712365beb506141442cb77ae60a1a087fdff0ad2f1894f65548110a30",
+      "fields": {
+        "Dates": "021995ec4e3dd4f2b4aa",
+        "Fees and funding": "746297883a9a0020738d",
+        "Requirements": "e5f759a8057f692581a9",
+        "Intake": "b9c0f52a6cc123d4b81f"
+      }
+    }
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1218/9211.htm",
@@ -933,10 +1190,17 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:23:29.004Z",
-    "confirmedAt": "2026-12-31T09:05:22.317Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:28:10.290Z",
+    "confirmedAt": "2026-12-31T15:28:10.290Z",
+    "observed": {
+      "signature": "f3832dd328085ecdd6fca1d522bfc2810cec572c0d664db537c9673d20adc596",
+      "fields": {
+        "Dates": "ad04b9a573217bb5b945",
+        "Fees and funding": "a0e45f588a03baf31277",
+        "Requirements": "96e26c898f1d56bae947",
+        "Intake": "55feacaccb36679867dc"
+      }
+    }
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9221.htm",
@@ -955,10 +1219,17 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:23:31.297Z",
-    "confirmedAt": "2026-12-31T09:05:23.461Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:28:11.382Z",
+    "confirmedAt": "2026-12-31T15:28:11.382Z",
+    "observed": {
+      "signature": "ec555cbe25772bfb8ed6ce61dc61d8a3e0760c98618b725c12fa2efec102e59a",
+      "fields": {
+        "Dates": "c81e406004a6e3307a74",
+        "Fees and funding": "3e050036f1a35f390fb3",
+        "Requirements": "98b83f7330363e92730f",
+        "Intake": "86fb56297f3fcc0e101a"
+      }
+    }
   },
   {
     "url": "https://ghc.sicau.edu.cn/info/1217/9231.htm",
@@ -977,9 +1248,16 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:23:33.666Z",
-    "confirmedAt": "2026-12-31T09:05:24.536Z",
-    "issue": "ETIMEDOUT",
-    "unavailable": "2026-12-31"
+    "attemptedAt": "2026-12-31T15:28:12.443Z",
+    "confirmedAt": "2026-12-31T15:28:12.443Z",
+    "observed": {
+      "signature": "5c016bb8c5d0e6948cfc8eae6d31b1c2af087816e3ede191f67cee45bcc35b0f",
+      "fields": {
+        "Dates": "d9c7cec455b39d9d2148",
+        "Fees and funding": "026ecf0ae6b132f5ea76",
+        "Requirements": "9b431f6d3f8634a934ba",
+        "Intake": "2e1c989a36991a6a1c1f"
+      }
+    }
   }
 ]
