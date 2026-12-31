@@ -1,0 +1,22 @@
+name: Two-hour foreground stability
+on:
+  push:
+    branches: ['qa/stability-1163']
+permissions:
+  contents: read
+jobs:
+  stability:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 145
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the same document for two hours
+        run: node tests/session-soak.mjs 120
