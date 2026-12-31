@@ -159,7 +159,8 @@ const LiveData=(()=>{
     "org": "South China University of Technology",
     "title": "Language teachers scholarship",
     "status": "Date unconfirmed",
-    "info": "The 2027 guide lists September 2027 and March 2028 starts for semester students. Confirm the application deadline for your intake with the host and recommending institution. · Reviewed 30 Dec 2026",
+    "info": "The 2027 guide lists September 2027 and March 2028 starts. The FAQ gives 15 May for autumn and 31 October for spring as recurring guidance. Confirm this cycle with the host and recommending institution. · Reviewed 31 Dec 2026",
+    "alternate": "https://sie.scut.edu.cn/fqa/main.psp",
     "proof": "https://sie.scut.edu.cn/_upload/article/files/93/2d/2279a6b648d3880e55ce14cc18bf/cef98e23-dea5-4a97-8e09-3c9931cbc5d2.pdf#page=2"
   },
   {
@@ -222,7 +223,8 @@ const LiveData=(()=>{
     "org": "Nanjing University of Information Science and Technology",
     "title": "Longshan scholarship B",
     "status": "Date unconfirmed",
-    "info": "May and June refer to the review period. Ask the international office for the submission date. · Reviewed 30 Dec 2026",
+    "info": "May and June refer to the review period for Type B. The separate 30 April 2027 date applies to Type A. Ask the international office for the Type B submission date. · Reviewed 31 Dec 2026",
+    "alternate": "https://gjy.nuist.edu.cn/2021/0414/c2841a174825/page.htm",
     "proof": "https://gjy.nuist.edu.cn/2022/0303/c2842a190541/page.htm"
   },
   {

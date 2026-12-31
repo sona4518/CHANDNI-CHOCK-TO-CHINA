@@ -240,7 +240,17 @@ function patchCards(parent, nodes) {
     old.remove();
   }
 }
+// Coalesce background feeds finishing together. User navigation and filtering
+// stay synchronous and use the newest data, even in a throttled window.
+let feedFrame=0;
+function scheduleFeedRender(){
+  if(!feedFrame)feedFrame=requestAnimationFrame(()=>{
+    feedFrame=0;
+    render();
+  });
+}
 function render(reason) {
+  if(feedFrame&&reason!=="filters"){cancelAnimationFrame(feedFrame);feedFrame=0}
   const localFilter=reason==="filters"&&tab==="Explore"&&document.body.hasAttribute("data-browse");
   if(!localFilter){
     window.dispatchEvent(new Event("radar-render"));
@@ -609,7 +619,7 @@ async function refresh(){
         bulletinSnapshot=snapshot;
         CCTCView.index(loadNotices.rows,rawFeed.items);
         window.filterCountry?.();
-        render();
+        scheduleFeedRender();
         dispatchEvent(new Event("catalog-ready"));
         return;
       }catch(e){console.warn("Feed refresh",e.message)}
@@ -979,7 +989,7 @@ async function loadNotices(manual=false){
   notices=next;
   CCTCView.index(loadNotices.rows,rawFeed.items);
   dispatchEvent(new Event("catalog-ready"));
-  render();
+  scheduleFeedRender();
   } finally {loadNotices.busy=false}
 }
 loadNotices();

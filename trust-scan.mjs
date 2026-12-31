@@ -44,12 +44,13 @@ const claims=read('deadline-claims');
 const conflicts=Trust.conflicts([...claims,...windows.flatMap(s=>s.calls.map(c=>({...c,url:s.url,org:s.org})))]);
 const papers=previous.papers||{};
 const ids=[...new Set(research.articles.map(a=>Trust.key(a.doi)).filter(d=>/^10\.\d{4,9}\/\S+$/.test(d)))];
-ids.sort((a,b)=>Number(!!papers[a]?.checked)-Number(!!papers[b]?.checked)||(papers[a]?.attempt||'').localeCompare(papers[b]?.attempt||''));
+const queue=Trust.crossrefQueue(ids,papers,now);
+queue.sort((a,b)=>Number(!!papers[a]?.checked)-Number(!!papers[b]?.checked)||(papers[a]?.attempt||'').localeCompare(papers[b]?.attempt||''));
 let failures=0,checked=0,misses=0;
 const sourceOnly=process.argv.includes("--sources-only");
-const max=sourceOnly?0:Number(process.argv[2]??ids.length);
-for(let i=0;i<Math.min(max,ids.length);i+=16){
- const batch=ids.slice(i,Math.min(i+16,max));
+const max=sourceOnly?0:Number(process.argv[2]??queue.length);
+for(let i=0;i<Math.min(max,queue.length);i+=16){
+ const batch=queue.slice(i,Math.min(i+16,max));
  const url=new URL("https://api.crossref.org/works");
  url.searchParams.set("filter",batch.map(doi=>"doi:"+doi).join(","));
  url.searchParams.set("rows","16");
@@ -86,4 +87,4 @@ const titles=Object.fromEntries(research.articles.filter(a=>a.doi&&papers[Trust.
 const snapshot={asOf:now,sources,conflicts,papers,archive,titles};
 if(ids.length&&max>0&&misses&&!checked)console.warn("::warning::Crossref unavailable. Keeping earlier confirmations.");
 fs.writeFileSync("watch.json",JSON.stringify(snapshot));
-console.log({sources:sources.length,conflicts:conflicts.length,checked,failures,notices:Object.values(papers).filter(x=>x.notes?.length).length});
+console.log({sources:sources.length,conflicts:conflicts.length,checked,failures,otherRegistries:ids.length-queue.length,notices:Object.values(papers).filter(x=>x.notes?.length).length});

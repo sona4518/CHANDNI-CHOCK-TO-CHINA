@@ -106,7 +106,7 @@ const Fresh=(()=>{
       if(!accepted||snapshot!==next)accepted=sources;
       if(snapshot!==next&&mode!=="Saved dates")LiveData.store("windows",raw);
       if(snapshot!==next){
-        snapshot=next;reviewed=rows;catalogCache=null;version++;render();clock();
+        snapshot=next;reviewed=rows;catalogCache=null;version++;(window.scheduleFeedRender||render)();clock();
       }
       };
       const failed="Live check failed · saved dates";

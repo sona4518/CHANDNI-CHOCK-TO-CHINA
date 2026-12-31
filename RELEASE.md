@@ -1,4 +1,14 @@
-# CCTC 1.16.1
+# CCTC 1.16.2
+
+## Reading, recovery and source checks
+
+- Settings → Performance & sources now breaks down slow interactions by screen. Automatic mode lightens the interface after repeated delays, then restores it when responsiveness returns. Recovery can also be enabled or dismissed without a restart.
+- Source freshness separates late checks, incomplete checks and failures. Inspect individual sources to find their last successful refresh.
+- Review conflicting dates and research notices on this device. Changed evidence returns to the review list.
+- My workspace → Supervisors now connects programme directories to named faculty for the 2027 cycle. A listed supervisor is not a confirmed open place. Filter by institution, role or official listing.
+- Research indexing checks article metadata across two catalogues. Consult the linked publications for the research itself.
+
+## Previous edition · CCTC 1.16.1
 
 ## Research and saved work
 

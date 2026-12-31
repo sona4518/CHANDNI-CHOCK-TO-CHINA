@@ -38,3 +38,26 @@
 #trustCentre .sourceQuality p{margin-bottom:.8rem}
 #trustCentre input[type=search]{width:100%;box-sizing:border-box}
 @media(max-width:520px){#trustCentre .qualityCounts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Use the chosen palette for both light and dark reading. */
+.healthZone .deskSummary,.healthZone .pulseTable>div,#workroom .noticeProof,#trustCentre .noticeProof{
+  display:grid;gap:.38rem;min-width:0;margin:.8rem 0;padding:1rem 1.1rem;
+  border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:1rem;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--primary,#00796b) 9%,transparent),transparent 80%);
+  overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.healthZone .deskSummary>strong{font:600 clamp(1.16rem,2vw,1.5rem)/1.25 Georgia,serif}
+.healthZone .deskSummary>:is(button,select),.healthZone .noticeProof a{justify-self:start}
+.healthZone .pulseTable>div{grid-template-columns:1fr auto;align-items:baseline}
+.healthZone .pulseTable>div strong{text-transform:capitalize}
+.healthZone .pulseTable>div small{padding:0}
+.healthZone #safeSession[aria-pressed=true],#workroom #officialIntake[aria-pressed=true]{background:#086151;color:#fff}
+.healthZone .conflictRound{margin:1rem 0 1.5rem;padding-bottom:.75rem;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.healthZone .reviewFlag{display:inline-block;padding:.35rem .65rem;border-radius:.5rem;background:#f9eacb;color:#673208;font-size:.86rem}
+#workroom .programmeProof{flex:1 0 100%;min-width:0;margin-block:.45rem}
+#workroom .programmeProof summary{padding:.8rem 0;cursor:pointer;font-weight:650}
+#workroom .programmeProof input{width:100%;box-sizing:border-box;margin:.5rem 0}
+#workroom .noticeProof,#trustCentre .noticeProof{border-inline-start:3px solid #b78a48}
+#workroom .noticeProof{flex-basis:100%;max-width:100%;box-sizing:border-box}
+#trustCentre .conflictRound[hidden],#trustCentre .deskSummary[hidden]{display:none!important}
+@media(max-width:520px){.healthZone .pulseTable>div{grid-template-columns:1fr}.healthZone .deskSummary,#workroom .noticeProof{padding:.8rem}}

@@ -1016,7 +1016,7 @@
         country === "JP" ? "Japan" : "China",
       ) +
       "</div><p>Six faculty profiles plus authors from the available journal index. Check appointments and supervision availability on the official page. An author match alone does not confirm a faculty role.</p>" +
-      btn("facultyExport", "Export saved people") +
+      btn("verifiedDirectory","Supervisor evidence & intake") + btn("facultyExport", "Export saved people") +
       '<div id="facultyRows"></div><section id="authorRows"></section>';
     const render = () => {
       const query = words(val("facultySearch")),
@@ -1100,6 +1100,7 @@
           )
           .join("");
     };
+    $("verifiedDirectory").onclick=()=>window.workroom.open("Supervisors");
     $("facultySearch").oninput = $("facultyCountry").onchange = render;
     $("facultyExport").onclick = () => {
       if (!follows.size) {

@@ -443,7 +443,10 @@
     busy = false,
     amount = 1000,
     lastRateCheck = 0, lastRateAttempt = 0;
+  // The observer reports visibility after layout. Do not ask for geometry during startup.
+  let rateVisible=!("IntersectionObserver" in window);
   async function rates(manual = false) {
+    if(!manual&&!rateVisible)return;
     if (busy) return;
     busy = true;
     let preview=false,requested=false;
@@ -473,7 +476,7 @@
           document.hidden ||
           tab !== "Explore" ||
           pref("hidefx") ||
-          !$("money").getClientRects().length ||
+          !rateVisible ||
           pref("quiet"))
       )
         return;
@@ -641,7 +644,8 @@
   }
   if ("IntersectionObserver" in window) {
     const observer=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting && Date.now()-lastRateCheck>1800000 && Date.now()-lastRateAttempt>60000)rates();
+      rateVisible=entry.isIntersecting;
+      if(rateVisible && Date.now()-lastRateCheck>1800000 && Date.now()-lastRateAttempt>60000)rates();
     });
     observer.observe($("money"));
   }

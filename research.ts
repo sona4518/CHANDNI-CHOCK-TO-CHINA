@@ -679,7 +679,7 @@ const editorialContext:Record<string,string>={
 function evidenceFor(a:Article){
  const review=reviewMessage(a);if(review)return '<strong>Saved reference</strong><p>'+review+'</p>';
  const check=integrity?.paper(a.doi);
- const status=check?.failed&&check?.registrar==="CNKI"?"Registered with CNKI. Publisher notices have not been confirmed":!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck||check.archiveReview?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
+ const status=check?.failed&&check?.registrar==="CNKI"?"Registered with CNKI. Publisher notices have not been confirmed":check?.failed&&check?.registrar==="DataCite"?"Registered with DataCite. Publisher notices have not been confirmed":!a.doi?"No DOI recorded":!check?"Not checked yet":check.failed||check.recheck||check.archiveReview?"Recheck required":check.notes?.length?"Update linked":"No linked notice in this check";
  return '<strong>Research integrity</strong>'+(editorialContext[a.id]?'<p>Index note · '+h(editorialContext[a.id])+'</p>':'')+'<p>'+status+(check?.checked?" · Last metadata check "+h(check.checked.slice(0,10)):"")+'</p>'+
  (check?.notes||[]).map((n:any)=>'<p>'+h(n.type)+' · '+h(n.source)+(n.also?" + "+h(n.also):"")+" "+h(n.date)+(n.record?" · Record "+h(n.record):"")+(n.doi?' '+link('https://doi.org/'+n.doi,'Read notice'):'')+'</p>').join('')+
  '<small>Coverage can be incomplete. Confirm the current version with the publisher before citing.</small>';
@@ -693,10 +693,12 @@ function updateWatch(){
  }
  const summary=$("savedWatch");
  if(summary){
-  const ids=new Set(books.map(b=>b.article)),saved=data.articles.filter(a=>ids.has(a.id)&&integrity?.paper(a.doi)?.notes?.length);
+  const ids=new Set(books.map(b=>b.article)),saved=[...ids].flatMap(id=>{
+    const a=articleIndex.get(id);return a&&integrity?.paper(a.doi)?.notes?.length?[a]:[];
+  });
   summary.innerHTML=saved.length?'<section class="audit"><strong>Updates to saved papers</strong>'+b('paperalerts','Review notices')+'<div class="row">'+saved.map(a=>b('read:'+a.id,a.title)).join('')+'</div></section>':'';
  }
- const reader=$("integrityStatus"),paper=data.articles.find(x=>x.id===openId);
+ const reader=$("integrityStatus"),paper=openId?articleIndex.get(openId):undefined;
  if(reader&&paper)reader.innerHTML=evidenceFor(paper);
 }
 window.addEventListener("watch-ready",updateWatch);

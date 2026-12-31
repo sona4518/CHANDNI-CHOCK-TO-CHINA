@@ -25,7 +25,7 @@ window.CCTCMotion=(()=>{
    const node=e.composedPath().find(n=>n.matches?.('button,a,summary,[role=button],[role=tab],input,select'));
    if(!node)return;
    const point=e.detail?{x:e.clientX,y:e.clientY}:centre(node);
-   click={...point,time:performance.now()};
+   click={...point,target:node.id,time:performance.now()};
    if(!enabled()||node.disabled||!node.animate||node.matches("input,select,summary"))return;
    watchSwap(node,click);
    // The feedback is local to the control. Never wait for animation to run its action.
@@ -115,7 +115,7 @@ window.CCTCMotion=(()=>{
    // Capturing the whole page on a busy device can hold navigation behind
    // two oversized compositor surfaces. Use a bounded local transition instead.
    const pixels=innerHeight*innerWidth*(devicePixelRatio||1)**2;
-   if(document.startViewTransition&&!view&&!root.hasAttribute("data-economy")&&pixels<=4500000&&!document.querySelector("dialog[open]")){
+   if(!["backHome","awardsOpen"].includes(click.target)&&document.startViewTransition&&!view&&!root.hasAttribute("data-economy")&&pixels<=4500000&&!document.querySelector("dialog[open]")){
      root.style.setProperty("--point",dest.x+"px "+dest.y+"px");
      root.dataset.turn=back?"back":"forward";
      let ran=false;
@@ -140,6 +140,13 @@ window.CCTCMotion=(()=>{
    }
    view?.skipTransition?.();
    action();
+   if(click.target==="awardsOpen"||click.target==="backHome"){
+     const stage=document.querySelector(document.body.hasAttribute("data-browse")?"#cards":"#researchLaunch");
+     // Avoid promoting an entire long feed into one GPU layer.
+     const visible=stage?.id==="cards"?[...stage.children].slice(0,3):[stage];
+     for(const part of visible)if(part?.animate)play(part,[{opacity:.72,translate:"0 5px"},{opacity:1,translate:"0 0"}],{duration:290,easing:breathe});
+     return;
+   }
    const panel=document.querySelector(document.body.hasAttribute("data-browse")||tab!=="Explore"?".layout":"#researchLaunch");
    if(panel?.animate){
      if(root.hasAttribute("data-economy")||pixels>4500000||panel.offsetHeight>innerHeight*1.7){

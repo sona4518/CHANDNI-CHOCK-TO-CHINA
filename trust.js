@@ -1,6 +1,15 @@
 // Only compare editor-matched calls. Shared university names and URLs do not imply a shared round.
 const Trust=(()=>{
  const key=doi=>String(doi||"").replace(/^https?:\/\/doi.org\//i,"").trim().toLowerCase();
+ // Keep other registries in the archive comparison. Revisit the routing after a month.
+ function crossrefQueue(ids,papers,now){
+   const end=Date.parse(now);
+   return ids.filter(doi=>{
+     const entry=papers[doi];
+     const age=end-Date.parse(entry?.registeredAt);
+     return !["CNKI","DataCite"].includes(entry?.registrar)||!(age>=0&&age<30*864e5);
+   });
+ }
  function conflicts(evidence){
    const groups=new Map();
    for(const x of evidence){
@@ -100,6 +109,60 @@ const Trust=(()=>{
    if(a.status!==b.status)return b.status;
    return a.warning?"Source restored":"";
  }
- return {paperInbox,routeTime,revision,conflicts,key,updates,budget,quality,protection};
+
+ // Browser, desktop and offline views use the same, bounded thresholds.
+ function screens(events){
+   const rows=new Map();
+   for(const e of events){
+     if(!["slow interaction","long task","slow frame","stalled timer"].includes(e.kind))continue;
+     const x=rows.get(e.area)||{area:e.area,total:0,worst:0,interactions:0,peakInput:0};
+     x.total+=e.count;
+     x.worst=Math.max(x.worst,e.ms);
+     if(e.kind==="slow interaction"){x.interactions+=e.count;x.peakInput=Math.max(x.peakInput,e.ms)}
+     rows.set(e.area,x);
+   }
+   return [...rows.values()].sort((a,b)=>b.worst-a.worst);
+ }
+ // Keep a period of reduced rendering after a burst. A long task, a long
+ // animation frame and input timing can all describe the very same pause.
+ function loadGauge(){
+   let last=-Infinity,until=0,samples=[];
+   return (now,ms=0)=>{
+     if(now===null){last=-Infinity;until=0;samples=[];return false}
+     if(ms>=220&&now-last>=650){
+       last=now;
+       samples=samples.filter(t=>now-t<8000);samples.push(now);
+       if(samples.length>=3)until=now+9500;
+     }
+     return now<until;
+   };
+ }
+ function conflictKey(group){
+   return JSON.stringify([group.id, group.items.map(x=>JSON.stringify([x.url,x.evidence,x.date,x.deadlineAt,x.wording,x.excerpt,x.advice])).sort()]);
+ }
+ function differenceKind(group){
+   const distinct=k=>new Set(group.items.map(x=>x[k]||"")).size>1;
+   if(distinct("date"))return "Different dates";
+   if(distinct("deadlineAt"))return "Closing time needs confirmation";
+   return "Same date, different wording";
+ }
+ function currentIntake(profile,rows,today){
+   return rows.filter(r=>r.person===profile.title&&r.profile===profile.url&&r.org===profile.org&&
+     r.cycle&&r.programme&&r.checked&&r.checked<=today&&r.source?.startsWith("https://yz.cuc.edu.cn/"))
+     .map(r=>({...r,aged:r.cycle<today.slice(0,4)||Date.parse(today)-Date.parse(r.checked)>30*86400000}));
+ }
+ function rating(sources,now=Date.now()){
+   const groups=new Map(),bands={current:0,partial:0,failed:0,overdue:0,unknown:0};
+   for(const row of sources){
+     const k=quality(row,now);bands[k]++;
+     let g=groups.get(row.group);
+     if(!g){g={name:row.group,rows:[],last:"",counts:{current:0,partial:0,failed:0,overdue:0,unknown:0}};groups.set(row.group,g)}
+     g.rows.push(row);g.counts[k]++;
+     const t=Date.parse(row.last);
+     if(t<=now+300000&&(!g.last||Date.parse(g.last)<t))g.last=row.last;
+   }
+   return {bands,groups:[...groups.values()]};
+ }
+ return {crossrefQueue,screens,loadGauge,conflictKey,differenceKind,currentIntake,rating,paperInbox,routeTime,revision,conflicts,key,updates,budget,quality,protection};
 })();
 if(typeof module!=="undefined")module.exports=Trust;

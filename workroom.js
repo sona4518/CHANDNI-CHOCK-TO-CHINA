@@ -7,7 +7,7 @@ window.workroom=(()=>{
  const fresh=()=>({library:[],noticeSeen:[],checks:{},searches:[],queue:[],follow:[],events:[],last:{},range:7,topic:"",seen:0});
  function read(){
    if(owner===key())return;
-   owner=key();data=fresh();invalidateInbox();watchAttempt=0;
+   owner=key();data=fresh();invalidateInbox();watchAttempt=0;watchStamp="";watchFailed=false;
    try{
     const v=JSON.parse(localStorage.getItem(owner));
     if(v&&["events","queue","searches","follow"].every(k=>Array.isArray(v[k]))&&v.last&&typeof v.last==="object")Object.assign(data,v);
@@ -107,10 +107,29 @@ window.workroom=(()=>{
  }
  // Match locally. Never put bookmark notes, private tags or account IDs in a request.
  let inbox,watchStamp="",watchAttempt=0,watchFailed=false;
+ function checkWhenVisible(){
+   if(document.hidden||!navigator.onLine)return;
+   read();if(references())checkNotices();
+ }
+ window.addEventListener("online",checkWhenVisible);
+ document.addEventListener("visibilitychange",checkWhenVisible);
+ setInterval(checkWhenVisible,15*60*1000);
  function references(){return data.queue.length+data.library.length}
  function invalidateInbox(){inbox=null}
  function notices(){
    return inbox??=Trust.paperInbox([...data.queue,...data.library],doi=>StudyHealth.paper(doi),data.noticeSeen);
+ }
+ // A changed date, source or linked correction produces a different key.
+ const shelfKey=category=>category==="dates"?"dateComparisons":"reviewedPapers";
+ function reviewed(category,token){
+   read();const values=data[shelfKey(category)];
+   return Array.isArray(values)&&values.includes(token);
+ }
+ function review(category,token){
+   read();const k=shelfKey(category);
+   const values=Array.isArray(data[k])?data[k]:[];
+   data[k]=values.includes(token)?values.filter(x=>x!==token):[token,...values].slice(0,250);
+   return save();
  }
  function library(user,records,index){
    if((user||null)!==(account.uid||null))return;
@@ -131,11 +150,12 @@ window.workroom=(()=>{
  function checkNotices(force=false){
    if(!references()||!force&&Date.now()-watchAttempt<900000)return;
    watchAttempt=Date.now();
-   StudyHealth.load(force).then(w=>{
+   const requester=key();StudyHealth.load(force).then(w=>{
+     if(key()!==requester||(!watchFailed&&watchStamp===w.asOf))return;
      watchFailed=false;watchStamp=w.asOf;
      if(room.open&&page==="Paper alerts")paint();
-   }).catch(()=>{
-     watchFailed=true;watchAttempt=Date.now()-840000;
+   }).catch (()=>{
+     if(key()!==requester)return;watchFailed=true;watchAttempt=Date.now()-840000;
      if(room.open&&page==="Paper alerts")paint();
    });
  }
@@ -172,8 +192,9 @@ window.workroom=(()=>{
    if(launch.textContent!==caption)launch.textContent=caption;
    launch.classList.toggle("hasChange",n>0);
  }
- addEventListener("watch-ready",()=>{
+ addEventListener("watch-ready",e=>{
    read();invalidateInbox();refreshBadge();
+   if(e.detail?.asOf){watchStamp=e.detail.asOf;watchFailed=false}
    if(room.open&&page==="Paper alerts")paint();
  });
  function routePanel(node,x){
@@ -339,7 +360,7 @@ window.workroom=(()=>{
  }
  const terms=t=>t.toLowerCase().split(/[,，;\s]+/u).filter(Boolean);
  let corroboratedOnly=false;
- let intakeFilter="",degreeFilter="",schoolFilter="",allTerms=false;
+ let officialOnly=false,intakeFilter="",degreeFilter="",schoolFilter="",allTerms=false;
  const facultyId=x=>"faculty|"+x.url+"|"+x.title+"|"+x.org;
  function availability(entry){
    if(!entry)return "Not checked";
@@ -377,6 +398,44 @@ window.workroom=(()=>{
    if(id!==generation)return;
    loading.remove();
    const info=recent.get("faculty-checks");
+   const current=today();
+   const routes=window.CCTCIntakes||[];
+   const linked=new Map();
+   for(const profile of faculty){
+     const items=Trust.currentIntake(profile,routes,current);
+     if(items.length)linked.set(profile,items);
+   }
+   const official=btn("Listed in a doctoral intake · "+linked.size,()=>{
+     limit=12;officialOnly=!officialOnly;paint();
+   });
+   official.id="officialIntake";official.setAttribute("aria-pressed",String(officialOnly));
+   lane.append(official,el("small","A programme listing records a planned intake. Check availability, international eligibility and funding separately."));
+   const catalogue=el("details","","programmeProof");
+   catalogue.append(el("summary","Browse the 2027 CUC doctoral catalogue"));
+   const directory=el("div");
+   catalogue.ontoggle=()=>{
+     if(!catalogue.open||directory.childElementCount)return;
+     const search=el("input");search.type="search";search.ariaLabel="Search official programme list";search.placeholder="Name, keyword or programme code";
+     const index=el("div"),summary=el("small");summary.role="status";
+     const show=()=>{
+       const term=search.value.trim().toLowerCase();
+       let n=0;
+       index.replaceChildren();
+       for(const item of window.CCTCProgrammeList||[]){
+         const all=(item.en+" "+item.programme).toLowerCase().includes(term);
+         const names=item.names.filter(name=>all||name.includes(term));
+         if(!names.length)continue;
+         n+=names.length;
+         const group=el("div","","noticeProof");
+         group.append(el("strong",item.en+" · "+item.programme),el("p",names.join(" · ")),link("Official programme ↗",item.source));
+         index.append(group);
+       }
+       summary.textContent=n+" listed names across matching programmes";
+     };
+     search.oninput=show;
+     directory.append(el("p","Communication University of China · PhD 2027 · Checked 31 Dec 2026. A name on this list alone does not establish identity, an available place or an application route for international students."),link("Admissions directory ↗","https://yz.cuc.edu.cn/xsxwbsyjs_15061/list.htm"),search,summary,index);show();
+   };
+   catalogue.append(directory);lane.append(catalogue);
    const crossChecks=faculty.filter(x=>x.links.some(l=>l.label==="External role evidence")).length;
    note((info.saved?"Saved directory":"Directory")+" · latest profile check "+date(info.at));
    lane.insertBefore(el("p",crossChecks+" of "+faculty.length+" profiles have a role recorded by another institution. "+(faculty.length-crossChecks)+" await a second source."),filter);
@@ -397,26 +456,35 @@ window.workroom=(()=>{
     const match=btn("Match every keyword",()=>{allTerms=!allTerms;limit=12;paint()});
     match.setAttribute("aria-pressed",String(allTerms));
     const reset=btn("Clear filters",()=>{
-      subject=degreeFilter=schoolFilter=intakeFilter="";trackingOnly=corroboratedOnly=allTerms=false;limit=12;paint()
+      subject=degreeFilter=schoolFilter=intakeFilter="";trackingOnly=corroboratedOnly=allTerms=officialOnly=false;limit=12;paint()
     });
     const grid=el("div","","facultyFilter");
     grid.append(field("Institution",schoolSelect),field("Recorded role",degreeSelect));
     lane.insertBefore(grid,filter);lane.append(match,reset);
     const q=[...new Set(terms(subject))];
    const matches=faculty.filter(x=>{
+      if(officialOnly&&!linked.has(x))return false;
       if(schoolFilter&&school(x)!==schoolFilter)return false;
       const roles=x.info.split(" · ")[0];
       if(degreeFilter==="doctoral")return /doctoral (?:and master[’']s )?supervisor|PhD supervisor/i.test(roles);
       if(degreeFilter==="masters")return /master[’']?s? supervisor/i.test(roles);
       return true;
     }).map(x=>{
-     const text=[x.title,x.org,x.info].join(" ").toLowerCase();
+     const text=[x.title,x.org,x.info,...(linked.get(x)||[]).map(r=>r.programme+" "+r.en)].join(" ").toLowerCase();
      return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
    }).filter(y=>(!trackingOnly||data.checks[facultyId(y.x)])&&(!intakeFilter||availability(data.checks[facultyId(y.x)])===intakeFilter)&&(!corroboratedOnly||y.proof)&&(!q.length||(allTerms?y.hits.length===q.length:y.hits.length))).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
    list.append(el("strong",matches.length+(matches.length===1?" profile":" profiles")));
    rows(matches,({x,hits,proof})=>{
      const summary=x.info.split(" · ").filter(s=>s!=="Confirm current intake."&&s!==proof?.note).join(" · ");
      const row=card(x.title,summary);row.prepend(el("small",school(x),"facultyCampus"));
+     const listings=linked.get(x)||[];
+     for(const item of listings){
+       const proofCard=el("div","","noticeProof");
+       proofCard.append(el("strong",item.cycle+" PhD · "+item.en),el("span",item.programme),
+         el("small",(item.aged?"Recheck required · ":"Listed in catalogue · ")+"Checked "+item.checked+" · Places and eligibility unconfirmed"),
+         link("Read the official listing ↗",item.source));
+       row.append(proofCard);
+     }
      const intake=el("details","","intakeReview");
      const key=facultyId(x),stored=data.checks[key];
      const title=el("summary",intakeLabel(stored));
@@ -431,7 +499,7 @@ window.workroom=(()=>{
      question.readOnly=true;question.rows=4;question.ariaLabel="Question for the department";
      const questionText=()=>{
        const term=intake.querySelector('[aria-label="Degree and intake"]')?.value.trim();
-       question.value="Is "+x.title+" supervising new international students "+(term?"for "+term:"in the next intake")+" at "+x.org+"? Could you confirm the programme, any prior approval, funding route and application deadline?\n"+x.url;
+       question.value="Is "+x.title+" supervising new international students "+(term?"for "+term:"in the next intake")+" at "+x.org+"? Could you confirm the programme, any prior approval, funding route and application deadline?\n"+x.url+listings.map(r=>"\n"+r.cycle+" · "+r.programme+" · "+r.source).join("");
      };
      ask.ontoggle=()=>{if(ask.open)questionText()};
      ask.append(el("summary","Ask about places"),question,btn("Copy question",async e=>{
@@ -598,11 +666,11 @@ window.workroom=(()=>{
    const y=room.scrollTop;await paint();room.scrollTop=y;
  });
  room.onclose=()=>{if(!room.open){generation++;CCTCMotion.afterClose(room,()=>list.replaceChildren())}};
- addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=corroboratedOnly=allTerms=false;schoolFilter=degreeFilter=intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
+ addEventListener("cctc-user-changed",()=>{room.close();subject=undefined;trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter="";decisionFilter="Needs attention";topic="All topics";owner=null;sync()});
  addEventListener("radar-render",()=>{
    if(busy)return;busy=true;queueMicrotask(()=>{
     busy=false;
-    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics";trackingOnly=corroboratedOnly=allTerms=false;schoolFilter=degreeFilter=intakeFilter=""}
+    if(owner&&owner!==key()){room.close();subject=undefined;topic="All topics";trackingOnly=corroboratedOnly=allTerms=officialOnly=false;schoolFilter=degreeFilter=intakeFilter=""}
     sync();saveCall.textContent=updateSave.textContent="Save this search";
     if(room.open&&page==="Decisions"&&decisionVersion!==callVersion()){
       const refresh=()=>{const y=room.scrollTop;paint().then(()=>{if(room.open&&page==="Decisions")room.scrollTop=y})};
@@ -615,5 +683,5 @@ window.workroom=(()=>{
  });
  addEventListener("storage",e=>{if(e.key===key()){owner=null;sync();if(room.open)paint()}});
  sync();
- return {open,keep,library,researchButtons,paper,evidence,difference,sync};
+ return {open,keep,reviewed,review,library,researchButtons,paper,evidence,difference,sync};
 })();

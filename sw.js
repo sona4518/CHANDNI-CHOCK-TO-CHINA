@@ -1,8 +1,8 @@
 importScripts("live-data.js");
-const version = "cctc-v1161-catalogue";
+const version = "cctc-v1162-evidence";
 const files = [
   "./",
-  "index.html", "trust.js","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
+  "index.html", "trust.js","intakes.js","motion.js","motion.css","health.js","offline-index.js","health.css","watch.json","windows.json","live-data.js","brief.css","edition.css","brief.js","fresh.js","courtyard.css","hub.js","reading.js","workroom.js","workroom.css","water.css","glass.js","moon-bridge.webp","crests.svg","upgrade.js","opening-dawn.mp3","opening-silk.mp3","opening-sentinel.mp3","catalog.js","global-search.js","hub.css",
   "field.js",
   "field.json","lens.js","supplement.json","access.json",
   "library.js",

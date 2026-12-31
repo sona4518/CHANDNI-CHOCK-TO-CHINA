@@ -113,7 +113,9 @@ body #workroom .roomList :is(.intakeLane,.decisionOptions) button[aria-pressed="
 
 /* Keep long institution names, DOI labels and route comparisons within a small screen. */
 #workroom .facultyFilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;width:100%;margin:12px 0}
-#workroom .facultyFilter label{min-width:0;font-size:.93em;font-weight:600}
+#workroom .intakeLane .facultyFilter{grid-column:1/-1;min-width:0;margin:0}
+#workroom .intakeLane .facultyFilter select{min-width:0;height:auto;margin:.35rem 0 0}
+#workroom .facultyFilter label{display:flex;flex-direction:column;justify-content:end;min-width:0;font-size:.93em;font-weight:600}
 #workroom .facultyFilter select{display:block;width:100%;max-width:100%;margin:6px 0 0}
 #workroom .facultyCampus,#workroom .noticeType{display:block;font-size:.88rem;letter-spacing:.02em;margin-bottom:.45rem}
 #workroom .routeTable,#workroom .routeClock,.roomProof .routeTable{width:100%;box-sizing:border-box;padding:.65rem .85rem;border-radius:12px;background:var(--tint);overflow-wrap:anywhere}

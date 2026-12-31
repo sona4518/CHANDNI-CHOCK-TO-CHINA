@@ -27,7 +27,7 @@ for(const engine of [chromium,webkit]){
  await click("#openWorkspace");await tab("Decisions");
  await room.locator(".decisionOptions").getByText(/^Check dates/).click();
  const first=room.locator('article').first();
- await first.locator("summary").click();
+ await first.getByText("Check this deadline",{exact:true}).click();
  await first.locator("select").selectOption("Asked admissions");
  await first.getByText("Save progress").click();
  await first.getByText(/Saved on this device/).waitFor();
@@ -55,7 +55,7 @@ for(const engine of [chromium,webkit]){
  await snap("intake");
  assert(await room.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await room.getByText("← Back",{exact:true}).click();
- await first.locator("summary").click();
+ await first.getByText("Check this deadline",{exact:true}).click();
  assert.equal(await first.locator("select").inputValue(),"Asked admissions");
  await room.getByText("Close ×",{exact:true}).click();
  await p.evaluate(()=>window.StudyHealth.open());
