@@ -56,15 +56,24 @@ async function makeIndex(){
    if(seen.has(key))return;
    seen.add(key);rows.push({group,title,url,org,date,text:clean([title,org,date,detail].join(" "))});
  };
- for(const name of ["research","field","discovery","catalogue","supplement","shelf"]){
-   postMessage({progress:"Indexing "+name+"…"});
-   const part=await load(name,versions);
+ // Overlap two reads at a time. Merge in the original order so a race
+ // between sources cannot change the winning title, date or evidence.
+ const names=["research","field","discovery","catalogue","supplement","shelf"];
+ for(let i=0;i<names.length;i+=2){
+   const batch=names.slice(i,i+2);
+   postMessage({progress:"Indexing "+batch.join(" and ")+"…"});
+   const parts=await Promise.allSettled(batch.map(name=>load(name,versions)));
+   for(let j=0;j<batch.length;j++){
+   if(parts[j].status==="rejected")throw parts[j].reason;
+   const name=batch[j],part=parts[j].value;
    if(!part.rows.length)throw Error("Empty source");
    sources[name]=part.observed;
    if(part.saved)saved.push(name);
    for(const r of part.rows)if(["Books","Articles"].includes(r.group))
      keep(r.group,r.title,r.url,r.org,r.date,r.text.slice(0,700));
+   }
  }
+ postMessage({progress:"Checking funding and saving the index…"});
  const res=await fetch("windows.json",{cache:"no-cache",signal:AbortSignal.timeout(12000)});
  if(!res.ok)throw Error("No admission records");
  const calls=await res.json();

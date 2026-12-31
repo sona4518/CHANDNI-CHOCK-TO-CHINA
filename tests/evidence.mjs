@@ -39,6 +39,16 @@ for(const engine of [chromium,webkit]){
  const q=dlg.locator("input");
  await q.waitFor({timeout:45000}).catch(async e=>{console.log(await dlg.textContent());throw e});
  await q.fill("China");await dlg.locator("article").first().waitFor();await snap("index");
+ // Delay a required source so cancellation is exercised before any write.
+ let unblock;
+ const hold=new Promise(resolve=>{unblock=resolve});
+ const delay=async r=>{await hold;await r.continue().catch(()=>{})};
+ await p.route("**/research.json",delay);
+ try{
+   await tab("Update index");await tab("Cancel indexing");
+   await dlg.getByRole("button",{name:"Update index",exact:true,disabled:false}).waitFor();
+   await dlg.locator("article").first().waitFor();
+ }finally{unblock();await p.unroute("**/research.json",delay)}
  const close=()=>dlg.getByRole("button",{name:"Close ×"}).click();
  await close();await p.waitForTimeout(700);
  await ctx.setOffline(true);

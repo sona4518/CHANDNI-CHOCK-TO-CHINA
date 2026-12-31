@@ -51,7 +51,10 @@ window.StudyHealth=(()=>{
  let lastStall=0,paused=false,settleUntil=0;
  function adapt(ms){
    if(document.hidden||mode!=="auto"||paused||recovering)return;
+   // A resize or software canvas can produce long frames with a responsive
+   // event loop. Reduce paint cost without hiding and recreating both layers.
    crowded=gauge(performance.now(),ms);
+   if(crowded)pressure=Math.max(pressure,6);
    if(ms>115){
      // Reduce the render rate promptly. A burst of duplicate measurements
      // from a single frame cannot by itself switch off motion.
@@ -88,7 +91,7 @@ window.StudyHealth=(()=>{
    if(reason===next)return;
    reason=next;note(reason?"safety on":"safety off");budgetChanged();
  }
- const light=()=>recovering||mode==="light"||mode==="auto"&&(paused||!!reason||limited||crowded);
+ const light=()=>recovering||mode==="light"||mode==="auto"&&(paused||!!reason||limited);
  function budgetChanged(){
    // A long frame can be reported by more than one observer. Hold the
    // reduced surface after recovery instead of reallocating it repeatedly.
@@ -141,7 +144,7 @@ window.StudyHealth=(()=>{
    if(!document.hidden&&lag>750&&lag<19000){note("stalled timer",lag);adapt(lag)}
  },1000);
  window.addEventListener("load",()=>note("load",performance.now()));
- const fps=()=>light()?12:Trust.budget(mode,pressure);
+ const fps=()=>light()||mode==="auto"&&crowded?12:Trust.budget(mode,pressure);
  let nativeEvents=[];
  async function getDesktop(clear=false){
    if(location.hostname!=="cctc.invalid")return;
@@ -255,14 +258,24 @@ window.StudyHealth=(()=>{
    summary.role=status.role="status";
    let timer,worker,limit=25,seq=0,closed=false,local=false;
    const build=button("Save index",()=>send("build"));
+   // A cancelled build never deletes a saved edition. Read the committed
+   // record again in case the write finished just before the click.
+   const cancelBuild=button("Cancel indexing",()=>{
+     if(closed||cancelBuild.hidden)return;
+     ++seq;
+     worker.terminate();cancelBuild.hidden=true;
+     status.textContent="Checking the saved index…";connectWorker();
+   });
+   cancelBuild.hidden=true;
    const remove=button("Remove index",()=>send("remove"));
    const more=button("Show more",()=>{limit+=25;send("find")});
    more.hidden=remove.hidden=input.hidden=filter.hidden=details.hidden=true;
-   content.append(tag("h3","Offline research index"),tag("p","Save searchable public titles and metadata on this device. Full articles and official notices require a connection. Always recheck application dates online."),build,remove,status,details,input,filter,summary,result,more);
+   content.append(tag("h3","Offline research index"),tag("p","Save searchable public titles and metadata on this device. Full articles and official notices require a connection. Always recheck application dates online."),build,cancelBuild,remove,status,details,input,filter,summary,result,more);
    function send(offline){
      clearTimeout(timer);
      if(offline!=="find"){input.disabled=filter.disabled=build.disabled=remove.disabled=true;more.hidden=true}
      if(offline==="build"&&navigator.onLine===false&&!input.hidden){build.disabled=remove.disabled=input.disabled=filter.disabled=false;status.textContent="Offline. The previous edition is retained.";return}
+     cancelBuild.hidden=offline!=="build";
      if(offline==="build")status.textContent="Preparing your index…";
      worker.postMessage({offline,term:input.value,group:filter.value,id:++seq,limit});
    }
@@ -275,6 +288,7 @@ window.StudyHealth=(()=>{
    function receive({data}){
      if(data.progress){status.textContent=data.progress;return}
      if(seq!==data.id)return;
+     cancelBuild.hidden=true;
      build.disabled=local&&navigator.onLine!==false;remove.disabled=input.disabled=filter.disabled=false;
      if(data.error){status.textContent=data.error;return}
      result.replaceChildren();summary.textContent="";
@@ -288,10 +302,16 @@ window.StudyHealth=(()=>{
      for(const item of data.items)result.append(row(item.title,[item.group,item.org,item.date&&((item.group==="Funding"?"Listed date ":"")+item.date)].filter(Boolean).join(" · "),item.url));
    };
    input.oninput=filter.onchange=()=>{clearTimeout(timer);limit=25;timer=setTimeout(()=>send("find"),130)};
-   if(navigator.onLine===false)fallback();
-   else try{
-     worker=new Worker("global-search.js");worker.onmessage=receive;worker.onerror=e=>{e.preventDefault();fallback()};send("open");
-   }catch{fallback()}
+   function connectWorker(){
+     if(navigator.onLine===false)fallback();
+     else try{
+       const target=new Worker("global-search.js");worker=target;
+       target.onmessage=e=>{if(!closed&&worker===target)receive(e)};
+       target.onerror=e=>{e.preventDefault();if(worker===target)fallback()};
+       send("open");
+     }catch{fallback()}
+   }
+   connectWorker();
    return ()=>{closed=true;clearTimeout(timer);worker.terminate()};
  }
  function open(tab="Sources",focusId=""){
