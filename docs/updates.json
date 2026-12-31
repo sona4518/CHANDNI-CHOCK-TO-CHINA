@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-31T06:36:32.361Z",
+  "attemptedAt": "2026-12-31T15:22:41.304Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-31T06:36:32.361Z",
-    "Peking University": "2026-12-31T06:36:32.361Z",
-    "Yenching Academy": "2026-12-31T06:36:32.361Z",
-    "Study in Japan": "2026-12-31T06:36:35.414Z",
-    "University of Tokyo": "2026-12-31T06:36:35.652Z",
-    "Waseda University": "2026-12-31T06:36:37.542Z",
-    "Zhejiang University": "2026-12-31T06:36:46.284Z",
-    "Kyoto University": "2026-12-31T06:36:36.010Z",
-    "Zhejiang Admissions": "2026-12-31T06:36:34.376Z",
-    "Fudan International": "2026-12-31T06:36:37.983Z"
+    "Schwarzman Scholars": "2026-12-31T15:22:41.304Z",
+    "Peking University": "2026-12-31T15:22:41.304Z",
+    "Yenching Academy": "2026-12-31T15:22:41.304Z",
+    "Study in Japan": "2026-12-31T15:22:45.651Z",
+    "University of Tokyo": "2026-12-31T15:22:45.569Z",
+    "Waseda University": "2026-12-31T15:22:46.330Z",
+    "Zhejiang University": "2026-12-31T15:22:55.716Z",
+    "Kyoto University": "2026-12-31T15:22:46.808Z",
+    "Zhejiang Admissions": "2026-12-31T15:22:43.843Z",
+    "Fudan International": "2026-12-31T15:22:47.113Z"
   },
   "failed": [],
   "items": [
@@ -29,6 +29,14 @@
       "url": "https://iczu.zju.edu.cn/admissionsen/2026/1231/c95473a3247832/page.htm",
       "date": "2026-12-31",
       "discovered": "2026-12-31T06:36:32.361Z"
+    },
+    {
+      "country": "CN",
+      "org": "Peking University",
+      "title": "2027 Scholarship Applications Are Now Open for Prospective International Graduate Students of Peking University",
+      "date": "2026-12-31",
+      "url": "https://www.isd.pku.edu.cn/en/detail.php?id=939",
+      "discovered": "2026-12-31T15:22:41.304Z"
     },
     {
       "org": "Zhejiang University",
