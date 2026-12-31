@@ -348,12 +348,18 @@
     if (modal.open) modal.close();
     reset();
   });
+  // Keep a due reminder pending during a keyboard sequence. In particular,
+  // it must not take focus between Tab and Shift+Tab on a slow device.
+  let navigatingUntil=0;
+  function navigating(){navigatingUntil=Date.now()+5000}
+  addEventListener("keydown",navigating,true);
+  addEventListener("focusin",navigating,true);
   setInterval(() => {
     if (current !== kind()) {
       reset();
       return;
     }
-    if (!current || document.hidden || modal.open || Date.now() < due) return;
+    if (!current || document.hidden || modal.open || Date.now() < Math.max(due,navigatingUntil)) return;
     if (current === "install" && count(current) >= 7) {
       reset();
       return;

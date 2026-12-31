@@ -14,7 +14,7 @@ export async function checkFocus(p,name,width,theme,folder){
     await p.keyboard.press("Tab");
     if(await control.evaluate(n=>n===document.activeElement))throw Error("Tab failed to leave scholarship link");
     await p.keyboard.press("Shift+Tab");
-    if(!await control.evaluate(n=>n===document.activeElement&&n.matches(":focus-visible")))throw Error("Keyboard focus was lost");
+    if(!await control.evaluate(n=>n===document.activeElement&&n.matches(":focus-visible")))throw Error("Keyboard focus was lost "+JSON.stringify(await p.evaluate(()=>({control:document.activeElement?.id,dialog:document.querySelector("dialog[open]")?.id,elapsed:performance.now()}))));
     await p.mouse.move(0,0);
     await control.evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
