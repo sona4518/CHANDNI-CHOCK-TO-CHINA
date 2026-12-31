@@ -1,19 +1,35 @@
 {
-  "attemptedAt": "2026-12-30T23:43:07.851Z",
+  "attemptedAt": "2026-12-31T06:36:32.361Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-30T23:43:07.851Z",
-    "Peking University": "2026-12-30T23:43:07.851Z",
-    "Yenching Academy": "2026-12-30T23:43:07.851Z",
-    "Study in Japan": "2026-12-30T23:43:11.180Z",
-    "University of Tokyo": "2026-12-30T23:43:10.830Z",
-    "Waseda University": "2026-12-30T23:43:12.006Z",
-    "Zhejiang University": "2026-12-30T23:43:21.560Z",
-    "Kyoto University": "2026-12-30T23:43:10.991Z",
-    "Zhejiang Admissions": "2026-12-30T23:43:10.577Z",
-    "Fudan International": "2026-12-30T23:43:11.406Z"
+    "Schwarzman Scholars": "2026-12-31T06:36:32.361Z",
+    "Peking University": "2026-12-31T06:36:32.361Z",
+    "Yenching Academy": "2026-12-31T06:36:32.361Z",
+    "Study in Japan": "2026-12-31T06:36:35.414Z",
+    "University of Tokyo": "2026-12-31T06:36:35.652Z",
+    "Waseda University": "2026-12-31T06:36:37.542Z",
+    "Zhejiang University": "2026-12-31T06:36:46.284Z",
+    "Kyoto University": "2026-12-31T06:36:36.010Z",
+    "Zhejiang Admissions": "2026-12-31T06:36:34.376Z",
+    "Fudan International": "2026-12-31T06:36:37.983Z"
   },
   "failed": [],
   "items": [
+    {
+      "org": "University of Tokyo",
+      "country": "JP",
+      "title": "—March 31, 2027 NEW On-Campus Job (OCJ) Posting for Master’s and Doctoral Students：AI×Animation Hongo Area Campus Kashiwa Area Campus Other campuses/off-campus",
+      "url": "https://www.u-tokyo.ac.jp/focus/en/events/z0113_00611.html",
+      "date": "2027-01-01",
+      "discovered": "2026-12-31T06:36:32.361Z"
+    },
+    {
+      "org": "Zhejiang Admissions",
+      "country": "CN",
+      "title": "【Session 4】College of Chemical and Biological Engineering — Zhejiang University International Admissions Online Info Session Series",
+      "url": "https://iczu.zju.edu.cn/admissionsen/2026/1231/c95473a3247832/page.htm",
+      "date": "2026-12-31",
+      "discovered": "2026-12-31T06:36:32.361Z"
+    },
     {
       "org": "Zhejiang University",
       "country": "CN",
