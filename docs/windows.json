@@ -24,7 +24,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.156Z",
+    "attemptedAt": "2026-12-31T21:53:32.972Z",
     "confirmedAt": "2026-12-31T15:27:55.156Z",
     "observed": {
       "signature": "b3b076cdf4e1b073ce375bc7afdacc8e5df427b37336471ce0e470af8fedd2a3",
@@ -34,6 +34,14 @@
         "Requirements": "010c281b4a2784412f4b",
         "Intake": "8a2d0bdddbc25e373eb6"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:39.075Z"
     }
   },
   {
@@ -41,7 +49,7 @@
     "org": "Northeast Normal University",
     "posted": "2026-10-26",
     "hash": "805cf76f29b102307bcb657c8d7749a20e5e4facf93d612450c7d8354fe72dba",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "nenu-b-27",
@@ -53,8 +61,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.169Z",
-    "confirmedAt": "2026-12-31T15:27:55.169Z",
+    "attemptedAt": "2026-12-31T21:53:32.981Z",
+    "confirmedAt": "2026-12-31T21:53:32.981Z",
     "observed": {
       "signature": "7d32081f77c3565c0b66f328f75cce393fec5736dca1db03747a27f50333dc4a",
       "fields": {
@@ -82,7 +90,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.171Z",
+    "attemptedAt": "2026-12-31T21:53:32.982Z",
     "confirmedAt": "2026-12-31T15:27:55.171Z",
     "observed": {
       "signature": "2756a0486e5048114c88758f182dbb02cacccf9586cb2a4a89842ae49ba9e524",
@@ -92,6 +100,14 @@
         "Requirements": "ec4eeaecc1289bf71066",
         "Intake": "c2134dfbd92b6724c620"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:39.075Z"
     }
   },
   {
@@ -127,7 +143,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.173Z",
+    "attemptedAt": "2026-12-31T21:53:32.983Z",
     "confirmedAt": "2026-12-31T15:27:55.173Z",
     "observed": {
       "signature": "3b67345c48a6403fe5bc48fdc714aa8e1cae874c7cb39fdab7f1267bebb8bd80",
@@ -137,6 +153,14 @@
         "Requirements": "338fba68c5e366f03fcb",
         "Intake": "bf0bea50043c71ff5502"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:39.076Z"
     }
   },
   {
@@ -144,7 +168,7 @@
     "org": "Northwestern Polytechnical University",
     "posted": "2026-10-13",
     "hash": "988ba5ae2f847d61a0a9c4de033b2dc804f0efe85315b17f6eaafc2bd6db9991",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "npu-xian-ug-27-1",
@@ -216,8 +240,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.175Z",
-    "confirmedAt": "2026-12-31T15:27:55.175Z",
+    "attemptedAt": "2026-12-31T21:53:32.985Z",
+    "confirmedAt": "2026-12-31T21:53:32.985Z",
     "observed": {
       "signature": "e069468b355a3f59ecf172b0337b000da8aef29925913e6fbf710e45d577bf83",
       "fields": {
@@ -262,7 +286,7 @@
     "org": "UCAS",
     "posted": "",
     "hash": "285f582a7f9d4028f837d7e7bb128dc3105059a8eef2088935554cf5bf91103c",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "anso",
@@ -274,8 +298,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.177Z",
-    "confirmedAt": "2026-12-31T15:27:55.177Z",
+    "attemptedAt": "2026-12-31T21:53:32.986Z",
+    "confirmedAt": "2026-12-31T21:53:32.986Z",
     "observed": {
       "signature": "837d3fcaabdf74916b33cbd5019a0d373273673508121919ca53e39d9d05955a",
       "fields": {
@@ -291,7 +315,7 @@
     "org": "UCAS",
     "posted": "",
     "hash": "1a792308c69196e9438f8dbff5f12d27fe3f15a39b79a401d1abf814c5eb3e7a",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "ucas",
@@ -303,8 +327,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:02.175Z",
-    "confirmedAt": "2026-12-31T15:28:02.175Z",
+    "attemptedAt": "2026-12-31T21:53:38.147Z",
+    "confirmedAt": "2026-12-31T21:53:38.147Z",
     "observed": {
       "signature": "637c286492f964930e36e3788318bb174aa452782bec39d2d12deba3c0bba7ae",
       "fields": {
@@ -320,7 +344,7 @@
     "org": "UCAS",
     "posted": "",
     "hash": "784eaed2a7af65d32bfa85ea8d1fd14fcfc2b5f19584223245fa5b6c73613d31",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "grad",
@@ -332,8 +356,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:04.061Z",
-    "confirmedAt": "2026-12-31T15:28:04.061Z",
+    "attemptedAt": "2026-12-31T21:53:39.305Z",
+    "confirmedAt": "2026-12-31T21:53:39.305Z",
     "observed": {
       "signature": "de33a3cf3efdc993d9cf48110f8fa8629addf7755409211c5225d5ad3646fe4c",
       "fields": {
@@ -349,7 +373,7 @@
     "org": "Hainan University",
     "posted": "2026-11-06",
     "hash": "60ce2518e122734d634e090f0f7ebd4390347952b6ef7a4e92f1360c45762fc6",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "hnu-culture27",
@@ -361,8 +385,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.177Z",
-    "confirmedAt": "2026-12-31T15:27:55.177Z",
+    "attemptedAt": "2026-12-31T21:53:32.987Z",
+    "confirmedAt": "2026-12-31T21:53:32.987Z",
     "observed": {
       "signature": "0f603ee015c70ba29d6a19a7150c159a9c2031c9a7e5476628da069fabd506c0",
       "fields": {
@@ -378,7 +402,7 @@
     "org": "Hainan University",
     "posted": "2026-10-28",
     "hash": "0971e819864fe626c3298371397b9e5afeeecc1bc878fa35ac93f1866c845547",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "hnu-prov27",
@@ -390,8 +414,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:02.968Z",
-    "confirmedAt": "2026-12-31T15:28:02.968Z",
+    "attemptedAt": "2026-12-31T21:53:38.131Z",
+    "confirmedAt": "2026-12-31T21:53:38.131Z",
     "observed": {
       "signature": "039317aa3f41c98ab244959231ab0d0b224e76a7cfa593f74968aa905213fdaf",
       "fields": {
@@ -407,7 +431,7 @@
     "org": "Hainan University",
     "posted": "2026-11-09",
     "hash": "25c9f13c3c7c840da63210bce347807e381cdc8c9de62dd7cccd437ac92cd8dd",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "hnu-typeb27",
@@ -419,8 +443,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:04.078Z",
-    "confirmedAt": "2026-12-31T15:28:04.078Z",
+    "attemptedAt": "2026-12-31T21:53:39.295Z",
+    "confirmedAt": "2026-12-31T21:53:39.295Z",
     "observed": {
       "signature": "c4780295393a5ad5a5cb511565abbeadb3e02bc6973f96f5ddb49afa651b778d",
       "fields": {
@@ -436,7 +460,7 @@
     "org": "Nanjing University of Aeronautics and Astronautics",
     "posted": "2026-11-30",
     "hash": "d2bf6efa4929c62e86de5205f1652d63eae88c727989efca333d8b40864651b7",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "nuaa-27-0",
@@ -448,8 +472,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.178Z",
-    "confirmedAt": "2026-12-31T15:27:55.178Z",
+    "attemptedAt": "2026-12-31T21:53:32.987Z",
+    "confirmedAt": "2026-12-31T21:53:32.987Z",
     "observed": {
       "signature": "9615500e70864e3ec9926fb9b0d2e9049c06924b374f1c2986f895c8e188c98d",
       "fields": {
@@ -465,7 +489,7 @@
     "org": "Nanjing University of Aeronautics and Astronautics",
     "posted": "2026-11-30",
     "hash": "3a8b5dfc657338ab9a9750aafff9479e9c6619ec5839d78295701f9c35ae0c58",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "nuaa-27-1",
@@ -477,8 +501,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:06.433Z",
-    "confirmedAt": "2026-12-31T15:28:06.433Z",
+    "attemptedAt": "2026-12-31T21:53:39.706Z",
+    "confirmedAt": "2026-12-31T21:53:39.706Z",
     "observed": {
       "signature": "0b06c280edc7b00ea332d7bcaea14a73fd62345513bf4a32950127e56c6aedbd",
       "fields": {
@@ -506,7 +530,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.179Z",
+    "attemptedAt": "2026-12-31T21:53:32.988Z",
     "confirmedAt": "2026-12-31T15:27:55.179Z",
     "observed": {
       "signature": "da05220d737f82825909efd96cf17ad081b9d7e9a468f4901be59e4b91d0a8da",
@@ -516,6 +540,14 @@
         "Requirements": "3565efb69de44041e576",
         "Intake": "8db6f12e8491becc2a57"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:39.362Z"
     }
   },
   {
@@ -523,7 +555,7 @@
     "org": "Tianjin Foreign Studies University",
     "posted": "2026-12-25",
     "hash": "ef6b62678c06dab8c7a64441b18fc5a89e276e999555cc893d8aa8327fd81210",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "tjfsu-27",
@@ -535,8 +567,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.180Z",
-    "confirmedAt": "2026-12-31T15:27:55.180Z",
+    "attemptedAt": "2026-12-31T21:53:32.990Z",
+    "confirmedAt": "2026-12-31T21:53:32.990Z",
     "observed": {
       "signature": "886e31daa25189bdaf2eb5e4356e7cdbd36fee19ab794f1b907215e9c431d5a9",
       "fields": {
@@ -564,7 +596,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.180Z",
+    "attemptedAt": "2026-12-31T21:53:32.991Z",
     "confirmedAt": "2026-12-31T15:27:55.180Z",
     "observed": {
       "signature": "f55064366e9e6e303fca16aaab25ceca147e63b7f5cf322eb243f94f42abfb81",
@@ -574,6 +606,14 @@
         "Requirements": "0ee6afa3622809333826",
         "Intake": "a2ca02d990f1acf44291"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:39.631Z"
     }
   },
   {
@@ -593,7 +633,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:05.388Z",
+    "attemptedAt": "2026-12-31T21:53:39.631Z",
     "confirmedAt": "2026-12-31T15:28:05.388Z",
     "observed": {
       "signature": "138fdf552a801bf4b4901497eeeb5e7388144a71da7901be3bdf6291ada8aba0",
@@ -603,6 +643,14 @@
         "Requirements": "cad11bae42de75678b8d",
         "Intake": "293fd86b250baa86f95a"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:41.990Z"
     }
   },
   {
@@ -650,7 +698,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:27:55.181Z",
+    "attemptedAt": "2026-12-31T21:53:32.991Z",
     "confirmedAt": "2026-12-31T15:27:55.181Z",
     "observed": {
       "signature": "213dd9abad50bf84695605a8b9a5d9cb8cda306a8ec9a3d9b67781b75948b2ac",
@@ -661,6 +709,14 @@
         "Intake": "708b0e53fb6f5b0e4c90",
         "Images": "38c19d6126f798d1559c9e7ccff695de03c9b8801dbc185df67664a9ba037f60"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:40.610Z"
     }
   },
   {
@@ -715,7 +771,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:05.585Z",
+    "attemptedAt": "2026-12-31T21:53:40.610Z",
     "confirmedAt": "2026-12-31T15:28:05.585Z",
     "observed": {
       "signature": "3ce835121106b407aa1b09453523cdfd6abd9d49507414ff76af6df59a4ed3e0",
@@ -726,6 +782,14 @@
         "Intake": "bac3a22bc3fe058bf348",
         "Images": "476b990e56ef92caafb44fe41530d686477f51aed7837735fdcc152a2b817165"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:43.300Z"
     }
   },
   {
@@ -773,7 +837,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:06.452Z",
+    "attemptedAt": "2026-12-31T21:53:43.300Z",
     "confirmedAt": "2026-12-31T15:28:06.452Z",
     "observed": {
       "signature": "3d3c0fb3a5c25fdfa21a05f1f8c75dc070a641701ef0e48bec89af7431d727d0",
@@ -784,6 +848,14 @@
         "Intake": "b3588f13cf4a38a4f7be",
         "Images": "b713d77ef7fca6c04052cf7b56dc5d7a6f47877bcb316dea1f2af9cc2933ae96"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:45.544Z"
     }
   },
   {
@@ -812,7 +884,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:07.322Z",
+    "attemptedAt": "2026-12-31T21:53:45.544Z",
     "confirmedAt": "2026-12-31T15:28:07.322Z",
     "observed": {
       "signature": "b77c9c3ff0939cabcd5c9ebaa39b79275e9a71e108510f0ac791f08536d6b7c5",
@@ -823,6 +895,14 @@
         "Intake": "3d0a9298ec660d2be556",
         "Images": "a2960ad86e2cc09c179b3a06308006806a69315bef7a3d56e9251fbfaf9bc147"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:48.270Z"
     }
   },
   {
@@ -851,7 +931,7 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2026-12-31T15:28:08.175Z",
+    "attemptedAt": "2026-12-31T21:53:48.270Z",
     "confirmedAt": "2026-12-31T15:28:08.175Z",
     "observed": {
       "signature": "aecb77de8fb9e001129f4745f287b149082b5c1010cb1c5c1e375507b5d7aa31",
@@ -862,6 +942,14 @@
         "Intake": "4c8cb2038b76b9d86bee",
         "Images": "482a636aa45ede6059ea4c20befd5ae87e6b11f00f7441549e2d6595ea17234e"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:50.779Z"
     }
   },
   {
@@ -869,7 +957,7 @@
     "org": "Northwestern Polytechnical University",
     "posted": "2026-10-13",
     "hash": "2889fa3b98d777b00280d31622711578f79dd01bf1a76f4cbd8a85f26d09f99f",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "npu-pres-ug-27-1",
@@ -941,8 +1029,8 @@
       }
     ],
     "reviewedOn": "2026-12-27",
-    "attemptedAt": "2026-12-31T15:28:01.506Z",
-    "confirmedAt": "2026-12-31T15:28:01.506Z",
+    "attemptedAt": "2026-12-31T21:53:37.849Z",
+    "confirmedAt": "2026-12-31T21:53:37.849Z",
     "observed": {
       "signature": "850ee71fe9f8249689ee44709d64985ba36d6f48bba17bbbf33c9bf9bd7746d0",
       "fields": {
@@ -973,7 +1061,7 @@
         "desc": "This window is for the university letter only. The scholarship deadline is set separately by the dispatching authority in your country. See page 1 of the attached university guide."
       }
     ],
-    "attemptedAt": "2026-12-31T16:35:35.009Z",
+    "attemptedAt": "2026-12-31T21:53:32.992Z",
     "observed": {
       "signature": "f9d28a77a05467bf5d3adca44c90d993b6d8a628a9e0fb7b0c342ae3563ffb76",
       "fields": {
@@ -983,6 +1071,14 @@
         "Intake": "bb1e11000a2a4fa5d84d",
         "Attachment": "19d67aa7f0bc7dcf501ae974a585394188b16c33fff60be65f3aade671f117fc"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:40.445Z"
     }
   },
   {
@@ -995,7 +1091,7 @@
     "checked": "2026-12-31",
     "reviewedOn": "2026-12-28",
     "confirmedAt": "2026-12-31T15:27:55.182Z",
-    "attemptedAt": "2026-12-31T15:27:55.182Z",
+    "attemptedAt": "2026-12-31T21:53:32.992Z",
     "calls": [
       {
         "id": "heu-ug-27-b1",
@@ -1079,6 +1175,14 @@
         "Intake": "5f27bf623cb2fea2a453",
         "Attachment": "4e28cc5db7eb9dc2577d5aca73cdb789726f0c21756c263ba638cf62cfffdc8a"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:40.985Z"
     }
   },
   {
@@ -1088,10 +1192,10 @@
     "attachment": "https://www.ynufe.edu.cn/__local/B/6F/9F/FD26FC90B58DE341FAE2DC2CCED_10A756D9_5FE985.pdf",
     "attachmentHash": "a6268d30ec5be9765c114e40bf64a36e95ed52418c3544e66238323f659be2d9",
     "hash": "0d532e2afe2814dd0089da5db587d5509674f56519e606a2f4284e2240c7af8d",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T15:27:55.183Z",
-    "attemptedAt": "2026-12-31T15:27:55.183Z",
+    "confirmedAt": "2026-12-31T21:53:32.993Z",
+    "attemptedAt": "2026-12-31T21:53:32.993Z",
     "calls": [
       {
         "id": "yufe-graduate-27",
@@ -1120,10 +1224,10 @@
     "attachment": "https://www.ynufe.edu.cn/__local/C/29/13/091F8BE83846EAA311E73CCFA38_8675262D_667FA7.pdf",
     "attachmentHash": "b93121f48254d68a624759f1808949d060eac1c757aa913fdc74cfb0f9c35e09",
     "hash": "9bb3b3f7b3652dbe92d06f445dde97522153cf43178dd96a243f3e94de8f9b33",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "reviewedOn": "2026-12-28",
-    "confirmedAt": "2026-12-31T15:28:31.783Z",
-    "attemptedAt": "2026-12-31T15:28:31.783Z",
+    "confirmedAt": "2026-12-31T21:54:21.565Z",
+    "attemptedAt": "2026-12-31T21:54:21.565Z",
     "calls": [
       {
         "id": "yufe-provincial-27",
@@ -1161,7 +1265,7 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2026-12-31T15:27:55.183Z",
+    "attemptedAt": "2026-12-31T21:53:32.993Z",
     "confirmedAt": "2026-12-31T15:27:55.183Z",
     "observed": {
       "signature": "6db72f2712365beb506141442cb77ae60a1a087fdff0ad2f1894f65548110a30",
@@ -1171,6 +1275,14 @@
         "Requirements": "e5f759a8057f692581a9",
         "Intake": "b9c0f52a6cc123d4b81f"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:42.461Z"
     }
   },
   {
@@ -1190,7 +1302,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:28:10.290Z",
+    "attemptedAt": "2026-12-31T21:53:42.461Z",
     "confirmedAt": "2026-12-31T15:28:10.290Z",
     "observed": {
       "signature": "f3832dd328085ecdd6fca1d522bfc2810cec572c0d664db537c9673d20adc596",
@@ -1200,6 +1312,14 @@
         "Requirements": "96e26c898f1d56bae947",
         "Intake": "55feacaccb36679867dc"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:44.712Z"
     }
   },
   {
@@ -1219,7 +1339,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:28:11.382Z",
+    "attemptedAt": "2026-12-31T21:53:44.712Z",
     "confirmedAt": "2026-12-31T15:28:11.382Z",
     "observed": {
       "signature": "ec555cbe25772bfb8ed6ce61dc61d8a3e0760c98618b725c12fa2efec102e59a",
@@ -1229,6 +1349,14 @@
         "Requirements": "98b83f7330363e92730f",
         "Intake": "86fb56297f3fcc0e101a"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:47.221Z"
     }
   },
   {
@@ -1248,7 +1376,7 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2026-12-31T15:28:12.443Z",
+    "attemptedAt": "2026-12-31T21:53:47.221Z",
     "confirmedAt": "2026-12-31T15:28:12.443Z",
     "observed": {
       "signature": "5c016bb8c5d0e6948cfc8eae6d31b1c2af087816e3ede191f67cee45bcc35b0f",
@@ -1258,6 +1386,14 @@
         "Requirements": "9b431f6d3f8634a934ba",
         "Intake": "2e1c989a36991a6a1c1f"
       }
+    },
+    "issue": "ETIMEDOUT",
+    "unavailable": "2027-01-01",
+    "retry": {
+      "count": 1,
+      "reason": "ETIMEDOUT",
+      "manual": false,
+      "after": "2026-12-31T22:53:49.841Z"
     }
   }
 ]
