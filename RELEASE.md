@@ -1,5 +1,10 @@
 # CCTC 1.16.4
 
+## Supervisor evidence
+
+- My workspace → Supervisors now includes eight Nankai University profiles with source links. Seven have a second institutional record of their doctoral role. An author biography is labelled separately. Contact the department to check current openings.
+- Of 595 profiles, 309 have additional institutional role evidence. The other 286 are available for review.
+
 ## Reliable navigation in the Evidence centre
 
 - Close stays in place while coverage reports load. You can leave a slow report immediately or press Escape.
