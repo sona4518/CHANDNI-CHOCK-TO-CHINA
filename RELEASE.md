@@ -1,5 +1,9 @@
 # CCTC 1.16.4
 
+## Application checks
+
+- After a first connection timeout or reset, a separate job can recheck the notice after two minutes. Repeated failures back off. A changed notice still needs review, and access restrictions and rate limits retain their longer waits.
+
 ## Supervisor evidence
 
 - My workspace → Supervisors now includes eight Nankai University profiles with source links. Seven have a second institutional record of their doctoral role. An author biography is labelled separately. Contact the department to check current openings.

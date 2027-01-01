@@ -69,3 +69,22 @@ test("DOI set changes invalidate only the affected journal's published compariso
  const more=journalRevisions([x,y,{journal:"a",doi:"10.1234/three"}]);
  assert.notEqual(original.get("a"),more.get("a"));assert.equal(original.get("b"),more.get("b"));
 });
+
+import {applicationFailure,applicationRetryWait} from "../review-policy.mjs";
+test("A new application timeout gets one fresh-runner retry after a quiet period",()=>{
+ const row={unavailable:"2027-01-01",retry:applicationFailure({},"ETIMEDOUT",t)};
+ assert.equal(applicationRetryWait([row],t),120000);
+ assert.equal(applicationRetryWait([row],t+119000),1000);
+ assert.equal(applicationRetryWait([row],t+121000),0);
+ assert(!due(row,t+119999));assert(due(row,t+120000));
+ const later={...row,retry:applicationFailure({},"Timed out",t+60000)};
+ assert.equal(applicationRetryWait([row,later],t+60000),120000);
+ assert.equal(applicationRetryWait([{...row,unavailable:null}],t),null);
+ const repeated={...row,retry:applicationFailure(row,"ECONNRESET",t+120000)};
+ assert.equal(applicationRetryWait([repeated],t+120000),null);
+ assert(!due(repeated,t+120000+hour));assert(due(repeated,t+120000+2*hour));
+ for(const reason of ["HTTP 403","HTTP 429","Empty response","Site policy","Review redirect","Invalid attachment","HTTP 503"]){
+  const item={unavailable:"2027-01-01",retry:applicationFailure({},reason,t)};
+  assert.equal(applicationRetryWait([item],t),null);assert(!due(item,t+120000));
+ }
+});

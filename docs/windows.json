@@ -4,7 +4,7 @@
     "org": "Dalian University of Technology",
     "posted": "",
     "hash": "7fe1cdf9734f14155dc15fc0a35c95b76e2cc69a6f76eb8c247d990a63b95b13",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "dut-grad-27",
@@ -24,8 +24,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:21.452Z",
-    "confirmedAt": "2026-12-31T15:27:55.156Z",
+    "attemptedAt": "2027-01-01T07:15:47.315Z",
+    "confirmedAt": "2027-01-01T07:15:47.315Z",
     "observed": {
       "signature": "b3b076cdf4e1b073ce375bc7afdacc8e5df427b37336471ce0e470af8fedd2a3",
       "fields": {
@@ -34,14 +34,6 @@
         "Requirements": "010c281b4a2784412f4b",
         "Intake": "8a2d0bdddbc25e373eb6"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:28.067Z"
     }
   },
   {
@@ -78,7 +70,7 @@
     "org": "Jilin Agricultural University",
     "posted": "2026-10-15",
     "hash": "d7c6f50a7cf848cf7c67c9979d135b85aa6ea77c93658d3e6ba84d3f149e65c7",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "jlau-b-27",
@@ -90,8 +82,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:21.458Z",
-    "confirmedAt": "2026-12-31T15:27:55.171Z",
+    "attemptedAt": "2027-01-01T07:15:47.328Z",
+    "confirmedAt": "2027-01-01T07:15:47.328Z",
     "observed": {
       "signature": "2756a0486e5048114c88758f182dbb02cacccf9586cb2a4a89842ae49ba9e524",
       "fields": {
@@ -100,14 +92,6 @@
         "Requirements": "ec4eeaecc1289bf71066",
         "Intake": "c2134dfbd92b6724c620"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:28.068Z"
     }
   },
   {
@@ -115,7 +99,7 @@
     "org": "Jilin Normal University",
     "posted": "2026-10-23",
     "hash": "c0444b6fc8c822fcbcc279326df7fc12d0e2e588112be75501defd5073944d9b",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "jlnu-csc-27",
@@ -143,8 +127,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:21.459Z",
-    "confirmedAt": "2026-12-31T15:27:55.173Z",
+    "attemptedAt": "2027-01-01T07:15:47.330Z",
+    "confirmedAt": "2027-01-01T07:15:47.330Z",
     "observed": {
       "signature": "3b67345c48a6403fe5bc48fdc714aa8e1cae874c7cb39fdab7f1267bebb8bd80",
       "fields": {
@@ -153,14 +137,6 @@
         "Requirements": "338fba68c5e366f03fcb",
         "Intake": "bf0bea50043c71ff5502"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:28.068Z"
     }
   },
   {
@@ -518,7 +494,7 @@
     "org": "Xi’an Shiyou University",
     "posted": "2026-11-20",
     "hash": "d223134c9bfa242da2c302523a7f80ddeb6bccc69ec94daf25ba9fbdb2d329fe",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "xsyu-b27",
@@ -530,8 +506,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:21.461Z",
-    "confirmedAt": "2026-12-31T15:27:55.179Z",
+    "attemptedAt": "2027-01-01T07:15:47.331Z",
+    "confirmedAt": "2027-01-01T07:15:47.331Z",
     "observed": {
       "signature": "da05220d737f82825909efd96cf17ad081b9d7e9a468f4901be59e4b91d0a8da",
       "fields": {
@@ -540,14 +516,6 @@
         "Requirements": "3565efb69de44041e576",
         "Intake": "8db6f12e8491becc2a57"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:28.765Z"
     }
   },
   {
@@ -643,7 +611,7 @@
     "posted": "",
     "hash": "864756255bbba0f59a6c8b26ea89e9d94b3a231eecb54cda6be4147324d81cb2",
     "imageGuide": true,
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sdu-phd-self-27",
@@ -682,8 +650,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:21.463Z",
-    "confirmedAt": "2026-12-31T15:27:55.181Z",
+    "attemptedAt": "2027-01-01T07:15:47.332Z",
+    "confirmedAt": "2027-01-01T07:15:47.332Z",
     "observed": {
       "signature": "213dd9abad50bf84695605a8b9a5d9cb8cda306a8ec9a3d9b67781b75948b2ac",
       "fields": {
@@ -693,14 +661,6 @@
         "Intake": "708b0e53fb6f5b0e4c90",
         "Images": "38c19d6126f798d1559c9e7ccff695de03c9b8801dbc185df67664a9ba037f60"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:28.989Z"
     }
   },
   {
@@ -709,7 +669,7 @@
     "posted": "",
     "hash": "d4663d7c719428ba81086f022c98bcd55c26bf6791913a5a5de224fff5f84c5b",
     "imageGuide": true,
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sdu-ma-self-27",
@@ -755,8 +715,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:28.989Z",
-    "confirmedAt": "2026-12-31T15:28:05.585Z",
+    "attemptedAt": "2027-01-01T07:15:50.847Z",
+    "confirmedAt": "2027-01-01T07:15:50.847Z",
     "observed": {
       "signature": "3ce835121106b407aa1b09453523cdfd6abd9d49507414ff76af6df59a4ed3e0",
       "fields": {
@@ -766,14 +726,6 @@
         "Intake": "bac3a22bc3fe058bf348",
         "Images": "476b990e56ef92caafb44fe41530d686477f51aed7837735fdcc152a2b817165"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:31.573Z"
     }
   },
   {
@@ -782,7 +734,7 @@
     "posted": "",
     "hash": "ec7362ef1c135fbcb14908a2bbf5bc751822ee848647e54f1f1b0e5a53e16af4",
     "imageGuide": true,
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sdu-ba-self-27",
@@ -821,8 +773,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:31.573Z",
-    "confirmedAt": "2026-12-31T15:28:06.452Z",
+    "attemptedAt": "2027-01-01T07:15:51.757Z",
+    "confirmedAt": "2027-01-01T07:15:51.757Z",
     "observed": {
       "signature": "3d3c0fb3a5c25fdfa21a05f1f8c75dc070a641701ef0e48bec89af7431d727d0",
       "fields": {
@@ -832,14 +784,6 @@
         "Intake": "b3588f13cf4a38a4f7be",
         "Images": "b713d77ef7fca6c04052cf7b56dc5d7a6f47877bcb316dea1f2af9cc2933ae96"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:33.972Z"
     }
   },
   {
@@ -848,7 +792,7 @@
     "posted": "",
     "hash": "9140fa55befbc8bab5a0375a36b6b19ff2a3635674df13f7a789db8f49fda7de",
     "imageGuide": true,
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sdu-chinese-fa27",
@@ -868,8 +812,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:33.972Z",
-    "confirmedAt": "2026-12-31T15:28:07.322Z",
+    "attemptedAt": "2027-01-01T07:15:52.648Z",
+    "confirmedAt": "2027-01-01T07:15:52.648Z",
     "observed": {
       "signature": "b77c9c3ff0939cabcd5c9ebaa39b79275e9a71e108510f0ac791f08536d6b7c5",
       "fields": {
@@ -879,14 +823,6 @@
         "Intake": "3d0a9298ec660d2be556",
         "Images": "a2960ad86e2cc09c179b3a06308006806a69315bef7a3d56e9251fbfaf9bc147"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:36.533Z"
     }
   },
   {
@@ -895,7 +831,7 @@
     "posted": "",
     "hash": "9207a4a12cc1d2afb9a69271c77e49c8608b919a9bf6cd4f60114172fea955e9",
     "imageGuide": true,
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sdu-prep-fa27",
@@ -915,8 +851,8 @@
       }
     ],
     "reviewedOn": "2026-12-26",
-    "attemptedAt": "2027-01-01T02:47:36.533Z",
-    "confirmedAt": "2026-12-31T15:28:08.175Z",
+    "attemptedAt": "2027-01-01T07:15:53.569Z",
+    "confirmedAt": "2027-01-01T07:15:53.569Z",
     "observed": {
       "signature": "aecb77de8fb9e001129f4745f287b149082b5c1010cb1c5c1e375507b5d7aa31",
       "fields": {
@@ -926,14 +862,6 @@
         "Intake": "4c8cb2038b76b9d86bee",
         "Images": "482a636aa45ede6059ea4c20befd5ae87e6b11f00f7441549e2d6595ea17234e"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:38.782Z"
     }
   },
   {
@@ -1221,7 +1149,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2025-11-28",
     "hash": "878c4ad4efdc9fb2645e8c6aff8990be467d5daa64be27b468707a1613af2b79",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sicau-csc-grad-27",
@@ -1233,8 +1161,8 @@
       }
     ],
     "reviewedOn": "2026-12-28",
-    "attemptedAt": "2027-01-01T02:47:21.465Z",
-    "confirmedAt": "2026-12-31T15:27:55.183Z",
+    "attemptedAt": "2027-01-01T07:15:47.333Z",
+    "confirmedAt": "2027-01-01T07:15:47.333Z",
     "observed": {
       "signature": "6db72f2712365beb506141442cb77ae60a1a087fdff0ad2f1894f65548110a30",
       "fields": {
@@ -1243,14 +1171,6 @@
         "Requirements": "e5f759a8057f692581a9",
         "Intake": "b9c0f52a6cc123d4b81f"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:31.260Z"
     }
   },
   {
@@ -1258,7 +1178,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-01",
     "hash": "ddec7038ab0bd8efd98c3e09d392dcf16ab35e158f0fd35c244a7e71dda87670",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sicau-bachelor-admission-27",
@@ -1270,8 +1190,8 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2027-01-01T02:47:31.260Z",
-    "confirmedAt": "2026-12-31T15:28:10.290Z",
+    "attemptedAt": "2027-01-01T07:15:52.835Z",
+    "confirmedAt": "2027-01-01T07:15:52.835Z",
     "observed": {
       "signature": "f3832dd328085ecdd6fca1d522bfc2810cec572c0d664db537c9673d20adc596",
       "fields": {
@@ -1280,14 +1200,6 @@
         "Requirements": "96e26c898f1d56bae947",
         "Intake": "55feacaccb36679867dc"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:33.840Z"
     }
   },
   {
@@ -1295,7 +1207,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-01",
     "hash": "6a0d4dedf263ca47f05a96f4a094292e0d135909505c053c8b3bd003a284f272",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sicau-master-admission-27",
@@ -1307,8 +1219,8 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2027-01-01T02:47:33.840Z",
-    "confirmedAt": "2026-12-31T15:28:11.382Z",
+    "attemptedAt": "2027-01-01T07:15:53.998Z",
+    "confirmedAt": "2027-01-01T07:15:53.998Z",
     "observed": {
       "signature": "ec555cbe25772bfb8ed6ce61dc61d8a3e0760c98618b725c12fa2efec102e59a",
       "fields": {
@@ -1317,14 +1229,6 @@
         "Requirements": "98b83f7330363e92730f",
         "Intake": "86fb56297f3fcc0e101a"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:36.010Z"
     }
   },
   {
@@ -1332,7 +1236,7 @@
     "org": "Sichuan Agricultural University",
     "posted": "2026-12-02",
     "hash": "88c576f8034e8ece760d1db097a5ec2dd8eb898850c125fe990d2ae930651c1d",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "calls": [
       {
         "id": "sicau-phd-admission-27",
@@ -1344,8 +1248,8 @@
       }
     ],
     "reviewedOn": "2026-12-30",
-    "attemptedAt": "2027-01-01T02:47:36.010Z",
-    "confirmedAt": "2026-12-31T15:28:12.443Z",
+    "attemptedAt": "2027-01-01T07:15:54.947Z",
+    "confirmedAt": "2027-01-01T07:15:54.947Z",
     "observed": {
       "signature": "5c016bb8c5d0e6948cfc8eae6d31b1c2af087816e3ede191f67cee45bcc35b0f",
       "fields": {
@@ -1354,14 +1258,6 @@
         "Requirements": "9b431f6d3f8634a934ba",
         "Intake": "2e1c989a36991a6a1c1f"
       }
-    },
-    "issue": "ETIMEDOUT",
-    "unavailable": "2027-01-01",
-    "retry": {
-      "count": 2,
-      "reason": "ETIMEDOUT",
-      "manual": false,
-      "after": "2027-01-01T04:47:38.689Z"
     }
   }
 ]

@@ -4,11 +4,15 @@ import {createHash} from 'node:crypto';
 import {load} from 'cheerio';
 import {request} from './campus-http.mjs';
 
-import {due,failure,cleanText,parts,observe,digest} from './review-policy.mjs';
+import {due,applicationFailure,applicationRetryWait,cleanText,parts,observe,digest} from './review-policy.mjs';
 const retryOnly=process.argv.includes("--retry-failed");
 import Trust from './trust.js';
 const sources=JSON.parse(fs.readFileSync('windows.json'));
 const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+if(retryOnly){
+  const delay=applicationRetryWait(sources);
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay+50));
+}
 const byHost=Map.groupBy(sources,s=>new URL(s.url).hostname);
 await Promise.all([...byHost].map(async ([host,rows])=>{
   for(const source of rows){
@@ -71,7 +75,7 @@ await Promise.all([...byHost].map(async ([host,rows])=>{
       const code=error?.cause?.code||error?.message||'';
       source.issue=/^HTTP [0-9]{3}$|^Site policy$|^Review redirect$|^ENOTFOUND$|^ECONNRESET$|^ETIMEDOUT$|^Empty response$/.test(code)?code:/timeout/i.test(error?.name+code)?'Timed out':'Unable to read';
       source.unavailable=day;
-      source.retry=failure(source,source.issue);
+      source.retry=applicationFailure(source,source.issue);
     }
     if(source.changed||source.unavailable) console.warn('::warning::Check application window '+source.url);
   }
@@ -83,3 +87,7 @@ for(const s of sources)for(const call of s.calls){
   else delete call.conflict;
 }
 fs.writeFileSync('windows.json',JSON.stringify(sources,null,2)+'\n');
+if(process.env.GITHUB_OUTPUT&&!retryOnly){
+  const retry=applicationRetryWait(sources)!==null;
+  fs.appendFileSync(process.env.GITHUB_OUTPUT,"retry="+retry+"\n");
+}

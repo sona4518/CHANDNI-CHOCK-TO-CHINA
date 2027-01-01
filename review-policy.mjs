@@ -8,6 +8,24 @@ export function failure(previous,message,now=Date.now()){
  const hours=manual?168:/429|longer pause/.test(reason)?24:Math.min(24,2**(count-1));
  return {count,reason:reason.slice(0,70),manual,after:new Date(now+hours*3600000).toISOString()};
 }
+// Allow one bounded retry of a new connection failure on another runner.
+// Quota limits, bad content and repeated failures keep their normal delay.
+const transient=new Set(["ETIMEDOUT","Timed out","ECONNRESET"]);
+const retryDelay=120000;
+export function applicationFailure(source,reason,now=Date.now()){
+ const retry=failure(source,reason,now);
+ if(retry.count===1&&transient.has(reason))retry.after=new Date(now+retryDelay).toISOString();
+ return retry;
+}
+export function applicationRetryWait(rows,now=Date.now()){
+ let wait=null;
+ for(const row of rows){
+  if(!row.unavailable||!row.retry||row.retry.manual||row.retry.count!==1||!transient.has(row.retry.reason))continue;
+  const remaining=Date.parse(row.retry.after)-now;
+  if(Number.isFinite(remaining)&&remaining<=retryDelay)wait=Math.max(wait??0,remaining);
+ }
+ return wait;
+}
 export function issueGroups(journal,items,articles){
  const seen=new Set(), groups=new Map();
  const local=new Set(articles.filter(a=>a.journal===journal&&a.doi).map(a=>a.doi.toLowerCase()));
