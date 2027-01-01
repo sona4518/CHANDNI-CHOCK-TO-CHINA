@@ -143,7 +143,7 @@
     for(const [label,file] of files)card.append(link(label,file?latest+"/download/"+file:url));
     shelf.append(card);
   }
-  foot.append(el("small", "CCTC · v1.16.3"), link("GitHub releases", latest));
+  foot.append(el("small", "CCTC · v1.16.4"), link("GitHub releases", latest));
   const library = el("section", "", "pdfLibrary");
   library.id="publications";
   const heading=el("h3","Guides & reports");

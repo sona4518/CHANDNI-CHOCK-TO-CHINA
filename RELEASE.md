@@ -1,4 +1,12 @@
-# CCTC 1.16.3
+# CCTC 1.16.4
+
+## Reliable navigation in the Evidence centre
+
+- Close stays in place while coverage reports load. You can leave a slow report immediately or press Escape.
+- Reopening the same report keeps the active filters. Switching reports reuses one window and releases the previous report’s listeners. A fast close and reopen leaves one usable panel.
+- Tests now cover a delayed response during a click and quick navigation on desktop and narrow screens.
+
+## Previous edition · CCTC 1.16.3
 
 ## Find changes and check coverage
 

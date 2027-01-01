@@ -46,6 +46,12 @@ try{
  },200);
  host.unref();
  const click=async sel=>{await p.locator(sel).first().click();await p.waitForTimeout(550)};
+ const closeDesk=async()=>{
+   const desk=p.locator("#trustCentre[open]");
+   assert.equal(await desk.count(),1,"ambiguous report");
+   await desk.locator("header button").click();
+   await desk.waitFor({state:"detached",timeout:2500});
+ };
  const measure=async()=>{
    const stats=await p.evaluate(()=>({dom:document.getElementsByTagName("*").length,maxTask:window.maxTask,gap:Math.round(window.maxGap),dialogs:document.querySelectorAll("dialog[open]").length}));
    const heap=Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1048576);
@@ -70,15 +76,16 @@ try{
    // Do not programmatically place a second modal over an active reminder.
    await p.evaluate(()=>{document.querySelector("#lantern[open]")?.close();window.StudyHealth.open()});await p.waitForSelector("#trustCentre article");
    await p.locator("#trustCentre").getByText("Research",{exact:true}).click();
-   await click("#trustCentre header button");
+   await closeDesk();
    if(++cycles===1||cycles%5===0)await measure();
    if(cycles%5===0){
      await p.locator("#openWorkspace").click();
      await p.locator("#workroom nav").getByText("Supervisors",{exact:true}).click();
      await p.locator("#officialIntake").waitFor();
      await p.locator("#workroom").getByText("Close ×",{exact:true}).click();
-     await p.evaluate(()=>window.StudyHealth.open("Coverage"));await p.waitForSelector(".evidenceGrid article");
-     await click("#trustCentre header button");
+     await p.locator("#workroom[open]").waitFor({state:"detached",timeout:2500});
+     await p.evaluate(()=>window.StudyHealth.open("Coverage"));await p.waitForSelector("#trustCentre[open] .evidenceGrid article");
+     await closeDesk();
    }
    assert.deepEqual(errors,[]);
    await p.waitForTimeout(4200);

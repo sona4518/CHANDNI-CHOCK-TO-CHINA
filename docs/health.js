@@ -168,7 +168,7 @@ window.StudyHealth=(()=>{
      (limited?"limited hardware":paused?"repeated stalls":crowded?"repeated slow frames":pressure>=3?"reduced effects":"none");
  }
  function report(){
-   return JSON.stringify({version:"1.16.3",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.16.4",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};
@@ -321,7 +321,11 @@ window.StudyHealth=(()=>{
    connectWorker();
    return ()=>{closed=true;clearTimeout(timer);worker.terminate()};
  }
+ let desk;
  function open(tab="Sources",focusId=""){
+   // A second activation can arrive before either the load or exit transition ends.
+   if(desk?.dialog.open){desk.select(tab,focusId);return}
+   desk?.dialog.remove();
    const d=tag("dialog",null,"healthZone"),nav=tag("div"),content=tag("div"),line=tag("p","Loading source history…"),close=button("Close ×",()=>d.close());
    d.id="trustCentre";d.ariaLabel="Evidence centre";line.role="status";
    const head=tag("header");head.append(close,tag("h2","Evidence centre"));
@@ -329,9 +333,28 @@ window.StudyHealth=(()=>{
    const update=button("Refresh snapshot",()=>start(true));
    let teardown,groupFilter="",bucketFilter="";
    const independent=()=>["Coverage","Changes","Offline"].includes(tab);
-   for(const name of ["Sources","Freshness","Deadlines","Research","Coverage","Changes","Offline"])nav.append(button(name,()=>{tab=name;groupFilter=bucketFilter="";if(!independent()&&!snapshot)start(false);else paint()}));
+   function select(name,id=focusId){
+     const same=tab===name&&focusId===id;
+     tab=name;focusId=id;d.scrollTop=0;
+     if(same&&content.childElementCount)return;
+     groupFilter=bucketFilter="";
+     update.hidden=line.hidden=independent();
+     if(!independent()&&!snapshot){
+       teardown?.();teardown=null;content.replaceChildren();
+       if(!update.disabled)start(false);
+     }else paint();
+   }
+   for(const name of ["Sources","Freshness","Deadlines","Research","Coverage","Changes","Offline"])nav.append(button(name,()=>select(name)));
    nav.append(update);
-   d.onclose=()=>{teardown?.();window.CCTCMotion.remove(d)};d.showModal();
+   desk={dialog:d,select};
+   d.onclose=()=>{
+     teardown?.();teardown=null;
+     window.CCTCMotion.afterClose(d,()=>{
+       if(desk?.dialog===d)desk=null;
+       d.remove();
+     });
+   };
+   d.showModal();
    async function start(force){
      update.disabled=true;
      try{

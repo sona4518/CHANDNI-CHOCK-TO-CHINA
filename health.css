@@ -1,5 +1,5 @@
 .healthZone{padding:1.15rem;border:1px solid color-mix(in srgb,currentColor 23%,transparent);border-radius:1.25rem;margin-block:1rem;overflow-wrap:anywhere}
-#trustCentre{margin:auto;width:min(49rem,94vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--paper,Canvas);color:var(--ink,CanvasText);padding:clamp(16px,3vw,32px);box-shadow:0 24px 90px #031f2945}
+#trustCentre{margin:auto;width:min(49rem,94vw);height:86vh;height:86dvh;max-height:86dvh;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none;overscroll-behavior:contain;background:var(--paper,Canvas);color:var(--ink,CanvasText);padding:clamp(16px,3vw,32px);box-shadow:0 24px 90px #031f2945}
 #trustCentre::backdrop{background:#08242ab8}
 #trustCentre header{position:static;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:0;background:transparent;box-shadow:none}
 #trustCentre h2{font:500 clamp(1.55rem,4vw,2.2rem) Georgia,serif;color:inherit;margin:.45rem 0 1rem}

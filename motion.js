@@ -85,6 +85,12 @@ window.CCTCMotion=(()=>{
        if(point===click)click.handled=true;
        running.get(d)?.cancel();origins.set(d,point);origin(d,point);
        d.dataset.bloom="";
+       // The report grows asynchronously. Keep its header and input targets
+       // stationary even when the compositor starts late or a tab changes.
+       if(d.id==="trustCentre"){
+         play(d,[{opacity:.35},{opacity:1}],{duration:235,easing:breathe});
+         continue;
+       }
        play(d,[{scale:".10 .16",opacity:.04},{scale:".82 .86",opacity:.91,offset:.46},{scale:"1",opacity:1}],
          {duration:openTime,easing:breathe});
      }
