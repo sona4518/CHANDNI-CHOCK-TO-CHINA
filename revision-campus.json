@@ -1,14 +1,14 @@
 {
   "portals": {
-    "stamp": "2026-12-31",
-    "hash": "05211513b799e3c8d9b913c8b79720d6e66f7c05792e6504263a4abfdca3162a"
+    "stamp": "2027-01-01",
+    "hash": "c6a07846e2455d2bd396f6b72ae54936cf63f5d347e7dc06e301f0049a8d86d9"
   },
   "shelf": {
-    "stamp": "2026-12-31",
-    "hash": "026426a19533b2d11ad6d045ac0523517ea20ae79b6b9f63f74ffd93b8a214e8"
+    "stamp": "2027-01-01",
+    "hash": "e9038e6a47481536afb62422ca6311e302e641fb70135afa8a56f56437ffa5ce"
   },
   "updates16": {
-    "stamp": "2026-12-31",
-    "hash": "141837125c06e19818940ef1c7283b04ba1974b7a78cf341fb54f30c1a4bd855"
+    "stamp": "2027-01-01",
+    "hash": "b6bcb77600181889ed1fc40f0cbf6d3f90cc31070803e4b2a2665a2785d18aad"
   }
 }
