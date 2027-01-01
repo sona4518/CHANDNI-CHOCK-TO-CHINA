@@ -1,16 +1,16 @@
 {
-  "attemptedAt": "2026-12-31T21:55:50.967Z",
+  "attemptedAt": "2027-01-01T02:49:38.728Z",
   "checks": {
-    "Schwarzman Scholars": "2026-12-31T21:55:50.967Z",
-    "Peking University": "2026-12-31T21:55:50.967Z",
-    "Yenching Academy": "2026-12-31T21:55:50.967Z",
-    "Study in Japan": "2026-12-31T21:55:55.001Z",
-    "University of Tokyo": "2026-12-31T21:55:54.669Z",
-    "Waseda University": "2026-12-31T21:55:55.427Z",
-    "Zhejiang University": "2026-12-31T21:56:05.178Z",
-    "Kyoto University": "2026-12-31T21:55:54.789Z",
-    "Zhejiang Admissions": "2026-12-31T21:55:53.922Z",
-    "Fudan International": "2026-12-31T21:55:54.918Z"
+    "Schwarzman Scholars": "2027-01-01T02:49:38.728Z",
+    "Peking University": "2027-01-01T02:49:38.728Z",
+    "Yenching Academy": "2027-01-01T02:49:38.728Z",
+    "Study in Japan": "2027-01-01T02:49:43.101Z",
+    "University of Tokyo": "2027-01-01T02:49:42.947Z",
+    "Waseda University": "2027-01-01T02:49:44.192Z",
+    "Zhejiang University": "2027-01-01T02:49:53.666Z",
+    "Kyoto University": "2027-01-01T02:49:43.608Z",
+    "Zhejiang Admissions": "2027-01-01T02:49:41.951Z",
+    "Fudan International": "2027-01-01T02:49:44.163Z"
   },
   "failed": [],
   "items": [
@@ -37,6 +37,14 @@
       "date": "2026-12-31",
       "url": "https://www.isd.pku.edu.cn/en/detail.php?id=939",
       "discovered": "2026-12-31T15:22:41.304Z"
+    },
+    {
+      "org": "Waseda University",
+      "country": "JP",
+      "title": "New Year’s Greetings from President Homma",
+      "url": "https://www.waseda.jp/top/en/news/90638",
+      "date": "2026-12-31",
+      "discovered": "2027-01-01T02:49:38.728Z"
     },
     {
       "org": "Zhejiang University",
