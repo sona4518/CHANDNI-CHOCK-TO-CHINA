@@ -8713,7 +8713,7 @@
     "org": "Wuhan University",
     "url": "https://journal.whu.edu.cn/news/20160530cn26",
     "date": "2026-12-30",
-    "info": "Doctoral supervisor · Communication · 传播学 · Doctoral role corroborated by another institution. Historical evidence only. Confirm current intake with the department.",
+    "info": "Doctoral supervisor · Retired staff directory · Communication · 传播学 · Historical role only. Confirm current intake and alternative supervisors with the department.",
     "links": [
       {
         "label": "Institutional record",
@@ -8724,6 +8724,12 @@
         "url": "https://skxb.jsu.edu.cn/CN/Y2013/V34/I5/105",
         "note": "Doctoral role corroborated by another institution. Historical evidence only. Confirm current intake with the department.",
         "checked": "2026-12-30"
+      },
+      {
+        "label": "Retired staff directory",
+        "url": "https://journal.whu.edu.cn/intro/retired",
+        "note": "Wuhan University lists this member of staff as retired. The earlier role is retained for historical reference.",
+        "checked": "2027-01-01"
       }
     ]
   },
@@ -8732,7 +8738,7 @@
     "org": "Wuhan University",
     "url": "https://journal.whu.edu.cn/intro/faculty/ranh",
     "date": "2026-12-30",
-    "info": "Doctoral supervisor · Communication · 传播学 · Doctoral role corroborated by another institution. Historical evidence only. Confirm current intake with the department.",
+    "info": "Doctoral supervisor · Retired staff directory · Communication · 传播学 · Historical role only. Confirm current intake and alternative supervisors with the department.",
     "links": [
       {
         "label": "Institutional record",
@@ -8743,6 +8749,12 @@
         "url": "https://cjcm.gduf.edu.cn/info/1101/2158.htm",
         "note": "Doctoral role corroborated by another institution. Historical evidence only. Confirm current intake with the department.",
         "checked": "2026-12-30"
+      },
+      {
+        "label": "Retired staff directory",
+        "url": "https://journal.whu.edu.cn/intro/retired",
+        "note": "Wuhan University lists this member of staff as retired. The earlier role is retained for historical reference.",
+        "checked": "2027-01-01"
       }
     ]
   },
@@ -10148,6 +10160,51 @@
         "label": "Published author biography",
         "url": "https://szwycx.sta.edu.cn/ee/ff/c5319a126719/page.htm",
         "note": "The external author biography is supplementary. Independent institutional confirmation is pending.",
+        "checked": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "title": "赵瑜佩",
+    "url": "https://yrd.zju.edu.cn/2026/0512/c90465a3161721/page.htm",
+    "org": "Zhejiang University · College of Media and International Culture",
+    "date": "2027-01-01",
+    "info": "Doctoral supervisor · 数字文化 · 国际传播 · 人机传播 · digital culture, human–machine and international communication · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://wyx.gduf.edu.cn/info/1118/3235.htm",
+        "note": "Guangdong University of Finance recorded this doctoral role in 2023. The Zhejiang University profile also lists it. Ask about current intake.",
+        "checked": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "title": "邵鹏",
+    "url": "https://icy.sjtu.edu.cn/info/1131/2381.htm",
+    "org": "Shanghai Jiao Tong University · School of Media and Communication",
+    "date": "2027-01-01",
+    "info": "Doctoral supervisor · 国际传播 · 媒介记忆 · 媒体融合 · international communication, media memory and convergence · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://waiyu.shnu.edu.cn/a9/5b/c4270a829787/page.htm",
+        "note": "Shanghai Normal University confirmed the doctoral role in a May 2025 lecture notice. Check current places with the department.",
+        "checked": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "title": "何威",
+    "url": "https://yz.bnu.edu.cn/content/zyml/2027/bsxx_yxsm-029.html",
+    "org": "Beijing Normal University · School of Arts and Communication",
+    "date": "2027-01-01",
+    "info": "Doctoral supervisor · 数字媒体艺术与产业研究 · digital media arts, games and popular culture · Role corroborated by another institution · Confirm current intake.",
+    "links": [
+      {
+        "label": "External role evidence",
+        "url": "https://aniwow.cuc.edu.cn/2025/1020/c13938a261261/page.htm",
+        "note": "The 2027 doctoral catalogue names He Wei in the digital media track. Communication University of China also records this role. The catalogue does not confirm a current opening.",
         "checked": "2027-01-01"
       }
     ]
