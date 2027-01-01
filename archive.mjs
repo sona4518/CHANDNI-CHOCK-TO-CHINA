@@ -2,9 +2,11 @@ import fs from "node:fs";
 import { createJournalClient } from "./journal-http.mjs";
 const get = createJournalClient();
 import { classify } from "./scholar.ts";
+import { reviewedCjjc, correctPublisherDate } from "./publication-review.mjs";
 import { createHash } from "node:crypto";
-const r = JSON.parse(fs.readFileSync("research.json")),
-  journals = JSON.parse(fs.readFileSync("journals.json")),
+const r = JSON.parse(fs.readFileSync("research.json"));
+r.articles = r.articles.map(correctPublisherDate);
+const journals = JSON.parse(fs.readFileSync("journals.json")),
   now = new Date().toISOString(),
   seen = new Set(
     r.articles
@@ -64,26 +66,11 @@ const add = (
   if (doi) seen.add(doi);
 };
 let before = r.articles.length;
-for (let [title, authors, pg] of [
-  ["2025年中国的传播学研究", ["《国际新闻界》传播学年度综述课题组"], "25-49"],
-  [
-    "直面“数智化生存”：2025年新媒体与智能传播研究综述",
-    ["苏涛", "彭兰"],
-    "50-68",
-  ],
-])
-  add(
-    title,
-    authors,
-    "https://cjjc.ruc.edu.cn/CN/Y2026/V48/I1/" + pg.split("-")[0],
-    "2026-01-01",
-    "1002-5685",
-    "Publisher",
-    "",
-    "48",
-    "1",
-    pg,
-  );
+if (journals.some(j => j.id === "1002-5685")) {
+  for (const p of reviewedCjjc) {
+    add(p.title, p.authors, p.url, p.date, p.journal, p.source, "", p.volume, p.issue, p.pages);
+  }
+}
 const retry = process.argv.includes("--retry-failed");
 const earlier = r.archive?.checks || [];
 const checks = [];

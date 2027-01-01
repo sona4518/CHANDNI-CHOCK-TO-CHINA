@@ -9,7 +9,7 @@ import { z } from "zod";
 import { classify, doi, duplicate, norm } from "./scholar.ts";
 import { createHash } from "node:crypto";
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
-import { reviewedArticle, onlineDate } from "./publication-review.mjs";
+import { reviewedArticle, onlineDate, correctPublisherDate } from "./publication-review.mjs";
 const archiveOnly=process.argv.includes("--archive-only");
 const journals = read("journals.json"),
   batches = archiveOnly ? [] : read("research.tmp");
@@ -68,6 +68,7 @@ const articles = [],
   seen = new Map();
 function add(a) {
   if(!reviewedArticle(a.doi))return;
+  a = correctPublisherDate(a);
   a.title = a.title.replace(/\s+/gu, " ").trim();
   if (/^(acknowledg(e)?ments?\b|reviewers\b)|\bISBN\b/i.test(a.title)) return;
   // The broad-journal check runs on incoming metadata below. Previously
@@ -100,7 +101,10 @@ const mediaTitle = /\b(?:tiktok|twitter|xiaohongshu|rednote|bilibili|youtube|pod
 function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
-  if(b.supplement && b.provider==="OpenAlex"){
+  if(b.supplement && b.provider==="Publisher"){
+    // A manually checked citation does not count as a successful collector run.
+    if(targeted&&!primary.has(j.id))Object.assign(j,previousSources.get(j.id));
+  }else if(b.supplement && b.provider==="OpenAlex"){
     if(targeted&&!primary.has(j.id))Object.assign(j,previousSources.get(j.id));
     j.additionalCheck=supplements.get(j.id);
   }else if (b.provider === "Crossref" || b.provider === "OpenAlex") {
