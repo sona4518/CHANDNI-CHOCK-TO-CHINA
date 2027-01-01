@@ -17,6 +17,8 @@ jobs:
       retry: ${{ steps.windows.outputs.retry }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -46,8 +48,15 @@ jobs:
 
   retry:
     needs: refresh
-    if: github.ref == 'refs/heads/main' && needs.refresh.outputs.retry == 'true'
-    runs-on: ubuntu-latest
+    # An unrelated news failure must not suppress a pending source recheck.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.refresh.outputs.retry == 'true'
+    # A second Linux runner can share the first runner’s connection timeouts.
+    # Use a standard alternate runner for this public repository only.
+    runs-on: ${{ github.event.repository.private == false && 'windows-latest' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

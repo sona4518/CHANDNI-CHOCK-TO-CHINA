@@ -168,7 +168,7 @@ window.StudyHealth=(()=>{
      (limited?"limited hardware":paused?"repeated stalls":crowded?"repeated slow frames":pressure>=3?"reduced effects":"none");
  }
  function report(){
-   return JSON.stringify({version:"1.16.4",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
+   return JSON.stringify({version:"1.16.5",graphics:mode,protection:cause(),areas:Trust.screens(events),decorativeFrameLimit:fps(),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,events,nativeEvents},null,2);
  }
  const tag=(name,text,cl)=>{const n=document.createElement(name);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n};
  const button=(label,fn)=>{const n=tag("button",label);n.type="button";n.onclick=fn;return n};

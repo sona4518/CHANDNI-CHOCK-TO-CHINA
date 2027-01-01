@@ -27,7 +27,7 @@ jobs:
       - name: Test both browser engines
         run: |
           failures=0
-          for gate in visual-gate paint-integrity reader-integrity decisions continuity evidence catalogue-loading research-latency priority-ui watch-desk report-motion; do
+          for gate in visual-gate paint-integrity reader-integrity decisions continuity evidence catalogue-loading research-latency priority-ui watch-desk report-motion research-navigation; do
             echo "::group::$gate"
             node "tests/$gate.mjs" || failures=$((failures+1))
             echo "::endgroup::"

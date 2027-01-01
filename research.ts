@@ -186,6 +186,8 @@ function adopt(next:Data){
   clearTimeout(warmTask);
   function warm(){
     if(data!==next || !host.open || document.hidden)return;
+    // No background indexing during a paper or while using a different tool.
+    if($<HTMLDialogElement>("reader")?.open || !["monitor","themes","library"].includes(page))return;
     const end=performance.now()+4;
     while(warmed<next.articles.length && performance.now()<end)searchable(next.articles[warmed++]);
     if(warmed<next.articles.length)warmTask=window.setTimeout(warm,32);
@@ -208,6 +210,9 @@ function scheduleUpdate(){
 }
 root.addEventListener("focusout",scheduleUpdate);
 root.addEventListener("close",scheduleUpdate,true);
+root.addEventListener("close",event=>{
+  if((event.target as HTMLElement)?.id==="reader"&&host.open&&data)adopt(data);
+},true);
 let loading: Promise<Data> | undefined;
 const stamp = (d?: Data) => Date.parse(d?.logs?.[0]?.time || "") || 0;
 function updateAvailable() {
@@ -803,7 +808,9 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
     if(page==="themes"){
       const nav=root.querySelector("nav")!;
       const current=nav.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if(current && nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,current.getBoundingClientRect().left-nav.getBoundingClientRect().left);
+      if(current)requestAnimationFrame(()=>{
+        if(host.open&&nav.isConnected&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,current.getBoundingClientRect().left-nav.getBoundingClientRect().left);
+      });
       Fresh.mount($("ageSlot"));
       const refine=$<HTMLDetailsElement>("refine");
       refine.ontoggle=()=>{if(refine.isConnected)refineOpen=refine.open};
@@ -822,6 +829,15 @@ main .searchHint{display:block;margin-top:16px;color:white;max-width:64ch;line-h
 // Short-lived, tab-local drafts never modify saved library notes automatically.
 const noteKey=(id:string)=>"study:note:"+String(ctx.user||"guest")+":"+id;
 const forgetNote=(id:string)=>{try{sessionStorage.removeItem(noteKey(id))}catch{}};
+// The reader shows at most five results. Keep the previous order and editor overrides.
+function relatedPapers(paper:Article){
+  const wanted=new Set(tags(paper)), found:Article[]=[];
+  if(wanted.size)for(const next of currentPapers){
+    if(next.id!==paper.id&&tags(next).some(t=>wanted.has(t)))found.push(next);
+    if(found.length===5)break;
+  }
+  return found;
+}
 function draftNote(id:string,saved?:Book){
   const note=$<HTMLTextAreaElement>("note");
   if(!note)return;
@@ -873,9 +889,7 @@ function reader(a: Article) {
 ${ctx.editor ? `<details><summary>Curate labels</summary>${topics.map((t, i) => `<label><input type="checkbox" value="${i}" ${tags(a).includes(i) ? "checked" : ""}> ${h(t)}</label>`).join("")}${b("curate", "Publish labels") + b("restore", "Restore automatic labels")}</details>` : ""}
 ${LiveData.paperReview(a)?"":`<h3>Citation</h3>${select("style", ["APA 7", "MLA 9", "Chicago", "Harvard"], "APA 7")}<p id="citation">${h(reading)}</p>${b("copy", "Copy citation") + b("bib", "BibTeX") + b("ris", "RIS") + b("csv", "CSV")}<p>Draft only. Check author order, pagination and missing fields before submission.</p>`}
 <div id="paperLibrary">${paperLibrary(saved)}</div><p id="feedback" role="status"></p>
-<h3>Related papers</h3>${currentPapers
-    .filter((x) => x.id !== a.id && tags(x).some((t) => tags(a).includes(t)))
-    .slice(0, 5)
+<h3>Related papers</h3>${relatedPapers(a)
     .map((x) => b("read:" + x.id, x.title))
     .join("")}`;
   if(!LiveData.paperReview(a)) (window as any).workroom?.paper(d,a,journal(a));
@@ -915,12 +929,14 @@ function route(p: string, record=true) {
     trail.push(page);
     if(trail.length>16) trail.shift();
   }
-  scroll[page] = host.scrollTop;
+  // The loading placeholder has no reading position. Preserve the last real tab.
+  if(record)scroll[page] = host.scrollTop;
   page = p;
   history.replaceState(history.state, "", "#research/" + p);
   render();
   host.scrollTop = scroll[p] || 0;
-  if(!host.getAnimations().length)(window as any).CCTCMotion?.section(root.querySelector('main'));
+  if(record&&data&&warmed<data.articles.length)adopt(data);
+  if(!host.getAnimations().length)(window as any).CCTCMotion?.section(root.querySelector("main"));
 }
 function showError(e: unknown) {
   const target = $("feedback") || $("msg");
@@ -994,6 +1010,7 @@ async function act(key: string) {
   if (k === "setbib") return download(selected(), "bib");
   if (k === 'paperalerts') return (window as any).workroom?.open('Paper alerts');
   if (k === "exit") {
+    clearTimeout(savedTimer);
     rememberPaper();
     restoreResearchRoute();
     host.close();

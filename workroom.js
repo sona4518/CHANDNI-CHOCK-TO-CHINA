@@ -346,14 +346,21 @@ window.workroom=(()=>{
    form.append(input,button);form.onsubmit=e=>{e.preventDefault();limit=12;run(input.value.trim())};list.append(form);
  }
  let subject;
- const recent=new Map();
- async function index(file){
+ const recent=new Map(),inFlight=new Map();
+ function index(file){
+   if(inFlight.has(file))return inFlight.get(file);
+   const pending=fetchIndex(file,()=>inFlight.get(file)===pending).finally(()=>{if(inFlight.get(file)===pending)inFlight.delete(file)});
+   inFlight.set(file,pending);
+   return pending;
+ }
+ async function fetchIndex(file,current){
    const name=file.slice(0,-5),people=name==="faculty-checks",last=recent.get(name);
    if(last&&Date.now()-last.read<300000)return last.data;
    const versions=await LiveData.revisions([people?"directory":"monitor"]);
    const next=await LiveData.publicCopy(name,versions[name],d=>people?
      Array.isArray(d)&&d.length&&d.every(x=>x?.title&&x.org&&Array.isArray(x.links)&&/^https:\/\//.test(x.url)):
      d?.articles?.length&&d.articles.every(x=>x.id&&x.title&&Array.isArray(x.authors)));
+   if(!current())return recent.get(name)?.data||next.data;
    if(last&&last.at>next.at)return last.data;
    recent.set(name,{...next,read:Date.now()});
    return next.data;
@@ -373,6 +380,28 @@ window.workroom=(()=>{
  }
  function intakeLabel(entry){
    return entry?"Intake · "+availability(entry)+(entry.term?" · "+entry.term:""):"Track intake";
+ }
+ // One public lookup per directory version and Beijing date. Personal watch
+ // and intake filters stay outside this cache and are read on every render.
+ let directory;
+ function prepareDirectory(faculty,routes,day){
+   if(directory?.faculty===faculty&&directory.routes===routes&&directory.day===day)return directory;
+   const grouped=new Map(),linked=new Map(),details=new Map();
+   for(const r of routes){
+     if(!grouped.has(r.person))grouped.set(r.person,[]);
+     grouped.get(r.person).push(r);
+   }
+   let crossChecks=0;
+   for(const profile of faculty){
+     const items=Trust.currentIntake(profile,grouped.get(profile.title)||[],day);
+     if(items.length)linked.set(profile,items);
+     const proof=profile.links.find(l=>l.label==="External role evidence");
+     if(proof)crossChecks++;
+     const text=[profile.title,profile.org,profile.info,...items.map(r=>r.programme+" "+r.en)].join(" ").toLowerCase();
+     details.set(profile,{proof,text});
+   }
+   directory={faculty,routes,day,linked,details,crossChecks};
+   return directory;
  }
  async function supervisors(id){
    note("Matches use the terms printed on the profile. A documented role does not confirm current vacancies.");
@@ -400,11 +429,7 @@ window.workroom=(()=>{
    const info=recent.get("faculty-checks");
    const current=today();
    const routes=window.CCTCIntakes||[];
-   const linked=new Map();
-   for(const profile of faculty){
-     const items=Trust.currentIntake(profile,routes,current);
-     if(items.length)linked.set(profile,items);
-   }
+   const {linked,details,crossChecks}=prepareDirectory(faculty,routes,current);
    const official=btn("Listed in a doctoral intake · "+linked.size,()=>{
      limit=12;officialOnly=!officialOnly;paint();
    });
@@ -439,7 +464,6 @@ window.workroom=(()=>{
      directory.append(el("p","Communication University of China · PhD 2027 · Checked 31 Dec 2026. A name on this list alone does not establish identity, an available place or an application route for international students."),link("Admissions directory ↗","https://yz.cuc.edu.cn/xsxwbsyjs_15061/list.htm"),search,summary,index);show();
    };
    catalogue.append(directory);lane.append(catalogue);
-   const crossChecks=faculty.filter(x=>x.links.some(l=>l.label==="External role evidence")).length;
    note((info.saved?"Saved directory":"Directory")+" · latest profile check "+date(info.at));
    lane.insertBefore(el("p",crossChecks+" of "+faculty.length+" profiles have a role recorded by another institution. "+(faculty.length-crossChecks)+" await a second source."),filter);
    const school=x=>x.org.split(" · ")[0];
@@ -474,13 +498,19 @@ window.workroom=(()=>{
       if(degreeFilter==="masters")return /master[’']?s? supervisor/i.test(roles);
       return true;
     }).map(x=>{
-     const text=[x.title,x.org,x.info,...(linked.get(x)||[]).map(r=>r.programme+" "+r.en)].join(" ").toLowerCase();
-     return {x,hits:q.filter(t=>text.includes(t)),proof:x.links.find(l=>l.label==="External role evidence")};
+     const {text,proof}=details.get(x);
+     return {x,hits:q.filter(t=>text.includes(t)),proof};
    }).filter(y=>(!trackingOnly||data.checks[facultyId(y.x)])&&(!intakeFilter||availability(data.checks[facultyId(y.x)])===intakeFilter)&&(!corroboratedOnly||y.proof)&&(!q.length||(allTerms?y.hits.length===q.length:y.hits.length))).sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.proof)-Number(!!a.proof));
    list.append(el("strong",matches.length+(matches.length===1?" profile":" profiles")));
    rows(matches,({x,hits,proof})=>{
      const summary=x.info.split(" · ").filter(s=>s!=="Confirm current intake."&&s!==proof?.note).join(" · ");
      const row=card(x.title,summary);row.prepend(el("small",school(x),"facultyCampus"));
+     const retired=x.links.find(l=>l.label==="Retired staff directory"&&urlOk(l.url));
+     if(retired){
+       const status=el("div","","noticeProof");
+       status.append(el("strong","Historical role · Listed as retired"),link("University retirement register",retired.url));
+       row.append(status);
+     }
      const listings=linked.get(x)||[];
      for(const item of listings){
        const proofCard=el("div","","noticeProof");
@@ -503,7 +533,7 @@ window.workroom=(()=>{
      question.readOnly=true;question.rows=4;question.ariaLabel="Question for the department";
      const questionText=()=>{
        const term=intake.querySelector('[aria-label="Degree and intake"]')?.value.trim();
-       question.value="Is "+x.title+" supervising new international students "+(term?"for "+term:"in the next intake")+" at "+x.org+"? Could you confirm the programme, any prior approval, funding route and application deadline?\n"+x.url+listings.map(r=>"\n"+r.cycle+" · "+r.programme+" · "+r.source).join("");
+       question.value=retired?"Could you recommend a current supervisor in the field previously covered by "+x.title+" at "+x.org+(term?" for "+term:"")+"?\n"+retired.url:"Is "+x.title+" supervising new international students "+(term?"for "+term:"in the next intake")+" at "+x.org+"? Could you confirm the programme, any prior approval, funding route and application deadline?\n"+x.url+listings.map(r=>"\n"+r.cycle+" · "+r.programme+" · "+r.source).join("");
      };
      ask.ontoggle=()=>{if(ask.open)questionText()};
      ask.append(el("summary","Ask about places"),question,btn("Copy question",async e=>{
@@ -667,7 +697,7 @@ window.workroom=(()=>{
    const when=generation,people=page==="Supervisors",name=people?"faculty-checks":"research";
    const v=await LiveData.revisions([people?"directory":"monitor"],e.detail?.manual);
    if(!room.open||generation!==when||!v[name]||recent.get(name)?.hash===v[name].hash)return;
-   recent.delete(name);
+   recent.delete(name);inFlight.delete(name+".json");
    if(room.querySelector("input:focus,textarea:focus,select:focus,.intakeReview[open]"))return;
    const y=room.scrollTop;await paint();room.scrollTop=y;
  });

@@ -12,7 +12,7 @@ window.CCTCMotion=(()=>{
    const forget=()=>{if(running.get(el)===a)running.delete(el)};
    a.oncancel=a.onfinish=forget;
  }
- const origins=new WeakMap();
+ // The opening origin remains on the dialog for the reverse animation.
  function centre(node){
    const r=node?.getBoundingClientRect?.();
    return r?.width?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
@@ -83,7 +83,7 @@ window.CCTCMotion=(()=>{
        if(d.tagName!=="DIALOG"||d.matches(".film,#film,#overture"))continue;
        const point=source();
        if(point===click)click.handled=true;
-       running.get(d)?.cancel();origins.set(d,point);origin(d,point);
+       running.get(d)?.cancel();origin(d,point);
        d.dataset.bloom="";
        // The report grows asynchronously. Keep its header and input targets
        // stationary even when the compositor starts late or a tab changes.
@@ -101,7 +101,8 @@ window.CCTCMotion=(()=>{
      if(e.newState!=="closed"||d.tagName!=="DIALOG")return;
      if(!enabled()){delete d.dataset.bloom;return}
      running.get(d)?.cancel();
-     const p=origins.get(d);if(p)origin(d,p);
+     // Reuse the opening CSS origin. Measuring after cancelling a transform
+     // forces the entire reader and the page beneath it to lay out during Close.
    },true);
  }
  connect(document);

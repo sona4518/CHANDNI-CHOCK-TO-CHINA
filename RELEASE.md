@@ -1,4 +1,16 @@
-# CCTC 1.16.4
+# CCTC 1.16.5
+
+## Reading and navigation
+
+- The paper reader stops looking once it finds five related papers. Background indexing pauses while you read. Dialogs reuse the opening position when you close them.
+- Supervisor searches share in-progress downloads and reuse the institution and programme index. Your watch list and current filters are applied separately.
+
+## Admissions and evidence
+
+- Eighteen application sources that timed out were checked again against their recorded page and attachment evidence. The live list follows the latest successful check, application dates and outstanding conflicts.
+- Three doctoral roles at Zhejiang University, Shanghai Jiao Tong University and Beijing Normal University have separate institutional evidence. Wuhan University’s retirement register is linked from two historical entries. A recorded role does not guarantee an available place.
+
+## Previous edition · CCTC 1.16.4
 
 ## Application checks
 
