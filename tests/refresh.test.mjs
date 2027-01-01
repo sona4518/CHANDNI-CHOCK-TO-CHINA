@@ -73,3 +73,27 @@ test("An archived paper from a broad journal survives an empty refresh", async t
   assert.throws(retry);
   assert.deepEqual(JSON.parse(await readFile(join(cwd,"research.json"),"utf8")),after);
 });
+
+test("Platform titles in broad journals still require geography and valid article metadata", async t => {
+  const { mkdtemp, writeFile, readFile, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { fileURLToPath } = await import("node:url");
+  const { execFileSync } = await import("node:child_process");
+  const cwd = await mkdtemp(join(tmpdir(), "cctc-scope-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const j = {id:"1234-5678", name:"Sample Journal", scope:"International", broad:true};
+  const titles = ["Encountering China on TikTok", "Trust building on Xiaohongshu",
+    "Livestreaming in China", "Chinese podcasts and culture", "China in op-eds",
+    "Livestreaming in Peru", "The water quality of rivers in China",
+    "Soil conservation in China", "Chinese poverty measures", "Book review of TikTok in China",
+    "Retracted TikTok study in China", "Podcasts in China in the future"];
+  const data = titles.map((title,i) => ({DOI:"10.1234/abc."+i, type:"journal-article",
+    title:[title], author:[{name:"Test author"}], published:{"date-parts":[[i===11 ? 2099 : 2024,1,2]]},
+    abstract:i===6?"A passing mention of TikTok":"", "update-to":i===10?[{type:"retraction"}]:[]}));
+  await writeFile(join(cwd,"journals.json"), JSON.stringify([j]));
+  await writeFile(join(cwd,"research.tmp"),JSON.stringify([{id:j.id,provider:"Crossref",data,meta:{title:j.name}}]));
+  execFileSync(process.execPath,[fileURLToPath(new URL("../normalize.mjs",import.meta.url))],{cwd,stdio:"pipe"});
+  const actual = JSON.parse(await readFile(join(cwd,"research.json"), "utf8"));
+  assert.deepEqual(actual.articles.map(r=>r.title).sort(),titles.slice(0,5).sort());
+});

@@ -93,6 +93,10 @@ for(const b of batches){
  supplements.set(b.id,{provider:b.provider,checkedAt:[prev?.checkedAt,b.checkedAt].filter(Boolean).sort().at(-1),records:(prev?.records||0)+b.data.length});
 }
 const primary=new Set(batches.filter(b=>!b.supplement).map(b=>b.id));
+// Require explicit title evidence for the extra signals in multidisciplinary
+// journals. A passing reference in an abstract is insufficient. International
+// records also have to meet the independent geographic check below.
+const mediaTitle = /\b(?:tiktok|twitter|xiaohongshu|rednote|bilibili|youtube|podcasts?|podcasting|live[ -]?stream(?:s|ing|ers?)?|bloggers?|zines?|cultural videos?|short[ -]form videos?|digital storytelling|data protection regimes?|online surveillance|algorithmic genres?|national image|communicative functions?|cross[ -]cultural dissemination|digital radio|op[ -]?eds?)\b|\b(?:gender[ ‑–-]based violence|disinformation|misinformation) online\b|小红书|小紅書|哔哩哔哩|短视频|短視頻|网络直播|網絡直播|播客/iu;
 function ingest(b) {
   const j = journals.find((x) => x.id === b.id);
   if (!j) return;
@@ -223,6 +227,7 @@ function ingest(b) {
       if (j.scope === "International" && !cls.relevance) continue;
       if (
         j.broad &&
+        !mediaTitle.test(parsed.title) &&
         !/\b(?:multi|mass)?media\b|social network|journalis|communication|news|film|cinema|television|propaganda|weibo|wechat|douyin|broadcast|newspaper|censorship|internet|digital platform|short videos?|political information|strategic narratives?|otome games?|political discourse|wall writing|discourse analysis|digital framing|media coverage/i.test(
           parsed.title + " " + parsed.abstract,
         )

@@ -10,6 +10,11 @@
 - Eighteen application sources that timed out were checked again against their recorded page and attachment evidence. The live list follows the latest successful check, application dates and outstanding conflicts.
 - Three doctoral roles at Zhejiang University, Shanghai Jiao Tong University and Beijing Normal University have separate institutional evidence. Wuhan University’s retirement register is linked from two historical entries. A recorded role does not guarantee an available place.
 
+## Research coverage
+
+- Seventeen studies from twelve journals were added after matching DOI, title, publication date and journal identifier between OpenAlex and Crossref. They cover subjects including livestreaming, digital platforms and Chinese cinema. These are bibliographic checks. The articles still need editorial review.
+- The multidisciplinary journal filter recognises platform names, podcasts and other communication topics in titles. Geographic and withdrawal checks still apply.
+
 ## Previous edition · CCTC 1.16.4
 
 ## Application checks
