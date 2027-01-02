@@ -1,20 +1,18 @@
 {
-  "attemptedAt": "2027-01-02T00:47:56.799Z",
+  "attemptedAt": "2027-01-02T07:50:00.179Z",
   "checks": {
-    "Schwarzman Scholars": "2027-01-02T00:47:56.799Z",
-    "Peking University": "2027-01-02T00:47:56.799Z",
-    "Yenching Academy": "2027-01-02T00:47:56.799Z",
-    "Study in Japan": "2027-01-02T00:48:00.394Z",
-    "University of Tokyo": "2027-01-02T00:48:00.797Z",
-    "Waseda University": "2027-01-01T18:58:09.115Z",
-    "Zhejiang University": "2027-01-02T00:48:11.838Z",
-    "Kyoto University": "2027-01-02T00:48:01.199Z",
-    "Zhejiang Admissions": "2027-01-02T00:48:00.255Z",
-    "Fudan International": "2027-01-02T00:48:00.349Z"
+    "Schwarzman Scholars": "2027-01-02T07:50:00.179Z",
+    "Peking University": "2027-01-02T07:50:00.179Z",
+    "Yenching Academy": "2027-01-02T07:50:00.179Z",
+    "Study in Japan": "2027-01-02T07:50:03.299Z",
+    "University of Tokyo": "2027-01-02T07:50:03.765Z",
+    "Waseda University": "2027-01-02T07:50:03.998Z",
+    "Zhejiang University": "2027-01-02T07:50:13.767Z",
+    "Kyoto University": "2027-01-02T07:50:04.227Z",
+    "Zhejiang Admissions": "2027-01-02T07:50:02.823Z",
+    "Fudan International": "2027-01-02T07:50:04.641Z"
   },
-  "failed": [
-    "Waseda University"
-  ],
+  "failed": [],
   "items": [
     {
       "org": "University of Tokyo",
